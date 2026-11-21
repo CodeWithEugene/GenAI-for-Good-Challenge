@@ -56,7 +56,7 @@ def main():
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     manifest = {
         "model": args.model, "revision": args.revision, "vllm": vllm.__version__, "torch": torch.__version__,
-        "think": not args.no_think, "revise": agent.REVISE, "samples": agent.SAMPLES, "seed": 0, "temperature": 0.0, "questions": len(results),
+        "think": not args.no_think, "revise": agent.REVISE, "samples": agent.SAMPLES, "revise_passes": agent.REVISE_PASSES, "seed": 0, "temperature": 0.0, "questions": len(results),
         "max_calls": max(r["calls"] for r in results), "max_tokens": max(r["tokens"] for r in results),
         "total_tokens": sum(r["tokens"] for r in results), "seconds": round(time.time() - t0, 1),
         "vocab": len(tok), "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),

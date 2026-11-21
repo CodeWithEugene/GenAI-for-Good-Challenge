@@ -29,6 +29,7 @@ SAMPLES = int(__import__("os").environ.get("MQA_SAMPLES", "0"))  # extra sampled
 SAMPLE_TOKENS = 700
 SAMPLE_TEMPERATURE = 0.7
 REVISE = __import__("os").environ.get("MQA_REVISE") == "1"
+REVISE_PASSES = int(__import__("os").environ.get("MQA_REVISE_PASSES", "1"))
 
 REVISE_SYSTEM = """You check a DRAFT answer against trusted FACTS computed from the source files.
 
@@ -276,11 +277,11 @@ def run(tasks: list[dict], generate) -> list[dict]:
             best = max(scored)
             res[t["id"]].update(answer=best[2], evidence_tags=best[3], chosen=-best[1], n_candidates=len(cs))
     # 3b. optional revise: add figures the draft left out
-    if REVISE:
+    for _pass in range(REVISE_PASSES if REVISE else 0):
         todo = [t for t in tasks if res[t["id"]].get("answer")]
         items, outs = wave(todo, REVISE_SYSTEM,
                            lambda t: user_block(t, res[t["id"]]["calc_out"]) + f"\n\nDRAFT\n{res[t['id']]['answer']}",
-                           REVISE_TOKENS, False, "revise")
+                           REVISE_TOKENS, False, f"revise{_pass + 1}")
         for t, text in zip(items, outs):
             answer, tags = parse_answer(text, t["tags"])
             draft = res[t["id"]]["answer"]
