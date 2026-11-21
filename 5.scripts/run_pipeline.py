@@ -40,6 +40,40 @@ def cmd_tasks(args):
     print(f"{len(qs)} tasks written to {args.out}; {n_err} retrieval errors")
 
 
+def _nums(text):
+    """Numbers as normalised strings: '1,964.06' -> '1964.06'; years and small integers included."""
+    return {m.replace(",", "").rstrip("0").rstrip(".") if "." in m else m.replace(",", "")
+            for m in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
+
+
+def pick_evidence(answer, retrieved, all_tags, model_tags, cap=5):
+    """Tags whose retrieved lines share numbers with the answer, in retrieval order, then the model's picks.
+
+    The 2B model often cites neighbouring cells; a tag whose own fact line carries a number the answer
+    states is a better locator for that claim.
+    """
+    ans = _nums(answer)
+    scored = []
+    for tag in all_tags:
+        near, line_nums = set(), set()
+        for ln in retrieved.splitlines():
+            if f"[{tag}]" not in ln:
+                continue
+            line_nums |= _nums(ln)
+            if ln.startswith(f"[{tag}]"):  # the tag's own evidence line: its claim states the value
+                near |= _nums(ln.split(":", 1)[-1])
+            for seg in re.findall(r"([^\[\];]{0,90})\[" + re.escape(tag) + r"\]", ln):
+                near |= _nums(seg)
+        score = 2 * len(ans & near) + len(ans & line_nums)
+        if score:
+            scored.append((-score, all_tags.index(tag), tag))
+    chosen = [t for _, _, t in sorted(scored)]
+    for t in model_tags:
+        if t not in chosen:
+            chosen.append(t)
+    return chosen[:cap] or all_tags[:2]
+
+
 def cmd_submit(args):
     tasks = {t["id"]: t for t in map(json.loads, open(args.tasks, encoding="utf-8"))}
     results = {r["id"]: r for r in map(json.loads, open(args.results, encoding="utf-8"))}
@@ -49,7 +83,7 @@ def cmd_submit(args):
         t, r = tasks[qid], results[qid]
         answer = r["answer"].strip() or "The supplied sources do not provide enough information to answer this question."
         assert not re.search(r"^## ", answer, re.M) and "\n" not in answer
-        tags = r["evidence_tags"] or t["tags"][:3]
+        tags = pick_evidence(answer, t["retrieved"], t["tags"], r["evidence_tags"])
         lines = [" | ".join(t["evidence"][tag]) for tag in tags] or ["none | none | no supporting source location found"]
         chunks.append(f"\n## {qid}\n\n{answer}\n\n### Evidence\n" + "\n".join("- " + ln for ln in lines) + "\n")
     text = "".join(chunks)
