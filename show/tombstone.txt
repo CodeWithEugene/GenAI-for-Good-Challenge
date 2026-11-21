@@ -1,0 +1,306 @@
+====================================================================================================
+[0f22c57c-6c9e-4237-b4d1-e72411f4bdc7] family=tombstone (99.1s, 2419 chars)
+Q: For the fire-engine house marked “Fire Eng. Ho.” in block L, what do the map’s fill, storey number and roof symbol tell us? Please decode the symbols rather than guessing from the building’s use.
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+FACTS (computed from the sources)
+- Sheet 1 KEY colour code (OCR) [E1]: buildings coloured yellow = frame (18/18 variants); buildings coloured red = brick (18/18 variants); buildings coloured blue = stone (13/18 variants); buildings coloured grey = iron (5/18 variants); buildings coloured brown = adobe (18/18 variants); buildings coloured green = specials (12/18 variants).
+- Sheet 1 KEY symbol and storey lines as OCR-read [E2]: t TK ROOF « | OF STORIES 3 | : ROOF x | € K ROOF @ | € ROOF @ | We. OF STORIES 3} | ROOF «x | t ROOF @
+- Fire Eng. Ho. [E3]: fill colour of its building (pixel classes) brown 93%, grey 6% -> per the KEY, brown = adobe; storey number NOT reliably OCR-read (reads none); do not state a storey count from this; small roof marks inside, classified from pixels: {'open circle': 2, 'x': 2} (compare the KEY's roof symbols: x, solid dot, open circle).
+- Fire Eng [E4]: fill colour of its building (pixel classes) brown 93%, grey 6% -> per the KEY, brown = adobe; storey number NOT reliably OCR-read (reads none); do not state a storey count from this; small roof marks inside, classified from pixels: {'open circle': 2, 'x': 2} (compare the KEY's roof symbols: x, solid dot, open circle).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Reading the KEY: the number written in a building is its number of stories; an x mark and small circle marks in the key's symbol boxes denote roof coverings (the key pairs an x with one roof type, a solid dot and an open circle with others, see the OCR lines above); 1½ means one and a half stories. Use only this edition's own key (Analysis.md).
+- Analysis.md [E5]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, KEY (lower left), colour lines 'BLDGS COLORED ... ARE ...': colour code: yellow=FRAME, red=BRICK, blue=STONE, grey=IRON, brown=ADOBE, green=SPECIALS
+[E2] tombstone-1.jpg, sheet 1, KEY, symbol boxes (no. of stories, roof marks) and KEY text lines: storey number and roof symbols
+[E3] tombstone-2.jpg, sheet 2, label 'Fire Eng. Ho.' at pixels x3826-3951, y7013-7113: Fire Eng. Ho.: building fill, storey number, roof mark
+[E4] tombstone-2.jpg, sheet 2, label 'Fire Eng' at pixels x3826-3951, y7013-7113: Fire Eng: building fill, storey number, roof mark
+[E5] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[117d1775-5e21-4216-be9f-93051de19297] family=tombstone (5.1s, 2388 chars)
+Q: Near Fourth and Fremont, the Stage and Theatre have different numbers. What storey counts are shown for each? Can I just label both parts as two-storey buildings?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+FACTS (computed from the sources)
+- Sheet 1 KEY colour code (OCR) [E1]: buildings coloured yellow = frame (18/18 variants); buildings coloured red = brick (18/18 variants); buildings coloured blue = stone (13/18 variants); buildings coloured grey = iron (5/18 variants); buildings coloured brown = adobe (18/18 variants); buildings coloured green = specials (12/18 variants).
+- Sheet 1 KEY symbol and storey lines as OCR-read [E2]: t TK ROOF « | OF STORIES 3 | : ROOF x | € K ROOF @ | € ROOF @ | We. OF STORIES 3} | ROOF «x | t ROOF @
+- Stage [E3]: fill colour of its building (pixel classes) brown 99% -> per the KEY, brown = adobe; storey number NOT reliably OCR-read (reads none); do not state a storey count from this; small roof marks inside, classified from pixels: {'solid dot': 2, 'x': 8} (compare the KEY's roof symbols: x, solid dot, open circle).
+- Theatre [E4]: fill colour of its building (pixel classes) brown 99% -> per the KEY, brown = adobe; storey number NOT reliably OCR-read (reads none); do not state a storey count from this; small roof marks inside, classified from pixels: {'x': 4, 'solid dot': 2, 'open circle': 1} (compare the KEY's roof symbols: x, solid dot, open circle).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Reading the KEY: the number written in a building is its number of stories; an x mark and small circle marks in the key's symbol boxes denote roof coverings (the key pairs an x with one roof type, a solid dot and an open circle with others, see the OCR lines above); 1½ means one and a half stories. Use only this edition's own key (Analysis.md).
+- Analysis.md [E5]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, KEY (lower left), colour lines 'BLDGS COLORED ... ARE ...': colour code: yellow=FRAME, red=BRICK, blue=STONE, grey=IRON, brown=ADOBE, green=SPECIALS
+[E2] tombstone-1.jpg, sheet 1, KEY, symbol boxes (no. of stories, roof marks) and KEY text lines: storey number and roof symbols
+[E3] tombstone-2.jpg, sheet 2, label 'Stage' at pixels x1175-1392, y1953-2698: Stage: building fill, storey number, roof mark
+[E4] tombstone-2.jpg, sheet 2, label 'Theatre' at pixels x1239-1403, y2217-2569: Theatre: building fill, storey number, roof mark
+[E5] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[42ba3d19-558b-47b3-a615-4b305f8b8a34] family=tombstone (11.3s, 1432 chars)
+Q: What surface should we describe for the streets and sidewalks in this historical snapshot? I do not want to call both of them paved.
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+ANSWER (composed by the toolkit)
+The sheet-1 notes block says the streets are not paved and the sidewalks are board, so describe the streets as unpaved and the sidewalks as wooden board sidewalks. Neither is paved in this historical snapshot, so calling both paved would contradict the map.
+
+FACTS (computed from the sources)
+- Sheet 1 notes block, last line [E1]: streets not paved, board sidewalks (OCR: 'not paved' in 17/18 variants, 'Board' sidewalks in 17/18). So streets are unpaved (earth) and sidewalks are wooden boards: neither is described as paved.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E2]: # Analysis conventions These are historical July1886fire-insurance map sheets,not a current municipal survey. A symbol or mapped use is not current condition,ownership,legal access or an energy/vegetation measurement. The equal-hose exercise is explicitly hypothetical: divide the historical note's total hose length evenly across its stated independent hose carts.
+- Analysis.md [E3]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, upper right notes block (Population, Water Facilities, Fire Department): water facilities, fire department and street notes
+[E2] Analysis.md, sentences 1, 4, 6: historical snapshot
+[E3] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[4f9660d7-f3d2-4c7b-8f29-dcacafd1ca95] family=tombstone (14.5s, 2684 chars)
+Q: How many Miners Cabins are lettered beside the fire-engine house in block L? What do their yellow fill and “1 X” markings mean—is X an indication that they are closed?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+ANSWER (composed by the toolkit)
+6 Miners Cabins are drawn beside the fire-engine house. Their yellow fill means frame construction according to the key; the 1 is the number of stories (one storey) and the X is the key's roof-covering mark. So the X does not mean the cabins are closed: the key defines it as a roof symbol, and a map symbol is not a record of current condition.
+
+FACTS (computed from the sources)
+- Sheet 1 KEY colour code (OCR) [E1]: buildings coloured yellow = frame (18/18 variants); buildings coloured red = brick (18/18 variants); buildings coloured blue = stone (13/18 variants); buildings coloured grey = iron (5/18 variants); buildings coloured brown = adobe (18/18 variants); buildings coloured green = specials (12/18 variants).
+- Sheet 1 KEY symbol and storey lines as OCR-read [E2]: t TK ROOF « | OF STORIES 3 | : ROOF x | € K ROOF @ | € ROOF @ | We. OF STORIES 3} | ROOF «x | t ROOF @
+- Miners Cabins label [E3]: 6 separate small yellow-filled outlines within 300 px of the label; letters OCR-read beside them: G.
+- Marks inside the 6 cabin outlines: pixel-classified small marks {'x': 10}; OCR digit reads {}. Yellow = frame per the KEY.
+- Fire Eng. Ho. [E4]: fill colour of its building (pixel classes) brown 93%, grey 6% -> per the KEY, brown = adobe.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Reading the KEY: the number written in a building is its number of stories; an x mark and small circle marks in the key's symbol boxes denote roof coverings (the key pairs an x with one roof type, a solid dot and an open circle with others, see the OCR lines above); 1½ means one and a half stories. Use only this edition's own key (Analysis.md).
+- Per the KEY the digit is the number of stories and the x is a roof-covering mark, not a sign that a building is closed; Analysis.md says a symbol is not current condition.
+- Analysis.md [E5]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, KEY (lower left), colour lines 'BLDGS COLORED ... ARE ...': colour code: yellow=FRAME, red=BRICK, blue=STONE, grey=IRON, brown=ADOBE, green=SPECIALS
+[E2] tombstone-1.jpg, sheet 1, KEY, symbol boxes (no. of stories, roof marks) and KEY text lines: storey number and roof symbols
+[E3] tombstone-2.jpg, sheet 2, label 'Miners Cabins' at pixels x3619-3967, y7070-7420, and the small yellow outlines beside it: 6 yellow cabin outlines
+[E4] tombstone-2.jpg, sheet 2, label 'Fire Eng. Ho.' at pixels x3826-3951, y7013-7113: Fire Eng. Ho.: building fill, storey number, roof mark
+[E5] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[6ccf53c8-5cb9-44c0-b94c-8e1462c1a0c9] family=tombstone (39.8s, 2034 chars)
+Q: Find Arizona Brewery on sheet 2. What construction material does its fill indicate, and where is it relative to Fifth and Allen Streets?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+FACTS (computed from the sources)
+- Sheet 1 KEY colour code (OCR) [E1]: buildings coloured yellow = frame (18/18 variants); buildings coloured red = brick (18/18 variants); buildings coloured blue = stone (13/18 variants); buildings coloured grey = iron (5/18 variants); buildings coloured brown = adobe (18/18 variants); buildings coloured green = specials (12/18 variants).
+- Arizona Brewery [E2]: fill colour of its building (pixel classes) yellow 95%, brown 5% -> per the KEY, yellow = frame.
+- Fill colours of the building parts along the 'Arizona Brewery' lot (pixel band (np.int64(4309), np.int64(5148), np.int64(4369), np.int64(5778))): yellow 56% = frame, brown 42% = adobe. More than one class means a combined material: report each part, not a single material.
+- Arizona Brewery [E2] lies in the street cell bounded by Allen (north/top), Tough-nut (south); block number in that cell: 1 [E3]. So it is on the south side of Allen, north side of Tough-nut. (Street positions: east-west streets from their OCR'd labels; north-south streets from the empty corridors and block edges in the pixels, named in order from the index range for sheet 2.)
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E4]: Preserve combined/uncertain source categories rather than inventing a single material or a current observation.
+- Analysis.md [E5]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, KEY (lower left), colour lines 'BLDGS COLORED ... ARE ...': colour code: yellow=FRAME, red=BRICK, blue=STONE, grey=IRON, brown=ADOBE, green=SPECIALS
+[E2] tombstone-2.jpg, sheet 2, label 'Arizona Brewery' at pixels x4284-4418, y5380-5731: Arizona Brewery: building fill, storey number, roof mark
+[E3] tombstone-2.jpg, sheet 2, block number '1' at pixels (850, 5976, 886, 6042): block 1
+[E4] Analysis.md, sentence 14: preserve combined categories
+[E5] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[70af7ec3-d8d2-4410-93b9-03db53278e24] family=tombstone (0.0s, 2163 chars)
+Q: I was going to count the green-filled buildings as green space. What does green actually mean in this key, and could that give us park or tree-cover totals?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+ANSWER (composed by the toolkit)
+In this key, buildings coloured green are 'specials', a building category on a fire-insurance map, not vegetation or open space. So no: counting green-filled buildings would not measure green space, and the map has no park, tree or canopy information from which park or tree-cover totals could be derived.
+
+FACTS (computed from the sources)
+- Sheet 1 KEY colour code (OCR) [E1]: buildings coloured yellow = frame (18/18 variants); buildings coloured red = brick (18/18 variants); buildings coloured blue = stone (13/18 variants); buildings coloured grey = iron (5/18 variants); buildings coloured brown = adobe (18/18 variants); buildings coloured green = specials (12/18 variants).
+- Sheet 1 KEY symbol and storey lines as OCR-read [E2]: t TK ROOF « | OF STORIES 3 | : ROOF x | € K ROOF @ | € ROOF @ | We. OF STORIES 3} | ROOF «x | t ROOF @
+
+SOURCE NOTES (definitions, scope, caveats)
+- Reading the KEY: the number written in a building is its number of stories; an x mark and small circle marks in the key's symbol boxes denote roof coverings (the key pairs an x with one roof type, a solid dot and an open circle with others, see the OCR lines above); 1½ means one and a half stories. Use only this edition's own key (Analysis.md).
+- Analysis.md [E3]: A symbol or mapped use is not current condition,ownership,legal access or an energy/vegetation measurement.
+- Green in this key marks a building category, not vegetation; the map has no park, tree or canopy layer, so green fills cannot give park or tree-cover totals.
+- Analysis.md [E4]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, KEY (lower left), colour lines 'BLDGS COLORED ... ARE ...': colour code: yellow=FRAME, red=BRICK, blue=STONE, grey=IRON, brown=ADOBE, green=SPECIALS
+[E2] tombstone-1.jpg, sheet 1, KEY, symbol boxes (no. of stories, roof marks) and KEY text lines: storey number and roof symbols
+[E3] Analysis.md, sentence 4: symbol is not a vegetation measurement
+[E4] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[82d74f9a-8a44-44ee-8e9f-c20bd3adec1d] family=tombstone (0.0s, 1536 chars)
+Q: Could I route a present-day pedestrian shortcut through the open space around Pioneer Livery, just because the plan leaves it uncoloured?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+ANSWER (composed by the toolkit)
+No. The open, uncoloured ground only shows that no building was mapped there on this July 1886 fire-insurance map, and the analysis notes say a mapped symbol or use is not current condition, ownership or legal access. Pioneer Livery is indexed to sheet 2 of that historical survey, so a present-day route would need current mapping and access rights, not this sheet.
+
+FACTS (computed from the sources)
+- Index entry Pioneer Livery [E1]: sheet 2 -> supplied (OCR agreement 3/24 line variants).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E2]: # Analysis conventions These are historical July1886fire-insurance map sheets,not a current municipal survey. A symbol or mapped use is not current condition,ownership,legal access or an energy/vegetation measurement. The equal-hose exercise is explicitly hypothetical: divide the historical note's total hose length evenly across its stated independent hose carts.
+- Uncoloured ground on a fire-insurance map only means no building was mapped there in July 1886; it says nothing about present-day public right of way, ownership or legal access.
+- Analysis.md [E3]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, INDEX, entry 'Pioneer Livery': Pioneer Livery: sheet 2
+[E2] Analysis.md, sentences 1, 4, 6: historical map; not current condition or access
+[E3] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[91da2fe8-0d17-47f2-b7de-e9abf8e419a7] family=tombstone (5.2s, 1609 chars)
+Q: The copyright line says 1885, but I need the date of the Tombstone map for our briefing. Which month and year should I use?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+ANSWER (composed by the toolkit)
+Use July 1886: that is the edition date lettered in the sheet-1 title and the sheet-2 date stamp (consistent with the year lettering), and the supplied analysis and source guide give the same month and year. The copyright line records copyright registration, not the month the map edition is dated, so it should not replace the edition date in the briefing.
+
+FACTS (computed from the sources)
+- Edition date on the sheets: 'JULY' read in 6/12 OCR variants of the sheet-2 stamp [E1] and sheet-1 title [E2]; year 1886 (OCR agreement 3/12 variants). Copyright line year as OCR-read: None (OCR agreement 0/6 variants).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E3]: # Analysis conventions These are historical July1886fire-insurance map sheets,not a current municipal survey.
+- SourceGuide.md [E4]: # Provenance and reuse Original work:Sanborn Map & Publishing Company,Tombstone,Cochise County,Arizona,July1886.
+- Use the map's edition date (month and year in the title/stamp) for the briefing; a copyright line records registration, not the survey/edition month.
+- Analysis.md [E5]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-2.jpg, sheet 2, oval stamp upper right: JULY 1886
+[E2] tombstone-1.jpg, sheet 1, title block date line under the scale line: edition date
+[E3] Analysis.md, sentence 1: map edition month and year
+[E4] SourceGuide.md, sentence 1: map edition month and year
+[E5] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[968e0e92-15e1-461d-a408-121e6adfb525] family=tombstone (0.0s, 1541 chars)
+Q: Suppose a straight line measures 1.6 inches on the original printed map at its stated scale. How far is that in feet and metres? Would measuring 1.6 inches on a resized screen image give the same guarantee?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+ANSWER (composed by the toolkit)
+At the map's stated scale of 50 feet to an inch, 1.6 inches on the original printed sheet is 80 feet, which is 24.384 m (1 ft = 0.3048 m). No: 1.6 inches measured on a resized screen image gives no such guarantee, because the image can be shown at any size, so the 50-feet-per-inch scale holds only on the original printed map.
+
+FACTS (computed from the sources)
+- Stated map scale (sheet 1 title, OCR) [E1]: 50 (OCR agreement 4/6 variants) ft to an inch ('to an inch' read in 6/6 variants).
+- 1.6 in x 50 ft/in = 80.0 ft = 24.384 m (1 ft = 0.3048 m exactly; 24.38 m rounded).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E2]: The scale exercise assumes1.6inches measured on the original printed map at its own stated scale,not physical inches on a resized display. Use1internationalfoot=0.3048metres exactly. Right/left pixel positions may help locate evidence but do not create map georeferencing.
+- A resized screen image has no fixed inches-per-foot: a length on screen depends on zoom and display, so the stated feet-to-an-inch scale only holds on the original printed sheet.
+- Analysis.md [E3]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, title block, scale line under the company name: scale 50 ft to an inch
+[E2] Analysis.md, sentences 8, 9, 15: scale exercise assumes original printed map
+[E3] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[96b19d08-10d6-405c-8ff5-de30bf6d6aff] family=tombstone (8.2s, 1793 chars)
+Q: For a historical service note, what does the map say about the Huachuca supply pipe and hydrants? Does the City Water Works pipe belong to the same stated fire-service provision?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+ANSWER (composed by the toolkit)
+The sheet-1 water note says the supply came from the Huachuca Water Co's works, with a reservoir 26 miles away and 1,800 ft above Allen Street, that water was conveyed in 7-inch pipes to the town limits, and that there were a hydrant count whose hand lettering OCR reads two ways (35 (5 of 13), 55 (3 of 13)), so check the image. No: the same note says the City Water Works Co's pipes are for family use only, so that pipe is not part of the stated fire-service provision.
+
+FACTS (computed from the sources)
+- Sheet 1 'Water Facilities' note, OCR of the hand lettering [E1]: water from the Huachuca Water Co's works (name read in 14/18 variants); reservoir 26 (OCR agreement 12/18 variants) miles away and 1800 (OCR agreement 9/18 variants) ft above Allen Street; water conveyed in 7 (OCR agreement 18/18 variants)-inch pipes to the town limits; hydrants: hydrant count uncertain from OCR: leading readings 35 (5 of 13), 55 (3 of 13); digits-only crop readings {'85': 2, '3': 1, '05': 1}. State both possibilities, do not pick one.
+- Same note, separate sentence: the City Water Works Co's pipes are 'for family use only' (read in 12/18 variants) [E1]. So the stated fire-service supply (pipes, hydrants) is the Huachuca Water Co's system; the City Water Works pipe is described as domestic supply, not part of that fire provision.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E2]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, upper right notes block (Population, Water Facilities, Fire Department): water facilities, fire department and street notes
+[E2] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[997501b5-df7f-4ded-811c-25db89dd17f0] family=tombstone (1.4s, 1078 chars)
+Q: Are Pioneer Livery and the Occidental Hotel on opposite sides of Allen Street, or in the same block? Give the block number and the four surrounding streets.
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+FACTS (computed from the sources)
+- Occidental Hotel [E1] lies in the street cell bounded by Allen (north/top), Tough-nut (south); block number in that cell: 1 [E2]. So it is on the south side of Allen, north side of Tough-nut. (Street positions: east-west streets from their OCR'd labels; north-south streets from the empty corridors and block edges in the pixels, named in order from the index range for sheet 2.)
+- Index entry Occidental Hotel [E3]: sheet 2 -> supplied (OCR agreement 3/24 line variants).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E4]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-2.jpg, sheet 2, label 'Occidental Hotel' at pixels x1182-1766, y5061-5179: Occidental Hotel location
+[E2] tombstone-2.jpg, sheet 2, block number '1' at pixels (850, 5976, 886, 6042): block 1
+[E3] tombstone-1.jpg, sheet 1, INDEX, entry 'Occidental Hotel': Occidental Hotel: sheet 2
+[E4] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[bc3e5a83-1ea9-47b2-991e-bcc8f35baec7] family=tombstone (0.1s, 668 chars)
+Q: For Tombstone Gas Works, Pioneer Livery and City Hall, which sheet does the index send us to? Which of those sites can we inspect on the two supplied detail sheets?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+FACTS (computed from the sources)
+- Index entry Tombstone Gas Works [E1]: sheet 1 -> supplied (OCR agreement 3/24 line variants).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E2]: Only the supplied sheets1and2are available in detail;the index may point to other sheets.
+- Analysis.md [E3]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, INDEX, entry 'Tombstone Gas Works': Tombstone Gas Works: sheet 1
+[E2] Analysis.md, sentence 2: only sheets 1 and 2 supplied
+[E3] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[c1c9e15a-af5b-4305-8df0-86bf5af010a1] family=tombstone (13.7s, 2304 chars)
+Q: The supply note says 7 inches, but the detailed plan has several pipe sizes. On sheet 2, what are the two company-specific main sizes shown on Fremont Street? Is that necessarily inconsistent with the supply note?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+FACTS (computed from the sources)
+- Sheet 2, Fremont Street, north pipe line label [E1]: company initial read as 'None' (0/18) + 'W. Co.' (H.W. Co. = Huachuca Water Co., C.W. Co. = City Water Co. per the sheet-1 water note); main size 0 (OCR agreement 2/18 variants) inches.
+- Sheet 2, Fremont Street, south pipe line label [E2]: company initial read as 'C' (1/18) + 'W. Co.' (H.W. Co. = Huachuca Water Co., C.W. Co. = City Water Co. per the sheet-1 water note); main size None (OCR agreement 0/18 variants) inches.
+- Sheet 1 'Water Facilities' note, OCR of the hand lettering [E3]: water from the Huachuca Water Co's works (name read in 14/18 variants); reservoir 26 (OCR agreement 12/18 variants) miles away and 1800 (OCR agreement 9/18 variants) ft above Allen Street; water conveyed in 7 (OCR agreement 18/18 variants)-inch pipes to the town limits; hydrants: hydrant count uncertain from OCR: leading readings 35 (5 of 13), 55 (3 of 13); digits-only crop readings {'85': 2, '3': 1, '05': 1}. State both possibilities, do not pick one.
+- Same note, separate sentence: the City Water Works Co's pipes are 'for family use only' (read in 12/18 variants) [E3]. So the stated fire-service supply (pipes, hydrants) is the Huachuca Water Co's system; the City Water Works pipe is described as domestic supply, not part of that fire provision.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The pipe size in the sheet-1 note describes the Huachuca supply pipes from the reservoir to the town limits; mains inside town on the detail sheet can be smaller and belong to two companies, so different sizes are not necessarily inconsistent with the note.
+- Analysis.md [E4]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-2.jpg, sheet 2, pipe label on the north side of Fremont Street, pixels (2499, 2689, 3081, 2745): 'None.W.Co.' main, 0 inch
+[E2] tombstone-2.jpg, sheet 2, pipe label on the south side of Fremont Street, pixels (2520, 2844, 2900, 2899): 'C.W.Co.' main, None inch
+[E3] tombstone-1.jpg, sheet 1, upper right notes block (Population, Water Facilities, Fire Department): water facilities, fire department and street notes
+[E4] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[cd37a3a8-824a-4e72-8d72-7c329b68a6e6] family=tombstone (0.0s, 1411 chars)
+Q: For a hypothetical drill, split the hose length in the fire-department note evenly among its independent hose carts. How much would each cart get, in feet and metres?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+ANSWER (composed by the toolkit)
+The fire-department note lists 2,000 ft of hose and 4 independent hose carts, so an even split gives 500 ft per cart, which is 152.4 m (1 ft = 0.3048 m). This is a hypothetical drill split and does not describe how the hose was actually distributed historically.
+
+FACTS (computed from the sources)
+- Sheet 1 'Fire Department' note [E1]: 4 (OCR agreement 12/18 variants) independent hose carts and 2000 (OCR agreement 12/18 variants) ft of hose (2½-inch hose per the same note; the engine count on the first line is not reliably OCR-read).
+- Hypothetical equal split: 2000 ft / 4 hose carts = 500.00 ft per cart = 152.400 m (x 0.3048 m/ft; 152.4 m rounded).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md [E2]: The equal-hose exercise is explicitly hypothetical: divide the historical note's total hose length evenly across its stated independent hose carts. Use1internationalfoot=0.3048metres exactly.
+- Analysis.md [E3]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, upper right notes block (Population, Water Facilities, Fire Department): water facilities, fire department and street notes
+[E2] Analysis.md, sentences 6, 9: hose exercise is hypothetical; 1 ft = 0.3048 m
+[E3] Analysis.md, sentence 5: OCR is an imperfect aid
+====================================================================================================
+[dc0d0f68-8574-4db3-8abc-3d00abe65431] family=tombstone (0.0s, 831 chars)
+Q: Fourth Street is indexed to both sheets 2 and 3, with asterisks. What do those asterisks mean? Can I treat either entry as a promise that both sides of the street are shown there?
+CONTEXT: Supplied historical map sheets 1 and 2; the map legends, METHODS and SOURCE_GUIDE define the reading conventions.
+
+FACTS (computed from the sources)
+- Index footnote [E1]: '* only one side of Street shown' (OCR 6 variants).
+- Index entry Fourth [E2]: sheet 2 -> supplied; sheet 1 -> supplied (OCR agreement 13/24 line variants).
+
+SOURCE NOTES (definitions, scope, caveats)
+- An asterisked entry shows only one side of that street on the cited sheet, so neither entry alone promises both sides; only sheets 1 and 2 are supplied in this packet.
+- Analysis.md [E3]: Read the source at adequate resolution;OCR is an imperfect aid,not a verified substitute for the image.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tombstone-1.jpg, sheet 1, INDEX, footnote below the columns: * only one side of Street shown
+[E2] tombstone-1.jpg, sheet 1, INDEX, entry 'Fourth': Fourth: sheet 2 and 1
+[E3] Analysis.md, sentence 5: OCR is an imperfect aid
+
+
+STDERR
