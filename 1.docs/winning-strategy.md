@@ -29,3 +29,19 @@ The goal is first place. On 21 November 2026 first place was 0.9696 (see `resear
 | --- | --- | --- | --- |
 | 2026-11-21 | tests | 163 toolkit and agent tests in the notebook | 162 passed, 1 failed (tombstone key colour OCR) |
 | 2026-11-21 | retrieval | 600 Test and 9 Train questions | 600 routed to family toolkits, 0 to the generic fallback; 10 ifc_esplanaad errors fixed (openpyxl read-only mode), then 0 errors |
+| 2026-11-21 | run1 | thinking mode, greedy, calc + answer | unusable: every call hit its token cap; greedy thinking loops and never writes the answer line |
+| 2026-11-21 | run2 | no thinking, first prompt | proxy 0.455; 0 empty answers; the model contradicted facts ("cannot be answered") on 5 of 9 Train questions |
+| 2026-11-21 | run3 | prompt: copy facts, never contradict, yes/no only when asked, worked example | proxy 0.479 |
+| 2026-11-21 | run4 | prompt: always give the figures behind a verdict | proxy 0.492 |
+| 2026-11-21 | run5 | thinking for the answer call with Qwen sampling (T 0.6, top-p 0.95, top-k 20, presence 1.5) | proxy 0.059: thinking still ran to the 3,000-token cap; dropped |
+| 2026-11-21 | run6 | no thinking; capped replies dropped; comparison rule | proxy 0.510; 7 of 9 Train answers correct in substance |
+| 2026-11-21 | run7 | run6 + revise call that adds omitted figures | proxy 0.551, but some revisions shrank answers to a bare number |
+| 2026-11-21 | run8 | run7 with an add-only guard (revision must keep every draft number and not be shorter) | proxy 0.552; at most 5 calls and 4,503 tokens per question; submission v01 |
+
+The proxy is the share of numbers in the independent expected-answer checklist that appear in the model's answer, halved when the answer refuses without cause. It is not the judge: expected answers carry extra supporting numbers, so a correct short answer can score low. It is only used to compare runs.
+
+## Submissions
+
+| File | Run | Bytes | Evidence lines | SHA-256 (first 16) | Zindi score |
+| --- | --- | --- | --- | --- | --- |
+| `4.submissions/submission_20261121_v01.md` | run8 | 249,995 | 631 (1.05 per answer) | 2d1384be00635662 | not yet submitted |
