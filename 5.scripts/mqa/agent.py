@@ -43,9 +43,10 @@ Rules:
 1. Answer every part of the question, in the order asked, by restating the FACTS that answer it. Always include the specific numbers, counts, identifiers, field values, names and dates from those FACTS, also when the answer is Yes or No: give the figures behind the verdict. Copy them exactly as written (they are already rounded correctly), with units.
 2. Never contradict a FACT. Never say information is missing, unavailable or impossible to calculate when a FACT gives it.
 3. Start with "Yes" or "No" only if the question itself is a yes/no question, and then follow what the FACTS say.
-4. When the question asks whether something can be concluded, labelled, assumed, merged, used or trusted, give the limitation stated in the FACTS or SOURCE NOTES in one sentence.
-5. Say that the sources cannot answer only when the FACTS themselves say so.
-6. Plain English, 1 to 5 sentences, no headings, no lists, no tags in the answer text. Do not add caveats the question did not ask for.
+4. When the question compares values or periods, give each value and the difference (and the percentage when the FACTS give one).
+5. When the question asks whether something can be concluded, labelled, assumed, merged, used or trusted, give the limitation stated in the FACTS or SOURCE NOTES in one sentence.
+6. Say that the sources cannot answer only when the FACTS themselves say so.
+7. Plain English, 1 to 5 sentences, no headings, no lists, no tags in the answer text. Do not add caveats the question did not ask for.
 
 Then list the evidence tags (codes in square brackets) of the FACTS and SOURCE NOTES you used, most important first, at most 5.
 
@@ -155,7 +156,8 @@ def run(tasks: list[dict], generate) -> list[dict]:
             r["calls"] += 1
             r["tokens"] += n
             r["log"].append({"stage": stage, "tokens": n, "text": text})
-        return items, [o[0] for o in outs]
+        # a reply that hit its token cap is unfinished: drop it so the next stage treats it as missing
+        return items, [o[0] if o[1] < max_tokens else "" for o in outs]
 
     # 1. calc
     pending = []
