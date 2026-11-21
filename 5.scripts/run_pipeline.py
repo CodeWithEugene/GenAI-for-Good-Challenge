@@ -74,26 +74,48 @@ def pick_evidence(answer, retrieved, all_tags, model_tags, cap=5):
     return chosen[:cap] or all_tags[:2]
 
 
+def _ev_line(ev, claim_cap=70):
+    sid, loc, claim = ev
+    claim = claim if len(claim) <= claim_cap else claim[:claim_cap - 1].rstrip() + "…"
+    return f"- {sid} | {loc} | {claim}"
+
+
 def cmd_submit(args):
     tasks = {t["id"]: t for t in map(json.loads, open(args.tasks, encoding="utf-8"))}
     results = {r["id"]: r for r in map(json.loads, open(args.results, encoding="utf-8"))}
     order = [q.id for q in load_questions("Test")]
-    chunks = ["# Submission\n"]
+    answers, ev_lines = {}, {}
     for qid in order:
         t, r = tasks[qid], results[qid]
         answer = r["answer"].strip() or "The supplied sources do not provide enough information to answer this question."
         assert not re.search(r"^## ", answer, re.M) and "\n" not in answer
+        answers[qid] = answer
         tags = pick_evidence(answer, t["retrieved"], t["tags"], r["evidence_tags"])
-        lines = [" | ".join(t["evidence"][tag]) for tag in tags] or ["none | none | no supporting source location found"]
-        chunks.append(f"\n## {qid}\n\n{answer}\n\n### Evidence\n" + "\n".join("- " + ln for ln in lines) + "\n")
-    text = "".join(chunks)
+        ev_lines[qid] = [_ev_line(t["evidence"][tag]) for tag in tags] or ["- none | none | no supporting source location found"]
+
+    # fit the byte budget: every answer in full with its best evidence line, then add further lines round-robin
+    def render(keep):
+        return "# Submission\n" + "".join(
+            f"\n## {q}\n\n{answers[q]}\n\n### Evidence\n" + "\n".join(ev_lines[q][:keep[q]]) + "\n" for q in order)
+    keep = {q: 1 for q in order}
+    size = len(render(keep).encode("utf-8"))
+    assert size <= args.max_bytes, f"answers plus one evidence line already need {size} bytes"
+    for depth in range(2, 6):
+        for q in order:
+            if len(ev_lines[q]) >= depth:
+                extra = len(ev_lines[q][depth - 1].encode("utf-8")) + 1
+                if size + extra <= args.max_bytes:
+                    keep[q] = depth
+                    size += extra
+    text = render(keep)
     assert re.findall(r"^## (.+)$", text, re.M) == order, "IDs must match Test.csv order exactly"
     assert text.count("### Evidence") == len(order)
     size = len(text.encode("utf-8"))
-    assert size <= MAX_BYTES, f"submission is {size} bytes, over {MAX_BYTES}"
+    assert size <= args.max_bytes, f"submission is {size} bytes, over {args.max_bytes}"
     with open(args.out, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
-    print(f"validation OK: {len(order)} answers, {size} bytes -> {args.out}")
+    lines = sum(keep.values())
+    print(f"validation OK: {len(order)} answers, {lines} evidence lines ({lines / len(order):.2f} per answer), {size} bytes -> {args.out}")
 
 
 def cmd_show(args):
@@ -119,7 +141,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("tasks"); a.add_argument("--split", default="Test"); a.add_argument("--out", required=True); a.add_argument("--only", default="")
-    b = sub.add_parser("submit"); b.add_argument("--tasks", required=True); b.add_argument("--results", required=True); b.add_argument("--out", required=True)
+    b = sub.add_parser("submit"); b.add_argument("--tasks", required=True); b.add_argument("--results", required=True); b.add_argument("--out", required=True); b.add_argument("--max-bytes", type=int, default=MAX_BYTES)
     c = sub.add_parser("show"); c.add_argument("what", help="ID prefix(es), comma separated, or a family name")
     args = p.parse_args()
     {"tasks": cmd_tasks, "submit": cmd_submit, "show": cmd_show}[args.cmd](args)
