@@ -38,7 +38,8 @@ def class_pattern(name: str) -> str:
         stems.append(w.replace("-", "[- ]?"))
         if w in SYNONYMS:
             stems.append(SYNONYMS[w])
-    return r"\b(" + "|".join(stems) + ")" if stems else r"(?!x)x"
+    # whole words only (so 'cropped' is not Cropland), never after 'non-' ('non-crop vegetation')
+    return r"(?<!non-)\b(" + "|".join(stems) + r")(land|s|es)?\b" if stems else r"(?!x)x"
 
 
 class Ctx:
@@ -103,10 +104,14 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     c = Ctx(q, S, R)
     fired = W.answer_docs(c)
     t = c.t
-    green = has(t, r"\bgreen")
+    # 'green' with no class named (or only cropland, e.g. 'farms'): report vegetation groups instead
+    green = has(t, r"\bgreen\b") and all(has(c.legend[k], r"crop") for k in c.classes)
+    if green:
+        c.classes = []
     cmp = has(t, CMP) or has(q.context, r"\bcompar")
-    run_stats = bool(c.classes) or green or T.wants_rect(t) or T.wants_coverage(t) or T.wants_tile(t) \
-        or (not fired and has(t, STAT))
+    stat = has(t, STAT)
+    run_stats = T.wants_rect(t) or T.wants_coverage(t) or T.wants_tile(t) \
+        or ((bool(c.classes) or green) and (stat or not fired)) or (not fired and stat)
     if not fired and not run_stats:
         run_stats = True  # unknown question: compact overview
     if run_stats:

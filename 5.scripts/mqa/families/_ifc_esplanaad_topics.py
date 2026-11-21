@@ -195,8 +195,10 @@ def storey_area_sum(S, R, path, name):
         R.fact(f"Invalid labels on {name} ({len(bad)}), left unrepaired and excluded: " +
                "; ".join(f"{s['name']} ({s['long']}) = '{M.ar(s, '120')}'" for s in bad) +
                f" [{', '.join(tb)}]. " + ("A complete total is therefore not possible without repairing source values."
-                                          if any(str(M.ar(s, '120')).strip() not in ('0.000',) for s in bad) else
-                                          "These zero placeholders contribute nothing either way."))
+                                          if any(not re.fullmatch(r"0+([.,]0+)?", str(M.ar(s, '120')).strip())
+                                                 for s in bad) else
+                                          "These are zero placeholders written with a decimal point; they would add "
+                                          "nothing to the sum either way."))
     else:
         R.fact(f"All {len(sel)} labels on {name} are valid, so the total is complete.")
     R.note("This is an indicative worksheet sum of custom area labels, not a certified net floor area: the export "

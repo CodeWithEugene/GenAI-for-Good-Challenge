@@ -90,7 +90,7 @@ def _geometry(S, R, path, names, text):
         cost = area * r
         R.fact(f"Charge at €{rate.group(1)} per m² of {names[0]}'s footprint: {area:.4f} m² x {rate.group(1)} = "
                f"€{fmt(cost)} (rounded at the end).")
-        for bm in re.finditer(r"€\s*([\d,]+(?:\.\d+)?)(?!\s*(?:per|/)\s*m)", text):
+        for bm in re.finditer(r"€\s*([\d,]+(?:\.\d+)?)(?![\d.,])(?!\s*(?:per|/)\s*m)", text):
             bud = float(bm.group(1).replace(",", ""))
             if bud != r:
                 R.fact(f"A €{fmt(bud, 0)} budget is {'sufficient' if bud >= cost else 'NOT sufficient'}: "
@@ -117,7 +117,7 @@ def _phase(S, R, path, wb):
 def _guide(S, R):
     if S.has(GUIDE):
         g = S.text(GUIDE)
-        m = re.search(r"The workbook describes[^.]*\.[^.]*\.\s*Neither[^.]*\.", g)
+        m = re.search(r"The workbook describes[^.]*\.\s*Neither[^.]*\.", g)
         if m:
             t = R.ev(S.sid(GUIDE), "SourceGuide.txt, scope sentence", m.group(0)[:88])
             R.note(f"Source guide: \"{m.group(0)}\" [{t}].")
@@ -165,10 +165,10 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     if re.search(r"unit error", text):
         T.site_offset(S, R, path)
         T.storey_list(S, R, path, sts)
-        R.note("A body at Z = 14.30 m with storey elevation 0 is explained by the site placement offset, not by a "
-               "unit error: units are declared explicitly (length in millimetres) and geometry was converted to m.")
+        R.note("A non-zero world Z for a space on a storey with elevation 0 is explained by the site placement "
+               "offset, not by a unit error: the length unit is declared explicitly and geometry is converted to metres.")
         done = True
-    elif re.search(r"storey|elevation|level|aggregat", text) and sts:
+    elif re.search(r"storey|elevation|level|aggregat", text) and sts and not re.search(r"\b(sum|total|subtotal)\b", text):
         T.storey_list(S, R, path, sts); done = True
         for n in sts:
             if not next(s for s in M.storeys(path) if s["name"] == n)["spaces"]:
@@ -180,7 +180,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         _energy(S, R, path, wb); done = True
     elif re.search(r"heated|unheated", text):
         T.heated_counts(S, R, path, wb); done = True
-    flat = re.search(r"flat[- ]label\s+[\"']?([\w-]+)", text)
+    flat = re.search(r"flat[- ]label\s+[\"']?([\w-]*\d[\w-]*)", text)
     if flat or re.search(r"apartment|flat-label|flat label", text):
         cats = [c for c in {s["category"] for s in M.spaces(path) if s["category"]} if c.lower() in text]
         T.flat_labels(S, R, path, flat.group(1) if flat else None, cats, wb); done = True
