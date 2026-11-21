@@ -135,6 +135,8 @@ def parse_answer(text: str, valid_tags: list[str]) -> tuple[str, list[str]]:
         answer, ev = text, ""
     else:  # long unmarked text is unfinished reasoning, not an answer
         return "", []
+    answer, _, ev2 = answer.partition("EVIDENCE:")                   # evidence written inside the answer
+    ev = ev or ev2
     answer = re.sub(r"\s*\[[A-Za-z0-9_.!:-]+\]", "", answer)       # drop inline tags
     answer = re.sub(r"^#+\s*", "", answer, flags=re.M)             # no markdown headings in an answer
     answer = re.sub(r"\s+", " ", answer).strip()
