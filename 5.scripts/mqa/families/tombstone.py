@@ -141,33 +141,54 @@ def _index_lines(p):
     return tuple(out)
 
 
-SHEET_TOK = re.compile(r"^([*x¥#%]?)\s?([1-4lI|])[)|\].,:;]*$")
+def _toks(ln):
+    return re.findall(r"[A-Za-z][A-Za-z'’-]*|\d+|\S", ln)
+
+
+def _sheet_at(toks, k):
+    """(sheet digit, starred) if toks[k] is an index sheet number (1-4, optional * before it), else None."""
+    tk = toks[k]
+    if not (re.fullmatch(r"[1-4]", tk) or tk in ("l", "I", "|")):
+        return None
+    star = k > 0 and toks[k - 1] in ("*", "x", "¥", "#", "%", "+")
+    return T.fold_number(tk), star
 
 
 def index_lookup(p, name):
-    """Sheet number(s) the index gives for a name -> list of (sheet, starred, votes, total)."""
-    first = T.Counter()
-    ditto = T.Counter()
-    tot = 0
+    """Sheet number(s) the index gives for a name -> list of (sheet, starred, votes, total).
+
+    The entry is the line where the name's first word starts an entry (not after 'to'/'of') and is followed by
+    the rest of the name and a comma or dot leader; the sheet is the first lone digit after it. For a street,
+    the next ditto line (no new name) of the streets column gives a second sheet."""
+    words = [w.upper() for w in re.findall(r"[A-Za-z]+", name)]
+    first, ditto, tot = T.Counter(), T.Counter(), 0
     for rg, vi, lines in _index_lines(p):
         tot += 1
         for i, ln in enumerate(lines):
-            if T.fuzzy_in(name, ln, cut=0.8) == 0:
+            toks = _toks(ln)
+            hit = None
+            for k, tk in enumerate(toks):
+                if T.difflib.SequenceMatcher(None, words[0], tk.upper()).ratio() < 0.8:
+                    continue
+                if k and toks[k - 1].lower() in ("to", "of"):
+                    continue
+                rest = [x for x in toks[k + 1:k + 1 + 3 * len(words)] if re.match(r"[A-Za-z]", x)][:len(words) - 1]
+                if len(words) > 1 and T.fuzzy_in(" ".join(words[1:]), " ".join(rest), cut=0.75) == 0:
+                    continue
+                hit = k
+                break
+            if hit is None:
                 continue
-            words = name.upper().split()
-            toks = ln.split()
-            pos = max(range(len(toks)), key=lambda k: T.difflib.SequenceMatcher(
-                None, words[-1], toks[k].upper().strip(",.")).ratio())
-            for tk in toks[pos + 1:]:
-                m = SHEET_TOK.match(tk)
-                if m:
-                    first[(T.fold_number(m.group(2)), bool(m.group(1)))] += 1
+            for k in range(hit + len(words), len(toks)):
+                s = _sheet_at(toks, k)
+                if s:
+                    first[s] += 1
                     break
             if rg == "index_s" and i + 1 < len(lines) and not re.match(r"\W*[A-Z][a-z]{3,}", lines[i + 1]):
-                cand = [SHEET_TOK.match(tk) for tk in lines[i + 1].split()]
-                cand = [m for m in cand if m]
+                nt = _toks(lines[i + 1])
+                cand = [s for s in (_sheet_at(nt, k) for k in range(len(nt))) if s]
                 if cand:
-                    ditto[(T.fold_number(cand[-1].group(2)), bool(cand[-1].group(1)))] += 1
+                    ditto[cand[-1]] += 1
             break
     out = []
     for c in (first, ditto):
@@ -193,6 +214,7 @@ def index_facts(S, R, names):
     sid = S.sid(S1)
     found = {}
     for nm in names:
+        nm = re.sub(r"\s+Streets?$", "", nm)
         res = index_lookup(p, nm)
         if not res:
             continue
