@@ -39,3 +39,17 @@ def test_run_stays_inside_budget_and_repairs_once():
     r = agent.run([{"id": "q", "question": "?", "context": "", "retrieved": "- two times three [E1]", "tags": ["E1"]}], generate)[0]
     assert r["answer"] == "Six." and r["evidence_tags"] == ["E1"]
     assert r["calls"] == 3 and r["tokens"] == 50 and r["calls"] <= agent.MAX_CALLS
+
+
+def test_stray_verdict_removed_only_for_non_yes_no_questions():
+    assert agent.drop_stray_verdict("No, the share is 22.73%.", "What share of cells changed?") == "The share is 22.73%."
+    assert agent.drop_stray_verdict("No, it is not.", "Is that enough? Give the count.") == "No, it is not."
+    assert agent.drop_stray_verdict("Yes, 5 cells.", "For the zone, does it contain any cells?") == "Yes, 5 cells."
+
+
+def test_score_prefers_supported_figures_over_refusals_and_inventions():
+    t = {"question": "How many?", "context": "", "retrieved": "- count = 412 [E1]; change +24"}
+    good = agent.score_answer("There were 412 records, 24 more than before.", t)
+    refusal = agent.score_answer("The count cannot be determined from the sources provided here.", t)
+    invented = agent.score_answer("There were 415 records, 24 more than before.", t)
+    assert good > invented and good > refusal

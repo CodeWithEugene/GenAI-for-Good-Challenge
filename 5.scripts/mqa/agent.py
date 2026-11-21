@@ -187,6 +187,32 @@ def score_answer(answer: str, task: dict, calc_out: str = "") -> float:
     return 2.0 * min(covered, 8) - 4.0 * invented - 6.0 * refusal - 3.0 * short + min(len(answer), 600) / 300
 
 
+_AUX = {"is", "are", "was", "were", "can", "could", "does", "do", "did", "should", "would", "will", "has", "have",
+        "had", "may", "might", "must", "shall", "isn't", "aren't", "doesn't", "don't", "didn't", "can't", "won't"}
+
+
+def is_yes_no(question: str) -> bool:
+    """True if any sentence of the question is a yes/no question (starts with an auxiliary verb)."""
+    for sent in re.split(r"(?<=[.?!])\s+|\n|—|;", question):
+        words = re.findall(r"[A-Za-z']+", sent.lower())
+        if words and words[0] in _AUX:
+            return True
+        if len(words) > 1 and words[0] in {"so", "and", "but", "then", "also", "or"} and words[1] in _AUX:
+            return True
+    return False
+
+
+def drop_stray_verdict(answer: str, question: str) -> str:
+    """Remove a leading Yes/No that answers nothing when the question asks no yes/no question."""
+    if is_yes_no(question):
+        return answer
+    m = re.match(r"^(yes|no)\b[,.;:!]?\s+", answer, re.I)
+    if not m:
+        return answer
+    rest = answer[m.end():]
+    return rest[:1].upper() + rest[1:] if rest else answer
+
+
 def run(tasks: list[dict], generate) -> list[dict]:
     """tasks: {id, question, context, retrieved, tags}. generate(list_of_messages, max_tokens, think) ->
     list of (text, n_generated_tokens). Returns one result per task with a call and token ledger."""
@@ -267,6 +293,10 @@ def run(tasks: list[dict], generate) -> list[dict]:
     for t, text in zip(items, outs):
         answer, tags = parse_answer(text, t["tags"])
         res[t["id"]].update(answer=answer, evidence_tags=tags)
+    for t in tasks:
+        r = res[t["id"]]
+        if r.get("answer"):
+            r["answer"] = drop_stray_verdict(r["answer"], t["question"])
     for r in res.values():
         assert r["calls"] <= MAX_CALLS and r["tokens"] <= MAX_TOKENS, r["id"]
         r.setdefault("answer", "")
