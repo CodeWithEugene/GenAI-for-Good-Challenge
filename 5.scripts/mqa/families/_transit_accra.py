@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from datetime import datetime
 
 from ..core import fmt, has, norm, numbers
 from ._transit_docs import squash, words
@@ -133,12 +134,49 @@ def _odds(text, d, R) -> bool:
         hit = d.find(rf"OR = {r['adj'][0]:.2f}" if r["adj"] else r"$^")
         if hit:
             R.fact(f"Text: \"{hit[0]}\" [{d.cite(R, hit, 'text reports the odds ratio')}]")
+    if len(hits) == 1:
+        _ans_odds(text, hits[0], qn, d, R)
     if has(text, r"probabilit|likel|times higher|times more"):
         hit = d.find(r"Odds ratios and their corresponding 95% confidence intervals were estimated")
         if hit:
             R.note(f"Method: \"{hit[0]}\" [{d.cite(R, hit, 'odds ratios from logistic regression')}] An odds ratio "
                    f"compares odds, not probabilities, so it is not 'N times higher probability'.")
     return bool(hits)
+
+
+def _ci(t) -> str:
+    return f"{t[0]:.2f} (95% CI {t[1]:.2f}–{t[2]:.2f})"
+
+
+def _ans_odds(text, r, qn, d, R):
+    c, a = r["crude"], r["adj"]
+    if not (c and a and c[1] is not None and a[1] is not None):
+        return
+    mo = re.search(r"Association of (.+?)(?:,| and | with )", r["title"])
+    ma = re.search(r"adjusted for (.*?)\.?$", r["footnote"])
+    ref = next((x["label"] for x in or_rows(d) if x["table"] == r["table"] and x["group"] == r["group"]
+                and x["crude"] and x["crude"][1] is None), None)
+    if not (mo and ma and ref):
+        return
+    outcome, adj = mo.group(1), ma.group(1)
+    nt = re.search(r"\(n = (\d+)\)", r["title"])
+    if has(text, r"probabilit|times higher|times more") and (round(a[0], 2) in qn or round(c[0], 2) in qn):
+        which, v = ("adjusted", a) if round(a[0], 2) in qn else ("crude", c)
+        R.answer(f"No. {v[0]:.2f} is the {which} odds ratio (95% CI {v[1]:.2f}–{v[2]:.2f}) for {r['label']} versus "
+                 f"{ref} household heads in Table {r['table']} ({outcome}); it compares odds, not probabilities.")
+        R.answer(f"The crude odds ratio was {_ci(c)} and the adjusted odds ratio was {_ci(a)}; the adjusted model "
+                 f"controls for {adj}" + (f", among the {nt.group(1)} household heads in that analysis" if nt else "")
+                 + ".")
+    elif has(text, r"adjust"):
+        lower = c[2] < 1
+        still = (a[2] < 1) if lower else (a[1] > 1)
+        cdesc = "clearly below 1" if c[2] < 1 else "clearly above 1" if c[1] > 1 else "with an interval that includes 1"
+        adesc = ("still excludes 1" if still else "includes 1, so the association is no longer statistically clear "
+                 "after adjustment")
+        R.answer(f"{'Yes' if still else 'No'}. For {r['label']} ({r['group']}, Table {r['table']}, {outcome}, "
+                 f"reference {ref}), the crude odds ratio is {_ci(c)}, {cdesc}, while the adjusted odds ratio is "
+                 f"{_ci(a)}, whose interval {adesc}.")
+        R.answer(f"The adjusted model controls for {adj}.")
 
 
 def _ndvi(text, d, R) -> bool:
@@ -162,6 +200,12 @@ def _ndvi(text, d, R) -> bool:
                    f"band {red_b}) = ({nir} − {red}) / ({nir} + {red}) = {fmt(nir - red, 2)} / {fmt(nir + red, 2)} = "
                    f"{fmt((nir - red) / (nir + red), 3)}"
                    + (f" [{d.cite(R, fh, 'NDVI = (NIR - Red)/(NIR + Red), range -1 to 1')}]" if fh else ""))
+            R.answer(f"The paper's Landsat {sat} method gives NDVI = (band {nir_b} − band {red_b}) / (band {nir_b} + "
+                     f"band {red_b}) = ({nir:g} − {red:g}) / ({nir:g} + {red:g}) = {fmt((nir - red) / (nir + red), 3)}.")
+            for other, (n2, r2) in assign.items():
+                if other != sat and f"landsat {other}" in t:
+                    R.answer(f"No, you would not reuse those band numbers for its Landsat {other} image: there the "
+                             f"paper uses band {n2} as near-infrared and band {r2} as red.")
         for other, (n2, r2) in assign.items():
             if other != sat:
                 R.fact(f"Landsat {other} uses different bands: NIR = band {n2}, red = band {r2}, so its NDVI is "
@@ -175,6 +219,7 @@ def _dates(text, d, R) -> bool:
         return False
     d.quote(R, r"Data collection took place", "household data collected January 2022")
     hit = d.find(r"satellite images used were captured on the following dates")
+    dates = []
     if hit:
         dates = re.findall(r"(\d{4}/\d{2}/\d{2}) from (Landsat \d)", hit[0])
         R.fact(f"NDVI images: \"{hit[0]}\" [{d.cite(R, hit, 'NDVI images 2000/02/12, 2015/01/01, 2020/08/13')}]")
@@ -185,6 +230,19 @@ def _dates(text, d, R) -> bool:
     if pub:
         R.fact(f"The article was published on {pub} [{R.ev(d.sid_pdf, 'page 1, citation box', f'Published {pub}')}]; "
                f"publication year is not the observation date.")
+    dc = d.find(r"Data collection took place")
+    md = re.search(r"took place in (.+?)\.?$", dc[0]) if dc else None
+    parts = []
+    if md and has(text, r"interview|household|survey|data collection"):
+        parts.append(f"{md.group(1).replace(',', '')} for the household interviews")
+    if hit and dates and has(text, r"ndvi|image|satellite"):
+        dt = datetime.strptime(max(dates)[0], "%Y/%m/%d")
+        parts.append(f"{dt.day} {dt:%B %Y} ({max(dates)[1]}) for the latest NDVI image")
+    if parts:
+        R.answer(f"Use {' and '.join(parts)}.")
+        qy, py = re.search(r"\b(20\d\d)\b", text), re.search(r"(20\d\d)", pub or "")
+        if qy and py and qy.group(1) == py.group(1):
+            R.answer(f"{py.group(1)} is only the article's publication year (published {pub}), not an observation date.")
     return True
 
 
@@ -201,6 +259,7 @@ def _parent(b, allb):
 def _freq(text, d, R, strict=False) -> bool:
     """Best-matching frequency block(s); with strict=True only a block matched by a quoted label or a percentage."""
     allb = blocks(d)
+    _band_bounds.last = None
     if not allb:
         return False
     fold = lambda ws: {"house" if w == "home" else w for w in ws}
@@ -235,6 +294,8 @@ def _freq(text, d, R, strict=False) -> bool:
         top.append(pb)
     for b in top:
         _show_block(b, allb, text, d, R, len(top) > 1)
+    if not strict:
+        _compose(top, allb, text, pcts, R)
     for p in sorted(pcts):
         hit = d.find(rf"(?<![\d.]){p:g}%", "Results") or d.find(rf"(?<![\d.]){round(p):d}%", "Results")
         if hit:
@@ -284,7 +345,7 @@ def _show_block(b, allb, text, d, R, several=False):
 
 
 def _band_bounds(thr, rows, b, R):
-    lo_sum, part = 0, []
+    lo_sum, part, full = 0, [], []
     for l, c, _ in rows:
         nums = [int(x) for x in re.findall(r"\d+", l)]
         if re.match(r"^<", l.strip()) and nums:
@@ -297,9 +358,108 @@ def _band_bounds(thr, rows, b, R):
             continue
         if hi < thr:
             lo_sum += c
+            full.append((l, c))
         elif lo < thr:
             part.append((l, c))
     hi_sum = lo_sum + sum(c for _, c in part)
+    _band_bounds.last = (lo_sum, hi_sum, full, part)
     R.fact(f"Under {thr} m from the published bands: bands entirely below {thr} m give {lo_sum} (minimum); "
            + (f"the band(s) {', '.join(l for l, _ in part)} straddle {thr} m, so the count could be up to {hi_sum} "
               f"(maximum). No exact count is possible from the bands." if part else "this count is exact."))
+
+
+def _lab(label: str) -> str:
+    return re.sub(r"\s+", "", label) if "/" in label else re.sub(r"\s*–\s*", "–", label)
+
+
+def _who(b, allb) -> str:
+    par, plab = _parent(b, allb)
+    if par:
+        return f"the {b['n']:,} respondents who answered '{plab}' to '{par['heading']}'"
+    return f"all {b['n']:,} respondents"
+
+
+def _compose(top, allb, text, pcts, R):
+    """Final-answer sentences for the frequency-table question types (only when the computation is complete)."""
+    t = norm(text)
+    b = top[0]
+    rows = [r for r in b["rows"] if r[1] is not None]
+    if not rows or not b["n"]:
+        return
+    n, tot = b["n"], sum(c for _, c, _ in rows)
+    head = f"Table {b['table']}, '{b['heading']}'"
+    pb = [x for x in top if any(p is not None and round(p, 1) in pcts for _, _, p in x["rows"])]
+    if len(pb) >= 2 and has(text, r"same"):
+        descs = []
+        for x in pb[:2]:
+            l, c, p = next(r for r in x["rows"] if r[2] is not None and round(r[2], 1) in pcts)
+            descs.append(f"{p:g}% is the '{l}' share in Table {x['table']} ('{x['heading']}'), {c:,} of {_who(x, allb)}")
+        same = pb[0]["heading"] == pb[1]["heading"] and pb[0]["n"] == pb[1]["n"]
+        R.answer(f"{'Yes' if same else 'No'}. {descs[0]}, whereas {descs[1]}.")
+        if not same:
+            R.answer("They answer different survey questions over different denominators, so they are not two estimates "
+                     "of the same rate.")
+        return
+    if tot < n and (pcts or has(text, r"reconcil|add up|total across|unaccounted|gap")):
+        gap = n - tot
+        blank = [l for l, c, _ in b["rows"] if c is None]
+        R.answer(f"{head} gives n = {n:,}, but its {len(rows)} rows (" + ", ".join(f"{_lab(l)} {c:,}" for l, c, _ in rows)
+                 + f") sum to {tot:,}, so {gap:,} {'response is' if gap == 1 else 'responses are'} unaccounted for"
+                 + (f" (the {blank[0]} row has no count)" if blank else "") + ".")
+        fits = [x for x in (n, tot) if all(round(c / x * 100, 1) == p for _, c, p in rows)]
+        l0, c0, _ = rows[0]
+        if fits and fits[0] != n:
+            R.answer(f"The printed percentages are consistent with a denominator of {tot:,} ({_lab(l0)} {c0:,} / {tot:,} "
+                     f"= {fmt(c0 / tot * 100, 2)}%), not {n:,} ({c0:,} / {n:,} = {fmt(c0 / n * 100, 2)}%).")
+        if has(text, r"reconcil|flag|invent"):
+            R.answer("The paper does not explain the gap, so it should be reported as unexplained rather than assigned to "
+                     "another category.")
+        return
+    m = re.search(r"(?:less than|under|below|within)\s+(\d+)\s*(?:m\b|metres|meters)", t)
+    if m and getattr(_band_bounds, "last", None):
+        lo_sum, hi_sum, full, part = _band_bounds.last
+        thr = int(m.group(1))
+        below = ", ".join(f"{_lab(l)} {c}" for l, c in full)
+        if part:
+            R.answer(f"No exact count is possible from the published distance bands ({head}, n = {n}).")
+            R.answer(f"The bands entirely below {thr} m ({below}) give a minimum of {lo_sum}, and the "
+                     f"{_join(_lab(l) for l, _ in part)} band ({sum(c for _, c in part)} respondents) straddles {thr} m, "
+                     f"so the maximum is {hi_sum}.")
+        else:
+            R.answer(f"Yes: the bands below {thr} m ({below}) give exactly {lo_sum} of {n} ({head}).")
+        return
+    if re.search(r"week", t) and any("week" in squash(l) for l, _, _ in rows):
+        sel = [(l, c) for l, c, _ in rows if re.search(r"week|daily", squash(l))]
+        k = sum(c for _, c in sel)
+        R.answer(f"{k} of the {n} respondents in {head} ({fmt(k / n * 100, 2)}%) went at least once a week: "
+                 + _join(f"{c} {_lab(l)}" for l, c in sel) + ", excluding monthly and occasional visitors.")
+        return
+    quoted = [squash(x) for x in re.findall(r"[“\"]([^”\"]+)[”\"]", text)]
+    qrow = next(((l, c, p) for l, c, p in rows if any(qq and qq in squash(l) for qq in quoted)), None)
+    if qrow:
+        l, c, p = qrow
+        R.answer(f"{c:,} respondents selected '{l}' ({head}).")
+        cap = re.search(r"(\d+)[- ]person", t)
+        if cap:
+            k = int(cap.group(1))
+            R.answer(f"Yes, all {c} would fit in a {k}-person pilot, with {k - c} places to spare." if c <= k else
+                     f"No, {c} would not fit in a {k}-person pilot; they exceed it by {c - k}.")
+        if has(text, r"share|percent|proportion"):
+            R.answer(f"They represent {fmt(c / n * 100, 2)}% of {_who(b, allb)}.")
+        return
+    par, plab = _parent(b, allb)
+    if par and has(text, r"whole|entire|headline|overall|all (households|respondents)|full sample"):
+        l, c, p = next((r for r in rows if round(r[2], 1) in pcts), rows[0])
+        R.answer(f"{fmt(c / par['n'] * 100, 2)}% of the whole sample ({c:,} of {par['n']:,} respondents) answered '{l}' to "
+                 f"'{b['heading']}'.")
+        R.answer(f"The {p:g}% in Table {b['table']} uses a smaller denominator: {c:,} of {_who(b, allb)}.")
+        return
+    labs = {squash(l): (c, p) for l, c, p in rows}
+    if has(text, r"how many") and set(labs) == {"yes", "no"}:
+        (yc, yp), (nc, np_) = labs["yes"], labs["no"]
+        R.answer(f"{yc} of the {n} respondents said yes ({yp:g}%) and {nc} said no ({np_:g}%) ({head}).")
+
+
+def _join(xs) -> str:
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]

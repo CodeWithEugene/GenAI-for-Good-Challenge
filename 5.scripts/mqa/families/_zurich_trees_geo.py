@@ -144,7 +144,7 @@ def h_xy(q, S, R, ctx):
            f"within {fmt(dx.max(), 3)} m (x) and {fmt(dy.max(), 3)} m (y), so x/y are Swiss LV95 (EPSG:2056) metres "
            "while the geometry is longitude/latitude degrees.")
     R.fact("Verdict: No. Degrees and metres cannot be mixed in one distance; transform the lon/lat geometry to EPSG:2056 "
-           "first (or use x/y for every point) and then compute Euclidean metres for the 75 m test.")
+           "first (or use x/y for every point) and then compute Euclidean metres for the distance test.")
     gq = quote_guide(S, R, "Transform native lon/lat from EPSG:4326 to EPSG:2056 with x/y order and use Euclidean metres",
                      r"x/y order")
     if max(dx.max(), dy.max()) < 1:
@@ -155,7 +155,7 @@ def h_xy(q, S, R, ctx):
         R.answer("Transform the longitude/latitude geometry to EPSG:2056 with x/y order"
                  + (" as the reading guide specifies" if gq else "")
                  + f" (this reproduces x and y to within {fmt(max(dx.max(), dy.max()))} m) and then compute Euclidean metres"
-                 + (f" for the {fmt(rad, 0)} m test." if rad else "."))
+                 + (f" for the {rad:g} m test." if rad else "."))
 
 
 def _anchor(S, R, tid):
@@ -198,11 +198,11 @@ def h_radius(q, S, R, ctx):
         R.fact(f"Within the circle, planting year {y} or later: {_n(k)} of {_n(len(sel))} selected records = "
                f"{fmt(k / len(sel) * 100)}% (denominator = all selected records, anchor included; records with null "
                f"pflanzjahr in the circle: {nn}).")
-        R.answer(f"Of the {_n(len(sel))} register records within {fmt(rad, 0)} m of {_reg_key(ctx['ids'][0])} (anchor included), "
+        R.answer(f"Of the {_n(len(sel))} register records within {rad:g} m of {_reg_key(ctx['ids'][0])} (anchor included), "
                  f"{_n(k)} have a planting year of {y} or later, which is {fmt(k / len(sel) * 100)}% of all selected entries"
                  + (f" ({nn} selected records have no planting year and count in the denominator)." if nn else "."))
     else:
-        R.answer(f"{_n(len(sel))} register records lie within {fmt(rad, 0)} m of {_reg_key(ctx['ids'][0])}, anchor included, "
+        R.answer(f"{_n(len(sel))} register records lie within {rad:g} m of {_reg_key(ctx['ids'][0])}, anchor included, "
                  "using Euclidean distance in EPSG:2056 with the boundary included (the farthest selected record is "
                  f"{fmt(sel['dist'].max())} m away and the nearest record outside the circle {fmt(out)} m).")
     quote_guide(S, R, "Euclidean metres in EPSG:2056, radius boundary included", r"include the radius boundary")

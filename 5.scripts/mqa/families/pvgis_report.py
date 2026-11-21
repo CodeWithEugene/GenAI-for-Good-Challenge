@@ -185,7 +185,7 @@ def table2_years(c: Ctx):
     gains = {(a, b) for _, _, a, b in spans}
     if len(gains) == 1:
         a, b = gains.pop()
-        c.R.answer(f"The new range is {b - a} years longer, which is {b - a} / {a} = {fmt((b - a) / a * 100)}% of the old range.")
+        c.R.answer(f"The new range is {b - a} years longer, so it is {b - a} / {a} = {fmt((b - a) / a * 100)}% longer than the old range.")
     else:
         c.R.answer(" ".join(f"For {n['name']} the new range is {fmt((b - a) / a * 100)}% longer." for _, n, a, b in spans))
 

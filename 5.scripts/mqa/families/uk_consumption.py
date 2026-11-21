@@ -366,7 +366,7 @@ def sk_rounding(c: Ctx):
         if hit:
             c.R.note(f"The Scotland workbook states its own rule (Cover sheet {hit[0]}): {hit[1]}")
     c.R.fact("Verdict: showing both years with the same long decimals would imply false precision for the rounded years; "
-             "the rounded-year values are only accurate to the nearest 100 kWh (sample sizes to the nearest 10).")
+             "the rounded-year values are only accurate to the rounding unit stated in the rule above.")
 
 
 def sk_band_gap(c: Ctx):

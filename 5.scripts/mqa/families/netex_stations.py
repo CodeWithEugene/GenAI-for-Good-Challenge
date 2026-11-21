@@ -408,7 +408,7 @@ def _hours_answer(q, name, day, res, cols):
     lead = ""
     if re.search(r"open(ed)? longer|longer", norm(q.question)):
         lead = "Yes. " if diff > 0 else "No. "
-    out.append(f"{lead}On a normal {en} {name} is open {ra}, i.e. {_hm(ma)} ({fmt(ma / 60)} h), while on a public-holiday "
+    out.append(f"{lead}On a normal {en}, {name} is open {ra}, i.e. {_hm(ma)} ({fmt(ma / 60)} h), while on a public-holiday "
                f"{en} it is open {rb}, i.e. {_hm(mb)} ({fmt(mb / 60)} h).")
     o, c = min(s for s, _ in b) - min(s for s, _ in a), max(e for _, e in b) - max(e for _, e in a)
     shifts = []

@@ -58,3 +58,10 @@ def test_select_and_groups(wb):
     g = C.groups(w["recs"], [f for f in C.FEATS if f != "X6"])
     assert sum(len(v) for v in g.values()) == 768
     assert C.num(6.366) == "6.366" and C.num(514.5) == "514.5"
+
+
+def test_answer_helpers():
+    from mqa.families import _uci_enb2012_calc as C
+    assert C.listing(["2", "3", "4"]) == "2, 3 and 4" and C.listing([5]) == "5"
+    assert C.yesno("which codes occur? does the catalogue say which is north?")
+    assert not C.yesno("how many rows have y1 > y2?")

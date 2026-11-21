@@ -288,7 +288,7 @@ def _figure(d, q, R, n):
     want_n = (int(want[1]) if want[1].isdigit() else words_n[want[1]]) if want else None
     hi = leg["ticks"][0] if leg and leg["ticks"] else None
     asks_red = "red" in norm(q.question)
-    if labels and leg and hi and hi[0].startswith(">") and (want_n is None or want_n == len(labels)) and \
+    if len(labels) > 1 and leg and hi and hi[0].startswith(">") and (want_n is None or want_n == len(labels)) and \
             (not asks_red or hi[2] == "red"):
         cap = re.sub(rf"^Figure {n}\.\s*", "", caption)
         R.answer(f"Figure {n} (\"{cap}\"{', ' + source[0].lower() + source[1:].rstrip('.') if source else ''}) labels {len(labels)} "

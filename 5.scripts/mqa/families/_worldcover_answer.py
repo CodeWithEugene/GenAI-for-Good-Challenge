@@ -499,12 +499,12 @@ def _classes(c):
     tb, n, a = stats(c, feat, r)
     cov = D.coverage(r["path"], feat)
     partial = cov["pct"] < 99.99
-    where = f"the mapped part of {feat['name']} ({r['name']}, {ver(r)})" if partial else \
+    where = f"the mapped part of {feat['name']} ({r['name']}, {r['meta']['year']} {ver(r)})" if partial else \
         f"the {feat['name']} boundary ({ed(r)})"
     yesno = has(t, r"^(does|do|is|are|has|have)\b|put zero|\bany\b")
     for i, k in enumerate(codes):
         cells, ar = tb.get(k, (0, 0.0))
-        body = (f"{cells:,} cells, {km(ar, nd)}, which is {pct(ar / a * 100)} of the {km(a, nd)} valid mapped area "
+        body = (f"{km(ar, nd)} ({cells:,} cells), which is {pct(ar / a * 100)} of the {km(a, nd)} valid mapped area "
                 f"including water")
         if yesno and i == 0:
             if cells:

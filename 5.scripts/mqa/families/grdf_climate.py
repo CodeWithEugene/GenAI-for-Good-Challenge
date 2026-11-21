@@ -16,6 +16,19 @@ MONTHS = {m: i + 1 for i, m in enumerate(("january", "february", "march", "april
 MONTHS_FR = {m: i + 1 for i, m in enumerate(("janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout",
                                               "septembre", "octobre", "novembre", "decembre"))}
 COLS = ("consommation_brute_grdf", "consommation_corrigee_grdf", "correction_climatique_grdf")
+SECTOR_EN = {"Résidentiel": "residential", "Tertiaire": "tertiary", "Industrie": "industrial", "Agriculture": "agricultural",
+             "Non Affecté": "unassigned"}
+UNITS = {"kwh": "kWh", "mwh": "MWh", "gwh": "GWh"}
+
+
+def _reg(lab):
+    """'ILE-DE-FRANCE' -> 'Ile-de-France' for answer text."""
+    return re.sub(r"[^\W\d_]+", lambda m: m.group(0) if m.group(0) in ("de", "la", "du", "des", "et") else m.group(0).capitalize(),
+                  lab.lower())
+
+
+def _chg(x):
+    return f"{'fell' if x < 0 else 'rose'} by {fmt(abs(x), 2)}%"
 
 
 def match(q: Question) -> bool:
@@ -76,6 +89,22 @@ def sk_month(c: Ctx):
         c.R.fact(f"Adjustment as % of raw: published correction {corr:+,.0f} / {raw:,.0f} = {fmt(corr / raw * 100, 2)}%"
                  + ("" if diff == corr else f"; using corrected minus raw ({diff:+,.0f}) = {fmt(diff / raw * 100, 2)}%")
                  + f". Corrected/raw = {fmt(cor / raw * 100, 2)}%.")
+        if len(c.months) != 1:
+            continue
+        ml = _mlabel(ym)
+        if has(c.t, r"reconcil|subtract|mismatch"):
+            verdict = ("which matches the separately published correction exactly" if diff == corr else
+                       f"while the separately published correction is {corr:+,.0f} GWh, a mismatch of {abs(diff - corr):,.0f} GWh "
+                       f"(the computed difference is {'larger' if diff > corr else 'smaller'})")
+            c.R.answer(f"For {ml} ({r['version']} version), corrected consumption of {cor:,.0f} GWh minus raw consumption of "
+                       f"{raw:,.0f} GWh gives {diff:+,.0f} GWh, {verdict}.")
+            if diff != corr:
+                c.R.answer("The source files do not state a reason for the difference.")
+        else:
+            c.R.answer(f"For {ml}, GRDF gives raw network consumption of {raw:,.0f} GWh and climate-corrected consumption of "
+                       f"{cor:,.0f} GWh on the GRDF-France perimeter.")
+            extra = "" if diff == corr else f" (corrected minus raw is {diff:+,.0f} GWh, {fmt(diff / raw * 100, 2)}%)"
+            c.R.answer(f"The published climate correction is {corr:+,.0f} GWh, i.e. {fmt(corr / raw * 100, 2)}% of the raw figure{extra}.")
     _def_note(c, r"correction climatique \(gwh\)|consommation corrigee .{0,5}consommation brute\)", "definition of the correction column")
 
 
@@ -102,6 +131,17 @@ def sk_year(c: Ctx):
         c.R.fact(f"{y}: corrected total as % of raw total (annual totals, consumption-weighted) = {cor:,.0f} / {raw:,.0f} = "
                  f"{fmt(cor / raw * 100, 2)}%; for contrast the unweighted mean of the 12 monthly corrected/raw ratios is "
                  f"{fmt(sum(r[COLS[1]] / r[COLS[0]] for _, r in rows) / len(rows) * 100, 2)}%.")
+        if len(rows) == 12 and len(set(c.years)) == 1:
+            if has(c.t, r"percent|%|share|proportion"):
+                c.R.answer(f"Over {y} as a whole, the climate-corrected GRDF total of {cor:,.0f} GWh is {fmt(cor / raw * 100, 2)}% "
+                           f"of the raw total of {raw:,.0f} GWh.")
+                c.R.answer("This uses the annual sums of the twelve monthly GRDF-France values, so each month counts in "
+                           "proportion to its consumption rather than equally.")
+            if has(c.t, r"twh|roll|differen"):
+                c.R.answer(f"Rolling up the twelve months of {y}, raw GRDF consumption was {fmt(raw / 1000, 2)} TWh ({raw:,.0f} GWh) "
+                           f"and climate-corrected consumption was {fmt(cor / 1000, 2)} TWh ({cor:,.0f} GWh).")
+                c.R.answer(f"The difference, corrected minus raw, is {cor - raw:+,.0f} GWh" + ("." if cor - raw == corr else
+                           f"; the published monthly corrections sum to {corr:+,.0f} GWh because some months do not reconcile exactly."))
         if len(rows) < 12:
             c.R.note(f"{y} has only {len(rows)} monthly rows in this snapshot.")
         c.R.note(f"Versions of the {y} rows: {', '.join(vers)}.")
@@ -123,6 +163,11 @@ def sk_biggest(c: Ctx):
             "downward (corrected below raw: the month was colder than the reference climate)"
         c.R.fact(f"Largest {y} correction in magnitude: {_mlabel(k)}, correction_climatique_grdf = {r[COLS[2]]:+,.0f} GWh, {direction}; "
                  f"raw {r[COLS[0]]:,.0f} GWh, corrected {r[COLS[1]]:,.0f} GWh [{tag}].")
+        if len(set(c.years)) == 1 and (len(rank) < 2 or abs(rank[1][1][COLS[2]]) != abs(r[COLS[2]])) and r[COLS[2]]:
+            up = r[COLS[2]] > 0
+            c.R.answer(f"{_mlabel(k)} has the biggest published climate correction in {y}, at {r[COLS[2]]:+,.0f} GWh.")
+            c.R.answer(f"The adjustment is {'upward' if up else 'downward'}: climate-corrected consumption of {r[COLS[1]]:,.0f} GWh "
+                       f"is {'above' if up else 'below'} raw consumption of {r[COLS[0]]:,.0f} GWh.")
         c.R.fact(f"All {y} monthly corrections (GWh), by size: " + "; ".join(f"{_mlabel(k2)} {r2[COLS[2]]:+,.0f}" for k2, r2 in rank) + ".")
     _def_note(c, r"consommation corrigee est egale", "corrected = observed + correction")
 
@@ -140,6 +185,16 @@ def sk_reference(c: Ctx):
             c.R.fact(f"So: yes. Up to December 2023 the correction used a Météo-France reference temperature for {'-'.join(periods[0])}; "
                      f"from {when.group(1) if when else 'January 2024'} it uses the updated Météo-France reference climate for "
                      f"{'-'.join(periods[1])}.")
+        if len(periods) >= 2 and when:
+            mm, yy = (int(x) for x in when.group(1).split("/"))
+            start = f"{list(MONTHS)[mm - 1].title()} {yy}"
+            prev = f"{list(MONTHS)[(mm - 2) % 12].title()} {yy if mm > 1 else yy - 1}"
+            c.R.answer(f"Yes. GRDF changed the reference climate with effect from {start}: the climate correction now uses "
+                       f"Météo-France's updated reference based on the period {'-'.join(periods[1])}, replacing the reference "
+                       f"temperature for {'-'.join(periods[0])} used up to {prev}.")
+            c.R.answer(f"A before-and-after comparison should mention it because climate-corrected figures on either side of {start} "
+                       f"are calculated against different reference climates, so part of any change in corrected consumption can "
+                       f"come from the change of reference rather than from actual consumption.")
     mp = c.path("climate", "meta")
     if mp:
         s = next((x for x in D.meta_text(mp)["sentences"] if re.search(r"reference climatique", D.plain(x))), None)
@@ -155,6 +210,7 @@ def sk_reference(c: Ctx):
 def sk_profile(c: Ctx):
     codes = sorted(set(re.findall(r"\bp0(1\d)\b", c.t)))
     pdf = c.path("pdf")
+    chk, rat = None, None
     for code in codes:
         prof = f"P0{code}"
         hit = None
@@ -171,6 +227,7 @@ def sk_profile(c: Ctx):
             if thr and qty:
                 lim = float(thr.group(1).replace(",", "."))
                 v = float(qty.group(1).replace(",", "")) * {"kwh": 1e-3, "mwh": 1, "gwh": 1e3}[qty.group(2)]
+                chk = (prof, f"{qty.group(1)} {UNITS[qty.group(2)]}", v, lim, "faible" in D.plain(par))
                 c.R.fact(f"Check: the bill's {qty.group(1)} {qty.group(2).replace('wh', 'Wh').upper().replace('WH', 'Wh')} in a single month is "
                          f"{fmt(v / lim, 2)} times the {prof} annual level of {thr.group(1)} MWh/year in that definition, so the "
                          f"quantity and the profile are inconsistent: check the profile assignment (and the unit) before applying any {prof} ratio.")
@@ -182,6 +239,17 @@ def sk_profile(c: Ctx):
                 tag = _ev_month(c, ym, (col, car), f"{_mlabel(ym)} {prof}: corrected/raw {r[col]}, correction/CAR {r[car]}%")
                 c.R.fact(f"{_mlabel(ym)} {prof} indicators (GRDF-France): corrected/raw ratio = {r[col]}; correction / CAR = {r[car]}% "
                          f"[{tag}]. These are profile-wide aggregates, not a customer's own ratio.")
+                rat = (_mlabel(ym), r[col])
+    if len(codes) == 1 and chk and chk[2] > chk[3] and len(c.months) <= 1:
+        prof, qs, v, lim, low = chk
+        who = "low-consumption customers" if low else "customers"
+        c.R.answer(f"No, that combination does not make sense under the definitions: {prof} covers {who} using under {lim:g} MWh "
+                   f"per year, but the bill shows {qs} in a single month, about {fmt(v / lim, 2)} times that annual level.")
+        c.R.answer(f"The first thing to check is the customer's profile assignment (and that the {qs.split()[-1]} unit is right) "
+                   f"before applying any {prof} correction ratio.")
+        if rat:
+            c.R.answer(f"In any case the published {rat[0]} {prof} ratio of corrected to raw consumption ({rat[1]}) is an aggregate "
+                       f"over all {prof} customers on the GRDF-France perimeter, not a customer-specific factor.")
     if pdf:
         pars = [re.sub(r"^[e•*-] ", "", x) for x in D.paragraphs(D.ocr_page(pdf, 4)) if re.match(r"^[e•*-]? ?p0\d\d", D.plain(x))]
         if pars:
@@ -246,6 +314,7 @@ def sk_per_point(c: Ctx):
                 c.R.fact(f"{y}: {other} {fmt(po, 2)} MWh per point vs {base} {fmt(pb, 2)} MWh per point; {other} is "
                          f"{fmt((po / pb - 1) * 100, 2)}% {'higher' if po > pb else 'lower'} than {base} ({base} baseline; "
                          f"difference {fmt(po - pb, 2)} MWh = {fmt((po - pb) * 1000, 1)} kWh per point).")
+    _per_point_answer(c, regs, years, sector, res)
     mp = c.path("annual", "meta")
     if mp:
         mt = D.meta_text(mp)
@@ -257,6 +326,44 @@ def sk_per_point(c: Ctx):
              "not residents or dwellings: a figure per delivery point is not consumption per resident, and one point can serve "
              "a collective building. The table holds no population counts.")
     _guide(c, r"different units and populations")
+
+
+def _per_point_answer(c, regs, years, sector, res):
+    sec = SECTOR_EN.get(sector, sector.lower())
+    if not all((r, y) in res for r in regs for y in years):
+        return
+    if len(regs) == 1 and len(years) == 1:
+        (a, per), reg, y = res[(regs[0], years[0])], regs[0], years[0]
+        c.R.answer(f"In {y}, {sec} gas use in {_reg(reg)} was {fmt(per * 1000, 1)} kWh per delivery point ({fmt(per, 2)} MWh), "
+                   f"from {a['mwh']:,.2f} MWh of consumption divided by {a['points']:,.0f} delivery points.")
+        if has(c.t, r"resident|person|capita|inhabitant|people"):
+            c.R.answer("This is consumption per GRDF gas delivery point (connection), not per resident; the table holds no population figures.")
+    elif len(regs) == 1 and len(years) == 2:
+        reg, (y0, y1) = regs[0], years
+        (a0, p0), (a1, p1) = res[(reg, y0)], res[(reg, y1)]
+        pt, pp, pn = (a1["mwh"] / a0["mwh"] - 1) * 100, (p1 / p0 - 1) * 100, (a1["points"] / a0["points"] - 1) * 100
+        same = fmt(pt, 2) == fmt(pp, 2)
+        lead = ("Yes. " if same else "No. ") if has(c.t, r"same rate|same pace|same as") else ""
+        c.R.answer(f"{lead}Between {y0} and {y1} in {_reg(reg)}, with {y0} as the baseline, total {sec} gas consumption {_chg(pt)} "
+                   f"(from {a0['mwh']:,.2f} to {a1['mwh']:,.2f} MWh), while consumption per delivery point {_chg(pp)} "
+                   f"(from {fmt(p0 * 1000, 1)} to {fmt(p1 * 1000, 1)} kWh).")
+        if not same:
+            c.R.answer(f"The two rates differ because the number of delivery points also changed: it {_chg(pn)} "
+                       f"(from {a0['points']:,.0f} to {a1['points']:,.0f}).")
+    elif len(regs) == 2 and len(years) == 1:
+        y = years[0]
+        base = regs[1]
+        m = re.search(r"(\w[\w\s'-]*?)\s+as (?:the )?baseline|(?:against|relative to|compared (?:with|to)|versus)\s+([\w\s'-]+)", D.plain(c.q.question))
+        if m:
+            bb = D.regions_in(m.group(0), [regs[0], regs[1]])
+            base = bb[-1] if bb else base
+        other = regs[0] if base == regs[1] else regs[1]
+        (ab, pb), (ao, po) = res[(base, y)], res[(other, y)]
+        c.R.answer(f"In {y}, {sec} gas use was {fmt(po, 2)} MWh per delivery point in {_reg(other)} ({ao['mwh']:,.2f} MWh over "
+                   f"{ao['points']:,.0f} points) and {fmt(pb, 2)} MWh per delivery point in {_reg(base)} ({ab['mwh']:,.2f} MWh over "
+                   f"{ab['points']:,.0f} points).")
+        c.R.answer(f"With {_reg(base)} as the baseline, {_reg(other)} is {fmt(abs(po / pb - 1) * 100, 2)}% "
+                   f"{'higher' if po > pb else 'lower'} ({fmt(abs(po - pb) * 1000, 1)} kWh per point).")
 
 
 def overview(c: Ctx):
@@ -315,6 +422,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         fn(c)
     if not fired:
         overview(c)
+    if len(fired) != 1:  # composed answers only for a single, recognised question type
+        R.answers.clear()
     if any(fn in fired for fn in (sk_month, sk_year, sk_biggest)):
         _def_note(c, r"grdf france qui regroupe", "perimeters")
         _guide(c, r"provisional/final")

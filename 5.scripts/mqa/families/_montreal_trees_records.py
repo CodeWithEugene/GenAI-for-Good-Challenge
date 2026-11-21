@@ -149,7 +149,8 @@ def h_encoding(c: Ctx) -> bool:
                      + (f"The first {dc} value '{first}' means {fmt(float(first.replace(',', '.')), 2)} "
                         f"(comma = decimal separator), not {float(first.replace(',', '')):,.0f}: read the field as text and replace the comma with a "
                         f"dot (or pandas decimal=','). Parsed this way, {dc} ranges from {p['min']:g} to {p['max']:g} "
-                        f"across {n(p['rows'])} rows, so 1,100 would be far outside the data [{t}]." if dc else ""))
+                        f"across {n(p['rows'])} rows, so the thousands reading would be far outside the data [{t}]."
+                        if dc else ""))
             c.R.note(f"Read {name} with encoding='cp1252' (not UTF-8, which loses accents to replacement characters) "
                      "and decimal=',' or a comma-to-dot replacement on numeric text; keep identifiers such as "
                      f"{df.columns[1]} ('{df.iloc[0, 1]}') as strings so leading zeros survive."
@@ -336,8 +337,8 @@ def _answer_coords(c: Ctx, proj, counts: dict) -> None:
                    + (" and it has no latitude/longitude fields" if "Latitude" not in k else "")
                    + (", and the catalogue states that geographic positioning (XY or lat/long) is not available for "
                       "this borough file." if ok else "."))
-        c.R.answer("The package also contains no bus-stop locations, so a nearest-stop assignment cannot be computed "
-                   "from these sources.")
+        c.R.answer("None of the listed sources contains bus-stop locations either, so a nearest-stop assignment cannot be "
+                   "computed from these files.")
         return
     if "Latitude" in k and "Coord_X" in k:
         xy, ll = k["Coord_X"], k["Latitude"]

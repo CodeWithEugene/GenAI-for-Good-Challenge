@@ -51,15 +51,16 @@ def child(c) -> None:
         c.R.note(f"Analysis.md: \"{D.sentence(p[1], r'missing/out of range')}\" \"{D.sentence(p[1], r'keep age')}\" "
                  f"[{p[0]}]")
     nmiss, nzero, a = int((age == miss).sum()), int((age == 0).sum()), area(c)
+    yr = int(x.collision_year.mode()[0]) if len(x) else None
     if not has(c.q.question, r"window|weekday|school|time"):
-        if miss is None:
+        if miss is None or yr is None:
             return
         if has(c.q.question, r"percent|share|proportion|%|denominator"):
-            c.R.answer(f"{pct(len(kid), len(x))} of all {len(x):,} {a} casualties in 2025 were under {hi + 1} "
+            c.R.answer(f"{pct(len(kid), len(x))} of all {len(x):,} {a} casualties in {yr} were under {hi + 1} "
                        f"({len(kid):,} of {len(x):,}), and {pct(len(kid), known)} of the {known:,} casualties with a "
                        f"known age ({len(kid):,} of {known:,}, excluding the {nmiss:,} with age missing).")
         else:
-            c.R.answer(f"In 2025, {len(kid):,} {a} casualties were under {hi + 1} (recorded ages {lo} to {hi}).")
+            c.R.answer(f"In {yr}, {len(kid):,} {a} casualties were under {hi + 1} (recorded ages {lo} to {hi}).")
             c.R.answer(f"{nmiss:,} casualties have age missing (age_of_casualty = {miss}, '{mlab}'), and {nzero:,} "
                        f"are recorded as age 0, which are valid infant ages included in the under-{hi + 1} count rather "
                        "than treated as missing.")
@@ -94,10 +95,10 @@ def child(c) -> None:
         c.R.answer(f"Of the {len(g):,} {a} under-{hi + 1} casualties in the weekday time windows, {n:,} were "
                    f"pedestrians, which is {pct(n, len(g))}.")
         if p and has(c.q.question, r"school"):
+            nojp = "" if jp else " the casualty data has no journey-purpose field,"
             c.R.answer("No, it is not accurate to describe them all as walking to or from school: the methods note "
                        "defines the windows as an analytical screen, not a verified school-journey or term-time "
-                       f"population, the casualty data has no journey-purpose field, and {len(g) - n:,} of them were "
-                       "not pedestrians.")
+                       f"population,{nojp} and {len(g) - n:,} of them were not pedestrians.")
     else:
         c.R.answer(f"Using the methods-note windows ({DAYS[d0].title()} to {DAYS[d1].title()}, {wplain} by collision "
                    f"date and clock time, start inclusive and end exclusive), {len(g):,} {a} casualties aged under "

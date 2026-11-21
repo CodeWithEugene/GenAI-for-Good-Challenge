@@ -65,3 +65,16 @@ def test_fbe_ratio_and_rule_threshold():
 def test_unknown_question_falls_back_without_crashing():
     out = _ask("What was energy sold in 2020/2021?")
     assert "not in the utility series" in out
+
+
+def test_composed_answers_and_partial_fallback():
+    from mqa.families import durban_electricity as fam
+    q0 = next(q for q in load_questions("Test") if fam.match(q))
+
+    def draft(text):
+        R = Retrieval()
+        fam.retrieve(Question("t", "c", "d", text, q0.context, q0.source_ids), Sources(q0.source_ids), R)
+        return R.draft()
+    d = draft("From 2014/2015 to 2015/2016, did sales and purchases move in the same direction?")
+    assert d.startswith("No,") and "1.99%" in d and "1.32%" in d
+    assert draft("What was energy sold in 2020/2021?") == ""  # overview only: no composed answer

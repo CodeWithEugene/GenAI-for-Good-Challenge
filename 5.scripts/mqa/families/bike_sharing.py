@@ -255,7 +255,7 @@ def h_annual(c: Ctx):
         ch = int(tot[b] - tot[a])
         c.R.answer(f"Recorded annual rentals (sum of daily cnt) were {int(tot[a]):,} in {lab[a]} and {int(tot[b]):,} in "
                    f"{lab[b]}, {'an increase' if ch >= 0 else 'a decrease'} of {abs(ch):,} rentals, which is "
-                   f"{fmt(ch / tot[a] * 100, c.nd)}% change with {lab[a]} as the baseline.")
+                   f"{fmt(abs(ch) / tot[a] * 100, c.nd)}% {'growth' if ch >= 0 else 'decline'} with {lab[a]} as the baseline.")
     return True
 
 
@@ -512,9 +512,9 @@ def h_hour_profile(c: Ctx):
             s = stat.loc[v].sort_values("mean", ascending=False, kind="stable")
             if len(s) > 1 and s.iloc[0]["mean"] == s.iloc[1]["mean"]:
                 return True  # tie at the top: leave it to the model
-            parts.append(f"on {name} it is hour label {s.index[0]}, with a mean of {fmt(s.iloc[0]['mean'], c.nd)} rentals "
-                         f"over {int(s.iloc[0]['size'])} recorded rows")
-        c.R.answer(f"Averaging only recorded hourly rows, {parts[0]}; {parts[1]}.")
+            parts.append(f"the hour label with the highest mean cnt on {name} is {s.index[0]}, with a mean of "
+                         f"{fmt(s.iloc[0]['mean'], c.nd)} rentals over {int(s.iloc[0]['size'])} recorded rows")
+        c.R.answer(f"Averaging only recorded hourly rows, {parts[0]}, and {parts[1]}.")
     return True
 
 

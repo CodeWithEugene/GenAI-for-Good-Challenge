@@ -305,7 +305,7 @@ def h_cohort(q, S, R, ctx):
     street, how = ctx["street"]
     sub = reg[reg["strasse"] == street]
     null = sub["pflanzjahr"].isna()
-    loc = f"register.geojson, properties.strasse='{street}'"
+    loc = f"properties.strasse='{street}'"
     t = R.ev(sid, loc, f"{_n(len(sub))} records; {_n(null.sum())} with null pflanzjahr")
     R.fact(f"Register records with strasse exactly '{street}'{how}: {_n(len(sub))}; with no planting year (pflanzjahr null): "
            f"{_n(null.sum())}; with a known planting year: {_n((~null).sum())} [{t}].")

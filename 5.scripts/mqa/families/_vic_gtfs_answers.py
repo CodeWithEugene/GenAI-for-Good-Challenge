@@ -74,7 +74,7 @@ def answer_one(g, src, pid, nm, res) -> None:
             g.R.answer(f"With all lift links also excluded the route {route} takes {say_dur(nol)}, instead of "
                        f"{say_dur(sft)} on the model without stairs.")
         if re.search(r"closed|establish|prove", g.text):
-            g.R.answer(f"No, that result alone cannot establish that the real station is closed: it only reflects the "
+            g.R.answer("No, that result alone cannot establish that the real station is closed: it only reflects the "
                        "supplied static pathway records under the modelling rule, and the reading guide says model "
                        "routes are not physical-accessibility or real-time guarantees.")
         return
@@ -84,10 +84,12 @@ def answer_one(g, src, pid, nm, res) -> None:
         links = pw[(pw.from_stop_id == src) | (pw.to_stop_id == src)]
         how = ("its only pathway records are stairs" if len(links) and (links.pathway_mode == "2").all()
                else "none of its pathway links leads to the platform without stairs")
+        ulegs = shortest(graph(g.path("pathways.txt"), None), src, pid)[1]
+        stairs = " and uses stairs" if any(l[3] == "2" for l in ulegs) else ""
         flag = f" is marked wheelchair_boarding = {s.wheelchair_boarding}, but" if s.wheelchair_boarding else ""
         g.R.answer(f"No. {ent(g, src)[0].upper() + ent(g, src)[1:]}{flag} {how}, so the supplied graph has no route "
                    f"without stairs (modes 1, 5, 6 and 7) to {plat(g, pid)}"
-                   + (f"; with all modes allowed the route takes {say_dur(allt)} and uses stairs." if allt else "."))
+                   + (f"; with all modes allowed the route takes {say_dur(allt)}{stairs}." if allt else "."))
         g.R.answer("We can conclude only that the modelled pathway graph gives no step-free route from that entrance"
                    + (", which conflicts with its accessible flag" if s.wheelchair_boarding == "1" else "")
                    + "; it does not prove the physical entrance is inaccessible, because model routes are not "

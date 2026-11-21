@@ -87,8 +87,14 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     labels = inv.find_labels(C)
     count_q = has(q.question, r"how many|count|records|inventory|break.*down|number of")
     if objs and not (count_q and labels and not inv.find_objects(C, q.question)):
-        for oid in objs if inv.find_objects(C, q.question) else objs[:3]:
+        todo = objs if inv.find_objects(C, q.question) else objs[:3]
+        for oid in todo:
             inv.osm_object(C, oid, building)
+        if any(inv.node(C.db, oid) is None for oid in todo):
+            R.answers.clear()  # an object is missing: a partial draft would be wrong, leave it to the model
+        if R.answers and has(q.question, r"bounding|rectangle|envelope|bbox|map.layout"):
+            R.answer("These are rectangular envelopes for map layout only, not the actual mapped (green-space) areas "
+                     "of the features.")
         return
     if building:
         hits = [fn for pat, fn in BUILDING_TOPICS if has(q.question, pat)]

@@ -83,6 +83,18 @@ def test_missing_borough_not_zero():
     assert "0 rows with ARROND = 10" in out and "not a borough with zero trees" in out
 
 
+def test_composed_answer_verdict_follows_data():
+    from mqa.families import montreal_trees
+    from mqa.families._montreal_trees_data import load_csv
+    from mqa.families._montreal_trees_records import dhp_profile
+    q = Question("t", "c", "d", "There are no blank DHP values. Can I say every row has a positive diameter?", "",
+                 _sids("outremont.csv"))
+    R = Retrieval()
+    montreal_trees.retrieve(q, Sources(q.source_ids), R)
+    p = dhp_profile(load_csv(_sids("outremont.csv")[0]))
+    assert R.draft().startswith("No." if p["zero"] + p["neg"] else "Yes.")
+
+
 def test_unknown_question_falls_back():
     out = _ask("Tell me something about this file.", "north.csv")
     assert "north.csv" in out and "data rows" in out

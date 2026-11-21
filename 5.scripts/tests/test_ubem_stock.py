@@ -62,6 +62,7 @@ def test_header_mismatch_and_formula():
                "Total_Electricity_Energy × Electricity_Primary_Conversion_Factor)/Total_Building_Area. Does it match "
                "the reported Energy_Use_Intensity?")
     assert "Match to two decimals" in out
+    assert "ANSWER" in out and "Yes." in out
 
 
 def test_shortlist_rounding_tie_changes_pick():

@@ -304,6 +304,7 @@ def osm_object(C, oid, building=None):
                      f"protection status, so legal protection cannot be established from this OSM record [{t}].")
         C.gnote(r"Missing properties are not zero")
         C.gnote(r"not a new municipal survey")
+        _access_answer(C, oid, tags)
     if has(q, r"bounding|rectangle|envelope|bbox|map.layout"):
         a = env_area(p)
         tb = C.R.ev(C.sid, f"table nodes, original_id={oid}, properties_json bbox_min_x/y, bbox_max_x/y",
@@ -311,6 +312,8 @@ def osm_object(C, oid, building=None):
         C.R.fact(f"{oid} bounding rectangle (EPSG:3879): {fmt(p['bbox_max_x'] - p['bbox_min_x'], 2)} m x "
                  f"{fmt(p['bbox_max_y'] - p['bbox_min_y'], 2)} m = {fmt(a, 1)} m2 = {fmt(a / 1e4, 2)} ha. This "
                  f"rectangular envelope is not the actual polygon (green-space) area [{tb}].")
+        C.R.answer(f"The bounding rectangle of {_oname(oid)} is {fmt(p['bbox_max_x'] - p['bbox_min_x'], 2)} m by "
+                   f"{fmt(p['bbox_max_y'] - p['bbox_min_y'], 2)} m in EPSG:3879, which is {fmt(a / 1e4, 2)} ha.")
         if not out_edges(C.db, nid, "HAS_FOOTPRINT"):
             C.R.note(f"No HAS_FOOTPRINT geometry branch is exported for {oid}, so its true polygon area cannot be "
                      f"computed from this projection.")
@@ -328,6 +331,14 @@ def osm_object(C, oid, building=None):
         C.R.note("A straight-line distance between stored centres is not a walking distance: the projection holds "
                  "no routed path between them, and real walking routes follow streets and paths, so they are "
                  "normally longer.")
+        place = bp.get("katuosoite") if bp.get("katuosoite") and "�" not in bp["katuosoite"] else "the building"
+        desc = f" ({tags['amenity'].replace('_', ' ')})" if tags.get("amenity") else ""
+        C.R.answer(f"The straight-line (2D) distance between the stored centres of {_oname(oid)}{desc} and {place} "
+                   f"in EPSG:3879 is {fmt(d, 1)} m.")
+        if has(q, r"walk"):
+            C.R.answer("No, it should not be quoted as a walking distance: it is a geometric distance between two "
+                       "centre points, the projection contains no walking route, and a real walking route along "
+                       "streets and paths would normally be longer.")
     if has(q, r"people|cycl|bikes?|brief|candidate|meet|fail"):
         brief(C, oid, tags, t)
     if has(q, r"matched|delete|nonexist|not exist|remove"):
@@ -340,6 +351,14 @@ def osm_object(C, oid, building=None):
         C.gnote(r"match metadata")
         C.gnote(r"Missing properties are not zero")
         C.anote(r"Source extract")
+        if p.get("matched") is False and has(q, r"delete|nonexist|not exist|remove"):
+            what = tags.get("amenity", "OSM object").replace("_", " ")
+            shown = _join([f"{k}={v}" for k, v in tags.items() if k != "type"][:3])
+            C.R.answer(f"No. matched=false with unmatched_reason={p.get('unmatched_reason')} is enrichment match "
+                       f"metadata: the matching step did not link this OSM object to a containing CityGML building, "
+                       f"which is not evidence that the {what} does not exist.")
+            C.R.answer(f"The record still carries its OSM tags ({shown}), so it should be checked on the ground or "
+                       f"in current OSM rather than deleted.")
     if "fee" in tags and has(q, r"free|fee|charge|cost|brief"):
         C.gnote(r"fee=no")
 
@@ -368,3 +387,70 @@ def brief(C, oid, tags, t):
                      "meets" if cov == "yes" else "unknown (not tagged)"))
     if parts:
         C.R.fact(f"Brief check for {oid}: " + "; ".join(parts) + f" [{t}].")
+    else:
+        return
+    segs, caveats = [], []
+    if m:
+        cap = _int(tags.get("capacity"))
+        if cap is None:
+            segs.append(f"cannot be confirmed for capacity, because no numeric capacity is recorded for {m.group(1)} people")
+        else:
+            ok = cap >= int(m.group(1))
+            segs.append(f"{'meets' if ok else 'fails'} the capacity need, with a recorded capacity of {cap} for "
+                        f"{m.group(1)} people")
+            caveats.append("the capacity is the mapped number of spaces, not live availability")
+    if has(q, r"free|fee|charge|cost"):
+        fee = tags.get("fee")
+        segs.append("meets the free-of-charge requirement (fee=no)" if fee == "no" else
+                    f"fails the free-of-charge requirement (fee={fee})" if fee == "yes" else
+                    "cannot be confirmed as free of charge (no fee tag)")
+        if fee == "no":
+            caveats.append("fee=no records that no fee is charged, not that spaces will be available")
+    if has(q, r"covered|sheltered|roofed"):
+        cov = tags.get("covered")
+        segs.append("fails the covered requirement (covered=no)" if cov == "no" else
+                    "meets the covered requirement (covered=yes)" if cov == "yes" else
+                    "cannot be confirmed as covered (no covered tag)")
+    if len(segs) > 1 and segs[-1].startswith("fails") and not any(s.startswith("fails") for s in segs[:-1]):
+        segs[-1] = "but " + segs[-1]
+    C.R.answer(f"Based on what is recorded, {_oname(oid)} " + (", ".join(segs[:-1]) + ", " + segs[-1]
+                                                              if len(segs) > 1 else segs[0]) + ".")
+    if caveats:
+        C.R.answer(caveats[0][0].upper() + _join(caveats)[1:] + ".")
+
+
+def _int(v):
+    try:
+        return int(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _oname(oid):
+    """'osm:relation/123' -> 'OSM relation 123' for answer prose."""
+    return "OSM " + oid.split(":", 1)[-1].replace("/", " ")
+
+
+def _access_answer(C, oid, tags):
+    q = C.q.question
+    on = _oname(oid)
+    prot = [k for k in ("protect_class", "protected", "protection_title", "designation") if k in tags]
+    if tags.get("boundary") in ("protected_area", "national_park") or tags.get("leisure") == "nature_reserve":
+        prot.append("boundary/leisure")
+    main = _join([f"{k}={v}" for k, v in tags.items() if k not in ("type", "access")]) or "no other tags"
+    if has(q, r"protect|legal|designat|reserve"):
+        if prot:
+            return  # a protection tag exists: let the model weigh it
+        acc = tags.get("access")
+        C.R.answer(f"{on} is tagged access={acc} (alongside {main})." if acc else f"{on} has no access tag ({main}).")
+        C.R.answer("No, that does not establish legal protection: an access tag only records OSM access permission, "
+                   "and the record carries no protection-designation tag (such as protect_class or "
+                   "boundary=protected_area), so protected status cannot be concluded from this record.")
+    elif has(q, r"public|unrestrict|open to|advertis|access"):
+        missing = [k for k in ("access", "fee", "opening_hours") if k not in tags]
+        if "access" not in missing:
+            return
+        kind = tags.get("leisure") or tags.get("amenity") or "site"
+        C.R.answer(f"No. {on} is tagged {main}, but it has no {_join(missing)} tag, so this record alone cannot "
+                   f"establish that it is an unrestricted public {kind.replace('_', ' ')}; absent tags are unknowns, "
+                   f"not evidence of open access.")

@@ -89,6 +89,7 @@ def bus(c) -> None:
         _linked_fact(c, scope, linked, by_cls, pas, ctag)
     no_route = _bus_notes(c, col, veh, ids, code, lab)
     a = area(c)
+    yr = int(col.collision_year.mode()[0])
     if has(c.q.question, r"route|per passenger|journey|rank|most dangerous|exposure"):
         if no_route:
             c.R.answer(f"No bus route can be ranked or called the most dangerous per passenger journey from these files: "
@@ -96,7 +97,7 @@ def bus(c) -> None:
                        "passenger-journey (exposure) data, and the source guide says the data is not an "
                        "exposure-normalised risk ranking or a source of route identities.")
             c.R.answer(f"To rank routes you would need the route of each bus vehicle and the passenger journeys per "
-                       f"route; the files only show that {len(bc):,} {a} collisions in 2025 involved {len(v):,} "
+                       f"route; the files only show that {len(bc):,} {a} collisions in {yr} involved {len(v):,} "
                        f"bus or coach vehicle records.")
     elif has(c.q.question, r"pedestrian|everyone"):
         qn = set(numbers(c.q.question))
@@ -113,7 +114,7 @@ def bus(c) -> None:
                    f"{pct(npas, len(linked))} of that linked casualty group.")
     else:
         extra = (f", because {multi:,} of those collisions involved more than one bus or coach" if multi else "")
-        c.R.answer(f"In 2025, {len(bc):,} {a} collisions involved at least one bus or coach (vehicle_type {code}, "
+        c.R.answer(f"In {yr}, {len(bc):,} {a} collisions involved at least one bus or coach (vehicle_type {code}, "
                    f"'{lab}'), and those collisions contain {len(v):,} bus or coach vehicle records{extra}.")
 
 
