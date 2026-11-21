@@ -159,7 +159,7 @@ def run(tasks: list[dict], generate) -> list[dict]:
 
     # 1. calc
     pending = []
-    items, outs = wave(tasks, CALC_SYSTEM, user_block, CALC_TOKENS, True, "calc")
+    items, outs = wave(tasks, CALC_SYSTEM, user_block, CALC_TOKENS, False, "calc")
     for t, text in zip(items, outs):
         code = extract_code(strip_think(text))
         if code:

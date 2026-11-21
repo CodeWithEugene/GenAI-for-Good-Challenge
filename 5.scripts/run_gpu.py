@@ -40,8 +40,11 @@ def main():
         if not conversations:
             return []
         think = think and not args.no_think
-        outs = llm.chat(conversations, SamplingParams(temperature=0.0, max_tokens=max_tokens, seed=0), use_tqdm=True,
-                        chat_template_kwargs={"enable_thinking": think})
+        if think:  # Qwen's recommended thinking-mode sampling; greedy decoding loops in thinking mode
+            sp = SamplingParams(temperature=0.6, top_p=0.95, top_k=20, presence_penalty=1.5, max_tokens=max_tokens, seed=0)
+        else:
+            sp = SamplingParams(temperature=0.0, max_tokens=max_tokens, seed=0)
+        outs = llm.chat(conversations, sp, use_tqdm=True, chat_template_kwargs={"enable_thinking": think})
         return [(o.outputs[0].text, len(o.outputs[0].token_ids)) for o in outs]
 
     t0 = time.time()
