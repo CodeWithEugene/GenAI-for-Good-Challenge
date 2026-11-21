@@ -110,10 +110,11 @@ def cmd_submit(args):
         size = len(render(keep).encode("utf-8"))
     trimmed = 0
     while size > args.max_bytes:
-        q = max(order, key=lambda k: len(answers[k]))
-        sents = re.split(r"(?<=[.!?])\s+", answers[q])
-        if len(sents) < 2:
+        multi = [k for k in order if len(re.split(r"(?<=[.!?])\s+", answers[k])) > 1]
+        if not multi:
             break
+        q = max(multi, key=lambda k: len(answers[k]))
+        sents = re.split(r"(?<=[.!?])\s+", answers[q])
         cut = " ".join(sents[:-1])
         size -= len(answers[q].encode("utf-8")) - len(cut.encode("utf-8"))
         answers[q] = cut
