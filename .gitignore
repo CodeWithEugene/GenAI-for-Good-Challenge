@@ -4,3 +4,9 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+.venv/
+outputs/
+.claude/
+dev/
+3.models/*/

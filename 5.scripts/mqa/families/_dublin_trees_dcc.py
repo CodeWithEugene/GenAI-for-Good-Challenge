@@ -1,0 +1,361 @@
+"""Dublin City Council (DCC.json) calculators. Each handler returns True when it recorded something."""
+from __future__ import annotations
+
+import math
+import re
+from collections import Counter
+from itertools import combinations
+
+from ..core import fmt, has, numbers
+from ._dublin_trees_data import (ANALYSIS, COSTS, DCC, DCC_META, GUIDE, blank, label_head, load_costs, mean,
+                                 pct, street_key)
+
+Q = '"'
+
+
+def _pt_rows(c):
+    r = c.rules
+    tall = set(r["tall"])
+    return [x for x in c.dcc if x["Condition"] == r["poor"] and x["Height"] in tall and x["Species"] != r["spl"]]
+
+
+def _pt_locator(c):
+    r = c.rules
+    return (f"Condition = {Q}{r['poor']}{Q} AND Height in {', '.join(r['tall'])} AND Species != {Q}{r['spl']}{Q}")
+
+
+def named_streets(c) -> list[str]:
+    """Normalised street labels that appear in the question text (longest first, non-overlapping)."""
+    up = c.raw.upper()
+    keys = sorted({street_key(x["Street"]) for x in c.dcc if not blank(x["Street"])}, key=len, reverse=True)
+    found, taken = [], []
+    for k in keys:
+        if len(k) < 8 or " " not in k:
+            continue
+        for m in re.finditer(rf"(?<![A-Z]){re.escape(k)}(?![A-Z])", up):
+            if not any(a < m.end() and m.start() < b for a, b in taken):
+                taken.append(m.span())
+                found.append(k)
+                break
+    return found
+
+
+def _street_fact(c, key, counts, label=""):
+    spell = Counter(x["Street"] for x in c.dcc if street_key(x["Street"]) == key)
+    parts = "; ".join(f"{Q}{s}{Q} {n}" for s, n in spell.most_common())
+    tag = c.ev(DCC, f"Street, case-insensitive trimmed match = {key}", f"{counts[key]} records ({parts})"[:88])
+    exact = spell.get(key, 0)
+    c.R.fact(f"{label}{key}: {counts[key]} records after trimming spaces and ignoring letter case, made of literal "
+             f"spellings {parts} [{tag}]. A literal search for exactly {Q}{key}{Q} finds {exact}, i.e. "
+             f"{counts[key] - exact} fewer (the other-case spellings).")
+    first = key.split()[0]
+    near = Counter(street_key(x["Street"]) for x in c.dcc if not blank(x["Street"])
+                   and street_key(x["Street"]) != key and street_key(x["Street"]).startswith(first + " "))
+    near = [(s, n) for s, n in near.most_common(5)]
+    if near:
+        c.R.fact(f"Other labels starting with {first} are NOT merged into {key} (abbreviations/other spellings stay "
+                 f"separate): " + "; ".join(f"{s} {n}" for s, n in near) + ".")
+
+
+def streets(c) -> bool:
+    if not c.dcc or has(c.text, r"poor-and-tall|poor and tall|inspection|credit"):
+        return False
+    named = named_streets(c)
+    top = has(c.text, r"street") and has(c.text, r"most records|largest|most trees|highest|top")
+    if not (named or top):
+        return False
+    counts = Counter(street_key(x["Street"]) for x in c.dcc if not blank(x["Street"]))
+    if top:
+        k, n = counts.most_common(1)[0]
+        _street_fact(c, k, counts, "Street label with the most records: ")
+        second = counts.most_common(2)[1]
+        c.R.fact(f"Runner-up after normalisation: {second[0]} with {second[1]} records.")
+    for k in named:
+        if not top or k != counts.most_common(1)[0][0]:
+            _street_fact(c, k, counts)
+    c.guide_note(ANALYSIS, r"ignore english letter case")
+    return True
+
+
+def pt_screen(c) -> bool:
+    if not c.dcc or not has(c.text, r"poor-and-tall|poor and tall"):
+        return False
+    rows = _pt_rows(c)
+    n_st = sum(not blank(x["Street"]) for x in rows)
+    tag = c.ev(DCC, _pt_locator(c), f"{len(rows)} records meet the Poor-and-tall screen")
+    c.R.fact(f"Poor-and-tall screening rule (Condition {Q}{c.rules['poor']}{Q}, Height in "
+             f"{', '.join(c.rules['tall'])}, Species not {Q}{c.rules['spl']}{Q}): {len(rows)} DCC records qualify "
+             f"[{tag}]. Of these, {n_st} have nonblank Street text and {len(rows) - n_st} have null/blank Street.")
+    if c.sid[COSTS] and (c.S.has(COSTS) or has(c.text, r"credit|cost")):
+        allocate(c, rows)
+    elif has(c.text, r"street") and has(c.text, r"which|most|rank|largest|top|win"):
+        pt = Counter(street_key(x["Street"]) for x in rows if not blank(x["Street"]))
+        allc = Counter(street_key(x["Street"]) for x in c.dcc if not blank(x["Street"]))
+        (k1, n1), = pt.most_common(1)
+        t1 = c.ev(DCC, f"Poor-and-tall records grouped by normalised Street = {k1}", f"{n1} qualifying records")
+        c.R.fact(f"Street with the most Poor-and-tall records (case-insensitive, trimmed): {k1} with {n1} [{t1}]. "
+                 "Next: " + "; ".join(f"{s} {n}" for s, n in pt.most_common(6)[1:]) + ".")
+        big, nb = allc.most_common(1)[0]
+        rank = sorted(pt.values(), reverse=True).index(pt[big]) + 1 if pt[big] else None
+        t2 = c.ev(DCC, f"Street normalised = {big}, all records", f"{nb} records, largest overall inventory")
+        verdict = "Yes, the same street" if big == k1 else "No: the largest inventory street does not win"
+        c.R.fact(f"{verdict}. Largest overall inventory street is {big} with {nb} records in total [{t2}], but it "
+                 f"has {pt[big]} Poor-and-tall records (rank {rank}) versus {pt[k1]} for {k1}.")
+    c.guide_note(ANALYSIS, r"organiser-defined inspection screen")
+    return True
+
+
+def allocate(c, rows) -> None:
+    costs = {r["street"].strip(): float(r["hypothetical_cost_credits"]) for r in load_costs(c.sid[COSTS])}
+    m = re.search(r"(\d[\d,]*(?:\.\d+)?)\s*-?\s*credit", c.text)
+    budget = numbers(m.group(1))[0] if m else c.rules["budget"]
+    pt = Counter(street_key(x["Street"]) for x in rows if not blank(x["Street"]))
+    cov = {s: pt.get(street_key(s), 0) for s in costs}
+    tag = c.ev(COSTS, "columns street, hypothetical_cost_credits (all rows)",
+               "; ".join(f"{s} {costs[s]:g}" for s in costs)[:88])
+    c.R.fact("Per costed street (cost in credits [" + tag + "], Poor-and-tall records with that normalised Street): "
+             + "; ".join(f"{s}: {costs[s]:g} credits, {cov[s]} records" for s in costs) + ".")
+    if budget is None:
+        c.R.fact("No credit budget is stated in the question or Analysis.md, so no pair is chosen.")
+        return
+    pairs = [(cov[a] + cov[b], -(costs[a] + costs[b]), a, b) for a, b in combinations(costs, 2)
+             if costs[a] + costs[b] <= budget]
+    if not pairs:
+        c.R.fact(f"No pair of streets fits within {budget:g} credits.")
+        return
+    pairs.sort(reverse=True)
+    best = pairs[0][0]
+    for cnt, negc, a, b in [p for p in pairs if p[0] == best]:
+        t = c.ev(DCC, f"Poor-and-tall records, Street normalised in ({a.upper()}, {b.upper()})",
+                 f"{cov[a]} + {cov[b]} = {cnt} records")
+        c.R.fact(f"Best pair within the {budget:g}-credit cap: {a} + {b}, total cost {costs[a]:g} + {costs[b]:g} = "
+                 f"{-negc:g} credits, covering {cov[a]} + {cov[b]} = {cnt} Poor-and-tall records [{t}].")
+    nxt = [p for p in pairs if p[0] < best][:2]
+    if nxt:
+        c.R.fact("Next-best feasible pairs: " + "; ".join(f"{a} + {b} ({-n:g} credits, {k} records)"
+                                                         for k, n, a, b in nxt) + ".")
+    c.guide_note(ANALYSIS, r"six costs are organiser assumptions")
+    c.guide_note(ANALYSIS, r"not automatically aliases")
+
+
+def labels(c) -> bool:
+    """Counts for Condition / Age categories named (capitalised) in the question."""
+    if not c.dcc or has(c.text, r"suitable planting"):
+        return False
+    raw = re.sub(r"Poor[- ]and[- ]tall", "", c.raw, flags=re.I)
+    found, spans = [], []
+    for field in ("Condition", "Age"):
+        cats = Counter(x[field] for x in c.dcc if x[field] is not None)
+        for lab in sorted(cats, key=lambda s: -len(label_head(s))):
+            m = re.search(rf"\b{re.escape(label_head(lab))}\b", raw)
+            if m and not any(a <= m.start() < b for a, b in spans):
+                spans.append(m.span())
+                found.append((m.start(), field, lab, cats[lab]))
+    if not found:
+        return False
+    found.sort()
+    n = len(c.dcc)
+    for _, field, lab, k in found:
+        known = sum(x[field] is not None for x in c.dcc)
+        tag = c.ev(DCC, f"{field} = {Q}{lab}{Q}", f"{k} records")
+        c.R.fact(f"{field} {Q}{lab}{Q}: {k} records [{tag}] = {fmt(pct(k, n))}% of all {n} DCC rows "
+                 f"(denominator: every row); = {fmt(pct(k, known))}% of the {known} rows with a recorded (non-null) "
+                 f"{field} (denominator excludes {n - known} null {field} rows).")
+    if any(f == "Age" for _, f, _, _ in found):
+        cats = [k for k, _ in Counter(x["Age"] for x in c.dcc if x["Age"]).most_common()]
+        c.R.note("DCC Age is a descriptive life-stage category, not a number of years. Its labels are: "
+                 + "; ".join(cats) + ". No age-in-years field exists in the export, so these labels cannot be "
+                 "averaged into an age in years (only counted or ordered).")
+    return True
+
+
+def no_height(c) -> bool:
+    if not c.dcc or not has(c.text, r"no height|without (a )?height|missing height|height (is )?(null|blank)"):
+        return False
+    n = len(c.dcc)
+    k = sum(x["Height"] is None for x in c.dcc)
+    tag = c.ev(DCC, "Height is null", f"{k} of {n} records have no Height value")
+    c.R.fact(f"DCC records with no Height value (JSON null): {k} of {n} = {fmt(pct(k, n))}% of all records [{tag}].")
+    if re.search(r"\bPoor\b", c.raw):
+        p = [x for x in c.dcc if x["Condition"] == c.rules["poor"]]
+        kp = sum(x["Height"] is None for x in p)
+        t = c.ev(DCC, f"Condition = {Q}{c.rules['poor']}{Q} AND Height is null", f"{kp} records")
+        c.R.fact(f"Poor-condition records ({len(p)} in total) with no height band (Height null): {kp} [{t}]. "
+                 "They cannot satisfy the tall-height criterion and must not be treated as measured zero heights.")
+        c.guide_note(ANALYSIS, r"unknown height does not satisfy")
+    return True
+
+
+def species_prefix(c) -> bool:
+    m = re.search(r"starts? with ['\"]?([A-Za-z]+)", c.raw)
+    if not c.dcc or not m or not has(c.text, r"species"):
+        return False
+    g = m.group(1)
+    space = has(c.text, r"followed by a space|then a space|plus a space")
+    pre = g + " " if space else g
+    grp = [x for x in c.dcc if x["Species"] and x["Species"].startswith(pre)]
+    poor = sum(x["Condition"] == c.rules["poor"] for x in grp)
+    t1 = c.ev(DCC, f"Species starts with {Q}{pre}{Q}", f"{len(grp)} records")
+    t2 = c.ev(DCC, f"Species starts with {Q}{pre}{Q} AND Condition = {Q}{c.rules['poor']}{Q}", f"{poor} records")
+    c.R.fact(f"Species text starting with {Q}{pre}{Q}: {len(grp)} records [{t1}]; Poor condition: {poor} [{t2}]; "
+             f"Poor share within the group = {poor}/{len(grp)} = {fmt(pct(poor, len(grp)))}%.")
+    sub = Counter(x["Species"] for x in grp)
+    c.R.note(f"The group spans {len(sub)} distinct Species labels (largest: "
+             + "; ".join(f"{s} {k}" for s, k in sub.most_common(3)) + ").")
+    return True
+
+
+def lower_edge(c) -> bool:
+    if not c.dcc or not has(c.text, r"lower[- ]edge|band.{0,20}mean|mean.{0,30}band"):
+        return False
+    bands = c.rules["bands"]
+    cnt = Counter(x["Height"] for x in c.dcc if x["Height"] in bands)
+    n = sum(cnt.values())
+    m = mean(bands[x["Height"]] for x in c.dcc if x["Height"] in bands)
+    tag = c.ev(DCC, "Height (non-null bands)", f"{n} records with a band; lower-edge mean {fmt(m)} m")
+    c.R.fact(f"Records with a supplied Height band: {n} (null Height excluded: "
+             f"{sum(x['Height'] is None for x in c.dcc)}). Lower-edge mean = {fmt(m)} m ({m:.4f}) [{tag}], using "
+             + "; ".join(f"{b} -> {bands[b]:g} m ({cnt[b]})" for b in bands) + ".")
+    top = max(bands, key=bands.get)
+    c.R.fact(f"No finite upper bound: the top band {Q}{top}{Q} ({cnt[top]} records) is open-ended, so an "
+             "upper-edge mean cannot be computed; bands give only a range per record, so no exact observed mean.")
+    c.guide_note(ANALYSIS, r"conservative band-bound")
+    return True
+
+
+def crown(c) -> bool:
+    if not c.dcc or not has(c.text, r"crown|canopy"):
+        return False
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)\s*m", c.text)
+    if not m:
+        return False
+    lo, hi = float(m.group(1)), float(m.group(2))
+    lab = next((s for s in {x["Spread"] for x in c.dcc if x["Spread"]}
+                if [float(v) for v in re.findall(r"\d+(?:\.\d+)?", s)] == [lo, hi]), None)
+    k = sum(x["Spread"] == lab for x in c.dcc) if lab else 0
+    a1, a2 = math.pi * (lo / 2) ** 2, math.pi * (hi / 2) ** 2
+    tag = c.ev(DCC, f"Spread = {Q}{lab}{Q}", f"{k} records")
+    c.R.fact(f"Circle area = pi x (diameter/2)^2: diameter {lo:g} m -> {fmt(a1)} m²; diameter {hi:g} m -> "
+             f"{fmt(a2)} m². Assumed crown area range {fmt(a1)} to {fmt(a2)} m² per tree.")
+    c.R.fact(f"Records with Spread {Q}{lab}{Q}: {k} [{tag}].")
+    c.R.fact("Summing such circles would not give measured canopy cover: it is an assumed geometry from a band, "
+             "overlapping crowns would double count, and the export holds no crown polygons or coordinates.")
+    c.guide_note(ANALYSIS, r"circular-crown exercise")
+    return True
+
+
+def schema(c) -> bool:
+    hit = False
+    if c.dcc and has(c.text, r"x/y|latitude|longitude|coordinat|easting|northing"):
+        fields = list(c.dcc[0].keys())
+        geo = [f for f in fields if re.search(r"^(x|y|lat|lon|lng|easting|northing|geom)", f, re.I)]
+        tag = c.ev(DCC, "record keys (all records)", "fields: " + ", ".join(fields)[:80])
+        c.R.fact(f"{'No' if not geo else 'Yes'}: the supplied DCC export has fields {', '.join(fields)} [{tag}]; "
+                 f"{'no X/Y or latitude/longitude columns' if not geo else 'coordinate fields ' + ', '.join(geo)}.")
+        md = c.meta(DCC_META)
+        if md and c.S.has(DCC_META):
+            fm = sorted({r.get("format") for r in md.get("resources", [])})
+            t = c.ev(DCC_META, "result['Spatial Projection'] and result.resources[].format",
+                     f"projection {md.get('Spatial Projection')}; formats {', '.join(fm)}")
+            c.R.note(f"DCC_metadata.json lists Spatial Projection {md.get('Spatial Projection')} and resource formats "
+                     f"{', '.join(fm)} [{t}]; that describes the portal's other resources, not columns in this "
+                     "tabular export.")
+        c.guide_note(GUIDE, r"no coordinates")
+        hit = True
+    if c.dcc and has(c.text, r"street") and has(c.text, r"null|no street|missing street|(?<!non)blank street"):
+        k = sum(x["Street"] is None for x in c.dcc)
+        kb = sum(blank(x["Street"]) for x in c.dcc)
+        tag = c.ev(DCC, "Street is null", f"{k} records")
+        c.R.fact(f"Records with Street null: {k} of {len(c.dcc)} [{tag}] (null or blank after trimming: {kb}).")
+        hit = True
+    return hit
+
+
+def spl(c) -> bool:
+    if not c.dcc or not has(c.text, r"suitable planting"):
+        return False
+    lab = c.rules["spl"]
+    rows = [x for x in c.dcc if x["Species"] == lab]
+    cond = Counter(x["Condition"] for x in rows)
+    tag = c.ev(DCC, f"Species = {Q}{lab}{Q}", f"{len(rows)} records")
+    c.R.fact(f"Rows with Species {Q}{lab}{Q}: {len(rows)} [{tag}]. Their Condition values: "
+             + "; ".join(f"{'null' if k is None else k}: {v}" for k, v in cond.most_common()) + ".")
+    fair = [k for k in cond if k and k.startswith("Fair")]
+    if fair:
+        t = c.ev(DCC, f"Species = {Q}{lab}{Q} AND Condition = {Q}{fair[0]}{Q}", f"{cond[fair[0]]} records")
+        c.R.fact(f"Yes, {cond[fair[0]]} of them carry Condition {Q}{fair[0]}{Q} [{t}]. That does not make them "
+                 "confirmed existing trees: the Species label itself records a planting location, so the record "
+                 "is contradictory/ambiguous and needs checking, not counting as a tree.")
+    c.guide_note(ANALYSIS, r"excludes Species exactly")
+    return True
+
+
+def ids(c) -> bool:
+    if not c.dcc:
+        return False
+    tokens = [t for t in re.findall(r"[0-9A-Z][0-9A-Z.+\-E]{2,}", c.raw)]
+    idc = Counter(x["ID"] for x in c.dcc)
+    lit = [t for t in tokens if t in idc and idc[t] > 1]
+    if not (lit or has(c.text, r"\bid\b.*(distinct|dedup|duplicate|more than once)|dedup")):
+        return False
+    n = len(c.dcc)
+    dup = {k: v for k, v in idc.items() if v > 1}
+    if has(c.text, r"distinct|dedup|more than once|duplicate"):
+        tag = c.ev(DCC, "ID (all records)", f"{n} rows, {len(idc)} distinct IDs, {len(dup)} repeated")
+        c.R.fact(f"DCC rows: {n}; distinct ID values: {len(idc)}; ID values occurring more than once: {len(dup)} "
+                 f"[{tag}]. An ID-only deduplication (keep one row per ID) would discard {n} - {len(idc)} = "
+                 f"{n - len(idc)} rows.")
+        c.R.fact("Most repeated IDs: " + "; ".join(f"{Q}{k}{Q} x{v}" for k, v in
+                                                   sorted(dup.items(), key=lambda kv: -kv[1])[:4]) + ".")
+    for t in lit:
+        rows = [x for x in c.dcc if x["ID"] == t]
+        sts = len({street_key(x["Street"]) for x in rows if not blank(x["Street"])})
+        sp = len({x["Species"] for x in rows if x["Species"]})
+        bn = len({x["BuildingNumber"] for x in rows})
+        tag = c.ev(DCC, f"ID = {Q}{t}{Q} (exact string)", f"{len(rows)} records")
+        c.R.fact(f"Rows whose ID is exactly the string {Q}{t}{Q}: {len(rows)} [{tag}]. They span {sts} normalised "
+                 f"street(s), {bn} BuildingNumber values and {sp} different Species labels, so they are many distinct "
+                 "records, not one tree; the ID is "
+                 "a text value (it looks like a spreadsheet scientific-notation rendering), not a usable unique key.")
+    c.guide_note(ANALYSIS, r"preserve literal ids")
+    return True
+
+
+def species_distinct(c) -> bool:
+    if not c.dcc or not has(c.text, r"species") or not has(c.text, r"distinct|unique|how many .*labels"):
+        return False
+    sp = Counter(x["Species"] for x in c.dcc if x["Species"] is not None)
+    nn = sum(x["Species"] is None for x in c.dcc)
+    tag = c.ev(DCC, "Species (distinct non-null values)", f"{len(sp)} distinct labels; {nn} null")
+    c.R.fact(f"DCC distinct non-null Species labels: {len(sp)} [{tag}]; rows with no Species label (null): {nn}.")
+    odd = [s for s in sp if re.search(r"\bsp\.|unknown|suitable|shrubbery|vacant|stump|mixed", s, re.I)]
+    c.R.fact(f"Not necessarily biological species: {len(odd)} of the labels are genus-only, unknown or non-tree "
+             "entries, e.g. " + "; ".join(sorted(odd, key=lambda s: -sp[s])[:6]) + ".")
+    return True
+
+
+def dates(c) -> bool:
+    if not c.dcc or not has(c.text, r"\bdates?\b|november|updated|as of"):
+        return False
+    fields = list(c.dcc[0].keys())
+    df = [f for f in fields if re.search(r"date|time|year|survey|inspect", f, re.I)]
+    tag = c.ev(DCC, "record keys (all records)", "no date field: " + ", ".join(fields)[:70])
+    c.R.fact(f"{'No' if not df else 'Yes'}: DCC record fields are {', '.join(fields)} [{tag}]; "
+             f"{'there is no per-record observation, survey or inspection date' if not df else 'date fields ' + ', '.join(df)}.")
+    md = c.meta(DCC_META)
+    if md:
+        res = (md.get("resources") or [{}])[0]
+        t = c.ev(DCC_META, "result.issued, result.metadata_modified, result['Date Range'], resources[0].last_modified",
+                 f"issued {md.get('issued')}; Date Range {md.get('Date Range')}")
+        c.R.fact(f"Portal metadata dates: issued {md.get('issued')}, Date Range {md.get('Date Range')}, resource "
+                 f"last_modified {res.get('last_modified', '')[:10]}, metadata_modified "
+                 f"{md.get('metadata_modified', '')[:10]} [{t}]. These are file/catalogue dates, so they cannot confirm "
+                 "any tree's condition at a later date.")
+    c.guide_note(GUIDE, r"not per-tree observation dates")
+    c.guide_note(ANALYSIS, r"not an asserted current census")
+    return True
+
+
+HANDLERS = [streets, pt_screen, no_height, species_prefix, lower_edge, crown, schema, spl, ids,
+            species_distinct, dates]
+FALLBACK = [labels]  # category counts only when no specific DCC calculator fired

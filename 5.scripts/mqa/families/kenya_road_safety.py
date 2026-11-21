@@ -1,0 +1,335 @@
+"""World Bank 2024 Kenya road-safety policy report, cover-omitted 30-page excerpt (+ PageMap, guide, attribution).
+
+Every figure is parsed from the PDF text layer at run time with wording-anchored regexes; raster-only
+figure labels and legends come from cached tesseract OCR. Locators give the excerpt physical page, the
+original physical page from PageMap.json and the printed page label.
+"""
+import re
+
+from ..core import Question, Retrieval, Sources, fmt, norm
+from . import _kenya_road_safety_pdf as K
+
+PDF = "Kenya_Road_Safety_Report_Excerpt.pdf"
+PAGEMAP = "PageMap.json"
+GUIDE = "SourceGuide.txt"
+STOP = set("the a an of in on to and or for is are was were be by with that this what which how many much did does "
+           "do it its as at from can could would should we our i my me you your any there their than then into "
+           "report".split())
+
+
+def match(q: Question) -> bool:
+    return Sources(q.source_ids).has(PDF)
+
+
+def _num(s):
+    return float(s.replace(",", ""))
+
+
+class Doc:
+    def __init__(self, S, R):
+        self.S, self.R = S, R
+        self.sid = S.sid(PDF)
+        self.path = str(S.path(PDF))
+        self.pm = str(S.path(PAGEMAP)) if S.has(PAGEMAP) else None
+        self.pages = K.pages(self.path, self.pm)
+
+    def loc(self, ns):
+        def one(n):
+            p = self.pages[n - 1]
+            return f"excerpt p.{n}" + (f" (original p.{p['original']}" if p["original"] else " (") + \
+                (f", printed p.{p['label']})" if p["label"] else ")")
+        return " to ".join(one(n) for n in sorted(set(ns)))
+
+    def find(self, pattern, claim):
+        """Regex over the page flow; registers evidence; returns (match, tag) or (None, None)."""
+        m, ns = K.search(self.path, self.pm, pattern)
+        if not m:
+            return None, None
+        return m, self.R.ev(self.sid, self.loc(ns), claim(m))
+
+    def sentence(self, pattern):
+        """The sentence (within one page) matching pattern -> (text, page) or (None, None)."""
+        for n, s in K.sentences(self.path, self.pm):
+            if re.search(pattern, s, re.I):
+                return s, n
+        return None, None
+
+
+def _repair(d, q, R):
+    m, t = d.find(r"proxied ([a-z ]+?) by the amount of (repair costs)[^.]*?decreased by US\$\s?(\d+(?:\.\d+)?) per day "
+                  r"\((\d+(?:\.\d+)?) percent\)", lambda m: f"repair costs fell US${m[3]} per day ({m[4]} percent)")
+    if not m:
+        return False
+    cut, pct = _num(m[3]), _num(m[4])
+    before = cut / (pct / 100)
+    R.fact(f"Back-of-envelope (taking US${m[3]}/day = {m[4]}% literally): repair costs before = {m[3]} / {pct / 100:g} = "
+           f"US${fmt(before)} per day ({before:.4f}); after = {fmt(before)} - {m[3]} = US${fmt(before - cut)} per day "
+           f"({before - cut:.4f}) [{t}]. These are rough implied values, not figures stated in the report.")
+    firms, t2 = d.find(r"monitoring device for\s+(\d+) firms \(vehicle owners\)", lambda m: f"RCT with {m[1]} firms")
+    R.fact(f"The {m[4]}% is a reduction in the owners' {m[2]}, which the study used to proxy {m[1]}, not a reduction in "
+           f"fatal crashes; the monitoring study (matatu owners{f', {firms[1]} firms' if firms else ''}) reports no crash "
+           f"or fatality outcome [{t}].")
+    return True
+
+
+def _hotspots(d, q, R):
+    m, t = d.find(r"(\d+) high-risk locations in\s+(\w+) represent (\d+)% of the\s+deaths and (\d+)% of the injuries",
+                  lambda m: f"{m[1]} high-risk locations = {m[3]}% of deaths, {m[4]}% of injuries")
+    if not m:
+        return False
+    R.fact(f"Report: {m[1]} high-risk locations in {m[2]} represent {m[3]}% of the deaths and {m[4]}% of the injuries "
+           f"across the city [{t}].")
+    qt = norm(q.question)
+    deaths = re.search(r"([\d,]+)\s+(?:road\s+)?deaths", qt)
+    inj = re.search(r"([\d,]+)\s+(?:road\s+)?injuries", qt)
+    parts = []
+    if deaths:
+        parts.append(f"deaths {deaths[1]} x {m[3]}% = {fmt(_num(deaths[1]) * _num(m[3]) / 100, 0)}")
+    if inj:
+        parts.append(f"injuries {inj[1]} x {m[4]}% = {fmt(_num(inj[1]) * _num(m[4]) / 100, 0)}")
+    if parts:
+        R.fact("Scenario estimate (hypothetical totals from the question, not report data): " + "; ".join(parts) +
+               f" would fall at the {m[1]} sites.")
+    R.note("The shares describe the report's Nairobi risk mapping; applying them to other totals is an assumption.")
+    return True
+
+
+def _early_findings(d):
+    return d.find(r"Early findings from the analysis of\s+RTCs in (\w+) from (\d{4})-(\d{4})",
+                  lambda m: f"early findings, RTCs in {m[1]} {m[2]}-{m[3]}")
+
+
+def _pedestrians(d, q, R):
+    m, t = d.find(r"(\d+)% of RTC deaths are\s+pedestrians", lambda m: f"{m[1]}% of RTC deaths are pedestrians")
+    if not m:
+        return False
+    e, _ = _early_findings(d)
+    scope = f"in {e[1]} from {e[2]} to {e[3]}" if e else ""
+    R.fact(f"The {m[1]}% is from the report's early findings on road traffic crashes {scope}: \"{m[1]}% of RTC deaths are "
+           f"pedestrians\" [{t}]. It is a Nairobi city figure for that period, not a national Kenya figure.")
+    if e:
+        R.fact(f"Headline keeping place and period: \"{m[1]}% of road traffic deaths in {e[1]} in {e[2]}-{e[3]} were "
+               f"pedestrians\" (early findings).")
+    p, t2 = d.find(r"for (\d{4}), (\d+) percent of crashes\s+involved a fatality.{0,60}?(\d+) percent involved a pedestrian",
+                   lambda m: f"{m[1]}: {m[3]}% of crashes involved a pedestrian")
+    if p:
+        R.note(f"Do not mix with a different measure: for {p[1]} in Nairobi, {p[3]} percent of crashes (not deaths) involved "
+               f"a pedestrian [{t2}].")
+    return True
+
+
+def _tweets(d):
+    return d.find(r"([\d,]+) transport-related tweets, of which\s+([\d,]+) were reports of crashes on Twitter, which "
+                  r"represent ([\d,]+) unique crashes", lambda m: f"{m[1]} tweets; {m[2]} crash reports; {m[3]} unique crashes")
+
+
+def _crowd(d, q, R):
+    m, t = _tweets(d)
+    if not m:
+        return False
+    a, b, c = (_num(x) for x in (m[1], m[2], m[3]))
+    R.fact(f"Nairobi crowdsourcing (X/Twitter, 2012-23): {m[1]} transport-related tweets; {m[2]} were crash reports; these "
+           f"represent {m[3]} unique crashes [{t}].")
+    R.fact(f"Crash reports as share of transport tweets = {m[2]} / {m[1]} = {fmt(b / a * 100)}% ({b / a * 100:.4f}%). "
+           f"Reports per distinct crash = {m[2]} / {m[3]} = {fmt(b / c)}.")
+    return True
+
+
+def _combined(d, q, R):
+    m, t = _tweets(d)
+    p, tp = d.find(r"digitized\s+([\d,]+) paper-based reports containing\s+crashes with injuries and fatalities from (\d+)"
+                   r"\s+police stations in (\w+)", lambda m: f"{m[1]} paper police reports from {m[2]} stations")
+    if not (m and p):
+        return False
+    R.fact(f"Police source: the team digitized {p[1]} paper-based NPS reports of crashes with injuries and fatalities from "
+           f"{p[2]} police stations in {p[3]} (2012-23) [{tp}]. Crowdsourced source: {m[2]} crash-report tweets that "
+           f"represent {m[3]} unique crashes [{t}].")
+    total = _num(p[1]) + _num(m[3])
+    R.fact(f"Adding them gives {fmt(total, 0)}, but that is not a count of distinct crashes: police figures are reports and "
+           f"the two sources cover the same city and years, so one crash can appear in both; the report describes no "
+           f"cross-source de-duplication. {fmt(total, 0)} also equals the number of crash-report tweets ({m[2]}), not "
+           f"distinct crashes, so the label would be doubly misleading." if fmt(total, 0) == m[2] else
+           f"Adding them gives {fmt(total, 0)}, but the report describes no de-duplication between police and "
+           f"crowdsourced crashes, which cover the same city and years, so the sum is not a count of distinct crashes.")
+    R.note("Write the combined summary as two separate counts with their units (police reports; unique crowdsourced "
+           "crashes) rather than one distinct-crash total.")
+    return True
+
+
+def _curfew(d, q, R):
+    m, t = d.find(r"curfews\s+lead to large reductions in crashes during the\s+curfew hours.{0,200}?these reductions can be "
+                  r"fully offset by an\s+increase in crashes during the hours before the\s+curfew when people rush to get "
+                  r"home", lambda m: "curfew-hour reductions can be fully offset by more crashes just before curfew")
+    if not m:
+        return False
+    s, t2 = d.find(r"These spillover effects result\s+from a behavioral response to the curfew.{1,3}increased driving "
+                   r"speed.{1,3}leading to higher crash\s+rates", lambda m: "spillover: higher speeds before curfew")
+    R.fact(f"What the argument misses: the report finds curfews cut crashes during curfew hours, but these reductions can be "
+           f"fully offset by an increase in crashes in the hours before the curfew, when people rush to get home [{t}]"
+           + (f"; the spillover comes from a behavioural response, increased driving speed, leading to higher crash rates "
+              f"[{t2}]." if s else "."))
+    R.fact("So fewer crashes during curfew hours does not show fewer crashes overall; the whole day, including the "
+           "pre-curfew hours, must be counted.")
+    return True
+
+
+def _counties_share(d, q, R):
+    a, ta = d.find(r"eight counties with the\s+highest number of crashes, representing (\d+(?:\.\d+)?)\s+percent of "
+                   r"fatalities across Kenya", lambda m: f"eight counties = {m[1]} percent of fatalities")
+    b, tb = d.find(r"(\d+(?:\.\d+)?) percent of fatalities in Kenya occur in (\d+)\s+\(out of (\d+)\) counties",
+                   lambda m: f"{m[1]} percent of fatalities in {m[2]} of {m[3]} counties")
+    if not (a and b):
+        return False
+    x, y = _num(a[1]), _num(b[1])
+    R.fact(f"The report states {a[1]} percent [{ta}] and {b[1]} percent (8 of {b[3]} counties) [{tb}] for the eight "
+           f"high-risk counties' share of Kenya's fatalities (2021-23 NPS fatal-crash data shared with NTSA). "
+           f"Gap = {fmt(abs(x - y), 1)} percentage points.")
+    R.fact(f"Not necessarily a contradiction: {b[1]} rounded to a whole number is {fmt(y, 0)}, so {a[1]} is most likely the "
+           f"rounded form of the same figure.")
+    return True
+
+
+def _figure(d, q, R, n):
+    page = next((p for p in d.pages if any(re.match(rf"Figure {n}\.", ln) for ln in p["lines"])), None)
+    if not page:
+        return False
+    lines = page["lines"]
+    i = next(j for j, ln in enumerate(lines) if re.match(rf"Figure {n}\.", ln))
+    caption = lines[i]
+    src = next((j for j, ln in enumerate(lines) if ln.startswith("Source:")), None)
+    source = " ".join(lines[src:src + 2]) if src is not None else ""
+    t = R.ev(d.sid, d.loc([page["n"]]) + f", Figure {n}", caption[:80])
+    R.fact(f"{caption} [{t}]" + (f"; {source}" if source else ""))
+    leg = K.legend(d.path, d.pm, page["n"])
+    title = set(re.findall(r"\w+", leg["title"].lower())) if leg else set()
+    words = K.figure_words(d.path, d.pm, page["n"])
+    labels = []
+    for w, c, *_ in sorted(words, key=lambda w: (w[3], w[2])):
+        if c >= 80 and re.fullmatch(r"[A-Z][a-z]{2,}", w) and w.lower() not in title and w not in labels:
+            labels.append(w)
+    if labels:
+        tl = R.ev(d.sid, d.loc([page["n"]]) + f", Figure {n} map labels (OCR)", f"{len(labels)} labels: " + ", ".join(labels)[:70])
+        R.fact(f"Place labels printed on Figure {n} (OCR of the map image, top to bottom): {len(labels)} labels: "
+               + ", ".join(labels) + f" [{tl}].")
+    if leg:
+        ticks = ", ".join(f"{lab} ({col})" for lab, _, col, _ in leg["ticks"])
+        hi = leg["ticks"][0] if leg["ticks"] else None
+        R.fact(f"Legend title (OCR): '{leg['title']}', i.e. the number of fatal crashes per kilometre of road per year. "
+               f"Colour bar from {leg['top_colour']} (top) to {leg['bottom_colour']} (bottom); tick labels {ticks}."
+               + (f" The {hi[2]} end is labelled '{hi[0]}', the highest band: more than {hi[0].lstrip('>')} fatal crashes "
+                  f"per km annually, i.e. the riskiest road segments." if hi and hi[0].startswith(">") else ""))
+    s, ns = d.sentence(r"Risk mapping analysis groups crash\s+locations")
+    if s:
+        R.note(f"Method ({d.loc([ns])}): {s}")
+    return True
+
+
+def _feedback(d, q, R):
+    m, t = d.find(r"feedback across (\d+) minibuses.{0,120}?on (\d+) of these vehicles, they\s+installed telematics devices",
+                  lambda m: f"{m[1]} minibuses with feedback; telematics on {m[2]}")
+    if not m:
+        return False
+    a, b = _num(m[1]), _num(m[2])
+    R.fact(f"Passenger-feedback pilot: feedback on {m[1]} minibuses; telematics devices on {m[2]} of them [{t}]. "
+           f"Share with telematics = {m[2]}/{m[1]} = {fmt(b / a * 100)}%; feedback without devices = {m[1]} - {m[2]} = "
+           f"{fmt(a - b, 0)} minibuses.")
+    for pat in (r"data from\s+these sensors does not provide any context", r"Open-ended comments\s+provide information"):
+        s, n = d.sentence(pat)
+        if s:
+            R.fact(f"Why comments: {s} [{R.ev(d.sid, d.loc([n]), s[:80])}]")
+    return True
+
+
+def _information(d, q, R):
+    out = []
+    for pat in (r"passengers do not respond to the\s+safety information they receive privately",
+                r"erected large\s+signs", r"received the\s+safety pamphlet were now more likely"):
+        s, n = d.sentence(pat)
+        if s:
+            out.append((s, n))
+    # two-column bleed puts a stray clause before this sentence, so anchor on its own opening words
+    m2, ns = K.search(d.path, d.pm, r"These results suggest that providing\s+information to passengers[^.]*method of\s+"
+                                    r"dissemination is important\.(?:\s+Consumers need to\s+trust[^.]*\.)?")
+    if m2:
+        out.append((re.sub(r"\s+", " ", m2[0]), ns[0]))
+    m, t = d.find(r"safety improvements among the (lowest\s+performing companies) \(including a (\d+) percent\s+drop in "
+                  r"([a-z ]+?),", lambda m: f"{m[2]} percent drop in {m[3]} among {m[1]}")
+    if not out and not m:
+        return False
+    for s, n in out:
+        R.fact(f"{s} [{R.ev(d.sid, d.loc([n]), s[:80])}]")
+    if m:
+        R.fact(f"What fell by {m[2]}%: {m[3]}, among the {re.sub(r'\s+', ' ', m[1])} (after the public signs) [{t}].")
+    R.fact("So it matters: the private pamphlet alone changed nothing; behaviour changed only after the station publicly "
+           "announced the GPS tracking.")
+    return True
+
+
+def _matatu_stop(d, q, R):
+    m, t = d.find(r"(\d+)% of deaths are within (\d+)\s+meters of a matatu \(minibus\)\s+stop",
+                  lambda m: f"{m[1]}% of deaths within {m[2]} m of a matatu stop")
+    if not m:
+        return False
+    e, _ = _early_findings(d)
+    scope = f" ({e[1]}, {e[2]}-{e[3]} early findings)" if e else ""
+    R.fact(f"The report says \"{m[1]}% of deaths are within {m[2]} meters of a matatu (minibus) stop\"{scope} [{t}]. "
+           f"Slide wording: \"{m[1]}% of road-crash deaths{scope} occurred within {m[2]} m of a matatu stop\". "
+           f"It is a share of deaths, not of stops; the distance is {m[2]} metres.")
+    R.fact("Not causal: it is a descriptive location share of deaths; the report does not compare against exposure "
+           "(pedestrian activity near stops) or claim that stops cause crashes.")
+    return True
+
+
+def _firms(d, q, R):
+    m, t = d.find(r"monitoring device for\s+(\d+) firms.{0,200}?information to\s+half \((\d+)\) the firms",
+                  lambda m: f"{m[2]} of {m[1]} firms received app information")
+    if not m:
+        return False
+    a, b = _num(m[1]), _num(m[2])
+    R.fact(f"Monitoring RCT: {m[1]} firms (vehicle owners); the app gave information to \"half ({m[2]})\" [{t}]. "
+           f"{m[2]}/{m[1]} = {fmt(b / a * 100)}% ({b / a * 100:.4f}%); firms outside that information-recipient group = "
+           f"{m[1]} - {m[2]} = {fmt(a - b, 0)}. Exact half would be {fmt(a / 2, 1)}.")
+    return True
+
+
+def _keyword(d, q, R, k=6):
+    words = {w for w in re.findall(r"[a-z0-9][a-z0-9%.-]+", norm(q.question)) if w not in STOP and len(w) > 2}
+    scored = []
+    for n, s in K.sentences(d.path, d.pm):
+        sw = set(re.findall(r"[a-z0-9][a-z0-9%.-]+", s.lower()))
+        hit = len(words & sw)
+        if hit:
+            scored.append((hit, -n, s, n))
+    for hit, _, s, n in sorted(scored, reverse=True)[:k]:
+        R.fact(f"{s} [{R.ev(d.sid, d.loc([n]), s[:80])}]")
+
+
+ROUTES = (
+    (r"repair", _repair),
+    (r"high-risk.*locations|locations.*(deaths|injur)", _hotspots),
+    (r"pedestrian", _pedestrians),
+    (r"police reports|combined|45,000", _combined),
+    (r"tweet|crowdsourc", _crowd),
+    (r"curfew", _curfew),
+    (r"45\.7|percentage points|eight high-risk counties", _counties_share),
+    (r"minibus|telematics|passenger.feedback", _feedback),
+    (r"leaflet|pamphlet|announce|bus-safety information", _information),
+    (r"matatu stop", _matatu_stop),
+    (r"firms", _firms),
+)
+
+
+def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
+    d = Doc(S, R)
+    t = norm(q.question)
+    fig = re.search(r"figure (\d+)", t)
+    done = bool(fig) and _figure(d, q, R, fig[1])
+    for pat, fn in ROUTES:
+        if not done and re.search(pat, t):
+            done = fn(d, q, R)
+    if not done:
+        _keyword(d, q, R)
+    if S.has(GUIDE):
+        R.note(f"Citations [{R.ev(S.sid(GUIDE), 'paragraph 2', 'excerpt pages; PageMap maps original pages; printed labels differ')}]: "
+               "excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover "
+               "omitted); printed page labels are a third numbering. The report is historical (World Bank, 2024).")

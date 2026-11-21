@@ -1,0 +1,91 @@
+"""Local driver.
+
+    python 5.scripts/run_pipeline.py tasks --split Test --out tasks.jsonl      deterministic retrieval
+    python 5.scripts/run_gpu.py --tasks tasks.jsonl --out results.jsonl ...    the model (GPU)
+    python 5.scripts/run_pipeline.py submit --tasks tasks.jsonl --results results.jsonl --out 4.submissions/x.md
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mqa import families  # noqa: E402
+from mqa.core import load_questions  # noqa: E402
+
+MAX_BYTES = 250_000  # the scorer has failed on files near 256 KiB (Zindi discussion 35946)
+
+
+def cmd_tasks(args):
+    qs = load_questions(args.split)
+    if args.only:
+        qs = [q for q in qs if q.id.startswith(tuple(args.only.split(",")))]
+    n_err = 0
+    with open(args.out, "w", encoding="utf-8") as f:
+        for q in qs:
+            try:
+                R = families.retrieve(q)
+                rendered, err = R.render(), ""
+            except Exception:  # noqa: BLE001 - one bad question must not stop the batch
+                R, rendered, err = None, "(retrieval failed; no facts available)", traceback.format_exc()
+                n_err += 1
+            f.write(json.dumps({
+                "id": q.id, "case_id": q.case_id, "domain": q.domain, "question": q.question, "context": q.context,
+                "family": R.family if R else "error", "retrieved": rendered,
+                "tags": [e[0] for e in R.evidence] if R else [],
+                "evidence": {e[0]: list(e[1:]) for e in R.evidence} if R else {}, "error": err,
+            }, ensure_ascii=False) + "\n")
+    print(f"{len(qs)} tasks written to {args.out}; {n_err} retrieval errors")
+
+
+def cmd_submit(args):
+    tasks = {t["id"]: t for t in map(json.loads, open(args.tasks, encoding="utf-8"))}
+    results = {r["id"]: r for r in map(json.loads, open(args.results, encoding="utf-8"))}
+    order = [q.id for q in load_questions("Test")]
+    chunks = ["# Submission\n"]
+    for qid in order:
+        t, r = tasks[qid], results[qid]
+        answer = r["answer"].strip() or "The supplied sources do not provide enough information to answer this question."
+        assert not re.search(r"^## ", answer, re.M) and "\n" not in answer
+        tags = r["evidence_tags"] or t["tags"][:3]
+        lines = [" | ".join(t["evidence"][tag]) for tag in tags] or ["none | none | no supporting source location found"]
+        chunks.append(f"\n## {qid}\n\n{answer}\n\n### Evidence\n" + "\n".join("- " + ln for ln in lines) + "\n")
+    text = "".join(chunks)
+    assert re.findall(r"^## (.+)$", text, re.M) == order, "IDs must match Test.csv order exactly"
+    assert text.count("### Evidence") == len(order)
+    size = len(text.encode("utf-8"))
+    assert size <= MAX_BYTES, f"submission is {size} bytes, over {MAX_BYTES}"
+    with open(args.out, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    print(f"validation OK: {len(order)} answers, {size} bytes -> {args.out}")
+
+
+def cmd_show(args):
+    """Print the retrieval for questions whose ID starts with a prefix, or for a whole family."""
+    import time
+    for split in ("Train", "Test"):
+        for q in load_questions(split):
+            fam = families.find(q).__name__.rsplit(".", 1)[-1]
+            if not (q.id.startswith(tuple(args.what.split(","))) or fam == args.what):
+                continue
+            t0 = time.time()
+            try:
+                text = families.retrieve(q).render()
+            except Exception:  # noqa: BLE001
+                text = "RETRIEVAL FAILED\n" + traceback.format_exc()
+            print("=" * 100 + f"\n[{q.id}] family={fam} ({time.time() - t0:.1f}s, {len(text)} chars)\nQ: {q.question}\nCONTEXT: {q.context}\n")
+            print(text)
+            if q.answer:
+                print(f"\nREFERENCE: {q.answer}\nREFERENCE EVIDENCE: {list(q.evidence)}")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("tasks"); a.add_argument("--split", default="Test"); a.add_argument("--out", required=True); a.add_argument("--only", default="")
+    b = sub.add_parser("submit"); b.add_argument("--tasks", required=True); b.add_argument("--results", required=True); b.add_argument("--out", required=True)
+    c = sub.add_parser("show"); c.add_argument("what", help="ID prefix(es), comma separated, or a family name")
+    args = p.parse_args()
+    {"tasks": cmd_tasks, "submit": cmd_submit, "show": cmd_show}[args.cmd](args)
