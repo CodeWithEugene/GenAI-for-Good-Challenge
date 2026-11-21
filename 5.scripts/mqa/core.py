@@ -91,6 +91,7 @@ class Retrieval:
     facts: list = field(default_factory=list)
     notes: list = field(default_factory=list)
     evidence: list = field(default_factory=list)  # (tag, source_id, locator, claim)
+    answers: list = field(default_factory=list)   # answer sentences composed by the toolkit
     family: str = ""
 
     def ev(self, source_id: str, locator: str, claim: str, tag: str | None = None) -> str:
@@ -109,6 +110,19 @@ class Retrieval:
     def fact(self, text: str) -> None:
         """A computed or looked-up result the answer may state."""
         self.facts.append(text.strip())
+
+    def answer(self, text: str) -> None:
+        """A sentence of the final answer, composed by code from computed values (no literals from the data).
+
+        When a toolkit supplies these, the pipeline uses them as the answer and the model is not needed.
+        Sentences are joined in the order added; inline [tags] are removed.
+        """
+        text = re.sub(r"\s*\[[A-Za-z0-9_.!:-]+\]", "", text).strip()
+        if text and text not in self.answers:
+            self.answers.append(text)
+
+    def draft(self) -> str:
+        return re.sub(r"\s+", " ", " ".join(self.answers)).strip()
 
     def note(self, text: str) -> None:
         """A definition, scope limit or caveat from the sources that shapes interpretation."""

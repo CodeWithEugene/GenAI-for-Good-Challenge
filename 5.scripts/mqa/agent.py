@@ -218,6 +218,11 @@ def run(tasks: list[dict], generate) -> list[dict]:
     """tasks: {id, question, context, retrieved, tags}. generate(list_of_messages, max_tokens, think) ->
     list of (text, n_generated_tokens). Returns one result per task with a call and token ledger."""
     res = {t["id"]: {"id": t["id"], "calls": 0, "tokens": 0, "calc_code": "", "calc_out": "", "log": []} for t in tasks}
+    # answers composed by the toolkits need no model call
+    for t in tasks:
+        if t.get("draft"):
+            res[t["id"]].update(answer=t["draft"], evidence_tags=[], source="toolkit")
+    all_tasks, tasks = tasks, [t for t in tasks if not t.get("draft")]
 
     def wave(items, system, build_user, max_tokens, think, stage, **sampling):
         items = [t for t in items if res[t["id"]]["calls"] < MAX_CALLS and res[t["id"]]["tokens"] + max_tokens <= MAX_TOKENS]
@@ -298,6 +303,7 @@ def run(tasks: list[dict], generate) -> list[dict]:
         r = res[t["id"]]
         if r.get("answer"):
             r["answer"] = drop_stray_verdict(r["answer"], t["question"])
+    tasks = all_tasks
     for r in res.values():
         assert r["calls"] <= MAX_CALLS and r["tokens"] <= MAX_TOKENS, r["id"]
         r.setdefault("answer", "")

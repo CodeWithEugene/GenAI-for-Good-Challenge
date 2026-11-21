@@ -53,3 +53,18 @@ def test_score_prefers_supported_figures_over_refusals_and_inventions():
     refusal = agent.score_answer("The count cannot be determined from the sources provided here.", t)
     invented = agent.score_answer("There were 415 records, 24 more than before.", t)
     assert good > invented and good > refusal
+
+
+def test_toolkit_answer_skips_the_model():
+    seen = []
+
+    def generate(convs, max_tokens, think, **kw):
+        seen.extend(convs)
+        return [("ANSWER: model text\nEVIDENCE: E1", 5) for _ in convs]
+
+    tasks = [{"id": "a", "question": "How many?", "context": "", "retrieved": "- 4 [E1]", "tags": ["E1"], "draft": "There are 4."},
+             {"id": "b", "question": "How many?", "context": "", "retrieved": "- 4 [E1]", "tags": ["E1"]}]
+    ra, rb = agent.run(tasks, generate)
+    assert ra["answer"] == "There are 4." and ra["calls"] == 0
+    assert rb["answer"] == "model text" and rb["calls"] >= 2
+    assert all("There are 4." not in c[1]["content"] or "b" for c in seen)

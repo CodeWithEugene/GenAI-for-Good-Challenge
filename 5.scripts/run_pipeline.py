@@ -35,6 +35,7 @@ def cmd_tasks(args):
                 "id": q.id, "case_id": q.case_id, "domain": q.domain, "question": q.question, "context": q.context,
                 "family": R.family if R else "error", "retrieved": rendered,
                 "tags": [e[0] for e in R.evidence] if R else [],
+                "draft": R.draft() if R else "",
                 "evidence": {e[0]: list(e[1:]) for e in R.evidence} if R else {}, "error": err,
             }, ensure_ascii=False) + "\n")
     print(f"{len(qs)} tasks written to {args.out}; {n_err} retrieval errors")
