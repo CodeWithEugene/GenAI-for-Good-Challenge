@@ -8,10 +8,11 @@ from functools import lru_cache
 
 from ..core import Question, Retrieval, Sources, fmt, has, norm, numbers
 from . import _tombstone_ocr as T
+from ._tombstone_text import (S1, _index_lines, hydrants, index_facts, index_footnote,  # noqa: F401
+                              index_lookup, key_colours, key_symbols, notes_facts)
 
-S1, S2, AN, SG = "tombstone-1.jpg", "tombstone-2.jpg", "Analysis.md", "SourceGuide.md"
+S2, AN, SG = "tombstone-2.jpg", "Analysis.md", "SourceGuide.md"
 ORDINALS = ("First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth")
-COLOURS = ("YELLOW", "RED", "BLUE", "GREY", "BROWN", "GREEN")  # colour vocabulary to match OCR tokens against
 STOP = {"For", "The", "Near", "Find", "Can", "Could", "What", "Which", "Are", "Is", "Give", "Please", "Suppose",
         "How", "Would", "Does", "Do", "I", "If", "On", "In", "Of", "And", "Is", "Quick", "Someone", "Using"}
 
@@ -56,208 +57,6 @@ def _names(question):
     return res
 
 
-# ---------- sheet-1 printed blocks ----------
-
-HYD = r"(\S{1,3})\s+(?:[HA]\w*[dt]\w*a\w*t\w*s?\b|Hyd)"
-
-
-def hydrants(p, tx):
-    """Hydrant count: plain vote, corrected by a pixel check when the two hand-lettered digits are the same glyph.
-
-    Tesseract versions disagree on the first italic 5 (3/5/8/9) but agree on the second; if the left and right
-    glyphs correlate strongly they are the same digit, so the digit with most votes over both positions wins."""
-    v, n, tot = T.vote(tx, HYD)
-    toks = []
-    for t in tx:
-        m = re.search(HYD, t, re.I | re.M)
-        if m and re.fullmatch(r"\d\d", T.fold_number(m.group(1))):
-            toks.append(T.fold_number(m.group(1)))
-    boxes = T.token_boxes(p, "notes", r"^[HA]\w*[dt]\w*a|^Hy")
-    if not toks or not boxes:
-        return v, n, tot
-    box = sorted(boxes, key=lambda b: b[0])[len(boxes) // 2]
-    corr = T.repeated_glyph(p, box)
-    if corr is not None and corr >= 0.6:
-        score = T.Counter()
-        for tk in toks:
-            score[tk[0]] += 1
-            score[tk[1]] += 1
-        d, s = score.most_common(1)[0]
-        return f"{d}{d} [both glyphs identical by pixel correlation {corr:.2f}; digit votes over both positions {s}/{2 * len(toks)}; plain token vote {v}]", s, 2 * len(toks)
-    return v, n, tot
-
-
-def notes_facts(S, R, which):
-    p = S.path(S1)
-    tx = T.block_texts(p, "notes", script=True)
-    sid = S.sid(S1)
-    tag = R.ev(sid, "sheet 1, upper right notes block (Population, Water Facilities, Fire Department)",
-               "water facilities, fire department and street notes")
-    if "water" in which:
-        miles = T.vote(tx, r"(\S{1,3})\s+\S*[mnj]\S*[il]\S*es\b")
-        feet = T.vote(tx, r"&\s+(\S{3,6})\s+\S*(?:ab|ah|wh|ch|th)\S*[ov]\S*e")
-        pipe = T.vote(tx, r"(\d)\W{0,2}\s*[PTF]\w{0,3}es\s+t", leading=True)
-        hyd = hydrants(p, tx)
-        hua = T.count_hits(tx, r"hu?[ai]?\w?ach\w*ca|hu.chuca")
-        fam = T.count_hits(tx, r"fam|tamily|tantly|ranily|tasmily")
-        R.fact(f"Sheet 1 'Water Facilities' note, OCR of the hand lettering [{tag}]: water from the Huachuca Water "
-               f"Co's works (name read in {hua}/{len(tx)} variants); reservoir {_ok(*miles)} miles away and "
-               f"{_ok(*feet)} ft above Allen Street; water conveyed in {_ok(*pipe)}-inch pipes to the town limits; "
-               f"{_ok(*hyd)} hydrants.")
-        R.fact(f"Same note, separate sentence: the City Water Works Co's pipes are 'for family use only' "
-               f"(read in {fam}/{len(tx)} variants) [{tag}]. So the stated fire-service supply (pipes, hydrants) is "
-               f"the Huachuca Water Co's system; the City Water Works pipe is described as domestic supply, not "
-               f"part of that fire provision.")
-    if "fire" in which:
-        carts = T.vote(tx, r"^\W*(\S{1,2})\s+.{0,30}?[HFA]l?[o0]se\s*[CG]", leading=True)
-        hose = T.vote(tx, r"[CG]\w{0,3}[rt]\w{0,2}s\W+(\S{4,5})\s")
-        R.fact(f"Sheet 1 'Fire Department' note [{tag}]: {_ok(*carts)} independent hose carts and {_ok(*hose)} ft of "
-               f"hose (2½-inch hose per the same note; the engine count on the first line is not reliably OCR-read).")
-        return carts, hose
-    if "streets" in which:
-        notp = T.count_hits(tx, r"streets?\s+\S{0,2}[nr]\S?[o0]?t\.?\s+pa")
-        board = T.count_hits(tx, r"[BH]oard\s+S|[bfhs]ourd\s+S")
-        R.fact(f"Sheet 1 notes block, last line [{tag}]: 'Streets not paved. Board Sidewalks.' (OCR: 'not paved' in "
-               f"{notp}/{len(tx)} variants, 'Board' sidewalks in {board}/{len(tx)}). So streets are unpaved (earth) "
-               f"and sidewalks are wooden boards: only neither is described as paved.")
-    return None
-
-
-def key_colours(S, R):
-    tx = T.block_texts(S.path(S1), "keycol") + T.block_texts(S.path(S1), "key")
-    votes = {}
-    for t in tx:
-        for ln in t.splitlines():
-            toks = re.findall(r"[A-Z]{3,}", ln.upper())
-            if len(toks) < 2:
-                continue
-            best = max(((T.difflib.SequenceMatcher(None, c, w).ratio(), c, i) for i, w in enumerate(toks[:-1])
-                        for c in COLOURS), default=(0, None, None))
-            if best[0] >= 0.7 and len(toks[-1]) >= 4 and toks[-1] not in COLOURS:
-                votes.setdefault(best[1], T.Counter())[toks[-1]] += 1
-    out = {c: votes[c].most_common(1)[0] for c in COLOURS if c in votes}
-    tag = R.ev(S.sid(S1), "sheet 1, KEY (lower left), colour lines 'BLDGS COLORED ... ARE ...'",
-               "colour code: " + ", ".join(f"{c.lower()}={m}" for c, (m, _) in out.items()))
-    R.fact(f"Sheet 1 KEY colour code (OCR) [{tag}]: " + "; ".join(
-        f"buildings coloured {c.lower()} = {m.lower()} ({n}/{len(tx)} variants)" for c, (m, n) in out.items()) + ".")
-    return out, tag
-
-
-def key_symbols(S, R):
-    tx = T.block_texts(S.path(S1), "keysym") + T.block_texts(S.path(S1), "key")
-    lines = T.Counter()
-    for t in tx:
-        for ln in t.splitlines():
-            if re.search(r"ro[o0]f|stor|sto\w*es", ln, re.I):
-                lines[re.sub(r"\s+", " ", ln).strip()] += 1
-    top = [l for l, _ in lines.most_common(8)]
-    tag = R.ev(S.sid(S1), "sheet 1, KEY, symbol boxes (no. of stories, roof marks) and KEY text lines",
-               "storey number and roof symbols")
-    R.fact(f"Sheet 1 KEY symbol and storey lines as OCR-read [{tag}]: " + " | ".join(top))
-    R.note("Reading the KEY: the number written in a building is its number of stories; an x mark and small "
-           "circle marks in the key's symbol boxes denote roof coverings (the key pairs an x with one roof type, a "
-           "solid dot and an open circle with others, see the OCR lines above); 1½ means one and a half stories. "
-           "Use only this edition's own key (Analysis.md).")
-    return tag
-
-
-@lru_cache(maxsize=2)
-def _index_lines(p):
-    out = []
-    for rg in ("index_s", "index_l", "index_r"):
-        for vi, t in enumerate(T.block_texts(p, rg)):
-            out.append((rg, vi, [ln for ln in t.splitlines() if ln.strip()]))
-    return tuple(out)
-
-
-def _toks(ln):
-    return re.findall(r"[A-Za-z][A-Za-z'’-]*|\d+|\S", ln)
-
-
-def _sheet_at(toks, k):
-    """(sheet digit, starred) if toks[k] is an index sheet number (1-4, optional * before it), else None."""
-    tk = toks[k]
-    if not (re.fullmatch(r"[1-4]", tk) or tk in ("l", "I", "|")):
-        return None
-    star = k > 0 and toks[k - 1] in ("*", "x", "¥", "#", "%", "+")
-    return T.fold_number(tk), star
-
-
-def index_lookup(p, name):
-    """Sheet number(s) the index gives for a name -> list of (sheet, starred, votes, total).
-
-    The entry is the line where the name's first word starts an entry (not after 'to'/'of') and is followed by
-    the rest of the name and a comma or dot leader; the sheet is the first lone digit after it. For a street,
-    the next ditto line (no new name) of the streets column gives a second sheet."""
-    words = [w.upper() for w in re.findall(r"[A-Za-z]+", name)]
-    first, ditto, tot = T.Counter(), T.Counter(), 0
-    for rg, vi, lines in _index_lines(p):
-        tot += 1
-        for i, ln in enumerate(lines):
-            toks = _toks(ln)
-            hit = None
-            for k, tk in enumerate(toks):
-                if T.difflib.SequenceMatcher(None, words[0], tk.upper()).ratio() < 0.8:
-                    continue
-                if k and toks[k - 1].lower() in ("to", "of"):
-                    continue
-                rest = [x for x in toks[k + 1:k + 1 + 3 * len(words)] if re.match(r"[A-Za-z]", x)][:len(words) - 1]
-                if len(words) > 1 and T.fuzzy_in(" ".join(words[1:]), " ".join(rest), cut=0.75) == 0:
-                    continue
-                hit = k
-                break
-            if hit is None:
-                continue
-            for k in range(hit + len(words), len(toks)):
-                s = _sheet_at(toks, k)
-                if s:
-                    first[s] += 1
-                    break
-            if rg == "index_s" and i + 1 < len(lines) and not re.match(r"\W*[A-Z][a-z]{3,}", lines[i + 1]):
-                nt = _toks(lines[i + 1])
-                cand = [s for s in (_sheet_at(nt, k) for k in range(len(nt))) if s]
-                if cand:
-                    ditto[cand[-1]] += 1
-            break
-    out = []
-    for c in (first, ditto):
-        if c:
-            (sh, star), n = c.most_common(1)[0]
-            if n >= 2:
-                out.append((sh, star, n, tot))
-    return out
-
-
-def index_footnote(p):
-    c = T.Counter()
-    for _, _, lines in _index_lines(p):
-        for ln in lines:
-            m = re.search(r"indicates\s+(.+)$", ln, re.I)
-            if m:
-                c[re.sub(r"[^A-Za-z ]", "", m.group(1)).strip()] += 1
-    return c.most_common(1)[0] if c else (None, 0)
-
-
-def index_facts(S, R, names):
-    p = S.path(S1)
-    sid = S.sid(S1)
-    found = {}
-    for nm in names:
-        nm = re.sub(r"\s+Streets?$", "", nm)
-        res = index_lookup(p, nm)
-        if not res:
-            continue
-        found[nm] = res
-        tag = R.ev(sid, f"sheet 1, INDEX, entry '{nm}'", f"{nm}: sheet " + " and ".join(
-            ("*" if s else "") + sh for sh, s, _, _ in res))
-        parts = [f"sheet {sh}{' (marked with an asterisk)' if st else ''}" for sh, st, _, _ in res]
-        avail = ["supplied" if sh in ("1", "2") else "NOT supplied (only sheets 1 and 2 are in this packet)"
-                 for sh, _, _, _ in res]
-        R.fact(f"Index entry {nm} [{tag}]: " + "; ".join(f"{a} -> {b}" for a, b in zip(parts, avail)) +
-               f" (OCR agreement {res[0][2]}/{res[0][3]} line variants).")
-    return found
-
-
 # ---------- sheet-2 map features ----------
 
 def locate(S, name):
@@ -270,7 +69,9 @@ def locate(S, name):
 
 @lru_cache(maxsize=2)
 def _streets(p1, p2):
-    """Horizontal street labels on sheet 2 (names from the sheet-1 index) and vertical streets in index order."""
+    """Horizontal streets on sheet 2: their OCR'd labels, names taken from the sheet-1 index street list.
+    North-south streets: positions from pixels (block edges and empty corridors), named in order from the index
+    range covered by sheet 2 (e.g. an entry '<street> ... <A> to <C>  2' gives the cross streets A..C)."""
     names, ranges = [], []
     for _, _, lines in _index_lines(p1):
         for ln in lines:
@@ -281,7 +82,7 @@ def _streets(p1, p2):
             if r and r.group(1) in ORDINALS and r.group(2) in ORDINALS:
                 ranges.append((r.group(1), r.group(2)))
     horiz = T.street_lines(p2, [n for n in names if n not in ORDINALS])
-    vert_x = T.vertical_streets(p2)
+    vert_x = T.vertical_streets(p2, min(horiz.values()), max(horiz.values())) if len(horiz) >= 2 else ()
     vert = {}
     if ranges:
         a, b = T.Counter(ranges).most_common(1)[0][0]
@@ -351,11 +152,23 @@ def location_fact(S, R, name, loc):
                                             f"y{loc['box'][1]}-{loc['box'][3]}", f"{name} location")
     btag = R.ev(S.sid(S2), f"sheet 2, block number '{c['block']}' at pixels {c['block_box']}",
                 f"block {c['block']}") if c["block"] else None
-    R.fact(f"{name} [{tag}] lies in the street cell bounded by " + ", ".join(sides) +
+    rel = [s for s, ok in ((f"south side of {c['north']}", c["north"]), (f"north side of {c['south']}", c["south"]),
+                           (f"east of {c['west']} Street", c["west"]), (f"west of {c['east']} Street", c["east"])) if ok]
+    sides = [s for s in sides if not s.startswith("None")]
+    R.fact(f"{name} [{tag}] lies in the street cell bounded by " + (", ".join(sides) or "streets not located") +
            (f"; block number in that cell: {c['block']} [{btag}]" if c["block"] else "; block number not OCR-read") +
-           f". So it is on the {'south' if c['north'] else '?'} side of {c['north']} and the north side of "
-           f"{c['south']}, east of {c['west']} and west of {c['east']}.")
+           (f". So it is on the {', '.join(rel)}." if rel else ".") +
+           " (Street positions: east-west streets from their OCR'd labels; north-south streets from the empty "
+           "corridors and block edges in the pixels, named in order from the index range for sheet 2.)")
     return c
+
+
+def is_street(S, nm):
+    if re.search(r"\bstreets?\b|\bsheet\b|\bkey\b", nm, re.I) or nm in ORDINALS:
+        return True
+    names = {n for _, _, lines in _index_lines(S.path(S1)) for ln in lines
+             for n in re.findall(r"^\W*([A-Z][a-z]+(?:-[a-z]+)?)\s*,", ln)}
+    return any(T.word_score(n.upper(), w.upper()) >= 0.85 for n in names for w in nm.split())
 
 
 # ---------- retrieve ----------
@@ -419,11 +232,11 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                "different sizes are not necessarily inconsistent with the note.")
         done = True
 
-    if has(t, r"stor(e)?y|fill|roof") and not has(t, r"miner"):
+    if has(t, r"stor(e)?y|fill|roof") and not has(t, r"miner|material|construction"):
         key, _ = key_colours(S, R)
         key_symbols(S, R)
         for nm in names:
-            if not re.search(r"sheet|key|street", nm, re.I) and T.fuzzy_in(nm, "FOURTH FREMONT ALLEN", 0.85) == 0:
+            if not is_street(S, nm):
                 describe_building(S, R, nm, key)
         done = True
 
@@ -460,15 +273,20 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     if has(t, r"material|construction"):
         key, _ = key_colours(S, R)
         for nm in names:
-            if T.fuzzy_in(nm, "FIFTH ALLEN SHEET", 0.85) == 0:
+            if not is_street(S, nm):
                 loc = describe_building(S, R, nm, key, want_marks=False)
                 if loc:
                     x0, y0, x1, y1 = loc["box"]
-                    strip = T.colours_in(S.path(S2), (x0 - 40, y0, x1 + 40, y1))
-                    R.fact(f"Fill colours along the whole '{nm}' label strip (pixels x{x0 - 40}-{x1 + 40}, "
-                           f"y{y0}-{y1}): " + ", ".join(f"{k} {fmt(v * 100, 0)}%" for k, v in strip.items()
-                                                     if v >= 0.05) + " -> report every colour class present "
-                           "(a combined material), not a single one.")
+                    cx, tall = (x0 + x1) // 2, (y1 - y0) > (x1 - x0)
+                    # sample the lot the label runs along, beyond the label's ends (fronts and rears included)
+                    band = (cx - 30, y0 - 450, cx + 30, y1 + 50) if tall else (x0 - 450, (y0 + y1) // 2 - 30,
+                                                                                x1 + 450, (y0 + y1) // 2 + 30)
+                    shares = T.colours_in(S.path(S2), band)
+                    parts = [f"{k} {fmt(v * 100, 0)}%" + (f" = {key[k.upper()][0].lower()}" if k.upper() in key else "")
+                             for k, v in shares.items() if v >= 0.08 and k != "grey"]
+                    R.fact(f"Fill colours of the building parts along the '{nm}' lot (pixel band {band}): "
+                           + ", ".join(parts) + ". More than one class means a combined material: report each "
+                           "part, not a single material.")
                     location_fact(S, R, nm, loc)
         _quote(S, R, AN, r"combined|uncertain", "preserve combined categories")
         done = True
@@ -476,7 +294,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     if has(t, r"same block|opposite sides|block number|four surrounding"):
         locs = []
         for nm in names:
-            if T.fuzzy_in(nm, "ALLEN STREET", 0.85):
+            if is_street(S, nm):
                 continue
             loc = locate(S, nm)
             if loc:
@@ -490,7 +308,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
 
     if has(t, r"uncoloured|uncolored|open space|shortcut|route"):
         for nm in names:
-            loc = locate(S, nm)
+            loc = None if is_street(S, nm) else locate(S, nm)
             if loc:
                 location_fact(S, R, nm, loc)
         index_facts(S, R, names)
@@ -546,3 +364,5 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         key_colours(S, R)
         index_facts(S, R, names)
     _quote(S, R, AN, r"OCR is an imperfect", "OCR is an imperfect aid", max_n=1)
+    R.facts[:] = list(dict.fromkeys(R.facts))
+    R.notes[:] = list(dict.fromkeys(R.notes))
