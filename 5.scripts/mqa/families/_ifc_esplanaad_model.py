@@ -178,7 +178,7 @@ def workbook_rows(path: str, sheet: str) -> tuple:
     import warnings
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        ws = openpyxl.load_workbook(path, read_only=True)[sheet]
+        ws = openpyxl.load_workbook(path)[sheet]  # read_only yields EmptyCell objects without .row
         out = []
         for row in ws.iter_rows():
             vals = {c.column_letter: c.value for c in row if getattr(c, "value", None) not in (None, "")}
