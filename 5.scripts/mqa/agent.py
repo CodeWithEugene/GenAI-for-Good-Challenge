@@ -193,7 +193,7 @@ _AUX = {"is", "are", "was", "were", "can", "could", "does", "do", "did", "should
 
 def is_yes_no(question: str) -> bool:
     """True if any sentence of the question is a yes/no question (starts with an auxiliary verb)."""
-    for sent in re.split(r"(?<=[.?!])\s+|\n|—|;", question):
+    for sent in re.split(r"[.?!,;:—\n]", question):
         words = re.findall(r"[A-Za-z']+", sent.lower())
         if words and words[0] in _AUX:
             return True
