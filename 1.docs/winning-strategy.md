@@ -22,6 +22,8 @@ The goal is first place. On 21 November 2026 first place was 0.9696 (see `resear
 | 2026-11-21 | Toolkits built in parallel by subagents from one brief (`dev/BRIEF.md`) | 30 families; each subagent read its family's guides, wrote the toolkit, tests and an expected-answer checklist |
 | 2026-11-21 | All execution moved to the molab notebook | The user asked that nothing run on their Mac. Code reaches the notebook through the private repo's `wip-marimo` branch with a read-only deploy key; data through a private `marimo-data` branch, checked against the original SHA-256 |
 | 2026-11-21 | Submission file capped at 250,000 bytes | Community reports of scoring failures near 256 KiB |
+| 2026-11-21 | Several answer candidates, chosen by code | Sampling 3 extra answers and keeping the one whose figures are all found in the inputs, with no unwarranted refusal, fixed most fact contradictions without a second model |
+| 2026-11-21 | Two files per round: full and safe | The 256 KiB limit is unconfirmed and failed scoring is free, so the full-evidence file is tried first |
 
 ## Measurements
 
@@ -37,6 +39,7 @@ The goal is first place. On 21 November 2026 first place was 0.9696 (see `resear
 | 2026-11-21 | run6 | no thinking; capped replies dropped; comparison rule | proxy 0.510; 7 of 9 Train answers correct in substance |
 | 2026-11-21 | run7 | run6 + revise call that adds omitted figures | proxy 0.551, but some revisions shrank answers to a bare number |
 | 2026-11-21 | run8 | run7 with an add-only guard (revision must keep every draft number and not be shorter) | proxy 0.552; at most 5 calls and 4,503 tokens per question; submission v01 |
+| 2026-11-21 | run9 | run8 + 3 sampled answer candidates (T 0.7, top-p 0.9, seeds 1-3) chosen by a deterministic scorer; stray Yes/No removed on non-yes/no questions | proxy 0.631; at most 8 calls and 3,356 tokens per question; submission v02 |
 
 The proxy is the share of numbers in the independent expected-answer checklist that appear in the model's answer, halved when the answer refuses without cause. It is not the judge: expected answers carry extra supporting numbers, so a correct short answer can score low. It is only used to compare runs.
 
@@ -45,3 +48,7 @@ The proxy is the share of numbers in the independent expected-answer checklist t
 | File | Run | Bytes | Evidence lines | SHA-256 (first 16) | Zindi score |
 | --- | --- | --- | --- | --- | --- |
 | `4.submissions/submission_20261121_v01.md` | run8 | 249,995 | 631 (1.05 per answer) | 2d1384be00635662 | not yet submitted |
+| `4.submissions/submission_20261121_v02_full.md` | run9 | 387,745 | 1,627 (2.71 per answer) | | not yet submitted; try first, it is over the community-reported 256 KiB limit |
+| `4.submissions/submission_20261121_v02_safe.md` | run9 | 249,957 | 600 (1.00 per answer) | | not yet submitted; fallback if the full file fails to score |
+
+Failed scoring attempts do not count against the submission limits (staff, discussion 36200), so the full file can be tried first at no cost.
