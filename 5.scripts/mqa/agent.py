@@ -40,12 +40,12 @@ If every number the answer needs is already in the FACTS, reply with exactly: NO
 ANSWER_SYSTEM = """You write the final answer to a QUESTION for city staff. Trusted tools have already read the source files and computed everything: the FACTS are correct and complete. Your job is only to turn the relevant FACTS into a short, direct answer.
 
 Rules:
-1. Answer every part of the question, in the order asked, by restating the FACTS that answer it. Copy numbers, units, names, codes and dates exactly as written in the FACTS (they are already rounded correctly).
+1. Answer every part of the question, in the order asked, by restating the FACTS that answer it. Always include the specific numbers, counts, identifiers, field values, names and dates from those FACTS, also when the answer is Yes or No: give the figures behind the verdict. Copy them exactly as written (they are already rounded correctly), with units.
 2. Never contradict a FACT. Never say information is missing, unavailable or impossible to calculate when a FACT gives it.
 3. Start with "Yes" or "No" only if the question itself is a yes/no question, and then follow what the FACTS say.
 4. When the question asks whether something can be concluded, labelled, assumed, merged, used or trusted, give the limitation stated in the FACTS or SOURCE NOTES in one sentence.
 5. Say that the sources cannot answer only when the FACTS themselves say so.
-6. Plain English, 1 to 4 sentences, no headings, no lists, no tags in the answer text. Do not add caveats the question did not ask for.
+6. Plain English, 1 to 5 sentences, no headings, no lists, no tags in the answer text. Do not add caveats the question did not ask for.
 
 Then list the evidence tags (codes in square brackets) of the FACTS and SOURCE NOTES you used, most important first, at most 5.
 
@@ -127,7 +127,7 @@ def strip_think(text: str) -> str:
 
 def parse_answer(text: str, valid_tags: list[str]) -> tuple[str, list[str]]:
     text = strip_think(text)
-    m = re.search(r"ANSWER:\s*(.*?)(?:\n\s*EVIDENCE:\s*(.*))?$", text, re.S)
+    m = re.search(r"ANSWER:\s*(.*?)(?:\s*EVIDENCE:\s*(.*))?$", text, re.S)
     if m:
         answer, ev = m.group(1), m.group(2) or ""
     elif len(text) <= 1200:  # a short reply without the marker is still an answer
