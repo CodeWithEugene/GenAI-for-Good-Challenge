@@ -20,9 +20,43 @@ import pytesseract
 from PIL import Image, ImageOps
 from scipy import ndimage
 
+import functools
+import json
+import os
+from pathlib import Path
+
 Image.MAX_IMAGE_PIXELS = None
-if __import__("os").path.exists("/opt/homebrew/bin/tesseract"):
+if os.path.exists("/opt/homebrew/bin/tesseract"):
     pytesseract.pytesseract.tesseract_cmd = "/opt/homebrew/bin/tesseract"
+CACHE = Path(__file__).resolve().parents[3] / "outputs" / "cache" / "tombstone"
+
+
+def _tuplify(x):
+    return tuple(_tuplify(v) for v in x) if isinstance(x, list) else x
+
+
+def disk_cached(fn):
+    """lru_cache plus a JSON cache under outputs/cache/tombstone, keyed by function, image file, args and the
+    tesseract version (OCR output differs between versions)."""
+    @functools.lru_cache(maxsize=64)
+    def wrapper(path, *args):
+        try:
+            ver = str(pytesseract.get_tesseract_version())
+        except Exception:  # noqa: BLE001
+            ver = "unknown"
+        f = CACHE / f"{fn.__name__}_{Path(path).name}_{'_'.join(map(str, args))}_{ver}.json"
+        try:
+            return _tuplify(json.loads(f.read_text()))
+        except (OSError, ValueError):
+            pass
+        val = fn(path, *args)
+        try:
+            CACHE.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(val))
+        except OSError:
+            pass
+        return val
+    return wrapper
 
 # Layout regions as fractions of the sheet (x0, y0, x1, y1). Sheet 1 printed blocks, then sheet 2 label areas.
 REGIONS = {
@@ -369,7 +403,7 @@ def components(path, box, cls, min_area=150, max_area=20000, f=2):
 
 # ---------- streets and blocks ----------
 
-@lru_cache(maxsize=4)
+@disk_cached
 def sheet_words(path) -> tuple:
     """Sparse OCR of the whole sheet at two small scales, rotations 0 and 270 (street names, block numbers)."""
     g = gray(path)
