@@ -1,0 +1,233 @@
+====================================================================================================
+[0044bdd2-0acc-4876-a094-6257c2879406] family=kenya_road_safety (0.4s, 1447 chars)
+Q: Could you back out rough daily repair costs before and after the monitoring intervention? For this calculation, take the reported $2-a-day reduction and 46% literally. Also, was that 46% a reduction in fatal crashes or in something else?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+Taking the reported US$2-a-day reduction as 46% literally, daily repair costs were roughly 2 / 0.46 = US$4.35 before the monitoring intervention and US$4.35 - 2 = US$2.35 after (implied estimates, not figures stated in the report). The 46% was not a reduction in fatal crashes: it was the fall in the vehicle owners' repair costs, which the study used as a proxy for damaging driving.
+
+FACTS (computed from the sources)
+- Back-of-envelope (taking US$2/day = 46% literally): repair costs before = 2 / 0.46 = US$4.35 per day (4.3478); after = 4.35 - 2 = US$2.35 per day (2.3478) [E1]. These are rough implied values, not figures stated in the report.
+- The 46% is a reduction in the owners' repair costs, which the study used to proxy damaging driving, not a reduction in fatal crashes; the monitoring study (255 firms, vehicle owners) reports no crash or fatality outcome [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Citations [E2]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.24 (original p.25, printed p.22): repair costs fell US$2 per day (46 percent)
+[E2] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[10005598-b3b5-46e5-816e-94f0b4aab084] family=kenya_road_safety (0.0s, 1347 chars)
+Q: For a hypothetical planning exercise, imagine the same city and period had 1,000 road deaths and 2,000 injuries. If the report’s shares for its 200 high-risk Nairobi locations applied, how many of each would fall at those sites? Label these as scenario estimates.
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+Scenario estimates: if the report's shares for its 200 high-risk Nairobi locations (55% of deaths and 53% of injuries) applied to 1,000 road deaths and 2,000 injuries, about 550 deaths and 1,060 injuries would fall at those sites. These are hypothetical scenario figures built on the report's shares, not numbers reported for any real period.
+
+FACTS (computed from the sources)
+- Report: 200 high-risk locations in Nairobi represent 55% of the deaths and 53% of the injuries across the city [E1].
+- Scenario estimate (hypothetical totals from the question, not report data): deaths 1,000 x 55% = 550; injuries 2,000 x 53% = 1,060 would fall at the 200 sites.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The shares describe the report's Nairobi risk mapping; applying them to other totals is an assumption.
+- Citations [E2]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.13 (original p.14, printed p.11): 200 high-risk locations = 55% of deaths, 53% of injuries
+[E2] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[1f2196ba-fa27-4423-a8ed-6f2d3859bd7b] family=kenya_road_safety (0.0s, 1481 chars)
+Q: Our draft headline says ‘71% of road deaths in Kenya were pedestrians’. Can you check the 71% finding and give me a headline that keeps the place and period right?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+The 71% figure is in the report, but it comes from early findings on road traffic crashes in Nairobi from 2012 to 2018: 71% of road-traffic-crash deaths there were pedestrians. A headline that keeps the place and period right is: "71% of road traffic deaths in Nairobi in 2012-2018 were pedestrians."
+
+FACTS (computed from the sources)
+- The 71% is from the report's early findings on road traffic crashes in Nairobi from 2012 to 2018: "71% of RTC deaths are pedestrians" [E1]. It is a Nairobi city figure for that period, not a national figure.
+- Headline keeping place and period: "71% of road traffic deaths in Nairobi in 2012-2018 were pedestrians" (early findings).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Do not mix with a different measure: for 2018 in Nairobi, 54 percent of crashes (not deaths) involved a pedestrian [E2].
+- Citations [E3]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.13 (original p.14, printed p.11): 71% of RTC deaths are pedestrians
+[E2] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.6 (original p.7, printed p.4): 2018: 54% of crashes involved a pedestrian
+[E3] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[29606bcf-e0b7-438f-85e9-64ab9c184633] family=kenya_road_safety (0.0s, 1279 chars)
+Q: For the Nairobi crowdsourcing work, roughly what percentage of the transport tweets were crash reports? And how many reports did that amount to per distinct crash? I need to keep the three counts straight.
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+In the crowdsourcing work (X/Twitter, Nairobi, 2012-23), 45,000 of the 870,000 transport-related tweets were crash reports, about 5.17%. Those 45,000 crash reports represented 30,000 distinct crashes, so about 1.50 reports per distinct crash (the three counts are 870,000 tweets, 45,000 crash reports and 30,000 unique crashes).
+
+FACTS (computed from the sources)
+- Crowdsourcing (X/Twitter, Nairobi, 2012-23): 870,000 transport-related tweets; 45,000 were crash reports; these represent 30,000 unique crashes [E1].
+- Crash reports as share of transport tweets = 45,000 / 870,000 = 5.17% (5.1724%). Reports per distinct crash = 45,000 / 30,000 = 1.50.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Citations [E2]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.8 (original p.9, printed p.6) to excerpt p.9 (original p.10, printed p.7): 870,000 tweets; 45,000 crash reports; 30,000 unique crashes
+[E2] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[2a717a40-0b32-4bc8-a17c-58d405f5bc64] family=kenya_road_safety (0.0s, 1564 chars)
+Q: The summary highlights fewer crashes during curfew hours and concludes that curfews reduced crashes overall. What is missing from that argument, according to the report?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+The argument leaves out the hours just before the curfew: the report finds that curfews cut crashes during curfew hours, but these reductions can be fully offset by an increase in crashes in the hours before the curfew, when people rush to get home, a behavioural response of higher driving speeds that raises crash rates. So fewer crashes during curfew hours does not show that curfews reduced crashes overall; the pre-curfew rise has to be counted too.
+
+FACTS (computed from the sources)
+- What the argument misses: the report finds curfews cut crashes during curfew hours, but these reductions can be fully offset by an increase in crashes in the hours before the curfew, when people rush to get home [E1]; the spillover comes from a behavioural response, increased driving speed, leading to higher crash rates [E1].
+- So fewer crashes during curfew hours does not show fewer crashes overall; the whole day, including the pre-curfew hours, must be counted.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Citations [E2]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.27 (original p.28, printed p.25): curfew-hour reductions can be fully offset by more crashes just before curfew
+[E2] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[39ebdbbd-e33d-408e-ae18-aa72548e47e5] family=kenya_road_safety (0.0s, 1386 chars)
+Q: I’m seeing 46% in one place and 45.7% in another for the eight high-risk counties’ share of fatalities. How far apart are those figures in percentage points? Is that necessarily a contradiction?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+The two figures are 0.3 percentage points apart (46% versus 45.7%). That is not necessarily a contradiction: 45.7% rounds to 46%, and both statements describe the share of Kenya's road fatalities in the same 8 high-risk counties (out of 47) (2021-23 NPS fatal-crash data), so one is most likely the rounded form of the other.
+
+FACTS (computed from the sources)
+- The report states 46 percent [E1] and 45.7 percent (8 of 47 counties) [E2] for the high-risk counties' share of Kenya's fatalities (2021-23 NPS fatal-crash data). Gap = 0.3 percentage points.
+- Not necessarily a contradiction: 45.7 rounded to a whole number is 46, so 46 is most likely the rounded form of the same figure.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Citations [E3]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.9 (original p.10, printed p.7): eight counties = 46 percent of fatalities
+[E2] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.13 (original p.14, printed p.11): 45.7 percent of fatalities in 8 of 47 counties
+[E3] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[41fbafa1-cff8-4e85-bb09-d7b747d76e45] family=kenya_road_safety (141.6s, 2260 chars)
+Q: I need to explain Figure 2 to someone who hasn’t seen it. Which eight counties are labelled, what does the colour scale measure, and what does the red end of the legend mean?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+Figure 2 ("Top Eight High-Risk Counties in Kenya, 2021-23", source: 2021-23 data shared by National Police Service with NTSA on national crash fatalities) labels 8 counties: Kakamega, Kericho, Nakuru, Kisumu, Kiambu, Machakos, Nairobi and Makueni. Its colour scale is titled "N Fatal Crashes per 1km Annually", i.e. it measures the number of fatal crashes per kilometre of road per year, running from blue at the low end to red at the high end. The red end is labelled ">5", meaning more than 5 fatal crashes per km per year, the highest-risk road segments.
+
+FACTS (computed from the sources)
+- Figure 2. Top Eight High-Risk Counties in Kenya, 2021-23 [E1]; Source: 2021-23 data shared by National Police Service with NTSA on national crash fatalities.
+- Place labels printed on Figure 2 (OCR of the map image, top to bottom): 8 labels: Kakamega, Kericho, Nakuru, Kisumu, Kiambu, Machakos, Nairobi, Makueni [E2].
+- Legend title (OCR): 'N Fatal Crashes per 1km Annually', i.e. the number of fatal crashes per kilometre of road per year. Colour bar from red (top) to blue (bottom); tick labels >5 (red), 3 (yellow), 1 (green). The red end is labelled '>5', the highest band: more than 5 fatal crashes per km annually, i.e. the riskiest road segments.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Method (excerpt p.10 (original p.11, printed p.8)): Risk mapping analysis groups crash locations into larger segments and allows for targeting corridor road segments with the highest number of fatal crashes per kilometer.
+- Citations [E3]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.12 (original p.13, printed p.10), Figure 2: Figure 2. Top Eight High-Risk Counties in Kenya, 2021-23
+[E2] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.12 (original p.13, printed p.10), Figure 2 map labels (OCR): 8 labels: Kakamega, Kericho, Nakuru, Kisumu, Kiambu, Machakos, Nairobi, Makueni
+[E3] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[4d72e11f-a726-4ad0-9216-df66b1215c51] family=kenya_road_safety (0.0s, 1750 chars)
+Q: In the passenger-feedback pilot, what proportion of the 77 minibuses also had telematics, and how many had feedback collection without those devices? Why bother collecting passenger comments as well?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+In the passenger-feedback pilot, 25 of the 77 minibuses also had telematics devices, a proportion of 32.47% (25/77), so 52 minibuses had feedback collection without those devices. Passenger comments are worth collecting because, as the report notes, the data from these sensors does not provide any context in terms of why the driver may be behaving in certain ways, whereas open-ended comments provide information on why a vehicle may be at risk for unsafe driving—such as tired or distracted drivers—and on passenger preferences beyond safety, such as amenities and quality of service.
+
+FACTS (computed from the sources)
+- Passenger-feedback pilot: feedback on 77 minibuses; telematics devices on 25 of them [E1]. Share with telematics = 25/77 = 32.47%; feedback without devices = 77 - 25 = 52 minibuses.
+- Why comments: The data from these sensors does not provide any context in terms of why the driver may be behaving in certain ways. [E1]
+- Why comments: Open-ended comments provide information on why a vehicle may be at risk for unsafe driving—such as tired or distracted drivers—and on passenger preferences beyond safety, such as amenities and quality of service. [E1]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Citations [E2]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.26 (original p.27, printed p.24): 77 minibuses with feedback; telematics on 25
+[E2] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[5f8d6e69-a665-4e70-a3cc-e39083992323] family=kenya_road_safety (0.0s, 2310 chars)
+Q: If we copy the bus-safety information idea, does it matter whether passengers get a private leaflet or whether the station also publicly announces GPS tracking? What changed in the study, and what exactly fell by 25%?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+Yes, it matters: in the study, passengers who received only a private safety pamphlet did not respond to it, but after the team put up large signs across the transit station announcing that the companies were tracked with GPS devices, passengers who had the pamphlet became more likely to choose the safe bus. The lowest-performing companies also improved their safety, and what fell by 25% was their speeding alerts. The report concludes that the method of dissemination is important, because consumers need to trust the information and believe companies take safety ratings seriously.
+
+FACTS (computed from the sources)
+- They found that passengers do not respond to the safety information they receive privately. [E1]
+- A few months later, the team erected large signs across the transit station to publicize the fact that these companies were being tracked with GPS tracking devices. [E1]
+- First, consumers who received the safety pamphlet were now more likely to choose the safe bus relative to those who did not. [E1]
+- These results suggest that providing information to passengers can effectively encourage safer driving, but the method of dissemination is important. Consumers need to trust the validity of the information and believe that companies are taking safety ratings seriously. [E2]
+- What fell by 25%: speeding alerts, among the lowest performing companies (after the public signs) [E1].
+- So it matters: the private pamphlet alone changed nothing; behaviour changed only after the station publicly announced the GPS tracking.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Citations [E3]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.25 (original p.26, printed p.23): 25 percent drop in speeding alerts among lowest performing companies
+[E2] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.26 (original p.27, printed p.24): These results suggest that providing information to passengers can effectively e
+[E3] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[8be76725-66fe-4a0e-9121-96860e4a156d] family=kenya_road_safety (0.0s, 2133 chars)
+Q: I have 15,000 police reports and 30,000 distinct crowdsourced crashes in my notes. Can I put 45,000 distinct crashes in the combined summary, or would that be misleading?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+No, putting 45,000 distinct crashes in the combined summary would be misleading. The 15,000 are digitised police reports of injury and fatal crashes from 14 Nairobi police stations (2012-23), while the 30,000 are distinct crashes identified from crowdsourced tweets (X/Twitter, Nairobi, 2012-23), so the same crash can appear in both sources and the report describes no de-duplication between them. 45,000 is also the report's count of crash-report tweets, not of distinct crashes, so give the two counts separately with their own labels instead.
+
+FACTS (computed from the sources)
+- Police source: the team digitized 15,000 paper-based NPS reports of crashes with injuries and fatalities from 14 police stations in Nairobi (2012-23) [E2]. Crowdsourced source (X/Twitter, Nairobi, 2012-23): 45,000 crash-report tweets that represent 30,000 unique crashes [E1].
+- Adding them gives 45,000, but that is not a count of distinct crashes: police figures are reports and the two sources cover the same city and years, so one crash can appear in both; the report describes no cross-source de-duplication. 45,000 also equals the number of crash-report tweets (45,000), not distinct crashes, so the label would be doubly misleading.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Write the combined summary as two separate counts with their units (police reports; unique crowdsourced crashes) rather than one distinct-crash total.
+- Citations [E3]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.8 (original p.9, printed p.6) to excerpt p.9 (original p.10, printed p.7): 870,000 tweets; 45,000 crash reports; 30,000 unique crashes
+[E2] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.8 (original p.9, printed p.6): 15,000 paper police reports from 14 stations
+[E3] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[ac0f2f90-327a-4406-9e4f-f0e922bf6a88] family=kenya_road_safety (0.0s, 1559 chars)
+Q: Someone has written ‘35% of matatu stops caused a fatal crash’ on the slide. What should it actually say? Please check the distance too, and whether this tells us anything causal.
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+It should say that 35% of road-crash deaths in Nairobi (early findings for 2012-2018) occurred within 20 metres of a matatu (minibus) stop: the 35% is a share of deaths, not of stops, and the report never says stops caused any crash. The distance in the report is 20 metres. It tells us nothing causal: it is a descriptive location pattern, and the report gives no comparison with how many people or vehicles are near stops, so it cannot show that stops cause fatal crashes.
+
+FACTS (computed from the sources)
+- The report says "35% of deaths are within 20 meters of a matatu (minibus) stop" (Nairobi, 2012-2018 early findings) [E1]. Slide wording: "35% of road-crash deaths (Nairobi, 2012-2018 early findings) occurred within 20 m of a matatu stop". It is a share of deaths, not of stops; the distance is 20 metres.
+- Not causal: it is a descriptive location share of deaths; the report does not compare against exposure (pedestrian activity near stops) or claim that stops cause crashes.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Citations [E2]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.13 (original p.14, printed p.11): 35% of deaths within 20 m of a matatu stop
+[E2] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+====================================================================================================
+[c68a97aa-1c55-4087-96de-99371ab0f789] family=kenya_road_safety (0.0s, 981 chars)
+Q: The monitoring study calls 125 of its 255 firms ‘half’. What percentage is that to two decimals, and how many firms were outside that information-recipient group?
+CONTEXT: World Bank road-safety report for Kenya (2024), supplied cover-omitted excerpt. Physical excerpt pages are valid citations; PageMap relates them to original pages.
+
+ANSWER (composed by the toolkit)
+125 of the 255 firms is 49.02%, slightly under half (an exact half would be 127.5 firms), and 255 - 125 = 130 firms were outside that information-recipient group.
+
+FACTS (computed from the sources)
+- Monitoring RCT: 255 firms (vehicle owners); the app gave information to "half (125)" [E1]. 125/255 = 49.02% (49.0196%); firms outside that information-recipient group = 255 - 125 = 130. Exact half would be 127.5.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Citations [E2]: excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover omitted); printed page labels are a third numbering. The guide says the report is historical.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Kenya_Road_Safety_Report_Excerpt.pdf, excerpt p.24 (original p.25, printed p.22): 125 of 255 firms received app information
+[E2] SourceGuide.txt, paragraph 2: excerpt pages; PageMap maps original pages; printed labels differ
+
+
+STDERR
