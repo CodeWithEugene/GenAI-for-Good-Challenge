@@ -465,7 +465,7 @@ def h_kwh_from_kva(D):
                "is applied, and the data dictionary defines the load factor per billing period against that period's own "
                "peak demand, so this file's average of monthly load factors is not an annual factor for the single "
                "annual maximum kVA.")
-    D.R.answer(f"For {r.label}, {num(S)} kVA x 8760 x {lf!r} = {fmt(est / 1e6)} million, which "
+    D.R.answer(f"For {r.label}, {num(S)} kVA x 8760 x {lf!r} = {fmt(est / 1e6)} million kVAh, which "
                f"{'overshoots' if off > 0 else 'undershoots'} the reported energy purchased of {fmt(pur / 1e6)} GWh by "
                f"{fmt(abs(off))}% (energy sold was {fmt(sold / 1e6)} GWh)"
                + (f", and the load factor is blank for {', '.join(blank)}." if blank else "."))

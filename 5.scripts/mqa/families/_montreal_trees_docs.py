@@ -6,7 +6,7 @@ import re
 
 from ._montreal_trees_data import (Ctx, blank, boroughs_in, cat_resource, catalogue, coverage, name_key, pdf_boroughs,
                                    pdf_find, pdf_text)
-from ._montreal_trees_records import define, n
+from ._montreal_trees_records import _height, define, n
 
 COV_GLOSS = {r"^Num": "code", r"^En rue": "street trees georeferenced", r"^Hors rue": "off-street trees georeferenced",
              r"^Provenance": "data source system", r"^Inclusion": "included in the unified (consolidated) file",
@@ -125,19 +125,24 @@ def h_coverage(c: Ctx) -> bool:
     cov = coverage(c.sid("coverage.csv"))
     codec, namec, incl = cov.columns[0], "Arrondissement", next(x for x in cov.columns if x.startswith("Inclusion"))
     named = boroughs_in(c.q.question, cov[namec])
-    cur = c.df("current.csv") if c.listed("current.csv") else None
+    named.sort(key=lambda b: name_key(c.q.question).find(name_key(b)))
+    cur =c.df("current.csv") if c.listed("current.csv") else None
+    info = {}
     for b in named:
         row = cov[cov[namec] == b].iloc[0]
         code = row[codec].strip()
+        info[b] = {"row": row, "code": code, "cur": None, "file": None, "res": None}
         c.R.fact(_cov_row(c, row))
         if cur is not None:
             k = int((cur["ARROND"].str.strip() == code).sum())
             kn = int((cur["ARROND_NOM"].map(name_key) == name_key(b)).sum())
+            info[b]["cur"] = (k, kn)
             t = c.ev("current.csv", f"column ARROND = {code} / ARROND_NOM = {b}", f"{k} rows with ARROND {code}")
             c.R.fact(f"current.csv: {n(k)} rows with ARROND = {code} and {n(kn)} rows with ARROND_NOM '{b}' [{t}].")
         for f in ("outremont.csv", "north.csv"):
             if c.listed(f) and set(c.df(f).iloc[:, 2 if f == "outremont.csv" else 1].str.strip()) == {code}:
                 df = c.df(f)
+                info[b]["file"] = (f, len(df))
                 t = c.ev(f, f"all data rows (ARROND = {code})", f"{n(len(df))} data rows for {b}")
                 c.R.fact(f"{f} is a separate {b} export in this package: {n(len(df))} data rows, all with borough code "
                          f"{code} [{t}]. So 'non' in coverage.csv means the borough is not in the unified (consolidated) "
@@ -145,17 +150,22 @@ def h_coverage(c: Ctx) -> bool:
         if c.listed("catalogue.json"):
             cr = cat_resource(c.sid("catalogue.json"), re.escape(b))
             if cr:
+                info[b]["res"] = cr[1]
                 t = c.ev("catalogue.json", f"result.resources[{cr[0]}]", f"'{cr[1]['name']}', last_modified {cr[1]['last_modified'][:10]}")
                 c.R.fact(f"catalogue.json lists resource '{cr[1]['name']}' (created {cr[1]['created'][:10]}, last modified "
                          f"{cr[1]['last_modified'][:10]}) [{t}].")
+    cov_res = None
     if c.listed("catalogue.json"):
         cr = cat_resource(c.sid("catalogue.json"), r"etatinventaire|tat de l.inventaire")
         if cr:
+            cov_res = cr[1]
             t = c.ev("catalogue.json", f"result.resources[{cr[0]}].last_modified", f"coverage table last modified {cr[1]['last_modified'][:10]}")
             c.R.note(f"The coverage table ('{cr[1]['name']}') was last modified {cr[1]['last_modified'][:10]} [{t}], so "
                      "its availability flags predate newer resources in the same catalogue.")
-    if c.has(r"\bcodes?\b|borough number") and c.sid("dictionary.pdf"):
-        _codes(c, cov, codec, namec, named)
+    codes = {}
+    if c.has(r"\bcodes?\b|borough number") and c.listed("dictionary.pdf"):
+        codes = _codes(c, cov, codec, namec, named)
+    present, extra = None, []
     if cur is not None and c.has(r"includ|unified|present|consolidated|zero|comparison"):
         present = sorted(set(cur["ARROND"].str.strip()), key=int)
         t = c.ev("current.csv", "column ARROND, distinct values", f"{len(present)} codes: {', '.join(present)}")
@@ -169,10 +179,80 @@ def h_coverage(c: Ctx) -> bool:
         c.R.note("A borough missing from the consolidated file is not a borough with zero trees: the coverage table marks "
                  "its data as not included / not available, so its count is unknown (missing), and it should be "
                  "excluded or flagged in a borough comparison rather than entered as 0.")
+    _answer_coverage(c, info, incl, codes, present, extra, cov_res)
     return True
 
 
-def _codes(c: Ctx, cov, codec, namec, named) -> None:
+def _is(v: str, word: str) -> bool:
+    return v.strip().lower() == word
+
+
+def _answer_coverage(c: Ctx, info: dict, incl: str, codes: dict, present, extra, cov_res) -> None:
+    if not info:
+        return
+    if codes:
+        if len(codes) != 1:
+            return
+        b, (pdf_name, pdf_code, page, cc, others) = next(iter(codes.items()))
+        if pdf_code == cc:
+            c.R.answer(f"Yes. coverage.csv and the dictionary PDF (p.{page}) both give {b} the code {cc}.")
+        else:
+            c.R.answer(f"No. coverage.csv gives {b} the code {cc}, while the dictionary PDF lists '{pdf_name}' as "
+                       f"{pdf_code} (p.{page})" + (f", the same code the PDF also gives {', '.join(others)}" if others
+                                                   else "") + ".")
+            c.R.answer("Check the code against the data files (ARROND together with ARROND_NOM) before joining by "
+                       "borough number rather than trusting either document.")
+        return
+    if c.has(r"zero|defensible|0 trees"):
+        if len(info) != 1:
+            return
+        b, i = next(iter(info.items()))
+        r = i["row"]
+        if not i["cur"] or any(i["cur"]) or not _is(r[incl], "non"):
+            return
+        last = r.iloc[-1].strip()
+        c.R.answer(f"No. current.csv has 0 rows for {b} (ARROND {i['code']}) because coverage.csv marks {b} as not "
+                   f"included in the unified file (data source {r.iloc[4].strip()}, last delivery '{last}'), not because "
+                   "the borough has no trees.")
+        c.R.answer(f"Its tree count is unknown, so {b} should be excluded or flagged as missing in a borough comparison "
+                   "rather than entered as zero.")
+        return
+    if present is not None and c.has(r"includ|present"):
+        if any(i["cur"] is None for i in info.values()):
+            return
+        absent = [b for b, i in info.items() if i["cur"][0] == 0]
+        marked = [f"{b} ({i['code']})" for b, i in info.items() if _is(i["row"][incl], "oui")]
+        if absent and len(absent) == len(info):
+            lead = f"No. Although coverage.csv marks {' and '.join(marked)} as included in the unified file, " if marked \
+                else "No. "
+            c.R.answer(lead + "current.csv has 0 rows with ARROND " + " or ".join(info[b]["code"] for b in absent) + ".")
+        elif not absent:
+            c.R.answer("Yes. current.csv contains " + " and ".join(f"{n(i['cur'][0])} rows for {b} (ARROND {i['code']})"
+                                                             for b, i in info.items()) + ".")
+        else:
+            return
+        c.R.answer(f"The consolidated file holds {len(present)} borough codes ({', '.join(present)})"
+                   + (f" and includes {', '.join(extra)} even though coverage.csv marks it as not included" if extra else "")
+                   + ", so the old coverage table does not match this snapshot.")
+        return
+    if len(info) == 1:
+        b, i = next(iter(info.items()))
+        if i["file"] and _is(i["row"][incl], "non") and c.has(r"file|package"):
+            f, rows = i["file"]
+            c.R.answer(f"No. coverage.csv marks {b} (code {i['code']}) as not included in the unified file, with "
+                       f"'{i['row'].iloc[-1].strip()}' as its last delivery, but this package does contain {f}, a separate "
+                       f"{b} export with {n(rows)} records.")
+            res = i["res"]
+            if res and cov_res and res["last_modified"][:10] > cov_res["last_modified"][:10]:
+                c.R.answer(f"The catalogue also lists the resource '{res['name']}' (created {res['created'][:10]}, last "
+                           f"modified {res['last_modified'][:10]}), while the coverage table was last modified "
+                           f"{cov_res['last_modified'][:10]}, so its flag means {b} is not in the consolidated file, not "
+                           f"that no {b} file exists.")
+
+
+def _codes(c: Ctx, cov, codec, namec, named) -> dict:
+    """Facts comparing PDF and coverage codes; returns {borough: (pdf name, pdf code, page, coverage code, others)}."""
+    out = {}
     pb = pdf_boroughs(c.sid("dictionary.pdf"))
     pmap = {name_key(nm): (nm, code, pg) for nm, code, pg in pb}
     diffs = []
@@ -189,6 +269,7 @@ def _codes(c: Ctx, cov, codec, namec, named) -> None:
         if hit:
             t = c.ev("dictionary.pdf", f"page {hit[2]}, Unité géographique list", f"{hit[0]} ({hit[1]})")
             same = dup.get(hit[1], [])
+            out[b] = (hit[0], hit[1], hit[2], cc, [x for x in same if x != hit[0]])
             c.R.fact(f"dictionary.pdf p.{hit[2]} lists '{hit[0]} ({hit[1]})' [{t}]; coverage.csv gives {b} code {cc}. "
                      + ("They agree." if hit[1] == cc else "They disagree.")
                      + (f" In the PDF, code {hit[1]} is also given to {', '.join(x for x in same if x != hit[0])}."
@@ -198,12 +279,18 @@ def _codes(c: Ctx, cov, codec, namec, named) -> None:
             f"{a}: coverage {cc}, PDF {h[1]}" for a, cc, h in diffs) + ".")
     c.R.note("With conflicting documents, verify the code against the data files (ARROND values with ARROND_NOM) before "
              "joining by borough number, rather than trusting either document alone.")
+    return out
 
 
 def h_scope(c: Ctx) -> bool:
     if not c.has(r"every tree|garden|private|all (the )?trees|entire|whole city|complete inventory|backyard"):
         return False
+    found = {}
     if c.sid("catalogue.json") and (c.listed("catalogue.json") or not c.listed("dictionary.pdf")):
+        notes = catalogue(c.sid("catalogue.json")).get("notes", "")
+        found["muni"] = bool(re.search(r"appartenant à la municipalit", notes, re.I))
+        found["parks"] = bool(re.search(r"arbres de parcs ne sont pas indiqu", notes, re.I))
+        found["terr"] = len(catalogue(c.sid("catalogue.json")).get("territoire") or [])
         cat = catalogue(c.sid("catalogue.json"))
         t = c.ev("catalogue.json", "result.notes", cat["notes"][:85])
         c.R.fact(f"catalogue.json notes: \"{cat['notes']}\" (trees owned by the municipality, the public domain: street and "
@@ -220,6 +307,7 @@ def h_scope(c: Ctx) -> bool:
                            (r"Pour certains arrondissements[^.]*\.", "for some boroughs, street trees are not present")):
             f = pdf_find(p, pat)
             if f:
+                found[pat[:5]] = True
                 t = c.ev("dictionary.pdf", f"page {f[0]}, Métadonnées", f[1][:85])
                 c.R.fact(f"dictionary.pdf p.{f[0]}: \"{f[1]}\" ({gloss}) [{t}].")
         f = pdf_find(p, r"Propri[ée]t[ée]\s*:.*?Priv[ée]")
@@ -229,6 +317,22 @@ def h_scope(c: Ctx) -> bool:
                      "exists, but the dataset description limits the collection to municipal public-domain trees).")
     c.R.note("So it is not an inventory of every tree in Montréal: private gardens and other non-municipal trees are outside "
              "its scope, and some boroughs or tree types are missing.")
+    desc_pdf, street_pdf = found.get("Descr"), found.get("Pour ")
+    if found.get("muni") or desc_pdf:
+        src = " and ".join(x for x, ok in (("the catalogue", found.get("muni")), ("the data dictionary", desc_pdf)) if ok)
+        c.R.answer(f"No. {src[0].upper() + src[1:]} describe{'s' if ' and ' not in src else ''} the data as trees owned by "
+                   "the municipality (the public domain): street trees and off-street trees in parks and public places, "
+                   "so trees in people's private gardens are outside its scope.")
+        gaps = []
+        if found.get("terr"):
+            gaps.append(f"the catalogue's territory lists only {found['terr']} borough codes")
+        if found.get("parks"):
+            gaps.append("the catalogue notes that park trees are not shown in some boroughs")
+        if street_pdf:
+            gaps.append("the dictionary notes that street trees are absent for some boroughs")
+        if gaps:
+            c.R.answer("It is not complete even for public trees: " + ", ".join(gaps[:-1])
+                       + (" and " if len(gaps) > 1 else "") + gaps[-1] + ".")
     return True
 
 
@@ -246,4 +350,11 @@ def h_dhp_meaning(c: Ctx) -> bool:
         c.R.fact("So DHP is a trunk diameter, not the tree's height; 1.4 m is only the height on the trunk where the "
                  f"diameter is taken. " + ("No field in the dictionary records tree height." if not hgt
                                            else f"Height-like fields: {', '.join(hgt)}."))
+        h = _height(d)
+        if d and h and re.search(r"Diam", d) and c.has(r"height"):
+            c.R.answer(f"No. DHP is the diameter of the trunk at breast height (Diamètre à Hauteur de Poitrine), not the "
+                       f"tree's height: the dictionary defines it as the trunk diameter measured {h} above the highest "
+                       f"ground level, so {h} is only the point on the trunk where the diameter is taken.")
+            if not hgt:
+                c.R.answer("No field in the dictionary records the height of the tree.")
     return True

@@ -5,6 +5,7 @@ Rules are parsed from Readme.txt and publisher_metadata.json at run time.
 from __future__ import annotations
 
 import re
+from datetime import date, timedelta
 
 from ..core import fmt, has
 from . import _bike_sharing_data as B
@@ -81,7 +82,7 @@ def h_denorm(c):
     v = float(row[var])
     e = c.ev(HOUR, f"instant={row.instant} ({which} row), {var}", f"{var} = {v:g}")
     c.R.fact(f"hour.csv {which} row (instant {row.instant}, {row.dteday} hr {row.hr}): stored {var} = {v:g} [{e}].")
-    out = []
+    out, conv = [], []
     for label, desc, loc in (("Readme", c.rf.get(var, ""), None),
                              ("publisher metadata", B.meta_var(c.meta, var).get("description", ""), f"data.variables[name={var}].description")):
         kind, p = B.conversion(desc)
@@ -90,6 +91,7 @@ def h_denorm(c):
         tag = c.ev_readme(var, f"{var}: {desc}"[:88]) if loc is None else c.ev_meta(loc, f"{var}: {desc}"[:88])
         raw = B.denorm(v, kind, p)
         out.append(raw)
+        conv.append((label, kind, p, raw))
         unit = "%" if var == "hum" else (" deg C" if var in ("temp", "atemp") else "")
         c.R.fact(f"{label} says '{desc}' [{tag}] -> {describe(kind, p, v)} = {raw:.6g}{unit}"
                  f" ({fmt(raw, c.nd)} to {c.nd} decimals){'' if unit else '; no unit stated'}.")
@@ -111,7 +113,48 @@ def h_denorm(c):
     if not units and not re.search(unit_words, c.rf.get(var, ""), re.I) and has(c.q.question, r"\bunits?\b|metres|meters|m/s|km/h"):
         c.R.fact(f"No: neither the Readme ('{c.rf.get(var, '')}') nor the metadata (units null) states a physical unit "
                  f"for {var}, so a unit such as metres per second is not established; only the divisor is documented.")
+    _denorm_answer(c, var, v, row, which, conv, units, unit_words)
     return True
+
+
+def _val(x, nd):
+    """Unrounded value, plus the rounded one when rounding changes it: '8.9981 (9.00 to 2 decimals)'."""
+    s = f"{x:.6g}"
+    return s if abs(x - round(x, nd)) < 1e-9 else f"{s} ({fmt(x, nd)} to {nd} decimals)"
+
+
+def _rule(kind, p):
+    return f"divided by {p:g}" if kind == "div" else f"(t - t_min) / (t_max - t_min) with t_min = {p[0]:g} and t_max = {p[1]:g}"
+
+
+def _denorm_answer(c, var, v, row, which, conv, units, unit_words):
+    if not conv:
+        return
+    unit = "%" if var == "hum" else (" °C" if var in ("temp", "atemp") else "")
+    pos = f"the {which} hourly row" if which in ("first", "last") else "the hourly row"
+    where = f"{pos} ({B.long_date(row.dteday)} hour {row.hr})"
+    if len(conv) == 2 and abs(conv[0][3] - conv[1][3]) > 1e-9:
+        (l1, k1, p1, r1), (l2, k2, p2, r2) = conv
+        c.R.answer(f"For {where}, the stored normalised {var} is {v:g}.")
+        c.R.answer(f"Under the {l1}'s convention ({_rule(k1, p1)}) that is {describe(k1, p1, v)} = {fmt(r1, c.nd)}{unit}, "
+                   f"while under the {l2}'s convention ({_rule(k2, p2)}) it is {describe(k2, p2, v)} = {fmt(r2, c.nd)}{unit}.")
+        c.R.answer(f"The two conventions disagree by {fmt(abs(r1 - r2), c.nd)}{unit} for the same stored value.")
+    else:
+        label, kind, p, raw = conv[0]
+        who = "Both the Readme and the publisher metadata say" if len(conv) == 2 else f"The {label} says"
+        tail = " relative humidity" if var == "hum" else ""
+        c.R.answer(f"{who} {var} values are {_rule(kind, p)}, so the stored {var} of {v:g} in {where} corresponds to "
+                   f"{describe(kind, p, v)} = {_val(raw, c.nd)}{unit}{tail}.")
+    if has(c.q.question, r"\bunits?\b|metres|meters|m/s|km/h"):
+        if not units and not re.search(unit_words, c.rf.get(var, ""), re.I):
+            named = ("metres per second" if has(c.q.question, r"metres per second|meters per second|m/s") else
+                     "kilometres per hour" if has(c.q.question, r"km/h|kilometres per hour|kilometers per hour") else
+                     "any particular physical unit")
+            c.R.answer(f"No: neither the Readme ('{c.rf.get(var, '').rstrip('.')}') nor the publisher metadata (whose units "
+                       f"field is null) states a physical unit for {var}, so {named} is not established; only the "
+                       "normalisation is documented.")
+        elif units:
+            c.R.answer(f"The publisher metadata gives its unit as '{units}'.")
 
 
 def describe(kind, p, v):
@@ -137,4 +180,21 @@ def h_season(c):
              + f" [{e}]. Season 1 holds months " + ", ".join(map(str, sorted(d[d.season == 1].mnth.unique()))) + ".")
     c.R.note("The codes are the same numbers in both documents; only the legend words differ. Season 1 covers roughly "
              "21 December to 20 March in the data, i.e. astronomical winter, which agrees with the metadata legend.")
+    if not (rd and md and a and b):
+        return True
+    k = int(re.search(r"season (\d)", c.t).group(1)) if re.search(r"season (\d)", c.t) else 1
+    c.R.answer(f"The two documents use the same season codes but different labels: the Readme gives season as "
+               f"'{rd}', while the publisher metadata gives '{md}', so code {k} is '{a.get(k)}' in one and "
+               f"'{b.get(k)}' in the other.")
+    # span of code k in the data: from a change into k to the day before the next change (first full run)
+    runs = list(starts.itertuples())
+    for i, r in enumerate(runs):
+        if r.season == k and i > 0 and i + 1 < len(runs):
+            end = (date.fromisoformat(runs[i + 1].dteday) - timedelta(days=1)).isoformat()
+            name = {12: "winter", 3: "spring", 6: "summer", 9: "fall"}.get(int(r.dteday[5:7]))
+            fits = [lbl for lbl, m in (("publisher metadata", b), ("Readme", a)) if name and m.get(k, "").lower().startswith(name)]
+            if len(fits) == 1:
+                span = f"{B.long_date(r.dteday)[:-5]} to {B.long_date(end)[:-5]}"
+                c.R.answer(f"In day.csv, code {k} runs from {span}, which matches the {fits[0]}'s '{name}' label.")
+            break
     return True

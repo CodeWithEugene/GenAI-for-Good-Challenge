@@ -153,15 +153,20 @@ def label_inventory(C, label):
     q = norm(C.q.question)
     want_type = next((k for k in ("node", "way", "relation") if re.search(rf"\b{k}s?\b", q)), None)
     m = re.search(r"tagged\s+(?:as\s+)?[\"']?([a-z_:]+(?:=[a-z_:]+)?)", q) or re.search(r"\b([a-z]+:?[a-z_]*=[a-z_]+)\b", q)
+    done = False
     if m:
-        tag_count(C, label, recs, m.group(1), want_type)
+        done = tag_count(C, label, recs, m.group(1), want_type) or done
     if has(C.q.question, r"(separate|distinct|individual) (roads|streets)|number of (roads|streets)|counterexample"):
-        road_split(C, label, recs, types)
+        done = road_split(C, label, recs, types) or done
     if label == "OsmVegetation" or has(C.q.question, r"\btrees?\b"):
-        tree_check(C, label, recs)
+        done = tree_check(C, label, recs, types) or done
     C.gnote(r"Exact label membership")
     C.gnote(r"not a new municipal survey")
     C.anote(r"not the complete upstream|current city census")
+    if not done and has(C.q.question, r"how many|break.*down|count|records|inventory"):
+        C.R.answer(f"The {label} inventory (records with the exact {label} label) has {len(recs):,} records: "
+                   f"{types.get('node', 0):,} OSM nodes, {types.get('way', 0):,} ways and "
+                   f"{types.get('relation', 0):,} relations.")
 
 
 def tag_count(C, label, recs, tag, want_type):
@@ -180,10 +185,17 @@ def tag_count(C, label, recs, tag, want_type):
                f"{len(hits)} {label} {want_type or ''} records tagged {kdesc}")
     C.R.fact(f"{label} {want_type + ' ' if want_type else ''}records tagged {kdesc} in this snapshot: {len(hits)} [{t}]. This counts "
              f"OSM records in the extract, not verified working objects on the ground.")
+    if len(keys) != 1:
+        return False
+    C.R.answer(f"There are {len(hits):,} {label} {want_type + ' ' if want_type else ''}records tagged {kdesc} in "
+               f"this extract. That is a snapshot count of mapped OSM records, not a verified count of every "
+               f"working object on the ground.")
+    return True
 
 
 def road_split(C, label, recs, types):
     names = defaultdict(list)
+    name, ids = None, []
     for o, p in recs:
         if p.get("osm_type") == "way" and p.get("name"):
             names[p["name"]].append(o)
@@ -200,6 +212,18 @@ def road_split(C, label, recs, types):
                    f"{types['node']} node records, e.g. {top}")
         C.R.fact(f"{types['node']} of the records are OSM nodes (points such as {top}), not road segments; "
                  f"{types.get('relation', 0)} are relations [{t}]. So the record count is not a count of separate roads.")
+    if len(ids) < 2 and not types.get("node"):
+        return False
+    parts = []
+    if len(ids) > 1:
+        parts.append(f"the single street {name} is stored as {len(ids):,} separate way records")
+    if types.get("node"):
+        k, v = next(((k, v) for k, v in nodes.most_common() if k), (None, 0))
+        parts.append(f"{types['node']:,} records are point nodes rather than road segments" +
+                     (f" (including {v:,} highway={k} nodes)" if k else ""))
+    C.R.answer(f"No. The {len(recs):,} {label} records are OSM elements, not separate roads: for example, "
+               f"{_join(parts)}, and {types.get('relation', 0):,} records are relations.")
+    return True
 
 
 @lru_cache(maxsize=2)
@@ -208,7 +232,7 @@ def tree_labels(path):
                              "'$.osm_natural')='tree' GROUP BY 1").fetchall()
 
 
-def tree_check(C, label, recs):
+def tree_check(C, label, recs, types):
     trees = Counter()
     for lj, k in tree_labels(C.path):
         trees["/".join(x for x in json.loads(lj) if x not in ("Entity", "OsmFeature")) or "OsmFeature"] += k
@@ -224,6 +248,18 @@ def tree_check(C, label, recs):
             t2 = C.R.ev(C.sid, _lab_loc(lab, ", properties_json.osm_natural=tree"), f"{n} natural=tree nodes")
             C.R.fact(f"Individually mapped trees (natural=tree) sit under a different label: {n} {lab} node "
                      f"records [{t2}]. So the {label} record count is not a tree count.")
+    if inv or not has(C.q.question, r"\btrees?\b"):
+        return False
+    top = _join([k for k, _ in nat.most_common(3) if k])
+    shape = "mapped vegetation areas (OSM ways and relations)" if not types.get("node") else "mapped vegetation features"
+    C.R.answer(f"The {label} inventory has {len(recs):,} records ({types.get('way', 0):,} ways, "
+               f"{types.get('relation', 0):,} relations and {types.get('node', 0):,} nodes), which are {shape} such "
+               f"as {top}, not individual trees.")
+    other = [(lab, n) for lab, n in trees.items() if lab != label]
+    if len(other) == 1:
+        C.R.answer(f"Individually mapped trees (natural=tree) are a separate set of {other[0][1]:,} {other[0][0]} "
+                   f"records, and even those are mapped OSM objects rather than a tree census.")
+    return True
 
 
 # ---------- single OSM objects ----------

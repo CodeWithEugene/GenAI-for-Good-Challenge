@@ -150,7 +150,7 @@ def interval_en(m: dict) -> str:
 
 def yn(q_text: str) -> bool:
     """True when the question contains a yes/no clause (a sentence or clause opening with an auxiliary verb)."""
-    return bool(re.search(r"(^|[.?!]\s+|,\s*(?:and\s+)?|\band\s+)(are|is|should|can|could|would|does|do|did|have|has|"
+    return bool(re.search(r"(^|[.?!:;]\s+|,\s*(?:and\s+)?|\band\s+)(are|is|should|can|could|would|does|do|did|have|has|"
                           r"will|was|were)\b", q_text.strip(), re.I))
 
 

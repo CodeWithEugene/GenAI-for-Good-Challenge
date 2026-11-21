@@ -102,6 +102,11 @@ def h_agency(g: G) -> None:
                    for d in (cal.start_date.min(), cal.end_date.max())})
     g.R.fact(f"Stop times are local clock times in {a.agency_timezone}; over the calendar span "
              f"{cal.start_date.min()}-{cal.end_date.max()} that zone is at {' / '.join(offs)}.")
+    if len(g.t("agency.txt")) == 1:
+        g.R.answer(f"agency.txt names {a.agency_name} as the agency of this feed"
+                   + (f" (the source manifest lists the publisher as {pub})" if pub else "") + ".")
+        g.R.answer(f"Its stop times should be read in the agency time zone, {a.agency_timezone}, as the reading guide "
+                   f"instructs; over the feed's calendar span that zone is at {' / '.join(offs)}.")
     g.note_guide(r"agency time zone")
 
 
@@ -116,6 +121,14 @@ def h_fares(g: G) -> None:
              "no supplied table has a price, amount or currency column.")
     g.R.note("A fare would have to come from the external page behind the URL, which is outside the supplied "
              "snapshot and is not a computable table.")
+    priced = [n for n in names if re.search(r"fare", n, re.I)] + [
+        f"{n}.{c}" for n in names if n.endswith(".txt") and n not in (GUIDE, "shapes.txt", "stop_times.txt")
+        for c in g.t(n).columns if re.search(r"price|amount|currency", c, re.I)]
+    if not priced:
+        g.R.answer(f"No. The agency_fare_url in agency.txt is only a web link ({a.agency_fare_url.split('?')[0]}), not a "
+                   "fare amount or pricing table.")
+        g.R.answer("The supplied snapshot has no fare files (such as fare_attributes.txt or fare_rules.txt) and no price, "
+                   "amount or currency column, so a ticket price cannot be calculated from it alone.")
 
 
 def h_static(g: G) -> None:
@@ -130,6 +143,14 @@ def h_static(g: G) -> None:
              f"fixed traversal times, but has no column for whether a lift is working at a given time [{e2}].")
     g.R.fact("So the feed cannot confirm that a train will actually arrive on time, or that lifts are running "
              "at that time; it gives only the timetable and the modelled station layout.")
+    rt = [n for n in names if re.search(r"realtime|real_time|alert|vehicle|position|update", n, re.I)]
+    status = [c for c in p.columns if re.search(r"status|operat|available", c, re.I)]
+    if not rt and not status:
+        g.R.answer("No. This is a static GTFS schedule: stop_times.txt gives only planned arrival and departure times, "
+                   "and the snapshot has no real-time, delay or service-alert data.")
+        g.R.answer("pathways.txt lists lifts with fixed traversal times but has no field saying whether a lift is "
+                   "working, and the reading guide says model routes are not physical-accessibility or real-time "
+                   "guarantees.")
     g.note_guide(r"not physical-accessibility or real-time")
 
 
@@ -147,6 +168,13 @@ def h_shapes(g: G) -> None:
     e2 = g.ev("stops.txt", "all data rows", f"{len(st):,} location records")
     g.R.fact(f"No: the shape points are not station locations. Locations are the {len(st):,} records of "
              f"stops.txt [{e2}]; shapes.txt has no stop_id or location_type column.")
+    with open(g.path("shapes.txt"), encoding="utf-8-sig") as f:
+        header = f.readline()
+    if not re.search(r"\b(stop_id|location_type)\b", header):
+        g.R.answer(f"shapes.txt has {n:,} coordinate records and {k:,} distinct shape IDs.")
+        g.R.answer("No, they are not additional station locations: the reading guide says shape points describe "
+                   f"vehicle alignments (the paths trips follow), while locations are the {len(st):,} records of "
+                   "stops.txt.")
     g.note_guide(r"shape points")
 
 

@@ -31,6 +31,25 @@ def revision(c, cid: str) -> None:
     if g:
         c.R.note(f"Data guide: effective_date_of_change = '{g[0][5]}' [" +
                  c.ev(c.guide_sid, f"sheet {g[0][6]}, row {g[0][0]}", "effective_date_of_change = date change made") + "]")
+    if not c.gp:
+        return
+    pf = D.decode(c.gp, "police_force", r.police_force.iloc[0])
+    force = f" ({pf[0][4]})" if pf and pf[0][4] else ""
+    parts = [f"{x.variable} changed from {_val(c, x.variable, x.previously_published_value)} to "
+             f"{_val(c, x.variable, x.replacement_value)}" for x in r.itertuples()]
+    c.R.answer(f"Collision {cid} has event year {year}{force} and was revised with effective date of change {when}; "
+               + "; ".join(parts) + ".")
+    ry = sorted({d[-4:] for d in r.effective_date_of_change if isinstance(d, str) and re.search(r"\d{4}$", d)})
+    if ry and str(year) not in ry:
+        c.R.answer(f"It is a correction to an existing {year} collision record, not a new {' or '.join(ry)} "
+                   "collision, so it should not be counted as a collision in the year of the revision.")
+
+
+def _val(c, field: str, value) -> str:
+    if value is None or (isinstance(value, float) and value != value) or str(value).strip().upper() in ("", "NULL"):
+        return "blank"
+    rows = D.decode(c.gp, field, value)
+    return f"{value} ({rows[0][4]})" if rows and rows[0][4] else f"{value}"
 
 
 def revisions_summary(c) -> None:
@@ -64,6 +83,19 @@ def revisions_summary(c) -> None:
              "already published for earlier years, not newly reported collisions; one collision can have several "
              "change rows.")
     _publisher_revisions(c)
+    m = re.search(r"\b((?:19|20)\d{2})\b", c.q.question)
+    target = int(m.group(1)) if m else col_year
+    nid = rev.accident_index.nunique()
+    s1 = (f"The historical revisions CSV contains {len(rev):,} change rows and {nid:,} distinct collision IDs "
+          f"(accident_index values as stored)")
+    if sci.any():
+        s1 += (f"; however, {int(sci.sum()):,} rows store the ID in spreadsheet scientific notation, and rebuilding "
+               f"those IDs from accident_year and accident_ref_no gives {key.nunique():,} distinct collisions")
+    c.R.answer(s1 + ".")
+    if target and years.max() < target:
+        c.R.answer(f"No, neither number should be added to the {target} collision total: the rows are corrections to "
+                   f"records already published for earlier years (accident years {years.min()} to {years.max()}), "
+                   "not newly reported collisions, and one collision can have several change rows.")
 
 
 def _publisher_revisions(c) -> None:
@@ -108,6 +140,45 @@ def history(c) -> None:
                  "guidance, older-specification coordinates were recorded to 5 figures and padded with a trailing zero "
                  "to look like 6-figure values, and true 6-figure coordinates came only after the last providers "
                  "migrated.")
+    _history_answer(c)
+
+
+def _history_answer(c) -> None:
+    sid = c.sids.get(D.HISTORY_TXT)
+    if not sid:
+        return
+    text = " ".join(D.paragraphs(D.path(sid)))
+    car = re.search(r"cars is (\d+) which was introduced in (\d{4}) specification, however prior to that code (\d+)",
+                    text)
+    old = re.search(r"in the (\d{4}) specification coordinates were recorded to (\d+) figures, giving a recordable "
+                    r"accuracy to (\d+ ?m)", text)
+    new = re.search(r"increasing the coordinates to (\d+) figures, giving a recordable accuracy to (\d+ ?m)", text)
+    mig = re.search(r"only in (\d{4}) that the last (\d+) data providers", text)
+    pad = "trailing zero" in text
+    q = c.q.question
+    want_car, want_xy = has(q, r"vehicle_type|vehicle type"), has(q, r"grid|coordinat|metre|six-digit")
+    n = re.search(r"vehicle_type\s*(\d+)", c.t)
+    if want_car and not (car and (not n or n.group(1) == car.group(1))):
+        return
+    if want_xy and not (old and new and mig and pad):
+        return
+    if not (want_car or want_xy):
+        return
+    out = []
+    if want_car:
+        out.append(f"vehicle codes change between STATS19 specifications: cars are vehicle_type {car.group(1)} only "
+                   f"since the {car.group(2)} specification, and code {car.group(3)} was used before that, so comparing "
+                   f"old and new files on vehicle_type {car.group(1)} alone will miss earlier cars unless the codes are "
+                   "mapped")
+    if want_xy:
+        out.append(f"a six-figure grid reference is not always accurate to {new.group(2)}: {old.group(1)}-specification "
+                   f"coordinates were recorded to {old.group(2)} figures (accuracy {old.group(3)}) and had a trailing "
+                   f"zero added to look like {new.group(1)}-figure values, and true {new.group(1)}-figure coordinates "
+                   f"were only exchanged from {mig.group(1)}, when the last {mig.group(2)} data providers migrated")
+    if len(out) == 2:
+        c.R.answer(f"The historical guidance gives two cautions: first, {out[0]}; second, {out[1]}.")
+    else:
+        c.R.answer(f"The historical guidance cautions that {out[0]}.")
 
 
 def scope(c) -> None:
@@ -134,6 +205,15 @@ def scope(c) -> None:
              f"Great Britain in {yr} that were reported to the police and recorded in STATS19'. It excludes Northern "
              "Ireland (no Northern Ireland police force is in the file) and damage-only collisions, and it is not "
              "every road incident.")
+    pub = D.html_text(D.path(c.pub_sid)) if c.pub_sid else ""
+    ni = any("northern ireland" in str(nm).lower() for nm in names)
+    if names and not ni and re.search(r"relate only to personal injury collisions on public roads", pub.lower()):
+        c.R.answer(f"No. The supplied {yr} collision file holds {col.collision_index.nunique():,} collisions, and the "
+                   f"publisher says the statistics relate only to personal-injury collisions on public roads that are "
+                   "reported to the police and recorded using STATS19, covering Great Britain, so it excludes Northern "
+                   "Ireland and damage-only crashes.")
+        c.R.answer(f"An accurate description is '{col.collision_index.nunique():,} reported personal-injury road "
+                   f"collisions on public roads in Great Britain in {yr}, as recorded by the police in STATS19'.")
 
 
 def overview(c) -> None:

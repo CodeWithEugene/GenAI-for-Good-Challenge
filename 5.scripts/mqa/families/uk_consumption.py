@@ -156,6 +156,8 @@ def sk_mean_median(c: Ctx):
             c.R.fact(f"{GEOS[g][2]} {y} {c.fuel} sample, {lab} ({fmt(n[0], 0) if _num(n) else '?'} dwellings): mean = {_kwh(mean[0])}, "
                      f"median = {_kwh(med[0])}; the mean is {fmt(mean[0] - med[0], 1)} kWh higher, i.e. {fmt(pct, 2)}% above the median "
                      f"(mean/median = {fmt(mean[0] / med[0], 4)}) [{tag}].")
+            if len(c.cats(t) or ["All dwellings"]) == 1:
+                A.ans_mean_median(c, g, y, lab, _num(n), mean[0], med[0])
         c.R.fact("Interpretation: a mean above the median shows a right-skewed distribution (a minority of high users pull the mean up), "
                  "so the median is the better description of 'typical' use; the mean is the figure to multiply by dwelling counts for totals.")
     _guide_note(c, r"means, medians")
@@ -177,13 +179,15 @@ def sk_compare_cats(c: Ctx):
         c.R.fact(f"{GEOS[g][2]} {y} {c.fuel} sample {metric}s: {a} = {_kwh(va[0])} (displayed {va[2]}), {b} = {_kwh(vb[0])} (displayed {vb[2]}) [{tag}]. "
                  f"Difference {a} minus {b} = {fmt(va[0] - vb[0], 1)} kWh; ratio {a}/{b} = {fmt(va[0] / vb[0], 2)} "
                  f"(unrounded {va[0] / vb[0]:.4f}); {a} is {fmt((va[0] / vb[0] - 1) * 100, 2)}% higher.")
+        if len(labs) == 2:
+            A.ans_compare_cats(c, g, t, y, metric, a, va[0], b, vb[0])
         _table_notes(c, g, t)
 
 
 def sk_compare_geo(c: Ctx):
     metric = "median" if has(c.t, r"median") and not has(c.t, r"mean|average") else "mean"
     base = "SC" if re.search(r"(against|versus|vs\.?|relative to|compared (?:with|to)|baseline)\s+(the\s+)?scot", c.t) else "EW"
-    vals = {}
+    vals, info = {}, {}
     for g in ("EW", "SC"):
         if g not in c.geos:
             return
@@ -195,7 +199,7 @@ def sk_compare_geo(c: Ctx):
         if not _num(v):
             return
         tag = c.ev(g, t, [v[1]] + ([n[1]] if n else []), f"{GEOS[g][2]} {y} {labs[0]} {metric} {c.fuel} {fmt(v[0], 1)} kWh")
-        vals[g] = v[0]
+        vals[g], info[g] = v[0], (labs[0], y, v[0])
         c.R.fact(f"{GEOS[g][2]} {y} {c.fuel} sample, '{labs[0]}' {metric} = {_kwh(v[0])} (displayed {v[2]}; "
                  f"{fmt(n[0], 0) if _num(n) else '?'} dwellings; {t.sheet} cell {v[1]}) [{tag}].")
         cats = [lab for lab in t.groups.get("count", {}) if lab not in ("Unknown",)]
@@ -204,6 +208,7 @@ def sk_compare_geo(c: Ctx):
     d = vals[other] - vals[base]
     c.R.fact(f"{GEOS[other][2]} minus {GEOS[base][2]} = {fmt(d, 1)} kWh; {GEOS[other][2]} is {fmt(d / vals[base] * 100, 2)}% "
              f"{'higher' if d > 0 else 'lower'} than {GEOS[base][2]} (baseline {GEOS[base][2]}).")
+    A.ans_compare_geo(c, metric, base, other, info)
     c.R.note("Comparability: the two workbooks are separate geographic publications with different property-type categories "
              "(listed above) and different population bases (Cover sheet, Methodology): category boundaries are not identical.")
     for g in ("EW", "SC"):
@@ -230,6 +235,7 @@ def sk_weighted_mean(c: Ctx):
         parts = "; ".join(f"{lab}: {fmt(n[0], 0)} dwellings x {_kwh(m[0])} = {fmt(n[0] * m[0], 0)} kWh" for lab, n, m in rows)
         c.R.fact(f"{GEOS[g][2]} {y} {c.fuel} sample, count-weighted combined mean of {' + '.join(labs)}: {parts} [{tag}]. "
                  f"Combined: {fmt(E, 0)} kWh / {fmt(N, 0)} dwellings = {_kwh(E / N)} (unrounded {E / N:.4f}); it represents {fmt(N, 0)} dwellings.")
+        A.ans_weighted_mean(c, g, t, y, [(lab, n[0], m[0]) for lab, n, m in rows], E, N)
         c.R.note("A dwelling-count-weighted average of group means is the exact mean of the combined group; "
                  "the same weighting does not give a combined median.")
         _table_notes(c, g, t)
@@ -257,6 +263,7 @@ def sk_median_combine(c: Ctx):
                  f"underlying distribution (dwelling-level consumption, or a fine frequency distribution), which these headline tables do not publish.")
         c.R.fact(f"What the tables do support: the combined median must lie between the two group medians ({_kwh(lo)} to {_kwh(hi)}); "
                  f"and the exact combined MEAN is the count-weighted mean of the means = {_kwh(wmean)}.")
+        A.ans_median_combine(c, g, t, y, [(lab, n[0], mn[0], md[0]) for lab, n, mn, md in rows], N, wmed, wmean, lo, hi)
         hit = D.find_text(c.path(g), "Cover sheet", r"property level")
         if hit:
             c.R.note(f"Cover sheet {hit[0]} lists a separate NEED product: '{hit[1]}' (not supplied here).")
@@ -275,6 +282,7 @@ def sk_sample_energy(c: Ctx):
         E = n[0] * m[0]
         c.R.fact(f"{GEOS[g][2]} {y} {c.fuel} sample ({lab}): {fmt(n[0], 0)} dwellings x mean {_kwh(m[0])} = {fmt(E, 0)} kWh "
                  f"= {fmt(E / 1e6, 2)} GWh = {fmt(E / 1e9, 2)} TWh [{tag}].")
+        A.ans_sample_energy(c, g, y, lab, n[0], m[0])
     if "SC" not in c.geos and c.S.has(GEOS["SC"][0]):
         c.R.note("The England and Wales workbook is used; Scotland is a separate geographic workbook and is not added in.")
     c.R.note("Scope: this is consumption represented by the matched, filtered sample only, not total domestic consumption of "
@@ -304,11 +312,13 @@ def sk_retrofit(c: Ctx):
     c.R.fact(f"Published {GEOS[g][2]} {y} {c.fuel} means [{tag}]: " + "; ".join(
         f"{lab} {_kwh(mv[0])} (displayed {mv[2]}) x {k} homes = {fmt(k * mv[0], 1)} kWh" for lab, k, mv in rows)
         + f". Baseline total = {fmt(base, 1)} kWh = {fmt(base / 1000, 2)} MWh.")
+    rate = float(price.group(1)) if price else (float(pence.group(1)) / 100 if pence else None)
+    if pct and len(rows) == len(hits) and (rate is not None or not has(c.t, r"£|per kwh|pence")):
+        A.ans_retrofit(c, g, t, y, [(lab, k, mv[0]) for lab, k, mv in rows], base, pct.group(1), float(pct.group(1)) / 100, rate)
     if pct:
         p = float(pct.group(1)) / 100
         sav = base * p
         line = f"A {pct.group(1)}% reduction saves {fmt(sav, 1)} kWh = {fmt(sav / 1000, 2)} MWh"
-        rate = float(price.group(1)) if price else (float(pence.group(1)) / 100 if pence else None)
         if rate is not None:
             line += f"; at £{rate:g} per kWh that is £{fmt(sav * rate, 2)} (energy charge only)"
         c.R.fact(line + ".")
@@ -328,7 +338,8 @@ def sk_periods(c: Ctx):
     if hit:
         older = [tx for a, tx in D.text_rows(p, "Cover sheet") if tx.startswith("- ")]
         c.R.note(f"Earlier gas years (Cover sheet, from {hit[0]}): " + " ".join(older))
-    c.R.fact("So neither series is calendar-year 2024: the gas year runs mid-May to mid-May and the electricity year February to January.")
+    c.R.fact("So neither series is a calendar year: the gas year runs mid-May to mid-May and the electricity year February to January.")
+    A.ans_periods(c, g)
 
 
 def sk_rounding(c: Ctx):
@@ -342,11 +353,14 @@ def sk_rounding(c: Ctx):
                 c.R.fact(f"{GEOS[g][2]} rule: {hit[1]} [{tag}]" + (f" (rounded through {m.group(1)}; unrounded from {m.group(2)})" if m else ""))
         t = c.table(g)
         ys = [y for y in c.years if y and y in t.years] or [min(t.years), max(t.years)]
+        vals = {}
         for y in ys:
             m = c.get(g, t, "mean", "All dwellings", y)
-            if m:
+            if m and _num(m):
+                vals[y] = (m[0], m[2])
                 tag = c.ev(g, t, [m[1]], f"{y} all-dwellings mean {c.fuel} stored {m[0]!r}"[:88])
                 c.R.fact(f"{GEOS[g][2]} {y} All dwellings mean {c.fuel}: stored {m[0]!r}, displayed {m[2]} [{tag}].")
+        A.ans_rounding(c, g, vals)
     if not has(c.t, r"scotland|scottish|england|wales") and "SC" not in c.geos and c.S.has(GEOS["SC"][0]):
         hit = D.find_text(str(c.S.path(GEOS["SC"][0])), "Cover sheet", r"consumption values up to")
         if hit:
@@ -371,6 +385,7 @@ def sk_band_gap(c: Ctx):
             b = D.band_bounds(lab)
             if b and b[1] == float("inf"):
                 c.R.fact(f"'{lab}' covers every dwelling above {b[0] - 1} m² (no upper limit), so it is not a mean for a narrower band inside it.")
+        A.ans_band_gap(c, g, t, y, labs, st)
         _table_notes(c, g, t, force=True)
 
 
@@ -385,6 +400,7 @@ def sk_sample_diff(c: Ctx):
         b = c.ev(g, te, [ne[1]], f"{y} electricity sample, all dwellings: {fmt(ne[0], 0)}")
         c.R.fact(f"{GEOS[g][2]} {y}: electricity sample {fmt(ne[0], 0)} dwellings [{b}] minus gas sample {fmt(ng[0], 0)} [{a}] "
                  f"= {fmt(ne[0] - ng[0], 0)} dwellings ({fmt((ne[0] - ng[0]) / ng[0] * 100, 2)}% more).")
+        A.ans_sample_diff(c, g, y, ng[0], ne[0])
     c.R.fact("Verdict: No, the difference is not the number of homes without gas. Both are matched and filtered samples, "
              "not population counts; each fuel has its own matching success, consumption range filter and exclusions.")
     _method_notes(c)
@@ -402,10 +418,11 @@ def sk_subtotals(c: Ctx):
         addrs = [get[lab][1] for lab in labels if get[lab]]
         tag = c.ev(g, t, [addrs[0], addrs[-1]] if len(addrs) > 1 else addrs, f"{y} {c.fuel} sample counts by property type; all dwellings {fmt(tot or 0, 0)}")
         c.R.fact(f"{GEOS[g][2]} {y} {c.fuel} sample total (All dwellings, {t.sheet} {get['All dwellings'][1]}) = {fmt(tot, 0)} dwellings [{tag}].")
-        subs = []
+        subs, sub_info = [], []
         for sub, comps in D.subtotal_structure(labels):
             s = sum(num.get(x, 0) for x in comps)
             subs.append(sub)
+            sub_info.append((sub, num.get(sub, 0), [(x, num.get(x, 0)) for x in comps]))
             c.R.fact(f"'{sub}' = {fmt(num.get(sub, 0), 0)} = sum of {' + '.join(f'{x} {fmt(num[x], 0)}' if x in num else f'{x} [{get[x][0]}]' for x in comps)} "
                      f"= {fmt(s, 0)} ({'matches' if abs(s - num.get(sub, 0)) < 0.5 else 'does not match'}).")
         if subs:
@@ -416,6 +433,8 @@ def sk_subtotals(c: Ctx):
             naive = sum(v for lab, v in num.items() if lab != "All dwellings")
             c.R.fact(f"Adding every property-type column including the subtotals gives {fmt(naive, 0)}, which double-counts: "
                      f"the subtotal columns are already sums of the detailed columns (overstated by {fmt(naive - tot, 0)}).")
+            if tot:
+                A.ans_subtotals(c, g, y, tot, sub_info, [(x, get[x][0] if get[x] else None) for x in rest], naive)
     _guide_note(c, r"nested subtotals")
 
 
@@ -456,4 +475,6 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         fn(c)
     if not fired:
         sk_lookup(c) if any(c.cats(c.table(g)) for g in c.geos) else overview(c)
+    if len(fired) != 1:  # composed answers only for a single, recognised question type
+        R.answers.clear()
     _guide_note(c, r"alternative publisher representations|do not add")

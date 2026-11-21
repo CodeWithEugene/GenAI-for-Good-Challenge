@@ -9,6 +9,7 @@ import re
 import pandas as pd
 
 from ..core import Question, Retrieval, Sources, col_letter, fmt, has, norm, rnd
+from . import _ubem_stock_answer as A
 from . import _ubem_stock_calc as C
 from . import _ubem_stock_data as D
 
@@ -108,7 +109,7 @@ def headers(q, R, X) -> bool:
         R.note(f"SourceNote: \"{s}\" [{tag}]")
     if not only_wb and not only_csv:
         R.answer(f"There are no name mismatches: all {len(names)} workbook names appear in the CSV header.")
-    elif len(only_wb) <= 3 and len(only_csv) <= 3:
+    elif only_wb and only_csv and len(only_wb) <= 3 and len(only_csv) <= 3:
         R.answer("The mismatching headers are " + ", ".join(f"the workbook's {d['name']} (ReadMe row {d['row']})"
                                                              for d in only_wb)
                  + (", which " + ("does" if len(only_wb) == 1 else "do") + " not exist in the CSV" if only_wb else "")
@@ -143,6 +144,7 @@ def rows(q, R, X) -> bool:
         if s0:
             R.answer("No, they should not be described as real homes surveyed: each row is a simulated parameter "
                      f"configuration, and the SourceNote says \"{s0.rstrip('.')}\".")
+    return True
 
 
 def weather(q, R, X) -> bool:
@@ -210,31 +212,8 @@ def units(q, R, X) -> bool:
             R.fact(f"The dictionary defines {c} as a headcount ('{e['unit']}', number of people), not people per m², so "
                    "multiplying it by floor area would be wrong; divide by area only if a density is needed.")
         if len(cols) == 1:
-            _units_answer(q, R, X, c, e, obs)
+            A.units_answer(q, R, X, c, e, obs)
     return True
-
-
-def _units_answer(q, R, X, c, e, obs):
-    t, u = norm(q.question), e["unit"].lower()
-    desc = e["desc"].split(": ", 1)[-1].rstrip(". ")
-    where = f"ReadMe row {e['row']}"
-    if "area" in c.lower() and not re.search(r"m²|m2|ft", u):
-        eui = D.entry(X["xlsx_path"], D.EUI)
-        R.answer(f"The workbook gives {c} the unit '{e['unit']}' ({where}).")
-        R.answer(f"No, that unit cannot be used as a floor-area measure without further questions: '{e['unit']}' is an "
-                 f"energy-per-year unit, which contradicts the field's own description ('{desc}')"
-                 + (f" and the '{eui['unit']}' unit of {D.EUI}" if eui else "")
-                 + f", so treating the values ({obs}) as m² is an assumption that must be confirmed or stated explicitly.")
-    elif re.search(r"\bkw\b", t) and "kwh" in u:
-        R.answer(f"No. The supplied dictionary gives {c} the unit '{e['unit']}' and describes it as '{desc}' ({where}), "
-                 "which is an annual energy quantity, whereas kW is a unit of power, so the column name alone does not "
-                 f"justify a kW label; the dictionary supports {e['unit']}.")
-    elif re.search(r"person|people", u + " " + desc.lower()) and re.search(r"per square|area|m²|m2", t):
-        R.answer(f"According to the workbook, {c} is a number of people, not people per square metre: its unit is "
-                 f"'{e['unit']}' and it is described as '{desc}' ({where}).")
-        R.answer(f"It is a headcount (CSV values {obs}), so it should not be multiplied by floor area.")
-    elif re.search(r"what unit|which unit", t) and not re.search(r"\?.*\?", q.question):
-        R.answer(f"The workbook gives {c} the unit '{e['unit']}' and describes it as '{desc}' ({where}).")
 
 
 def doc_range(q, R, X) -> bool:
@@ -328,41 +307,8 @@ def means(q, R, X) -> bool:
                f"rows, not an isolated causal effect of {gcol}. A causal estimate needs otherwise-identical "
                "configurations (paired rows differing only in that input).")
     provenance(X)
-    _means_answer(q, R, X, dict(t=t, col=col, sub=sub, w=w, scope=scope, gcol=gcol, g=g, m=m, diffs=diffs))
+    A.means_answer(q, R, X, dict(t=t, col=col, sub=sub, w=w, scope=scope, gcol=gcol, g=g, m=m, diffs=diffs))
     return True
-
-
-def _means_answer(q, R, X, k):
-    t, col, sub, g, gcol = k["t"], k["col"], k["sub"], k["g"], k["gcol"]
-    u = C.unit(X, col)
-    where = f"Within {k['scope'].split(' = ')[1]} weather" if k["w"] else "Across all rows"
-    groups = ", and ".join(f"{fmt(r['mean'])} {u} for {gcol}={i} ({int(r['count']):,} rows)" for i, r in g.iterrows())
-    if re.search(r"all[- ]row|whole|equal|weight|overall", t):
-        allm, eq = sub[col].mean(), g["mean"].mean()
-        d = allm - eq
-        cmp = ("the same to two decimals" if fmt(d) == "0.00" else
-               f"{fmt(abs(d))} {'lower' if d > 0 else 'higher'} than the all-row mean")
-        R.answer(f"The actual all-row mean {col} over all {len(sub):,} simulation rows is {fmt(allm)} {u}.")
-        R.answer(f"Equal weighting of the {len(g)} {gcol} group means (" + "; ".join(
-            f"{i}: {fmt(r['mean'])} over {int(r['count']):,} rows" for i, r in g.iterrows())
-                 + f") gives {fmt(eq)}, which is {cmp}, because the groups have unequal row counts.")
-        if re.search(r"simulation", t):
-            R.answer("Both figures are averages over simulation rows (parameter configurations), not over real buildings.")
-        return
-    R.answer(f"{where} ({len(sub):,} rows), the mean {col} is {groups}.")
-    m = k["m"]
-    if m and m.group(1) in g.index and m.group(2) in g.index:
-        a, b = m.group(1), m.group(2)
-        dv = g.loc[a, "mean"] - g.loc[b, "mean"]
-        R.answer(f"{a} minus {b} is {fmt(dv)} {u}, an absolute difference of {fmt(abs(dv))} with {a} "
-                 f"{'lower' if dv < 0 else 'higher'}.")
-    elif m:
-        R.answers.clear()  # a difference was asked but its groups were not parsed
-        return
-    if k["diffs"]:
-        R.answer(f"No, this comparison does not isolate a causal effect: the {gcol} groups are unmatched simulation rows "
-                 f"that also differ in other inputs ({k['diffs']}), so the gap mixes the {gcol} flag with those "
-                 "differences; isolating it would need otherwise-identical configurations.")
 
 
 def rating(q, R, X) -> bool:
@@ -386,6 +332,18 @@ def rating(q, R, X) -> bool:
            "has no address, certificate number or assessor field, so it cannot prove these are official certificates "
            "for real addresses.")
     provenance(X)
+    if re.search(r"first letter", norm(q.question)):
+        R.answer(f"{bad:,} of the {len(df):,} rows have a Simple_Building_Energy_Rating that disagrees with the first letter "
+                 f"of Building_Energy_Rating" + (", so all rows agree." if bad == 0 else f" ({len(df) - bad:,} agree)."))
+        if has(q.question, r"prove|official|certificate|real address"):
+            e = D.entry(X["xlsx_path"], "Building_Energy_Rating")
+            s0, _ = _note_sentence(X, r"simulation")
+            R.answer("No, agreement does not prove these are official certificates for real addresses: it only shows that "
+                     "two fields of the simulation table are internally consistent"
+                     + (f" (the ReadMe lists Building_Energy_Rating as an {e['type']})" if e else "")
+                     + ", the CSV has no address or certificate field"
+                     + (", and the SourceNote describes physics-based simulations, not a municipal address census." if s0
+                        else "."))
     return True
 
 
@@ -398,6 +356,8 @@ def shortlist(q, R, X) -> bool:
     s = D.apply(df, conds)
     s = s.assign(line=s.index + 2)
     full = s.sort_values([D.EUI, "line"], kind="mergesort")
+    if not conds:
+        return False
     tag = R.ev(X["csv"], "filter " + D.cond_text(conds), f"{len(s):,} rows meet the shortlist")
     R.fact(f"Shortlist ({D.cond_text(conds)}): {len(s):,} simulation rows (parameter configurations, not unique real "
            f"buildings) [{tag}].")
@@ -407,6 +367,10 @@ def shortlist(q, R, X) -> bool:
         R.fact(f"Lowest full-precision {D.EUI}: CSV line {int(top['line'])}, reported {D.EUI} = {D.val(top[D.EUI])} "
                f"({fmt(top[D.EUI])} {C.unit(X, D.EUI)}) [{t2}]. Next: " + "; ".join(
                    f"line {int(r['line'])} = {D.val(r[D.EUI])}" for _, r in full.iloc[1:3].iterrows()) + ".")
+        if not re.search(r"bound|round|review", t):
+            R.answer(f"Inspect CSV line {int(top['line'])} first: it has the lowest full-precision {D.EUI} of the "
+                     f"{len(s):,} shortlisted simulation rows, with a reported {D.EUI} of {D.val(top[D.EUI])} "
+                     f"({fmt(top[D.EUI])} {C.unit(X, D.EUI)} rounded to two decimals).")
     m = re.search(r"(upper|lower)[\w ]{0,20}?bound of (\d+(?:\.\d+)?)", t)
     if m:
         c = (D.columns_in(q.question, df.columns) or ["HVAC_Efficiency"])[0]
@@ -420,8 +384,18 @@ def shortlist(q, R, X) -> bool:
                "rankings (the ReadMe range is a documented range the CSV already exceeds; the SourceNote says not to "
                "silently repair source values).")
         hit = out.sort_values([D.EUI, "line"], kind="mergesort")
-        if len(hit) and len(full) and int(full.iloc[0]["line"]) == int(hit.iloc[0]["line"]):
+        lost_top = len(hit) and len(full) and int(full.iloc[0]["line"]) == int(hit.iloc[0]["line"])
+        if lost_top:
             R.fact(f"It would also remove the current lowest-EUI row (line {int(full.iloc[0]['line'])}).")
+        vv = sorted(out[c].unique())
+        R.answer(f"An {m.group(1)} {c} bound of {D.val(b)} would exclude {len(out):,} of the {len(s):,} currently "
+                 f"shortlisted rows" + (f" (those with {c} {D.val(vv[0])} to {D.val(vv[-1])})" if len(vv) > 1 else "")
+                 + f" and leave {len(s) - len(out):,}.")
+        if len(out) and re.search(r"harmless|formatting|cosmetic", t):
+            R.answer("No, it is not a harmless formatting change: it is a substantive filter that removes source rows and "
+                     "changes counts and rankings"
+                     + (f", including the current lowest-EUI row on CSV line {int(full.iloc[0]['line'])}" if lost_top else "")
+                     + ", and the SourceNote says not to silently repair source values.")
     n = re.search(r"review (\d+)|(\d+)(?:st|nd|rd|th) record", t)
     if n and re.search(r"round", t):
         k = int(n.group(1) or n.group(2))
@@ -440,9 +414,24 @@ def shortlist(q, R, X) -> bool:
                 R.fact(f"Both round to {fmt(a[D.EUI])}, so rounding creates a tie; the line-number tie-break then picks "
                        f"the lower line {min(int(a['line']), int(b['line']))}, while full precision ranks line "
                        f"{int(a['line'])} first because {D.val(a[D.EUI])} < {D.val(b[D.EUI])}.")
+            if same:
+                R.answer(f"Yes, rounding {D.EUI} to two decimals before sorting selects the same {A.ordinal(k)} record, CSV line "
+                         f"{int(a['line'])} ({D.val(a[D.EUI])}).")
+            elif fmt(a[D.EUI]) == fmt(b[D.EUI]):
+                lo_l = min(int(a["line"]), int(b["line"]))
+                R.answer(f"No, the rounded sort does not select the same {A.ordinal(k)} record: full-precision sorting puts CSV "
+                         f"line {int(a['line'])} ({D.EUI} {D.val(a[D.EUI])}) at position {k}, while the rounded sort picks "
+                         f"CSV line {int(b['line'])} ({D.val(b[D.EUI])}).")
+                R.answer(f"Both values round to {fmt(a[D.EUI])}, so rounding creates a tie and the line-number tie-break "
+                         f"picks the lower line {lo_l}, whereas full precision ranks line {int(a['line'])} first because "
+                         f"{D.val(a[D.EUI])} is smaller than {D.val(b[D.EUI])}.")
             win = full.iloc[max(0, k - 3):k + 2]
             R.fact(f"Full-precision ranks {max(1, k - 2)}-{k + 2}: " + "; ".join(
                 f"#{i} line {int(r['line'])} {D.val(r[D.EUI])}" for i, (_, r) in enumerate(win.iterrows(), max(1, k - 2))) + ".")
+    if re.search(r"how many", t) and not (m or n or R.answers):
+        nice = D.cond_text(conds).replace(" == ", " = ").replace("<=", "≤").replace(">=", "≥")
+        R.answer(f"{len(s):,} simulation rows meet the shortlist ({nice}); these are parameter "
+                 "configurations, not unique real buildings.")
     return True
 
 
@@ -477,13 +466,18 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     X["note"] = S.sid(D.NOTE) if S.has(D.NOTE) else None
     X["note_text"] = S.text(D.NOTE) if S.has(D.NOTE) else ""
     fired = shortlist(q, R, X)
+    authors = 1 if R.answers else 0
     for h in HANDLERS:
         if fired and h in (rows, means, doc_range):
             continue
+        n0 = len(R.answers)
         if h(q, R, X):
             fired = True
+            authors += len(R.answers) > n0
             if h in (C.formula, C.components):
                 break
+    if authors > 1:
+        R.answers.clear()  # two branches answered one question: let the model reconcile from the facts
     if not fired:
         overview(q, R, X)
     if has(q.question, r"half[_ ]up|round") or has(q.context, r"half[_ ]up"):

@@ -51,8 +51,8 @@ def h_uuid(q, S, R, ctx):
     g = quote_guide(S, R, "Keep native nulls; do not fill or treat them as errors", r"native nulls")
     n_tlm = int((ns == "TLM3D").sum())
     if only_bk and n_tlm and int(inv.loc[ns == "TLM3D", "uuid_tlm3d"].notna().sum()) == n_tlm:
-        R.answer(f"{no(q.question)}{_n(null.sum())} of the {_n(len(inv))} inventory rows have an empty uuid_tlm3d, and every one "
-                 f"of them is a BK_ record taken from the city tree register (Baumkataster), while all {_n(n_tlm)} TLM3D_ rows "
+        R.answer(f"{no(q.question)}They are not invalid trees: {_n(null.sum())} of the {_n(len(inv))} inventory rows have an "
+                 f"empty uuid_tlm3d, and every one of them is a BK_ record taken from the city tree register (Baumkataster), while all {_n(n_tlm)} TLM3D_ rows "
                  "have a uuid.")
         R.answer("uuid_tlm3d only links a record to its swisstopo swissTLM3D source object, so an empty value is a native null "
                  "meaning the record did not come from swissTLM3D, not an invalid tree, and these rows must stay in the inventory"

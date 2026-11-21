@@ -218,6 +218,12 @@ def _curfew(d, q, R):
               f"[{t2}]." if s else "."))
     R.fact("So fewer crashes during curfew hours does not show fewer crashes overall; the whole day, including the "
            "pre-curfew hours, must be counted.")
+    R.answer("The argument leaves out the hours just before the curfew: the report finds that curfews cut crashes during "
+             "curfew hours, but these reductions can be fully offset by an increase in crashes in the hours before the "
+             "curfew, when people rush to get home"
+             + (", a behavioural response of higher driving speeds that raises crash rates." if s else "."))
+    R.answer("So fewer crashes during curfew hours does not show that curfews reduced crashes overall; the pre-curfew "
+             "rise has to be counted too.")
     return True
 
 
@@ -229,11 +235,19 @@ def _counties_share(d, q, R):
     if not (a and b):
         return False
     x, y = _num(a[1]), _num(b[1])
-    R.fact(f"The report states {a[1]} percent [{ta}] and {b[1]} percent (8 of {b[3]} counties) [{tb}] for the eight "
-           f"high-risk counties' share of Kenya's fatalities (2021-23 NPS fatal-crash data shared with NTSA). "
-           f"Gap = {fmt(abs(x - y), 1)} percentage points.")
+    per, _ = K.search(d.path, d.pm, r"fatal\s+crashes from NPS records at the\s+national level.{0,40}?\((\d{4})\D{1,3}(\d{2,4})\)")
+    period = f" ({per[1]}-{per[2]} NPS fatal-crash data)" if per else ""
+    R.fact(f"The report states {a[1]} percent [{ta}] and {b[1]} percent ({b[2]} of {b[3]} counties) [{tb}] for the "
+           f"high-risk counties' share of Kenya's fatalities{period}. Gap = {fmt(abs(x - y), 1)} percentage points.")
+    rounds = fmt(y, 0) == fmt(x, 0) if x == int(x) else fmt(x, 0) == fmt(y, 0) and y == int(y)
     R.fact(f"Not necessarily a contradiction: {b[1]} rounded to a whole number is {fmt(y, 0)}, so {a[1]} is most likely the "
-           f"rounded form of the same figure.")
+           f"rounded form of the same figure." if rounds else "The two figures do not round to each other.")
+    if rounds:
+        R.answer(f"The two figures are {fmt(abs(x - y), 1)} percentage points apart ({a[1]}% versus {b[1]}%).")
+        R.answer(f"That is not necessarily a contradiction: {b[1] if x == int(x) else a[1]}% rounds to "
+                 f"{fmt(y if x == int(x) else x, 0)}%, and both statements describe the share of Kenya's road fatalities in "
+                 f"the same {b[2]} high-risk counties (out of {b[3]}){period}, so one is most likely the rounded form of the "
+                 "other.")
     return True
 
 
@@ -269,6 +283,20 @@ def _figure(d, q, R, n):
     s, ns = d.sentence(r"Risk mapping analysis groups crash\s+locations")
     if s:
         R.note(f"Method ({d.loc([ns])}): {s}")
+    words_n = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+    want = re.search(r"\b(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+(?:counties|places|labels)", norm(q.question))
+    want_n = (int(want[1]) if want[1].isdigit() else words_n[want[1]]) if want else None
+    hi = leg["ticks"][0] if leg and leg["ticks"] else None
+    asks_red = "red" in norm(q.question)
+    if labels and leg and hi and hi[0].startswith(">") and (want_n is None or want_n == len(labels)) and \
+            (not asks_red or hi[2] == "red"):
+        cap = re.sub(rf"^Figure {n}\.\s*", "", caption)
+        R.answer(f"Figure {n} (\"{cap}\"{', ' + source[0].lower() + source[1:].rstrip('.') if source else ''}) labels {len(labels)} "
+                 f"counties: {', '.join(labels[:-1])} and {labels[-1]}.")
+        R.answer(f"Its colour scale is titled \"{leg['title']}\", i.e. it measures the number of fatal crashes per kilometre "
+                 f"of road per year, running from {leg['bottom_colour']} at the low end to {leg['top_colour']} at the high end.")
+        R.answer(f"The {hi[2]} end is labelled \"{hi[0]}\", meaning more than {hi[0].lstrip('>')} fatal crashes per km per "
+                 "year, the highest-risk road segments.")
     return True
 
 
@@ -281,10 +309,17 @@ def _feedback(d, q, R):
     R.fact(f"Passenger-feedback pilot: feedback on {m[1]} minibuses; telematics devices on {m[2]} of them [{t}]. "
            f"Share with telematics = {m[2]}/{m[1]} = {fmt(b / a * 100)}%; feedback without devices = {m[1]} - {m[2]} = "
            f"{fmt(a - b, 0)} minibuses.")
+    why = []
     for pat in (r"data from\s+these sensors does not provide any context", r"Open-ended comments\s+provide information"):
         s, n = d.sentence(pat)
         if s:
             R.fact(f"Why comments: {s} [{R.ev(d.sid, d.loc([n]), s[:80])}]")
+            why.append(s)
+    R.answer(f"In the passenger-feedback pilot, {m[2]} of the {m[1]} minibuses also had telematics devices, a proportion of "
+             f"{fmt(b / a * 100)}% ({m[2]}/{m[1]}), so {fmt(a - b, 0)} minibuses had feedback collection without those devices.")
+    if len(why) == 2:
+        R.answer("Passenger comments are worth collecting because, as the report notes, "
+                 + why[0][0].lower() + why[0][1:].rstrip(".") + ", whereas " + why[1][0].lower() + why[1][1:])
     return True
 
 
@@ -310,6 +345,15 @@ def _information(d, q, R):
         R.fact(f"What fell by {m[2]}%: {m[3]}, among the {re.sub(r'\s+', ' ', m[1])} (after the public signs) [{t}].")
     R.fact("So it matters: the private pamphlet alone changed nothing; behaviour changed only after the station publicly "
            "announced the GPS tracking.")
+    if len(out) == 4 and m:
+        R.answer("Yes, it matters: in the study, passengers who received only a private safety pamphlet did not respond to it, "
+                 "but after the team put up large signs across the transit station announcing that the companies were "
+                 "tracked with GPS devices, passengers who had the pamphlet became more likely to choose the safe bus.")
+        R.answer(f"The lowest-performing companies also improved their safety, and what fell by {m[2]}% was their "
+                 f"{re.sub(r'\s+', ' ', m[3])}.")
+        R.answer("The report concludes that the method of dissemination is important"
+                 + (", because consumers need to trust the information and believe companies take safety ratings "
+                    "seriously." if re.search(r"need to trust", out[-1][0]) else "."))
     return True
 
 
@@ -325,6 +369,12 @@ def _matatu_stop(d, q, R):
            f"It is a share of deaths, not of stops; the distance is {m[2]} metres.")
     R.fact("Not causal: it is a descriptive location share of deaths; the report does not compare against exposure "
            "(pedestrian activity near stops) or claim that stops cause crashes.")
+    where = f" in {e[1]} (early findings for {e[2]}-{e[3]})" if e else ""
+    R.answer(f"It should say that {m[1]}% of road-crash deaths{where} occurred within {m[2]} metres of a matatu (minibus) "
+             f"stop: the {m[1]}% is a share of deaths, not of stops, and the report never says stops caused any crash.")
+    R.answer(f"The distance in the report is {m[2]} metres.")
+    R.answer("It tells us nothing causal: it is a descriptive location pattern, and the report gives no comparison with how "
+             "many people or vehicles are near stops, so it cannot show that stops cause fatal crashes.")
     return True
 
 
@@ -337,6 +387,9 @@ def _firms(d, q, R):
     R.fact(f"Monitoring RCT: {m[1]} firms (vehicle owners); the app gave information to \"half ({m[2]})\" [{t}]. "
            f"{m[2]}/{m[1]} = {fmt(b / a * 100)}% ({b / a * 100:.4f}%); firms outside that information-recipient group = "
            f"{m[1]} - {m[2]} = {fmt(a - b, 0)}. Exact half would be {fmt(a / 2, 1)}.")
+    R.answer(f"{m[2]} of the {m[1]} firms is {fmt(b / a * 100)}%, slightly "
+             f"{'under' if b < a / 2 else 'over' if b > a / 2 else 'exactly'} half (an exact half would be "
+             f"{fmt(a / 2, 1)} firms), and {m[1]} - {m[2]} = {fmt(a - b, 0)} firms were outside that information-recipient group.")
     return True
 
 
@@ -380,4 +433,4 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     if S.has(GUIDE):
         R.note(f"Citations [{R.ev(S.sid(GUIDE), 'paragraph 2', 'excerpt pages; PageMap maps original pages; printed labels differ')}]: "
                "excerpt physical page numbers are valid; PageMap.json maps them to original physical pages (cover "
-               "omitted); printed page labels are a third numbering. The report is historical (World Bank, 2024).")
+               "omitted); printed page labels are a third numbering. The guide says the report is historical.")

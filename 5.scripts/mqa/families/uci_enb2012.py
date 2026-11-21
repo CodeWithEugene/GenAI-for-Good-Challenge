@@ -136,6 +136,7 @@ def filtered(c):
                                      f"{cmp_var} = {C.num(y)} (that level only has {f} = {', '.join(sorted(other, key=float))}), "
                                      f"so no {cmp_var} = {C.num(x)} row has a partner with the same {f} setting.")
                             break
+            _answer_compare(c, filters, cmp_var, v1, v2, grp, ys, others)
         return True
     sub = C.select(c.recs, filters)
     if not sub:
@@ -168,7 +169,98 @@ def filtered(c):
         R.fact(f"Smallest {y} = {fmt(lo)} (native {C.num(lo)}), {tie(lrows)}: {desc(lrows)} [{etag}]. "
                f"Largest {y} = {fmt(hi)} (native {C.num(hi)}), {tie(hrows)}: {desc(hrows)}. "
                f"Spread (largest minus smallest) = {fmt(hi - lo)}.")
+    _answer_subset(c, filters, sub, vary, ys, w)
     return True
+
+
+DISP = {"<=": "≤", ">=": "≥"}
+
+
+def _cond_text(filters):
+    return C.listing([f"{v} {DISP.get(op, op)} {C.num(val)}" for v, op, val in filters])
+
+
+def _answer_compare(c, filters, cmp_var, v1, v2, grp, ys, others):
+    pre = f"With {_cond_text(filters)}, " if filters else ""
+    g1, g2 = grp[v1], grp[v2]
+    single = len(g1) == 1 and len(g2) == 1
+    rows = lambda g: f"row {g[0]['row']}" if len(g) == 1 else (
+        f"n = {len(g)}, rows {C.listing([r['row'] for r in g])}" if len(g) <= 5 else f"n = {len(g)} configurations")
+    first = True
+    for y in ys:
+        a, b = (mean(float(r[y]) for r in g) for g in (g1, g2))
+        if single:
+            txt = (f"{y} is {C.num(a)} at {cmp_var} = {C.num(v1)} ({rows(g1)}) and {C.num(b)} at {cmp_var} = "
+                   f"{C.num(v2)} ({rows(g2)})")
+        else:
+            txt = (f"mean {y} is {fmt(a)} for {cmp_var} = {C.num(v1)} ({rows(g1)}) and {fmt(b)} for {cmp_var} = "
+                   f"{C.num(v2)} ({rows(g2)})")
+        pct = (b - a) / a * 100
+        c.R.answer((pre if first else "") + (txt if pre and first else txt[:1].upper() + txt[1:]) + ".")
+        c.R.answer(f"That is {'an increase' if b > a else 'a decrease'} of {fmt(abs(b - a))}, or {fmt(abs(pct))}% "
+                   f"relative to the {cmp_var} = {C.num(v1)} value.")
+        first = False
+    if not has(c.t, r"matched|same .*setting|held constant|like-for-like|confound|fair comparison"):
+        return
+    yn = C.yesno(c.t)
+    s1 = lambda f, g: sorted({C.num(r[f]) for r in g}, key=float)
+    diff = [f for f in others if s1(f, g1) != s1(f, g2)]
+    if not diff:
+        c.R.answer(f"{'Yes, i' if yn else 'I'}t is a matched comparison: both groups contain the same settings of "
+                   f"{C.listing(others)}.")
+        return
+    f = diff[0]
+    excl = not set(s1(f, g1)) & {C.num(r[f]) for r in C.select(c.recs, [(cmp_var, "=", v2)])}
+    c.R.answer(f"{'No, i' if yn else 'I'}t is not a matched comparison: {c.d(f)} is {C.listing(s1(f, g1))} in the "
+               f"{cmp_var} = {C.num(v1)} group but {C.listing(s1(f, g2))} in the {cmp_var} = {C.num(v2)} group"
+               + (f" ({f} = {C.listing(s1(f, g1))} never occurs with {cmp_var} = {C.num(v2)} in the table)" if excl else "")
+               + (f", and {C.listing(diff[1:])} also differ" if len(diff) > 1 else "")
+               + f", so the difference mixes the {cmp_var} change with a change in {C.listing(diff)}.")
+
+
+def _answer_subset(c, filters, sub, vary, ys, w):
+    asks_spread = has(c.t, r"spread|\brange\b|difference between the (largest|highest)")
+    asks_min = has(c.t, r"smallest|lowest|minimi[sz]|minimum|\bleast\b")
+    asks_max = has(c.t, r"largest|highest|maximi[sz]|maximum")
+    if not (asks_spread or asks_min or asks_max):
+        return
+    by_row = any(op != "=" for _, op, _ in filters) or len(vary) != 1
+    full = by_row or ys == ["S"] or has(c.t, r"both responses")
+
+    def who(rs):
+        resp = lambda r: f": Y1 = {C.num(r['Y1'])}, Y2 = {C.num(r['Y2'])}" if full else ""
+        if by_row:
+            return "; ".join(f"row {r['row']}{resp(r)}" for r in rs)
+        v = vary[0]
+        return (f"{v} = {C.listing([C.num(r[v]) for r in rs])} (row{'s' if len(rs) > 1 else ''} "
+                + ("; " if full else ", ").join(f"{r['row']}{resp(r)}" for r in rs) + ")")
+    tie = lambda rs: f", a tie between {len(rs)} rows" if len(rs) > 1 else (", with no tie" if has(c.t, r"\bties?\b") else "")
+    val = lambda y, x: fmt(x) if y == "S" else C.num(x)
+    if all(op == "=" for _, op, _ in filters):
+        pre = f"For {_cond_text(filters)}, " if filters else ""
+    else:
+        pre = f"Among the {len(sub)} rows with {_cond_text(filters)}, "
+    name = lambda y: "hypothetical score S" if y == "S" else y
+    first = True
+    for y in ys:
+        lo, lrows = C.argext(sub, y, min)
+        hi, hrows = C.argext(sub, y, max)
+        p = pre if first else ""
+        if asks_spread:
+            txt = (f"{name(y)} ranges from {val(y, lo)} at {who(lrows)} to {val(y, hi)} at {who(hrows)}, a spread of "
+                   f"{fmt(hi - lo)}.")
+        elif asks_min:
+            txt = f"the smallest {name(y)} is {val(y, lo)}, at {who(lrows)}{tie(lrows)}."
+        else:
+            txt = f"the largest {name(y)} is {val(y, hi)}, at {who(hrows)}{tie(hrows)}."
+        c.R.answer(p + (txt if p else txt[:1].upper() + txt[1:]))
+        first = False
+    if ys == ["S"] and not by_row and 2 <= len(sub) <= 6:
+        best = C.argext(sub, "S", min)[1] if asks_min else C.argext(sub, "S", max)[1]
+        rest = [r for r in sub if r not in best]
+        if rest:
+            c.R.answer(f"The other settings score " + ", ".join(f"{vary[0]} = {C.num(r[vary[0]])}: {fmt(r['S'])}" for r in rest)
+                       + f" (S = {C.num(w[0])} x Y1 + {C.num(w[1])} x Y2, a question-defined hypothetical score).")
 
 
 def row_questions(c):
@@ -189,6 +281,7 @@ def row_questions(c):
         a, b = m.group(1).upper(), m.group(2).upper()
         p = float(r[a]) / float(r[b]) * 100
         c.R.fact(f"Row {r['row']}: {a} / {b} = {C.num(r[a])} / {C.num(r[b])} = {fmt(p)}% (unrounded {p:.6g}%).")
+        c.R.answer(f"In worksheet row {r['row']}, {a} is {fmt(p)}% of {b} ({C.num(r[a])} / {C.num(r[b])}).")
     m = re.search(r"([xy][1-8](?:\s*\+\s*[xy][1-8])+)\s*(?:is\s*)?below\s*([xy][1-8])", c.t)
     if m:
         parts = [p.upper() for p in re.findall(r"[xy][1-8]", m.group(1))]
@@ -197,6 +290,10 @@ def row_questions(c):
         c.R.fact(f"Row {r['row']}: {' + '.join(parts)} = {' + '.join(C.num(r[p]) for p in parts)} = {C.num(tot)}; "
                  f"{m.group(2).upper()} - ({' + '.join(parts)}) = {C.num(r[m.group(2).upper()])} - {C.num(tot)} = "
                  f"{fmt(gap)} (native {C.num(gap)}), i.e. {'below' if gap > 0 else 'not below'} by that amount.")
+        L = m.group(2).upper()
+        expr = f"{' + '.join(parts)} = {' + '.join(C.num(r[p]) for p in parts)} = {C.num(tot)}"
+        c.R.answer(f"{expr}, which is {fmt(gap)} below {L} = {C.num(r[L])} in the native values." if gap > 0 else
+                   f"{expr}, which is not below {L} = {C.num(r[L])}: it exceeds it by {fmt(-gap)}.")
     if len(rows) == 2 and has(c.t, r"α|alpha|tie|weight"):
         a, b = rows
         al = C.tie_alpha(a, b)
@@ -216,6 +313,18 @@ def row_questions(c):
                     c.R.fact(f"For alpha {name} the tie ({x0:g} {'<=' if name == 'below' else '<'} alpha "
                              f"{'<' if name == 'below' else '<='} {x1:g}; both scores equal at the tie itself): row {best['row']} has the lower score (at alpha=0: row {a['row']} "
                              f"{fmt(s(a, 0))} vs row {b['row']} {fmt(s(b, 0))}; at alpha=1: {fmt(s(a, 1))} vs {fmt(s(b, 1))}).")
+            pair = lambda r_: f"row {r_['row']} (Y1 = {C.num(r_['Y1'])}, Y2 = {C.num(r_['Y2'])})"
+            if 0 < al < 1:
+                lo_best = min((a, b), key=lambda r_: s(r_, al / 2))
+                hi_best = min((a, b), key=lambda r_: s(r_, (al + 1) / 2))
+                c.R.answer(f"Under the hypothetical score αY1 + (1 − α)Y2, {pair(a)} and {pair(b)} tie at α = {fmt(al)}, "
+                           f"where both scores equal {fmt(s(a, al))}.")
+                c.R.answer(f"For α below {fmt(al)}, row {lo_best['row']} is preferred (it has the lower Y2), and for α "
+                           f"above {fmt(al)}, row {hi_best['row']} is preferred (it has the lower Y1).")
+            elif not 0 <= al <= 1:
+                best = min((a, b), key=lambda r_: s(r_, 0.5))
+                c.R.answer(f"{pair(a)[:1].upper() + pair(a)[1:]} and {pair(b)} do not tie for any α between 0 and 1 (their "
+                           f"score lines would cross at α = {fmt(al)}), so row {best['row']} has the lower score throughout.")
     return True
 
 
@@ -243,6 +352,15 @@ def cell_question(c):
                      f"{fmt(float(rec[name]), 3)} - {fmt(cr[name], 3)} = {fmt(d, 3)} (absolute {fmt(abs(d), 3)}). "
                      + ("The CSV value equals the workbook value rounded to two decimals." if
                         abs(round(float(rec[name]), 2) - cr[name]) < 1e-9 and abs(d) > 1e-12 else ""))
+            rounded = abs(round(float(rec[name]), 2) - cr[name]) < 1e-9 and abs(d) > 1e-12
+            c.R.answer(f"Workbook cell {col}{rn} ({name} for worksheet row {rn}) contains {fmt(float(rec[name]), 3)}, while the "
+                       f"data.csv record with the same eight feature values contains {name} = {fmt(cr[name], 3)}.")
+            if abs(d) > 1e-12:
+                c.R.answer(f"They are {fmt(abs(d), 3)} apart (the workbook value is {'lower' if d < 0 else 'higher'})"
+                           + (", the CSV value being the workbook value rounded to two decimals" if rounded else "")
+                           + "; both should be kept as reported by their own files rather than one silently replacing the other.")
+            else:
+                c.R.answer("The two values are identical (difference 0.000).")
     c.R.note("SourceGuide: the workbook and CSV are separate native publisher files; match them on the eight-feature "
              f"tuple and do not silently overwrite one file with values from the other [{c.R.ev(c.S.sid(GUIDE), 'paragraph 1', 'match on eight-feature tuple; do not overwrite')}].")
     return True
@@ -269,6 +387,19 @@ def concordance(c):
         c.R.fact(f"{y} cells differing by more than {tol:g}: {len(dd)}" + (f" ({detail})" if dd else "") + ".")
     c.R.fact(f"Total differing response cells: {sum(len(v) for v in k['diffs'].values())}. So the CSV is not an exact "
              "replacement for the workbook." if any(k["diffs"].values()) else "No response cell differs.")
+    clean = not (k["w_only"] or k["c_only"] or k["w_dups"] or k["c_dups"])
+    c.R.answer(f"Joining the workbook and data.csv on all eight features, {k['matched']} feature tuples match"
+               + (" one-to-one, with no unmatched or duplicate tuples." if clean else
+                  f" ({k['w_only']} workbook-only, {k['c_only']} CSV-only tuples)."))
+    parts = []
+    for y in ("Y1", "Y2"):
+        dd = k["diffs"][y]
+        det = "; ".join(f"worksheet row {w['row']}: {C.num(w[y])} in the workbook vs {C.num(cr[y])} in the CSV" for w, cr in dd[:3])
+        parts.append(f"{len(dd)} {y} cell{' differs' if len(dd) == 1 else 's differ'}" + (f" ({det})" if dd and len(dd) <= 3 else ""))
+    bad = any(k["diffs"].values())
+    c.R.answer(f"{parts[0]} and {parts[1]} by more than {tol:g}, so "
+               + ("the CSV is not an exact replacement for the workbook." if bad or not clean else
+                  "the response values agree within that tolerance."))
     return True
 
 
@@ -283,6 +414,12 @@ def units(c):
              "therefore does not establish kWh per square metre per year (or any other unit).")
     c.R.note(f"SourceGuide: use supplied codes and descriptions without adding an unprovided compass legend or physical "
              f"energy/area unit [{c.guide_ev('no compass legend or physical energy/area unit to be added')}].")
+    asked = [v for v in vs if re.search(rf"\b{v.lower()}\b", c.t)] or ["Y1", "Y2"]
+    if vs and all(v in vs and vs[v].get("units") is None for v in asked):
+        every = " and for every other variable" if len(nulls) == len(vs) else ""
+        c.R.answer(f"{'No, t' if C.yesno(c.t) else 'T'}he supplied catalogue does not establish that unit: Metadata.json gives "
+                   f"units = null for {C.listing([c.d(v) for v in asked])}{every}, and the SourceGuide says not to add an "
+                   "unprovided physical energy or area unit, so labels such as annual kWh per square metre are not supported.")
     return True
 
 
@@ -303,6 +440,15 @@ def aggregate(c):
              f"Y1 units = null [{c.meta_ev('data.variables[name=Y1].units', 'Y1 units null')}].")
     c.R.note(f"SourceGuide: 'The data are simulation alternatives, not bills or an addressed municipal inventory' and no "
              f"physical energy/area unit may be added [{c.guide_ev('simulation alternatives, not bills or municipal inventory')}].")
+    summ = (c.meta.get("additional_info") or {}).get("summary") or ""
+    sim = "Ecotect simulation alternatives" if "ecotect" in summ.lower() else "simulation alternatives"
+    c.R.answer(f"{'No. ' if C.yesno(c.t) else ''}The arithmetic sum of all {len(c.recs)} {y} values is {fmt(tot)}, but it "
+               f"cannot be labelled as a city's annual consumption: the rows are {sim} of {n1} building shapes (each repeated "
+               f"across {n6} orientations and {n78} glazing area/distribution settings), not bills or an addressed municipal "
+               "inventory of real buildings.")
+    if c.var.get(y, {}).get("units", "x") is None:
+        c.R.answer(f"The metadata also gives no unit for {y} and no time period, so the total has no physical meaning as "
+                   "annual energy.")
     return True
 
 
@@ -317,6 +463,9 @@ def y_compare(c):
     tag = c.rows_ev([r["row"] for r in gt], f"{a} > {b} in {len(gt)} of {n} rows", cols=f"{c.wb['letters']['Y1']}:{c.wb['letters']['Y2']}")
     c.R.fact(f"{a} > {b} (strictly) in {len(gt)} of the {n} configurations = {fmt(len(gt) / n * 100)}% "
              f"(unrounded {len(gt) / n * 100:.6g}%) [{tag}]; equal in {len(eq)}; {a} < {b} in {n - len(gt) - len(eq)}.")
+    c.R.answer(f"The tabulated {a} is larger than {b} in {len(gt)} of the {n} supplied configurations, which is "
+               f"{fmt(len(gt) / n * 100)}% of the sample table (in {len(eq)} the two are equal and in "
+               f"{n - len(gt) - len(eq)} {a} is smaller).")
     c.R.note("Y1 and Y2 are separate simulated responses (heating load and cooling load) whose units the metadata does not define; "
              "the count compares tabulated numbers only.")
     return True
@@ -350,6 +499,10 @@ def pareto(c):
     dup = [f"rows {', '.join(map(str, v))} share ({k[0]}, {k[1]})" for k, v in same.items() if len(v) > 1]
     if dup:
         c.R.fact("Identical response pairs (neither dominates the other, all kept): " + "; ".join(dup) + ".")
+    if len(p) <= 12:
+        c.R.answer(f"{C.pl(len(p), 'workbook row')} {'is' if len(p) == 1 else 'are'} Pareto-optimal when minimising both "
+                   "Y1 and Y2: " + "; ".join(f"worksheet row {r['row']} (Y1 = {C.num(r['Y1'])}, Y2 = {C.num(r['Y2'])})"
+                                            for r in p) + "; every other configuration is dominated.")
     return True
 
 
@@ -368,11 +521,18 @@ ROUTES = [cell_question, concordance, coverage, units, aggregate, y_compare, exc
 
 def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     c = Ctx(q, S, R)
-    hit = False
-    for fn in ROUTES:
+    hit, answered = False, 0
+    routes = list(ROUTES)
+    for fn in routes:
+        n0 = len(R.answers)
         hit = fn(c) or hit
+        answered += len(R.answers) > n0
     if not hit or (has(c.t, r"[xy][1-8]\s*(=|≤|<=|≥|>=)\s*\d") and not has(c.t, r"\bx[1-8]\s*=\s*x[1-8]")):
+        n0 = len(R.answers)
         hit = filtered(c) or hit
+        answered += len(R.answers) > n0
+    if answered > 1:  # two question types fired: a stitched draft is unsafe, let the model answer
+        R.answers.clear()
     if not hit:
         overview(c)
     if S.has(GUIDE):

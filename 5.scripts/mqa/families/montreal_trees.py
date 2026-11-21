@@ -25,13 +25,17 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         c.flags.add("coords")
     if c.has(r"species|essence"):
         c.flags.add("species")
-    fired = False
+    fired, answering = False, 0
     for h in HANDLERS:
         if h is K.h_keys and c.flags & {"coords", "species"}:
             continue
         if h is K.h_species and "join" in c.flags:
             continue
+        before = len(R.answers)
         fired = h(c) or fired
+        answering += len(R.answers) > before
+    if answering > 1:
+        R.answers.clear()  # two branches composed answers: an unplanned mix, leave it to the model
     if not fired:
         overview(c)
 
