@@ -258,10 +258,35 @@ See [LICENSE.md](LICENSE.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](
 ## Repository layout
 
 ```text
-1.docs        Research notes and project documentation
-2.data        Zindi files, archive, and extracted sources
-3.models      Model code, checkpoints, and configuration
-4.submissions Generated submission files and validation output
+1.docs          Documentation (start with 1.docs/solution.md)
+  info.md               competition facts, staff rulings, community reports
+  problem.md            task, inputs, source families, metric, output format
+  research.md           leaderboard, question analysis, model survey
+  solution.md           pipeline design, model and budget, rule compliance
+  winning-strategy.md   decision log, run measurements, submissions
+  operations/marimo-gpu-workflow.md   how the molab notebook is driven
+2.data          Zindi files and extracted sources (not in git)
+3.models        local model copies (not in git, no longer used)
+4.submissions   generated submission files
+5.scripts       pipeline code
+  mqa/core.py           data paths, Sources, Retrieval, rounding helpers
+  mqa/families/         one retrieval toolkit per source family (30) plus generic.py
+  mqa/agent.py          the model loop: calc, repairs, answer candidates, revise, fallback, ledger
+  run_pipeline.py       tasks (retrieval), submit (writer and validator), show (inspect a family)
+  run_gpu.py            model stage with vLLM
+  tests/                unit tests on the real source files
+```
+
+## Running it
+
+Everything runs in the molab GPU notebook (see `1.docs/operations/marimo-gpu-workflow.md`); nothing runs on the local machine.
+
+```bash
+python 5.scripts/run_pipeline.py tasks --split Test --out outputs/tasks_test.jsonl
+MQA_REVISE=1 MQA_SAMPLES=3 python 5.scripts/run_gpu.py --tasks outputs/tasks_test.jsonl --out outputs/run.jsonl \
+    --model Qwen/Qwen3.5-2B --revision 15852e8c16360a2fea060d615a32b45270f8a8fc --gpu-mem-gb 20 --no-think
+python 5.scripts/run_pipeline.py submit --tasks outputs/tasks_test.jsonl --results outputs/run.jsonl --out 4.submissions/submission.md
+python -m pytest 5.scripts/tests
 ```
 
 Keep credentials in the local `.env` file. Never commit that file, authentication tokens, generated secrets, or private account information.
