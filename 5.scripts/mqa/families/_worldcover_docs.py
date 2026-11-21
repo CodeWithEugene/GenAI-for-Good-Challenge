@@ -39,12 +39,13 @@ def convention_notes(c):
     cite(c, "ReadingGuide.md", r"geodesic pixel areas", 1)
 
 
-def answer_docs(c) -> bool:
-    fired = False
+def answer_docs(c) -> list[str]:
+    """Run every matching documentation handler; returns the names of those that fired."""
+    fired = []
     for trigger, fn in HANDLERS:
         if has(c.t, trigger):
             fn(c)
-            fired = True
+            fired.append(fn.__name__)
     return fired
 
 

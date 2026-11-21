@@ -5,6 +5,7 @@ Everything is read from the files at run time; row numbers are physical workshee
 from __future__ import annotations
 
 import csv
+import re
 from functools import lru_cache
 import openpyxl
 
@@ -134,3 +135,18 @@ def pairs_present(recs, a, b):
 
 __all__ = ["workbook", "csv_rows", "select", "argext", "concordance", "pareto", "tie_alpha", "groups",
            "cooccur", "distinct", "varying", "pairs_present", "num", "key", "FEATS"]
+
+
+def listing(items) -> str:
+    """'2, 3, 4 and 5'"""
+    items = [str(x) for x in items]
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def pl(n, word) -> str:
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def yesno(t) -> bool:
+    """True when the (normalised) question contains a yes/no sentence."""
+    return bool(re.search(r"(^|[.?!]\s+)(can|could|is|are|does|do|did|should|will|would|may)\b", t))

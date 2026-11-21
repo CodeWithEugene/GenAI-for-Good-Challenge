@@ -38,6 +38,28 @@ def label(p):
     return f"{p.get('katuosoite') or p.get('addr_street') or 'no street address'} ({p['id']})"
 
 
+WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+         "seventeen eighteen nineteen twenty").split()
+FIELD_NAMES = {"highestroof": "HighestRoof", "lowestroof": "LowestRoof", "groundlevel": "GroundLevel",
+               "brec_buildingheightnn": "BREC_BuildingHeightNN", "buildingheightnn": "BuildingHeightNN",
+               "bbox_min_z": "bbox_min_z", "bbox_max_z": "bbox_max_z", "osm_height": "osm_height"}
+
+
+def word(n: int) -> str:
+    return WORDS[n] if 0 <= n < len(WORDS) else str(n)
+
+
+def addr(p, default="this building"):
+    """Street address for answer prose; addresses with a U+FFFD mojibake character are not shown."""
+    a = p.get("katuosoite") or ""
+    return a if a and "�" not in a else default
+
+
+def _join(xs):
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
 def height(C, b):
     bid, _, p = b
     f = ["measured_height", "measured_height_uom", "highestroof", "lowestroof", "groundlevel",
@@ -60,15 +82,27 @@ def height(C, b):
                  f"HighestRoof - GroundLevel = {fmt(float(hr) - float(gl), 2)} m"
                  f"{', which equals measured_height' if mh is not None and abs(float(hr) - float(gl) - mh) < 0.006 else ''}. "
                  f"Envelope z range {p.get('bbox_min_z')} to {p.get('bbox_max_z')} m [{t}].")
+    first = None
     for x in numbers(C.q.question):
-        hits = [k for k, v in got.items() if k != "description" and _num(v) == x]
+        hits = [k for k, v in got.items() if k not in ("description", "measured_height") and _num(v) == x]
         if hits and (mh is None or x != mh):
+            first = first or (x, hits)
             C.R.fact(f"The value {x:g} in the question is the stored {', '.join(hits)} value: a roof level on the "
                      f"same vertical scale as GroundLevel = {gl} (an elevation, not a height above ground). "
                      f"Height above ground is the recorded measured_height = {mh} m [{t}].")
     if p.get("osm_height") not in (None, ""):
         C.R.fact(f"OSM enrichment also carries osm_height = {p['osm_height']} m (a separate OSM value) [{t}].")
     C.gnote(r"reported heights")
+    if mh is None:
+        return
+    if first and gl not in (None, "") and not any(k == "osm_height" for k in first[1]):
+        names = [FIELD_NAMES.get(k, k) for k in first[1]]
+        also = f" (also stored as {_join(names[1:])})" if len(names) > 1 else ""
+        C.R.answer(f"No. {first[0]:g} is the stored {names[0]} value{also}, a roof elevation on the same vertical "
+                   f"scale as the stored GroundLevel of {gl}, not the height of {addr(p)} above ground.")
+    same = hr not in (None, "") and gl not in (None, "") and abs(float(hr) - float(gl) - mh) < 0.006
+    C.R.answer(f"Use the recorded height (measured_height) of {mh} m" +
+               (f", which equals HighestRoof {hr} minus GroundLevel {gl}." if same else "."))
 
 
 def _num(v):
@@ -103,6 +137,15 @@ def coords(C, b):
         C.R.note(f"Dataset node crs = {ds.get('crs')} [{tag}].")
     C.pnote("original_properties", r"Neo4j points")
     C.gnote(r"Projected coordinates use EPSG:3879")
+    if not (59 < lat < 61 and 24 < lon < 26.5):  # outside the Helsinki area: do not compose, let the model judge
+        return
+    C.R.answer(f"The stored centre of {addr(p)} (center_x {x}, center_y {y} in EPSG:3879 metres) is at WGS84 "
+               f"longitude {lon:.6f}, latitude {lat:.6f}.")
+    lc = loc.get("coordinates") or []
+    if crs.get("name") and len(lc) >= 2 and abs(lc[0] - x) < 0.01 and abs(lc[1] - y) < 0.01:
+        C.R.answer(f"The location field's SRID {crs.get('srid')} \"{crs.get('name')}\" is Neo4j's generic cartesian "
+                   f"point type, not a geographic coordinate system: its numbers are the same EPSG:3879 metres, "
+                   f"not degrees, so they must be transformed before use as a pin.")
 
 
 def osm_links(C, b):
@@ -132,6 +175,8 @@ def osm_links(C, b):
                  f"{ep.get('is_primary')}, jaccard = {round(ep.get('jaccard', 0), 4)}, overlap_ratio = "
                  f"{round(ep.get('overlap_ratio', 0), 4)} [{t1}].")
         C.R.fact(f"{oid} is {verdict} [{t2}]: " + "; ".join(others) + ".")
+        if len(links) == 1:
+            _link_answer(C, b, oid, op, ep, refs, starts)
     if "osm_shared" in p or "osm_match_type" in p:
         t = C.R.ev(C.sid, _loc(bid, ["osm_match_type", "osm_match_count", "osm_shared", "osm_best_jaccard"]),
                    f"osm_match_type={p.get('osm_match_type')}, osm_shared={p.get('osm_shared')}")
@@ -140,6 +185,28 @@ def osm_links(C, b):
                  f"{p.get('osm_shared')}, osm_best_jaccard = {p.get('osm_best_jaccard')} [{t}].")
     C.gnote(r"distinct endpoints")
     C.gnote(r"one-to-one")
+
+
+def _link_answer(C, b, oid, op, ep, refs, starts):
+    _, nid, p = b
+    name = f" (\"{op['name']}\")" if op.get("name") else ""
+    n = len(starts)
+    if n == 1:
+        C.R.answer(f"It is an exclusive match: the linked OSM object {oid}{name} is pointed to by only 1 CityGML "
+                   f"Building record, {addr(p)}.")
+        return
+    props = {s: node_by_id(C.db, s)[2] for s in starts}
+    others = [addr(props[s], "") for s in starts if s != nid]
+    listed = f" ({addr(p)} plus {_join(others)})" if all(others) and addr(p, "") else ""
+    C.R.answer(f"It is shared, not exclusive: the linked OSM object {oid}{name} is pointed to by {n} CityGML "
+               f"Building records{listed}.")
+    prim = [s for s, e in refs if e.get("is_primary") is True]
+    own = "is" if ep.get("is_primary") is True else "is not"
+    tail = ""
+    if len(prim) == 1 and prim[0] != nid and addr(props[prim[0]], ""):
+        tail = f"; the primary match is {addr(props[prim[0]])}"
+    C.R.answer(f"This building's own link is a {ep.get('match_type', 'recorded')} match that {own} the primary one "
+               f"(Jaccard overlap {fmt(ep.get('jaccard', 0), 2)}){tail}.")
 
 
 def dates(C, b):
@@ -161,12 +228,25 @@ def dates(C, b):
             C.R.fact(f"The year {y} in the question matches {', '.join(hit)} = "
                      f"{', '.join(str(p[k]) for k in hit)}, not the completion date [{t}].")
     C.gnote(r"construction/processing dates")
+    v = str(p.get("valmistunut") or "")
+    if not v:
+        return
+    years = re.findall(r"\b(1[89]\d\d|20\d\d)\b", C.q.question)
+    lead = ("Yes. " if any(v.startswith(y) for y in years) else "No. ") if years else ""
+    C.R.answer(f"{lead}The recorded completion date (Valmistunut) for {addr(p)} is {v}.")
+    proc = [k for k in ("creation_date", "integration_date") if p.get(k)]
+    if proc:
+        hit = [y for y in years if any(str(p[k]).startswith(y) for k in proc) and not v.startswith(y)]
+        C.R.answer(f"The {_join(f'{k} ({p[k]})' for k in proc)} {'are' if len(proc) > 1 else 'is a'} record "
+                   f"processing date{'s' if len(proc) > 1 else ''}, not the completion date" +
+                   (f", and {'they are' if len(proc) > 1 else 'it is'} where the {hit[0]} date in the export comes from." if hit else "."))
 
 
 def storeys(C, b):
     bid, _, p = b
     f = [k for k in ("kerroksia", "storeys_above_ground", "osm_building_levels") if p.get(k) not in (None, "")]
     t = C.R.ev(C.sid, _loc(bid, f), ", ".join(f"{k}={p[k]}" for k in f))
+    shared = []
     if p.get("kerroksia") not in (None, ""):
         C.R.fact(f"CityGML attribute Kerroksia (number of storeys) for {label(p)} = {p['kerroksia']} "
                  f"(i.e. {fmt(float(p['kerroksia']), 0)} storeys) [{t}].")
@@ -178,6 +258,8 @@ def storeys(C, b):
         links = [node_by_id(C.db, e) for e, _ in out_edges(C.db, b[1], "ENRICHED_BY")]
         for oid, _, op in links:
             n = len({s for s, _ in in_edges(C.db, node(C.db, oid)[0], "ENRICHED_BY")})
+            if str(op.get("osm_building_levels")) == str(p["osm_building_levels"]):
+                shared.append((oid, op.get("name"), n))
             if n > 1:
                 t2 = C.R.ev(C.sid, f"table edges, relationship_type=ENRICHED_BY, end_node_id of {oid}",
                             f"{oid} is linked from {n} Building records")
@@ -188,6 +270,26 @@ def storeys(C, b):
         C.R.fact(f"No storey count is stored for {label(p)} [{t}].")
     C.pnote("original_properties", r"osm_\*")
     C.gnote(r"Source identity, match metadata")
+    k, o = _num(p.get("kerroksia")), _num(p.get("osm_building_levels"))
+    if k is None or k != int(k):
+        return
+    k = int(k)
+    if o is None:
+        C.R.answer(f"The record gives {k} storeys for {addr(p)} (CityGML attribute Kerroksia = {p['kerroksia']}).")
+    elif o == k:
+        C.R.answer(f"Both values agree on {k} storeys: CityGML Kerroksia = {p['kerroksia']} and OSM "
+                   f"osm_building_levels = {p['osm_building_levels']}.")
+    else:
+        C.R.answer(f"Describe it as a {word(k)}-storey building: the CityGML attribute Kerroksia (number of storeys) "
+                   f"for {addr(p)} is {p['kerroksia']}.")
+        src = ""
+        if len(shared) == 1:
+            oid, nm, n = shared[0]
+            src = f", copied from the linked OSM object {oid}" + (f" (\"{nm}\")" if nm else "") + \
+                  (f", which is shared by {n} CityGML Building records" if n > 1 else "")
+        C.R.answer(f"The value {p['osm_building_levels']} comes from the separate OSM "
+                   f"enrichment field osm_building_levels{src}, so it is an OSM value rather than this building's "
+                   f"CityGML storey count.")
 
 
 def roof(C, b):
@@ -250,6 +352,51 @@ def roof(C, b):
     C.gnote(r"pos_list contains")
     C.gnote(r"Keep surface type and LoD explicit")
     C.gnote(r"different explicit definition")
+    _roof_answer(C, ss, st, lod, a3, pl, stored, share, dens)
+
+
+def _roof_answer(C, ss, st, lod, a3, pl, stored, share, dens):
+    q = C.q.question
+    kind = st.replace("Surface", "").lower()
+    nw = word(len(ss))
+    lodt = f"LoD{lod} " if lod else ""
+    if share and dens:
+        f, d = float(share.group(1)) / 100, float(dens.group(1))
+        kwp = a3 * f * d / 1000
+        C.R.answer(f"Using {share.group(1)}% of the {fmt(a3, 1)} m² coordinate-derived {kind} surface gives "
+                   f"{fmt(a3 * f, 2)} m² of panel, and at {dens.group(1)} Wp per m² that is a hypothetical peak "
+                   f"capacity of {fmt(kwp, 2)} kWp ({fmt(kwp * 1000, 1)} Wp).")
+        C.R.answer("This is a peak-capacity screen under the stated assumptions, not a generation forecast.")
+    elif has(q, r"tilt|pitch|angle|slope"):
+        tilts = [fmt(s["tilt"], 1) for s in ss]
+        exact = _join([f"{fmt(s['tilt'], 2)}°" for s in ss])
+        if len(set(tilts)) == 1:
+            C.R.answer(f"The {nw} coordinate-derived {kind} plane{'s each tilt' if len(ss) > 1 else ' tilts'} about "
+                       f"{tilts[0]}° above horizontal ({exact}, from the 3D plane normals).")
+        else:
+            C.R.answer(f"The {nw} coordinate-derived {kind} planes tilt {_join([t + '°' for t in tilts])} above "
+                       f"horizontal (from the 3D plane normals).")
+        pv = [(_num(s["props"].get("roofpitch")), s["tilt"]) for s in ss]
+        if pv and all(x is not None for x, _ in pv):
+            vals = _join(sorted({s["props"]["roofpitch"] for s in ss}))
+            if all(abs(x - tl) > 0.5 for x, tl in pv):
+                comp = all(abs(90 - x - tl) < 1 for x, tl in pv)
+                C.R.answer(f"No, the stored roofpitch value ({vals}) should not be copied as the tilt: it does not "
+                           f"equal the computed angle above horizontal" +
+                           (", and it instead matches 90° minus that angle, so it appears to be measured from "
+                            "vertical." if comp else "."))
+            elif all(abs(x - tl) <= 0.5 for x, tl in pv):
+                C.R.answer(f"The stored roofpitch value ({vals}) agrees with the computed tilt above horizontal.")
+    elif has(q, r"from above|plan|horizontal|footprint|underst|projected"):
+        C.R.answer(f"Measured from above, the {nw} {kind} faces have a plan (horizontal) area of {fmt(pl, 1)} m², "
+                   f"which understates their combined sloping surface area of {fmt(a3, 1)} m² by {fmt(a3 - pl, 1)} "
+                   f"m², or {fmt((a3 - pl) / a3 * 100, 1)}% of the sloping area.")
+    else:
+        each = _join([f"{fmt(s['area3d'], 2)} m²" for s in ss])
+        C.R.answer(f"From the 3D ring coordinates, the {nw} {lodt}{kind} surfaces ({st}) measure {each}, a combined {kind} "
+                   f"surface area of {fmt(a3, 1)} m² ({fmt(a3, 4)} m² before rounding).")
+        if stored and len(stored) == len(ss):
+            C.R.answer(f"Adding the rounded stored area fields instead would give {fmt(sum(stored), 1)} m².")
 
 
 def profile(C, b):

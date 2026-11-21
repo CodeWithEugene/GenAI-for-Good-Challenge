@@ -11,10 +11,9 @@ import re
 
 from ..core import Question, Retrieval, Sources, fmt, has, norm
 from . import _uk_consumption_data as D
-
-GEOS = {"EW": ("Consumption_headline_EW_2024.xlsx", "Consumption_headline_EW_2024.ods", "England and Wales"),
-        "SC": ("Consumption_headline_Scotland_2024.xlsx", "Consumption_headline_Scotland_2024.ods", "Scotland")}
-GUIDE = "SourceGuide.txt"
+from . import _uk_consumption_text as A
+from ._uk_consumption_data import GEOS, GUIDE  # noqa: F401
+from ._uk_consumption_text import guide_note as _guide_note, method_notes as _method_notes, table_notes as _table_notes
 DIMS = (("floor area", r"m²|m2\b|sq(uare)? ?m|floor area|size band|over 200|over 250"),
         ("number of bedrooms", r"bedroom"), ("property age", r"property age|built before|construction"),
         ("tenure", r"tenure|owner|rent"), ("household income", r"income"), ("number of adults", r"adults"),
@@ -430,41 +429,6 @@ def overview(c: Ctx):
                 c.R.fact(f"[{fuel}] " + lines[0])
     sk_periods(c)
     _method_notes(c)
-
-
-# ---------------------------------------------------------------- notes
-def _table_notes(c, g, t, force=False):
-    nts = D.notes(c.path(g))
-    for ref in re.findall(r"\[(note \d+)\]", norm(t.title)):
-        key = ref.title()
-        if key in nts:
-            loc, txt = nts[key]
-            tag = c.R.ev(c.sid(g), f"sheet {loc}", f"{key}: {txt[:70]}")
-            c.R.note(f"{GEOS[g][2]} {t.sheet} cites {key} [{tag}]: {txt}")
-    if t.coverage and force:
-        c.R.note(f"{t.sheet} {t.coverage}.")
-
-
-def _method_notes(c):
-    g = c.geos[0]
-    for pat in (r"only properties to which", r"range of 100 kwh"):
-        hit = D.find_text(c.path(g), "Cover sheet", pat)
-        if hit:
-            tag = c.R.ev(c.sid(g), f"sheet Cover sheet, cell {hit[0]}", hit[1][:88])
-            c.R.note(f"{GEOS[g][2]} methodology [{tag}]: {hit[1]}")
-
-
-def _guide_note(c, pat):
-    if not c.S.has(GUIDE):
-        return
-    txt = re.sub(r"\s+", " ", c.S.text(GUIDE))
-    sent = [s.strip() for s in re.split(r"(?<=\.)\s+", txt) if re.search(pat, norm(s))]
-    if sent:
-        raw = c.S.text(GUIDE)
-        m = re.search(r"\s+".join(map(re.escape, sent[0].split()[:4])), raw)
-        ln = raw[:m.start()].count("\n") + 1 if m else None
-        tag = c.R.ev(c.S.sid(GUIDE), f"line {ln}" if ln else "text", sent[0][:88])
-        c.R.note(f"SourceGuide [{tag}]: {' '.join(sent)}")
 
 
 SKILLS = (

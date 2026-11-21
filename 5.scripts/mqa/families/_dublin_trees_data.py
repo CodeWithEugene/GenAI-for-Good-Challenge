@@ -166,3 +166,21 @@ class Ctx:
             n, s = hit
             tag = self.ev(name, f"paragraph {n}", s[:85])
             self.R.note(f"{prefix}{name} says: \"{s}\" [{tag}]")
+
+
+# ---------- answer composition ----------
+
+def n_(x) -> str:
+    """Count or value for an answer sentence: 1005 -> '1,005', 19.5 -> '19.5'."""
+    if isinstance(x, float) and not x.is_integer():
+        return f"{x:g}"
+    return f"{int(x):,}"
+
+
+def and_join(items) -> str:
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def ordinal(k: int) -> str:
+    return {1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth"}.get(k, f"number {k}")

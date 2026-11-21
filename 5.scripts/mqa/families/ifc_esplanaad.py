@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 
 from ..core import Question, Retrieval, Sources, fmt, norm
+from . import _ifc_esplanaad_answers as A
 from . import _ifc_esplanaad_model as M
 from . import _ifc_esplanaad_topics as T
 from ._ifc_esplanaad_topics import GUIDE, IFC, XLSX, area_status, ploc, sloc
@@ -215,3 +216,9 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                "and its geometry), not by the requirements workbook, which only specifies what to model.")
     if not done:
         _overview(S, R, path, wb)
+        return
+    cats = [c for c in {s["category"] for s in M.spaces(path) if s["category"]} if c.lower() in text]
+    try:
+        A.compose(R, S, path, wb, text, names, sts, flat.group(1) if flat else None, cats)
+    except Exception:  # noqa: BLE001 - a failed composition must fall back to the model, never crash retrieval
+        R.answers.clear()

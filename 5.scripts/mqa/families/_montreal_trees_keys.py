@@ -15,7 +15,7 @@ def key_cols(c: Ctx, df, name: str) -> list[str]:
     """Key columns named in the question (exact column names), else the file's documented identifier pair."""
     named = [cn for cn in df.columns if re.search(rf"(?<![\w]){re.escape(cn.lower())}(?![\w])", c.text)]
     if len(named) >= 2:
-        return named
+        return sorted(named, key=lambda cn: c.text.find(cn.lower()))
     keys = DEFAULT_KEYS.get(name) or [k for k in (type_col(df), col(df, r"EMP_NO")) if k]
     return [k for k in keys if k in df.columns]
 
@@ -56,7 +56,33 @@ def h_keys(c: Ctx) -> bool:
                      "for future versions.")
         if name == "history.csv":
             history_notes(c)
+        if len(c.data_files()) == 1:
+            _answer_keys(c, name, kj, k)
     return True
+
+
+def _answer_keys(c: Ctx, name: str, kj: str, k: dict) -> None:
+    if name == "history.csv":
+        c.R.answer(f"{name} has {n(k['rows'])} measurement rows and {n(k['distinct'])} distinct {kj} pairs.")
+        d = define(c, "EMP_NO", "EMP_NO") or ""
+        if c.has(r"tree count|count of trees|number of trees|call .* trees?") and re.search(r"emplacement", d, re.I):
+            c.R.answer(f"No, the first number is not a tree count: the file is a history of DHP measurements, with about "
+                       f"{k['rows'] / k['distinct']:.2f} measurements per pair (up to {k['max']}) and {n(k['exact'])} rows "
+                       "that exactly duplicate another row, and the dictionary describes EMP_NO as the number of the "
+                       "tree's location (emplacement), so even the pair count is a count of recorded locations rather "
+                       "than individual trees.")
+        return
+    if not k["excess"]:
+        c.R.answer(f"{'Yes. ' if c.has(r'identify|unique') else ''}In this {name} snapshot every {kj} combination occurs "
+                   f"exactly once: {n(k['rows'])} records give {n(k['distinct'])} distinct {kj} values, with 0 duplicated "
+                   "keys.")
+        c.R.answer("That is an observed property of this file, not a guarantee for future versions.")
+        return
+    lead = "No. " if c.has(r"identify|unique") else ""
+    c.R.answer(f"{lead}{name} has {n(k['rows'])} rows but only {n(k['distinct'])} distinct {kj} combinations.")
+    c.R.answer(f"{'Yes, a' if c.has(r'overcount') else 'A'} row count would overcount the recorded keys by "
+               f"{n(k['excess'])}: {n(k['dup_keys'])} keys appear more than once, across {n(k['dup_rows'])} rows (one key "
+               f"appears {k['max']} times), and {n(k['exact'])} rows are exact duplicates of another full row.")
 
 
 def history_notes(c: Ctx) -> None:
@@ -111,6 +137,16 @@ def h_species(c: Ctx) -> bool:
                  f"{', '.join(genus[:4])}); {len(sp)} 'SP.' (unidentified species) labels; {len(cult)} cultivar, "
                  f"variety or hybrid labels (e.g. {', '.join(cult[:2])}); the labels reduce to about {len(binom)} distinct "
                  "genus + species epithets. So the distinct-label count is not a count of biological species.")
+        if placeholders and len(c.data_files()) == 1 and c.has(r"distinct|count"):
+            ph = ", ".join(f"'{p}' ({n(vc[p])} rows)" for p in placeholders)
+            gl = "; ".join(f"'{p}' means {GLOSS[p.lower()]}" for p in placeholders if p.lower() in GLOSS)
+            c.R.answer(f"No. {name} has {len(vc)} distinct {lc} labels, but they are not all biological species: {ph} "
+                       f"are placeholders" + (f" with a blank {sig} (no species code)" if all(p in no_code for p in
+                                                                                             placeholders) else "")
+                       + ", not taxa" + (f" ({gl})." if gl else "."))
+            c.R.answer(f"The remaining labels also mix taxonomic levels, with {len(genus)} genus-only labels, {len(sp)} "
+                       f"unidentified 'SP.' labels and {len(cult)} cultivar, variety or hybrid labels, so the labels must "
+                       f"be cleaned and collapsed to genus + species (roughly {len(binom)} names) before counting species.")
     return True
 
 
@@ -119,10 +155,13 @@ def h_species(c: Ctx) -> bool:
 def h_dates(c: Ctx) -> bool:
     if not c.has(r"date_?rel|date_?plant|planting date|plantation|\bage\b|date_prise"):
         return False
+    defs = {}
     for f in ("Date_relevé", "Date_plantation"):
-        d = define(c, f, f.replace("é", "e"))
+        d = defs[f] = define(c, f, f.replace("é", "e"))
         if d:
             c.R.fact(d + ".")
+    defs_ok = bool(re.search(r"derni\w+ prise du DHP", defs["Date_relevé"] or "", re.I)
+                   and re.search(r"plantation", defs["Date_plantation"] or "", re.I))
     for name in c.data_files():
         df = c.df(name)
         rc, pc = col(df, r"Date_Rel\w*", r"Date_prise"), col(df, r"Date_Plant\w*")
@@ -139,6 +178,15 @@ def h_dates(c: Ctx) -> bool:
                  f"{rc}. Where both are present ({n(both.sum())} rows), {rc} equals {pc} on the same day in {n(same)} rows "
                  f"and is earlier than the planting date in {n(before)} rows; {n(odd)} {rc} values have years before 1900 "
                  f"or after 2100 [{t}].")
+        if defs_ok and len(c.data_files()) == 1 and c.has(r"planting date|as the plant"):
+            avail = " 'when available'" if re.search(r"lorsque disponible", defs["Date_plantation"], re.I) else ""
+            c.R.answer(f"No. The dictionary defines {rc} as the date of the latest DHP (diameter) measurement and {pc} as "
+                       f"the planting date{avail}, so {rc} records when the tree was last measured, not when it was "
+                       "planted.")
+            c.R.answer(f"In {name}, {pc} is blank in {n(pb.sum())} of {n(len(df))} records ({n((pb & ~rb).sum())} of them "
+                       f"have a {rc}), and where both dates exist {rc} falls on the planting day in only {n(same)} of "
+                       f"{n(both.sum())} records (and before planting in {n(before)}), so filling the blanks with {rc} "
+                       "would make trees look younger than they are; leave those ages unknown instead.")
     c.R.note("Date_Releve is the date of the latest DHP measurement, so using it as a planting date would date the "
              "measurement, not the planting, and would make trees look younger than they are; rows without "
              "Date_Plantation should stay unknown for age (or use a separately justified method), not be filled with "

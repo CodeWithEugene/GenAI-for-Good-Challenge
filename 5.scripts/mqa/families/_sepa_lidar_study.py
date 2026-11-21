@@ -92,6 +92,16 @@ def do_threshold(c, sts=None):
     if len(sts or c.studies) >= 2:
         r = sorted(((c.stats(st)["n_thr"], st[1]) for st in sts or c.studies), reverse=True)
         c.R.fact(f"Larger raw {c.thr_s()} area: {r[0][1]} ({area_s(r[0][0], c.pa())} vs {r[1][1]} {area_s(r[1][0], c.pa())}).")
+        if r[0][0] != r[1][0]:
+            c.R.answer(f"{r[0][1]} has the larger raw DSM-DTM {c.thr_s()} area: {area_s(r[0][0], c.pa())}, against "
+                       f"{area_s(r[1][0], c.pa())} for {r[1][1]}.")
+    else:
+        for st in sts or c.studies:
+            s = c.stats(st)
+            hole = " with its hole interior excluded" if st[2].geom_type == "Polygon" and st[2].interiors else ""
+            c.R.answer(f"In the {st[1]}{hole}, {s['n_thr']:,} selected pixels of {c.pa()} m² have a raw DSM-DTM height "
+                       f"difference {c.thr_s()}, which is {area_s(s['n_thr'], c.pa())} and {fmt(s['pct_thr'], c.nd)}% of the "
+                       f"{fmt(s['area'], 2)} m² selected raster support.")
     c.an_note("centre is on or inside", "pixels are selected when their centre is on or inside the polygon, hole interiors "
               "excluded; support area = selected pixel count x native pixel width x height; thresholds are inclusive >=; "
               "raw differences keep negative and extreme values.")
@@ -110,6 +120,15 @@ def do_union(c):
     c.R.fact(f"Naive sum = {area_s(naive, pa)}; correct union (each pixel counted once) = {area_s(k_u, pa)} "
              f"({k_u:,} px); double counting = {area_s(naive - k_u, pa)} ({naive - k_u:,} px) from the overlap of the studies. "
              f"So the two areas cannot simply be added [{c.ev_grid(sts[0], 'raw DSM-DTM values in the union selection')}].")
+    sum_s = " + ".join(area_s(s["n_thr"], pa).split(" (")[0] for s in singles)
+    names = " and ".join(st[1] for st in sts)
+    if naive > k_u:
+        c.R.answer(f"No, the {names} areas cannot simply be added: the naive sum of their raw DSM-DTM {c.thr_s()} areas is "
+                   f"{sum_s} = {area_s(naive, pa)}, but the correct union, counting each overlapping pixel once, is "
+                   f"{area_s(k_u, pa)}, so {area_s(naive - k_u, pa)} ({naive - k_u:,} pixels) would be double counted.")
+    else:
+        c.R.answer(f"Yes, here the {names} selections share no qualifying pixels, so the naive sum {sum_s} = "
+                   f"{area_s(naive, pa)} equals the union and nothing is double counted.")
     c.an_note("union the selection", "for combined areas union the selection before counting pixels.")
 
 
@@ -127,6 +146,14 @@ def do_rank(c):
              + (f" The largest qualifying area is a different study ({big[1][1]}, {area_s(big[0]['n_thr'], pa)}), so "
                 f"ranking by share and by area disagree." if big[1][0] != top[0] else ""))
     c.R.fact(f"Ranking of all {len(rows)} studies by share {c.thr_s()}:\n  " + "\n  ".join(lines))
+    c.R.answer(f"Ranked by share, the {top[1]} has the highest share of raw DSM-DTM differences {c.thr_s()}: "
+               f"{fmt(top_s['pct_thr'], c.nd)}% of its selected raster support, a qualifying area of "
+               f"{area_s(top_s['n_thr'], pa)}.")
+    if len(rows) > 1:
+        sec_s, sec = rows[1]
+        c.R.answer(f"The next highest is the {sec[1]} at {fmt(sec_s['pct_thr'], c.nd)}%"
+                   + (f", while the largest qualifying area belongs to the {big[1][1]} ({area_s(big[0]['n_thr'], pa)}), "
+                      f"so ranking by area would give a different answer." if big[1][0] != top[0] else "."))
 
 
 def do_mean(c):
@@ -139,6 +166,12 @@ def do_mean(c):
                  f"({s['n_fail']:,} excluded: {s['n_neg']:,} negative, {s['n_hi']:,} above 30 m); raw minus admissible, "
                  f"computed before rounding = {fmt(diff, nd)} m (unrounded raw {s['mean']:.8f}, admissible "
                  f"{s['adm_mean']:.8f}, difference {diff:.8f}) [{c.ev_feature(st)}][{c.ev_grid(st, 'raw DSM-DTM values')}].")
+        c.R.answer(f"For the {st[1]}, the mean raw DSM-DTM height difference is {fmt(s['mean'], nd)} m over {s['n']:,} "
+                   f"selected pixels, and the mean after the admissibility filter (0 to 30 m inclusive, {s['n_adm']:,} pixels) "
+                   f"is {fmt(s['adm_mean'], nd)} m.")
+        hi_lo = "admissible mean is higher than the raw mean" if diff < 0 else "raw mean is higher than the admissible mean"
+        c.R.answer(f"Their difference, computed before rounding, is {fmt(abs(diff), nd)} m (the {hi_lo}; raw minus "
+                   f"admissible = {fmt(diff, nd)} m).")
     c.an_note("admissible statistic", "only when a question asks for the admissible statistic, retain 0 <= DSM-DTM <= 30 m "
               "inclusive, with no clipping or replacement; raw differences retain negative and extreme values.")
 
@@ -150,6 +183,9 @@ def do_max(c):
         c.R.fact(f"{st[1]}: raw maximum DSM-DTM = {fmt(s['max'], 2)} m (unrounded {s['max']:.6f}); pixels failing the "
                  f"admissibility rule 0 <= d <= 30 m = {s['n_fail']:,} of {s['n']:,} ({s['n_neg']:,} below 0 m and "
                  f"{s['n_hi']:,} above 30 m); raw minimum = {fmt(s['min'], 2)} m [{c.ev_feature(st)}][{tag}].")
+        c.R.answer(f"The raw maximum DSM-DTM difference in the {st[1]} is {fmt(s['max'], 2)} m, and {s['n_fail']:,} of its "
+                   f"{s['n']:,} selected pixels fail the 0-30 m admissibility rule ({s['n_neg']:,} below 0 m and "
+                   f"{s['n_hi']:,} above 30 m).")
     c.an_note("admissible statistic", "admissible statistics retain 0 <= DSM-DTM <= 30 m inclusive, with no clipping or "
               "replacement; failing pixels are dropped, not set to a limit.")
 
@@ -163,6 +199,15 @@ def do_p95(c, points=False):
     if len(c.studies) >= 2:
         r = sorted(((c.stats(st)["adm_p95"], st[1]) for st in c.studies), reverse=True)
         c.R.fact(f"Higher admissible p95: {r[0][1]} ({fmt(r[0][0], c.nd)} m vs {r[1][1]} {fmt(r[1][0], c.nd)} m).")
+        if r[0][0] != r[1][0]:
+            c.R.answer(f"{r[0][1]} has the higher admissible 95th percentile of DSM-DTM (0-30 m, NumPy linear): "
+                       f"{fmt(r[0][0], c.nd)} m, against {fmt(r[1][0], c.nd)} m for {r[1][1]}.")
+    elif not points:
+        for st in c.studies:
+            s = c.stats(st)
+            lead = "after that filter, the admissible" if has(c.t, r"fail|filter") else "the admissible"
+            c.R.answer(f"For the {st[1]}, {lead} 95th percentile of DSM-DTM (0 to 30 m inclusive, {s['n_adm']:,} pixels, "
+                       f"NumPy linear) is {fmt(s['adm_p95'], c.nd)} m.")
     if points and c.sid[D.LAZ]:
         codes = [int(x) for x in re.findall(r"code[- ]?(\d+)", c.t)] or [2]
         for st in c.studies:
@@ -176,6 +221,17 @@ def do_p95(c, points=False):
                              f"{fmt(np.percentile(zz, 95, method='linear'), c.nd)} m (unrounded "
                              f"{np.percentile(zz, 95, method='linear'):.4f}; {zz.size:,} records selected on or inside the "
                              f"polygon). This is an elevation above the vertical datum, not a height above ground [{tag}].")
+                    if len(c.studies) == 1:
+                        s = c.stats(st)
+                        zp = np.percentile(zz, 95, method="linear")
+                        c.R.answer(f"For the {st[1]}, the 95th percentile of Z for the {zz.size:,} classification-code-{k} "
+                                   f"point records is {fmt(zp, c.nd)} m ({fmt(zp, 3)} m), and the admissible 95th percentile "
+                                   f"of the raster DSM-DTM height difference (0 to 30 m) is {fmt(s['adm_p95'], c.nd)} m.")
+        if has(c.t, r"height above ground|both|same"):
+            c.R.answer("No, they are not both heights above ground: point Z is the recorded elevation of each return above "
+                       "the vertical datum (Newlyn datum in the publisher metadata), whereas only DSM minus DTM measures "
+                       "surface height above the terrain, and Analysis.md asks to keep point Z and surface-minus-terrain "
+                       "height distinct.")
         c.R.note("Not the same kind of measure: point Z is the recorded elevation of each return relative to the vertical "
                  "datum (publisher metadata: Newlyn datum, OSGM15 geoid), so the p95 of code-2 point Z is an elevation, not a "
                  "height above ground; only DSM minus DTM is a surface-above-terrain height. The packet does not define code 2.")
@@ -197,6 +253,17 @@ def do_hole(c):
                  f"({f['n_thr'] - s['n_thr']:,} px). The hole's geometric area and the overstatement are different numbers "
                  f"because only hole pixels with DSM-DTM {c.thr_s()} add to the result "
                  f"[{c.ev_grid(st, 'raw DSM-DTM values incl. hole pixels')}].")
+        f_n = f["n_thr"] - s["n_thr"]
+        if has(c.t, r"\bfill|overstat"):
+            c.R.answer(f"The excluded hole in the {st[1]} has a geometric area of {fmt(hole_area, 2)} m² (interior ring, "
+                       f"EPSG:27700).")
+            c.R.answer(f"Filling it would raise the raw DSM-DTM {c.thr_s()} area from {area_s(s['n_thr'], c.pa())} to "
+                       f"{area_s(f['n_thr'], c.pa())}, overstating the result by {area_s(f_n, c.pa())} ({f_n:,} "
+                       f"pixels), because only hole pixels whose height difference is {c.thr_s()} add to it.")
+        else:
+            c.R.answer(f"With its excluded hole respected, the {st[1]} has {area_s(s['n_thr'], c.pa())} of raw DSM-DTM "
+                       f"height difference {c.thr_s()} ({s['n_thr']:,} centre-selected pixels of {c.pa()} m², "
+                       f"{fmt(s['pct_thr'], c.nd)}% of its {fmt(s['area'], 2)} m² selected support).")
     c.an_note("hole interiors", "include a pixel when its centre is on or inside the selected polygon, excluding hole interiors.")
 
 
@@ -208,6 +275,14 @@ def do_areas(c):
                  f"{s['n']:,} pixels x {c.pa()} m² = {area_s(s['n'], c.pa())}; difference (support minus polygon) = "
                  f"{fmt(s['area'] - geo, 2)} m² (unrounded {s['area'] - geo:.6f} m²; {fmt((s['area'] - geo) / geo * 100, 4)}% of the polygon area) "
                  f"[{c.ev_feature(st)}][{c.ev_grid(st, 'selected pixel count')}].")
+        dif = s["area"] - geo
+        c.R.answer(f"The {st[1]} polygon has a geometric area of {fmt(geo, 2)} m² in EPSG:27700, while its centre-selected "
+                   f"raster support is {s['n']:,} pixels x {c.pa()} m² = {area_s(s['n'], c.pa())}, a difference of "
+                   f"{fmt(dif, 2)} m² ({dif:.3f} m² before rounding).")
+    if c.studies and has(c.t, r"projection"):
+        c.R.answer("No, that is not necessarily a projection mistake: both areas are in the same EPSG:27700 metre grid, and "
+                   "Analysis.md treats a geometric polygon area and a centre-selected raster support area as different "
+                   "measurements, because whole boundary pixels are kept or dropped according to their centres.")
     c.R.note("Not necessarily a projection mistake: both areas are in the same EPSG:27700 metre grid. The support area counts "
              "whole 0.25 m pixels whose centres fall in the polygon, so boundary pixels are gained or lost; a small "
              "discretisation difference is expected.")
@@ -236,6 +311,15 @@ def do_points(c):
             c.R.fact(f"Code {k_} comparison: {ranked[0][0][1]} selects more ({ranked[0][1].get(k_, 0):,} records) than "
                      + ", ".join(f"{r[0][1]} ({r[1].get(k_, 0):,})" for r in ranked[1:]) + "; difference = "
                      f"{ranked[0][1].get(k_, 0) - ranked[1][1].get(k_, 0):,} records.")
+            a, b = ranked[0], ranked[1]
+            if a[1].get(k_, 0) != b[1].get(k_, 0):
+                c.R.answer(f"The {a[0][1]} selects more classification-code-{k_} point records: {a[1].get(k_, 0):,}, "
+                           f"against {b[1].get(k_, 0):,} for the {b[0][1]} ({a[1].get(k_, 0) - b[1].get(k_, 0):,} more).")
+    if len(counts) == 1:
+        st, by, n = counts[0]
+        share = "".join(f", of which {by.get(k_, 0):,} ({fmt(by.get(k_, 0) / n * 100, c.nd)}%) have classification code {k_}"
+                        for k_ in codes[:1])
+        c.R.answer(f"Within the {st[1]}, {n:,} actual point records are selected (polygon boundary included){share}.")
     c.an_note("actual point records", "for point selections include polygon boundaries and exclude hole interiors. Count actual "
               "point records, not unique ground locations or objects. Do not infer a semantic label for an unexplained code.")
 
@@ -264,9 +348,15 @@ def do_audit(c):
         cost = round(sum(costs[f][1] for f in fids), 2)
         return cost, k_u
 
-    if len(c.studies) >= 2:
+    named = len(c.studies) >= 2 and all(st[0] in costs for st in c.studies[:k])
+    if named:
         fids = tuple(st[0] for st in c.studies[:k])
         cost, k_u = pair_line(fids)
+        if budget is not None:
+            parts = " + ".join(fmt(costs[f][1], 2) for f in fids)
+            c.R.answer(f"{'Yes' if cost <= budget else 'No'}, the pair {' and '.join(costs[f][0] for f in fids)} costs "
+                       f"{parts} = {fmt(cost, 2)} units, which is {fmt(abs(budget - cost), 2)} "
+                       f"{'under' if cost <= budget else 'over'} the {fmt(budget, 2)}-unit audit budget.")
         tags = "][".join(c.R.ev(sid, f"feature_id={f}, hypothetical_audit_cost_units", f"{costs[f][0]} cost "
                                 f"{fmt(costs[f][1], 2)}") for f in fids)
         verdict = ("" if budget is None else f"; budget {fmt(budget, 2)} -> " + (
@@ -291,6 +381,12 @@ def do_audit(c):
                  f"({fmt(budget - best[3], 2) if budget else 'n/a'} under budget); distinct qualifying ({c.thr_s()}) area covered = "
                  f"{area_s(best[0], pa)} ({best[0]:,} px, overlapping pixels counted once)"
                  + (f"; {len(ties) - 1} other combination(s) tie" if len(ties) > 1 else "") + f" [{tags}].")
+        if not named and budget is not None:
+            c.R.answer(f"Choose {' and '.join(costs[f][0] for f in best[2])}: their total cost is "
+                       + " + ".join(fmt(costs[f][1], 2) for f in best[2]) + f" = {fmt(best[3], 2)} units, within the "
+                       f"{fmt(budget, 2)}-unit budget, and together they cover {area_s(best[0], pa)} of distinct raw "
+                       f"DSM-DTM {c.thr_s()} area, with overlapping pixels counted once."
+                       + (f" Another affordable combination ties on that area." if len(ties) > 1 else ""))
         runners = [f"{' + '.join(costs[f][0] for f in x[2])}: cost {fmt(x[3], 2)}, area {fmt(x[0] * pa, 2)} m²"
                    for x in ok[1:4]]
         if runners:

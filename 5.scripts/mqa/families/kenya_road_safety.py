@@ -67,8 +67,14 @@ def _repair(d, q, R):
            f"({before - cut:.4f}) [{t}]. These are rough implied values, not figures stated in the report.")
     firms, t2 = d.find(r"monitoring device for\s+(\d+) firms \(vehicle owners\)", lambda m: f"RCT with {m[1]} firms")
     R.fact(f"The {m[4]}% is a reduction in the owners' {m[2]}, which the study used to proxy {m[1]}, not a reduction in "
-           f"fatal crashes; the monitoring study (matatu owners{f', {firms[1]} firms' if firms else ''}) reports no crash "
+           f"fatal crashes; the monitoring study ({f'{firms[1]} firms, ' if firms else ''}vehicle owners) reports no crash "
            f"or fatality outcome [{t}].")
+    R.answer(f"Taking the reported US${m[3]}-a-day reduction as {m[4]}% literally, daily repair costs were roughly "
+             f"{m[3]} / {pct / 100:g} = US${fmt(before)} before the monitoring intervention and US${fmt(before)} - {m[3]} = "
+             f"US${fmt(before - cut)} after (implied estimates, not figures stated in the report).")
+    if re.search(r"fatal|crash|something else|reduction in", norm(q.question)):
+        R.answer(f"The {m[4]}% was not a reduction in fatal crashes: it was the fall in the vehicle owners' {m[2]}, which "
+                 f"the study used as a proxy for {m[1]}.")
     return True
 
 
@@ -90,7 +96,14 @@ def _hotspots(d, q, R):
     if parts:
         R.fact("Scenario estimate (hypothetical totals from the question, not report data): " + "; ".join(parts) +
                f" would fall at the {m[1]} sites.")
-    R.note("The shares describe the report's Nairobi risk mapping; applying them to other totals is an assumption.")
+    R.note(f"The shares describe the report's {m[2]} risk mapping; applying them to other totals is an assumption.")
+    if deaths and inj:
+        nd, ni = _num(deaths[1]) * _num(m[3]) / 100, _num(inj[1]) * _num(m[4]) / 100
+        R.answer(f"Scenario estimates: if the report's shares for its {m[1]} high-risk {m[2]} locations ({m[3]}% of deaths "
+                 f"and {m[4]}% of injuries) applied to {fmt(_num(deaths[1]), 0)} road deaths and {fmt(_num(inj[1]), 0)} "
+                 f"injuries, about {fmt(nd, 0)} deaths and {fmt(ni, 0)} injuries would fall at those sites.")
+        R.answer("These are hypothetical scenario figures built on the report's shares, not numbers reported for any real "
+                 "period.")
     return True
 
 
@@ -106,15 +119,23 @@ def _pedestrians(d, q, R):
     e, _ = _early_findings(d)
     scope = f"in {e[1]} from {e[2]} to {e[3]}" if e else ""
     R.fact(f"The {m[1]}% is from the report's early findings on road traffic crashes {scope}: \"{m[1]}% of RTC deaths are "
-           f"pedestrians\" [{t}]. It is a Nairobi city figure for that period, not a national Kenya figure.")
+           f"pedestrians\" [{t}]." + (f" It is a {e[1]} city figure for that period, not a national figure." if e else ""))
     if e:
         R.fact(f"Headline keeping place and period: \"{m[1]}% of road traffic deaths in {e[1]} in {e[2]}-{e[3]} were "
                f"pedestrians\" (early findings).")
-    p, t2 = d.find(r"for (\d{4}), (\d+) percent of crashes\s+involved a fatality.{0,60}?(\d+) percent involved a pedestrian",
-                   lambda m: f"{m[1]}: {m[3]}% of crashes involved a pedestrian")
+    p, t2 = d.find(r"data digitized from NPS\s+for the city of (\w+)\s+shows that, for (\d{4}), (\d+) percent of crashes\s+"
+                   r"involved a fatality.{0,60}?(\d+) percent involved a pedestrian",
+                   lambda m: f"{m[2]}: {m[4]}% of crashes involved a pedestrian")
     if p:
-        R.note(f"Do not mix with a different measure: for {p[1]} in Nairobi, {p[3]} percent of crashes (not deaths) involved "
+        R.note(f"Do not mix with a different measure: for {p[2]} in {p[1]}, {p[4]} percent of crashes (not deaths) involved "
                f"a pedestrian [{t2}].")
+    if e:
+        place = re.search(r"in ([A-Z]\w+)", q.question.split(m[1] + "%")[-1][:60]) if m[1] + "%" in q.question else None
+        wrong = f", not in {place[1]} as a whole" if place and place[1] != e[1] else ""
+        R.answer(f"The {m[1]}% figure is in the report, but it comes from early findings on road traffic crashes in {e[1]} "
+                 f"from {e[2]} to {e[3]}: {m[1]}% of road-traffic-crash deaths there were pedestrians{wrong}.")
+        R.answer(f"A headline that keeps the place and period right is: \"{m[1]}% of road traffic deaths in {e[1]} in "
+                 f"{e[2]}-{e[3]} were pedestrians.\"")
     return True
 
 
@@ -128,11 +149,28 @@ def _crowd(d, q, R):
     if not m:
         return False
     a, b, c = (_num(x) for x in (m[1], m[2], m[3]))
-    R.fact(f"Nairobi crowdsourcing (X/Twitter, 2012-23): {m[1]} transport-related tweets; {m[2]} were crash reports; these "
+    sc = _tweet_scope(d)
+    R.fact(f"Crowdsourcing ({sc}): {m[1]} transport-related tweets; {m[2]} were crash reports; these "
            f"represent {m[3]} unique crashes [{t}].")
     R.fact(f"Crash reports as share of transport tweets = {m[2]} / {m[1]} = {fmt(b / a * 100)}% ({b / a * 100:.4f}%). "
            f"Reports per distinct crash = {m[2]} / {m[3]} = {fmt(b / c)}.")
+    R.answer(f"In the crowdsourcing work ({sc}), {m[2]} of the {m[1]} transport-related tweets were crash reports, about "
+             f"{fmt(b / a * 100)}%.")
+    R.answer(f"Those {m[2]} crash reports represented {m[3]} distinct crashes, so about {fmt(b / c)} reports per distinct "
+             f"crash (the three counts are {m[1]} tweets, {m[2]} crash reports and {m[3]} unique crashes).")
     return True
+
+
+def _tweet_scope(d):
+    """'X/Twitter, Nairobi, 2012-23' parsed from the dataset bullet; generic wording if absent."""
+    m, _ = K.search(d.path, d.pm, r"derived from X\s+\(formerly Twitter\) tweets reported by\s+bystanders for the city of "
+                                  r"(\w+) \((\d{4})\D{1,3}(\d{2,4})\)")
+    return f"X/Twitter, {m[1]}, {m[2]}-{m[3]}" if m else "X/Twitter"
+
+
+def _police_scope(d):
+    m, _ = K.search(d.path, d.pm, r"crash dataset from NPS records\s+for the city of (\w+) \((\d{4})\D{1,3}(\d{2,4})\)")
+    return f"{m[2]}-{m[3]}" if m else None
 
 
 def _combined(d, q, R):
@@ -141,9 +179,10 @@ def _combined(d, q, R):
                    r"\s+police stations in (\w+)", lambda m: f"{m[1]} paper police reports from {m[2]} stations")
     if not (m and p):
         return False
+    ps, ts = _police_scope(d), _tweet_scope(d)
     R.fact(f"Police source: the team digitized {p[1]} paper-based NPS reports of crashes with injuries and fatalities from "
-           f"{p[2]} police stations in {p[3]} (2012-23) [{tp}]. Crowdsourced source: {m[2]} crash-report tweets that "
-           f"represent {m[3]} unique crashes [{t}].")
+           f"{p[2]} police stations in {p[3]}{f' ({ps})' if ps else ''} [{tp}]. Crowdsourced source ({ts}): {m[2]} "
+           f"crash-report tweets that represent {m[3]} unique crashes [{t}].")
     total = _num(p[1]) + _num(m[3])
     R.fact(f"Adding them gives {fmt(total, 0)}, but that is not a count of distinct crashes: police figures are reports and "
            f"the two sources cover the same city and years, so one crash can appear in both; the report describes no "

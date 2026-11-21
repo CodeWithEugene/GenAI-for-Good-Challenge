@@ -50,6 +50,7 @@ def notes_facts(S, R, which):
     sid = S.sid(S1)
     tag = R.ev(sid, "sheet 1, upper right notes block (Population, Water Facilities, Fire Department)",
                "water facilities, fire department and street notes")
+    vals = {}
     if "water" in which:
         miles = T.vote(tx, r"(\S{1,3})\s+\S*[mnj]\S*[il]\S*es\b")
         feet = T.vote(tx, r"&\s+(\S{3,6})\s+\S*(?:ab|ah|wh|ch|th)\S*[ov]\S*e")
@@ -65,6 +66,7 @@ def notes_facts(S, R, which):
                f"(read in {fam}/{len(tx)} variants) [{tag}]. So the stated fire-service supply (pipes, hydrants) is "
                f"the Huachuca Water Co's system; the City Water Works pipe is described as domestic supply, not "
                f"part of that fire provision.")
+        vals = {"miles": miles, "feet": feet, "pipe": pipe, "hyd": hyd, "hua": hua, "fam": fam, "n": len(tx)}
     if "fire" in which:
         carts = T.vote(tx, r"^\W*(\S{1,2})\s+.{0,30}?[HFA]l?[o0]se\s*[CG]", leading=True)
         hose = T.vote(tx, r"[CG]\w{0,3}[rt]\w{0,2}s\W+(\S{4,5})\s")
@@ -76,8 +78,9 @@ def notes_facts(S, R, which):
         board = T.count_hits(tx, r"[BH]oard\s+S|[bfhs]ourd\s+S")
         R.fact(f"Sheet 1 notes block, last line [{tag}]: 'Streets not paved. Board Sidewalks.' (OCR: 'not paved' in "
                f"{notp}/{len(tx)} variants, 'Board' sidewalks in {board}/{len(tx)}). So streets are unpaved (earth) "
-               f"and sidewalks are wooden boards: only neither is described as paved.")
-    return None
+               f"and sidewalks are wooden boards: neither is described as paved.")
+        vals = {"notp": notp, "board": board, "n": len(tx)}
+    return vals
 
 
 def key_colours(S, R):
@@ -111,11 +114,13 @@ def key_symbols(S, R):
     tag = R.ev(S.sid(S1), "sheet 1, KEY, symbol boxes (no. of stories, roof marks) and KEY text lines",
                "storey number and roof symbols")
     R.fact(f"Sheet 1 KEY symbol and storey lines as OCR-read [{tag}]: " + " | ".join(top))
+    # roof-type words the OCR actually read next to the x mark (used by composed answers only when read)
+    xroof = T.Counter(m.group(1).lower() for t in tx for m in re.finditer(r"\b(shingle|composi\w*|slate)\b", t, re.I))
     R.note("Reading the KEY: the number written in a building is its number of stories; an x mark and small "
            "circle marks in the key's symbol boxes denote roof coverings (the key pairs an x with one roof type, a "
            "solid dot and an open circle with others, see the OCR lines above); 1½ means one and a half stories. "
            "Use only this edition's own key (Analysis.md).")
-    return tag
+    return xroof
 
 
 @lru_cache(maxsize=2)

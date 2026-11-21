@@ -85,6 +85,16 @@ def h_period(c: Ctx):
         c.R.fact(f"Readme defines yr as '{doc}' [{c.ev_readme('yr', 'yr : ' + doc)}].")
     c.R.fact(f"hour.csv covers {h.dteday.min()} hr {h.hr.iloc[0]} to {h.dteday.max()} hr {h.hr.iloc[-1]}: "
              f"{len(h):,} hourly records over {h.dteday.nunique()} dates.")
+    ymaps = []
+    for y, g in d.groupby("yr"):
+        ys = set(g.dteday.str[:4])
+        if len(ys) != 1:
+            return True  # a yr code spans calendar years: leave the wording to the model
+        ymaps.append(f"{y} to {ys.pop()} ({len(g)} records)")
+    c.R.answer(f"The supplied files cover {B.long_date(d.dteday.min())} to {B.long_date(d.dteday.max())}, and day.csv "
+               f"has {len(d)} daily records, one per date.")
+    c.R.answer(f"The yr code maps {' and '.join(ymaps)}" + (", as the Readme states." if doc else "."))
+    c.R.answer(f"hour.csv holds {len(h):,} hourly records over the same period.")
     return True
 
 
@@ -106,6 +116,14 @@ def h_record_counts(c: Ctx):
         c.R.fact(f"The supplied Readme states hour.csv 'Records: {rc[HOUR]}' [{e3}], which "
                  f"{'matches' if rc[HOUR] == n else 'does not match'} the file; day.csv Readme count {rc.get(DAY)}.")
     c.R.note("A catalogue figure describes the publisher's listing, not this export; count the rows actually supplied.")
+    ref = int(asked[0]) if asked else (int(m) if m is not None else None)
+    if ref is not None:
+        gap = ref - n
+        c.R.answer(f"Our hour.csv actually contains {n:,} hourly records, against {ref:,} in the catalogue, so the counts "
+                   f"are {abs(gap):,} records apart (the catalogue figure is {'higher' if gap > 0 else 'lower' if gap < 0 else 'the same'}).")
+        if HOUR in rc:
+            c.R.answer(f"The supplied Readme's own figure, {rc[HOUR]:,} hourly records, "
+                       f"{'matches the file' if rc[HOUR] == n else 'does not match the file either'}.")
     return True
 
 
@@ -126,18 +144,40 @@ def h_missing_global(c: Ctx):
     bh, bd = B.blank_cells(c.path[HOUR]), B.blank_cells(c.path[DAY])
     e3 = c.ev(HOUR, "all columns, all rows", f"{bh} blank cells")
     c.R.fact(f"Blank cells: hour.csv {bh}, day.csv {bd} [{e3}]. Absent hours are missing rows, not blank cells.")
+    if s["absent"]:
+        c.R.answer(f"No: {s['dates']} dates x 24 gives {s['expected']:,} possible date-hour pairs, but hour.csv has "
+                   f"{s['rows']:,} rows, so {s['absent']} date-hour pairs are absent, on {s['affected']} affected dates.")
+    else:
+        c.R.answer(f"Yes: hour.csv has {s['rows']:,} rows, all 24 hour labels for each of the {s['dates']} dates.")
+    meta_clause = (f", so the metadata's has_missing_values = '{hm}' refers to empty cells, not to absent hourly rows"
+                   if hm is not None and str(hm).lower() == "no" and bh == 0 and s["absent"] else "")
+    c.R.answer(f"There are {bh} blank cells in hour.csv (and {bd} in day.csv){meta_clause}.")
     return True
 
 
 def h_date_coverage(c: Ctx):
     if not c.dates or not has(c.q.question, r"hourly (rows?|coverage|export|records?)|hour labels?|\brows\b|absent|coverage|drop"):
         return False
+    drop = has(c.q.question, r"\bdrop")
+    asks_rows = has(c.q.question, r"how many|\brows\b|coverage")
+    asks_ends = has(c.q.question, r"\bfirst\b|\blast\b")
     for iso in c.dates:
         cov, dr = B.day_coverage(c.h, iso), c.day(iso)
         if not cov["rows"]:
             e = c.ev(HOUR, f"dteday={iso}", "no rows")
             c.R.fact(f"{iso}: hour.csv has 0 rows for this date [{e}]" + (" (day.csv does have the date)." if dr is not None else "."))
+            c.R.answer(f"{'Yes: ' if drop else ''}hour.csv has no hourly rows at all for {B.long_date(iso)}.")
             continue
+        lab, ab = B.long_date(iso), B.labels_text(cov["absent"])
+        if drop:
+            c.R.answer(f"No, the hourly export did not drop {lab} altogether: hour.csv has {cov['rows']} hourly rows "
+                       f"for that date, and {ab}.")
+        elif asks_rows or asks_ends:
+            c.R.answer(f"For {lab}, hour.csv has {cov['rows']} hourly rows, with first hour label {cov['hours'][0]} "
+                       f"and last hour label {cov['hours'][-1]}; {ab}" + (" and those unrecorded hours are not filled in."
+                                                                          if cov["absent"] else "."))
+        else:
+            c.R.answer(f"On {lab}, {ab} (hour.csv has {cov['rows']} hourly rows for that date).")
         lo, hi = cov["inst"]
         e = c.ev(HOUR, f"dteday={iso}, instant {lo}-{hi}, hr column", f"{cov['rows']} rows; absent hr {B.ranges(cov['absent']) or 'none'}")
         absent = (f"absent hour label(s): {B.ranges(cov['absent'])} ({len(cov['absent'])} label(s))" if cov["absent"]
@@ -182,6 +222,13 @@ def h_instant(c: Ctx):
     c.R.fact(f"Readme: instant = '{doc}' [{c.ev_readme('instant', 'instant: ' + doc)}], numbered separately in each file "
              f"(day.csv 1-{len(c.d)}, hour.csv 1-{len(c.h)}). Join hourly rows to daily rows on dteday instead "
              "(many hourly rows per date).")
+    n = ns[0]
+    dr, hr = c.d[c.d.instant == n], c.h[c.h.instant == n]
+    if len(dr) and len(hr):
+        c.R.answer(f"No: instant is only a record index (Readme: '{doc}') numbered separately in each file, so instant {n} "
+                   f"is the date {B.long_date(dr.dteday.iloc[0])} in day.csv but {B.long_date(hr.dteday.iloc[0])} hour "
+                   f"{hr.hr.iloc[0]} in hour.csv.")
+        c.R.answer("Join the hourly rows to the daily rows on the date (dteday) instead.")
     return True
 
 
@@ -201,6 +248,14 @@ def h_annual(c: Ctx):
         c.R.fact(f"Change {lab[a]} to {lab[b]}: {ch:+,} rentals = {fmt(ch / tot[a] * 100, c.nd)}% growth with {lab[a]} "
                  f"as the baseline (({int(tot[b]):,} - {int(tot[a]):,}) / {int(tot[a]):,} x 100).")
     c.R.note("These are recorded rental counts (cnt), not distinct users.")
+    years = re.findall(r"\b(20\d\d)\b", c.t)
+    pick = [k for k in ks if lab[k] in years] if len(set(years)) >= 2 else ks
+    if len(pick) == 2 and all(re.fullmatch(r"\d{4}", lab[k]) for k in pick):
+        a, b = pick
+        ch = int(tot[b] - tot[a])
+        c.R.answer(f"Recorded annual rentals (sum of daily cnt) were {int(tot[a]):,} in {lab[a]} and {int(tot[b]):,} in "
+                   f"{lab[b]}, {'an increase' if ch >= 0 else 'a decrease'} of {abs(ch):,} rentals, which is "
+                   f"{fmt(ch / tot[a] * 100, c.nd)}% change with {lab[a]} as the baseline.")
     return True
 
 
@@ -218,16 +273,32 @@ def h_reconcile(c: Ctx):
              f"(casual: {diff['casual']}, registered: {diff['registered']}).")
     c.R.note("Matching totals do not mean every hour is present: dates with absent hourly rows still reconcile, so "
              "absent hours carried no recorded rentals in the daily total.")
+    td, th = int(dd.cnt.sum()), int(c.h.cnt.sum())
+    if td == th and diff["cnt"] == 0:
+        gaps = B.missing_summary(c.d, c.h)["affected"]
+        c.R.answer(f"The daily and hourly files reconcile: day.csv and hour.csv both total {td:,} rentals, and there are "
+                   f"0 dates (of {len(dd)}) where the daily cnt differs from the sum of that date's hourly cnt"
+                   + (", even on the dates with absent hours." if gaps else "."))
+    else:
+        c.R.answer(f"day.csv totals {td:,} rentals and hour.csv totals {th:,} (a difference of {td - th:,}), and the daily "
+                   f"cnt differs from the sum of that date's hourly cnt on {diff['cnt']} of {len(dd)} dates.")
     return True
 
 
 def h_identity(c: Ctx):
     if not has(c.q.question, r"casual (plus|\+|and) registered|registered (plus|\+) casual|equal.*casual"):
         return False
+    res = []
     for name, df in ((DAY, c.d), (HOUR, c.h)):
         bad = int((df.casual + df.registered != df.cnt).sum())
+        res.append((name, bad, len(df)))
         e = c.ev(name, "columns casual, registered, cnt, all rows", f"{bad} of {len(df)} rows where cnt != casual+registered")
         c.R.fact(f"{name}: cnt = casual + registered holds on {len(df) - bad:,} of {len(df):,} rows; mismatches: {bad} [{e}].")
+    if all(b == 0 for _, b, _ in res):
+        c.R.answer("Yes: cnt equals casual plus registered on " + " and ".join(f"all {n:,} rows of {f}" for f, _, n in res)
+                   + ", with 0 mismatches in either file.")
+    else:
+        c.R.answer("No: cnt differs from casual plus registered on " + " and ".join(f"{b:,} of {n:,} rows in {f}" for f, b, n in res) + ".")
     doc = c.rf.get("cnt")
     if doc:
         c.R.note(f"Readme: cnt = '{doc}' [{c.ev_readme('cnt', 'cnt: ' + doc[:70])}].")
@@ -250,6 +321,11 @@ def h_month(c: Ctx):
     c.R.fact(f"{'Lowest' if low else 'Highest'} month{' in ' + ', '.join(map(str, years)) if years else ''}: {mname} "
              f"{best[:4]} with {int(tot[best]):,} recorded rentals (sum of day.csv cnt) [{e}].")
     c.R.fact("Monthly totals, ranked: " + "; ".join(f"{k}: {int(v):,}" for k, v in tot.items()) + ".")
+    runner = (tot.iloc[-2] if low else tot.iloc[1]) if len(tot) > 1 else None
+    if runner is None or runner != tot[best]:
+        c.R.answer(f"{mname} {best[:4]} had the {'fewest' if low else 'most'} recorded rentals"
+                   f"{' in ' + ', '.join(map(str, years)) if years else ''}, with a total of {int(tot[best]):,} "
+                   "(sum of daily cnt).")
     return True
 
 
@@ -278,6 +354,23 @@ def h_weather(c: Ctx):
     c.R.note(f"Limits: {small}the weather code is a "
              "label per hour (Readme: weather extracted from freemeteo.com), counts are system-wide aggregates, and an "
              "association does not show what weather causes. It says nothing about hours that were not recorded.")
+    n, tot, zeros = len(rows), int(rows.cnt.sum()), int((rows.cnt == 0).sum())
+    eg = (" (" + "; ".join(f"{B.long_date(r.dteday)} hour {r.hr}: {r.cnt} rentals" for r in rows.itertuples()) + ")"
+          if n <= 5 else "")
+    stat = f"their mean cnt is {tot:,} / {n:,} = {fmt(rows.cnt.mean(), c.nd)} rentals per hour"
+    if has(c.q.question, r"no rentals|zero|without rentals|none"):
+        if zeros == 0:
+            c.R.answer(f"No: hour.csv has {n:,} recorded hourly rows with weathersit {k}{eg}, all with rentals, and {stat}.")
+        elif zeros == n:
+            c.R.answer(f"Yes: all {n:,} recorded hourly rows with weathersit {k} have cnt 0.")
+        else:
+            c.R.answer(f"Not always: {zeros:,} of the {n:,} recorded hourly rows with weathersit {k} have cnt 0, and {stat}.")
+    else:
+        c.R.answer(f"hour.csv has {n:,} recorded hourly rows with weathersit {k}{eg}, and {stat}.")
+    few = f"only {n} examples are too few for a reliable estimate, " if n < 30 else ""
+    if has(c.q.question, r"limit|evidence|reliab|conclude|prove|caveat"):
+        c.R.answer(f"As evidence this is limited: {few}they cover recorded hours only, and an association with the "
+                   "weather label does not show what the weather causes.")
     return True
 
 
@@ -303,6 +396,15 @@ def h_budget(c: Ctx):
     hs = c.h[c.h.dteday.isin(c.dates)]
     c.R.note(f"hour.csv gives the same counts for these dates (casual {int(hs.casual.sum())}, registered "
              f"{int(hs.registered.sum())}) although some hours are absent. Counts are rental events, not distinct customers.")
+    if len(rows) == len(c.dates):
+        parts = [f"{cas:,} x {rc.group(1)} = {fmt(pc * cas, c.nd)} for casual rentals" if rc else None,
+                 f"{reg:,} x {rr.group(1)} = {fmt(pr * reg, c.nd)} for registered rentals" if rr else None,
+                 f"{active} date{'s' if active != 1 else ''} with at least one recorded rental x {fx.group(1)} = "
+                 f"{fmt(pf * active, c.nd)}" if fx else None]
+        parts = [p for p in parts if p]
+        c.R.answer(f"For {' and '.join(B.long_date(x) for x in c.dates)} there were {cas:,} casual and {reg:,} registered "
+                   f"recorded rental events in day.csv.")
+        c.R.answer(f"The budget is {', plus '.join(parts)}, for a total of {fmt(tot, c.nd)} credits.")
     return True
 
 
@@ -329,6 +431,30 @@ def h_extreme_day(c: Ctx):
     if re.search(r"unique|visitor|people|customer|person", c.t):
         c.R.note(f"Readme: cnt = '{c.rf.get('cnt', '')}', casual = '{c.rf.get('casual', '')}' [{c.ev_readme('cnt', 'cnt counts rental bikes')}]. "
                  "There is no customer identifier, so counts are rentals, not unique visitors.")
+    hits = c.d[c.d[col] == v]
+    if len(hits) == 1:
+        r = hits.iloc[0]
+        cov = B.day_coverage(c.h, r.dteday)
+        what = {"cnt": "daily demand (cnt)", "casual": "daily casual rentals", "registered": "daily registered rentals"}[col]
+        s1 = (f"The {'lowest' if low else 'highest'} recorded {what} was on {B.long_date(r.dteday)} "
+              f"({B.weekday_name(r.dteday)}), with {int(r.cnt):,} rentals in total")
+        if r.cnt and has(c.q.question, r"share|casual|registered|proportion|percent"):
+            s1 += (f", of which {int(r.casual):,} ({fmt(r.casual / r.cnt * 100, c.nd)}%) were casual and "
+                   f"{int(r.registered):,} ({fmt(r.registered / r.cnt * 100, c.nd)}%) registered")
+        else:
+            s1 += f" ({int(r.casual):,} casual, {int(r.registered):,} registered)"
+        c.R.answer(s1 + ".")
+        if has(c.q.question, r"hourly|\brows?\b"):
+            c.R.answer(f"hour.csv has {cov['rows']} hourly row{'s' if cov['rows'] != 1 else ''} for that date "
+                       f"(hour label{'s' if cov['rows'] != 1 else ''} {B.ranges(cov['hours'])}).")
+        if cov["absent"] and re.search(r"clos|proof|shut", c.t):
+            c.R.answer(f"No, the {len(cov['absent'])} missing hourly rows are not proof that the service was closed: the "
+                       "files contain no service-status or closure field, an absent row is only an unrecorded hour, and "
+                       f"{int(r.cnt):,} rentals were still recorded that day.")
+        if re.search(r"unique|visitor|people|customer|person", c.t):
+            doc = f" (the Readme defines cnt as the '{c.rf['cnt']}')" if c.rf.get("cnt") else ""
+            c.R.answer(f"These are counts of rentals{doc} and the files have no customer identifier, so they are not "
+                       "unique visitors.")
     return True
 
 
@@ -352,6 +478,19 @@ def h_hour_denominators(c: Ctx):
     c.R.note("The two means answer different questions: the recorded-row mean is the average of hours actually recorded; "
              "the per-date mean assumes an absent hour had zero rentals, which the sources do not state, so it is an "
              "explicit assumption (absent rows are unrecorded hours, not recorded zeros).")
+    if col == "workingday" and len(rows) and len(dates):
+        grp = "working" if val == 1 else "non-working"
+        c.R.answer(f"At hour {c.hour} on {grp} days there are {len(rows)} recorded hourly rows (total cnt {s:,}) and "
+                   f"{len(dates)} {grp} dates, so the mean over recorded rows is {s:,} / {len(rows)} = "
+                   f"{fmt(s / len(rows), c.nd)} rentals, while the mean over every {grp} date, treating an absent hour "
+                   f"as zero, is {s:,} / {len(dates)} = {fmt(s / len(dates), c.nd)}.")
+        if lack:
+            c.R.answer(f"The denominators differ because {len(lack)} {grp} date{'s' if len(lack) != 1 else ''} "
+                       f"({', '.join(B.long_date(x) for x in lack[:5])}) {'has' if len(lack) == 1 else 'have'} no "
+                       f"hour-{c.hour} row; the recorded-row mean averages the hours actually observed, whereas the "
+                       "per-date mean assumes the unrecorded hour had zero rentals, which the sources do not state.")
+        else:
+            c.R.answer(f"No {grp} date lacks an hour-{c.hour} row, so both denominators and both means are the same.")
     return True
 
 
@@ -367,6 +506,15 @@ def h_hour_profile(c: Ctx):
         c.R.fact(f"{_group_label(col, v)}: highest mean cnt at hour label {hr} = {fmt(top['mean'], c.nd)} "
                  f"(over {int(top['size'])} recorded rows) [{e}]; next: hour {s.index[1]} = {fmt(s.iloc[1]['mean'], c.nd)}.")
     c.R.note("Means are over recorded hourly rows only; absent hours are not filled.")
+    if col == "workingday" and not re.search(r"lowest|least|fewest", c.t) and set(stat.index.get_level_values(0)) == {0, 1}:
+        parts = []
+        for v, name in ((1, "working days"), (0, "other days")):
+            s = stat.loc[v].sort_values("mean", ascending=False, kind="stable")
+            if len(s) > 1 and s.iloc[0]["mean"] == s.iloc[1]["mean"]:
+                return True  # tie at the top: leave it to the model
+            parts.append(f"on {name} it is hour label {s.index[0]}, with a mean of {fmt(s.iloc[0]['mean'], c.nd)} rentals "
+                         f"over {int(s.iloc[0]['size'])} recorded rows")
+        c.R.answer(f"Averaging only recorded hourly rows, {parts[0]}; {parts[1]}.")
     return True
 
 
@@ -379,6 +527,14 @@ def h_daily_by_group(c: Ctx):
         e = c.ev(DAY, f"{col}={v}, cnt column", f"{int(r['size'])} dates, sum {int(r['sum']):,}")
         c.R.fact(f"{_group_label(col, v)}: mean daily cnt = {int(r['sum']):,} / {int(r['size'])} dates = {fmt(r['mean'], c.nd)} [{e}].")
     c.R.note("One observation per date from day.csv (its cnt equals the sum of that date's hourly rows).")
+    if col == "workingday" and set(g.index) == {0, 1}:
+        w, o = g.loc[1], g.loc[0]
+        c.R.answer(f"Using the workingday flag and one day.csv row per date, the average daily cnt is {fmt(w['mean'], c.nd)} "
+                   f"rentals on working days ({int(w['sum']):,} / {int(w['size'])} dates) and {fmt(o['mean'], c.nd)} on "
+                   f"other days ({int(o['sum']):,} / {int(o['size'])} dates).")
+    else:
+        c.R.answer("Using one day.csv row per date, the average daily cnt is " + "; ".join(
+            f"{fmt(r['mean'], c.nd)} for {col} code {v} ({int(r['size'])} dates)" for v, r in g.iterrows()) + ".")
     return True
 
 
@@ -400,6 +556,26 @@ def h_date_flags(c: Ctx):
     for f in ("workingday", "holiday"):
         if c.rf.get(f):
             c.R.note(f"Readme: {f} = '{c.rf[f]}' [{c.ev_readme(f, (f + ': ' + c.rf[f])[:88])}].")
+    r = c.day(c.dates[0]) if len(c.dates) == 1 else None
+    if r is None:
+        return True
+    lab, wd = B.long_date(c.dates[0]), B.weekday_name(c.dates[0])
+    flags = f"holiday = {int(r.holiday)}, weekday code = {int(r.weekday)} and workingday = {int(r.workingday)}"
+    if has(c.q.question, r"working ?day"):
+        if int(r.workingday) == 1:
+            c.R.answer(f"Yes: {lab} ({wd}) has {flags} in the supplied flags, so it is a working day in this dataset.")
+        else:
+            if int(r.holiday) == 1:
+                why = f"{lab} is a {wd} (weekday code {int(r.weekday)}), but it is flagged as a holiday"
+            elif wd in ("Saturday", "Sunday"):
+                why = f"{lab} falls on a {wd}, a weekend day"
+            else:
+                return True  # workingday 0 without holiday or weekend: unexplained, leave to the model
+            c.R.answer(f"No: {why}, so its supplied flags are {flags}; it is not a working day in this dataset.")
+        if c.rf.get("workingday"):
+            c.R.answer(f"The Readme defines workingday as: '{c.rf['workingday'].rstrip('.')}'.")
+    elif has(c.q.question, r"holiday"):
+        c.R.answer(f"{'Yes' if int(r.holiday) == 1 else 'No'}: {lab} ({wd}) has {flags} in day.csv.")
     return True
 
 

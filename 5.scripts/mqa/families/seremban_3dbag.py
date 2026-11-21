@@ -51,9 +51,16 @@ def stops(b):
              f"directional or bay variants sharing one name and point ({xy:,} distinct coordinate pairs, "
              f"{u.stop_name.nunique():,} distinct names;{eg}); parent_station is "
              f"{'used' if pcol else 'empty for every row'}, so the feed defines no grouping into physical stops.")
+    if len(names) == 2 and not pcol and xy < u.stop_id.nunique():
+        b.R.answer(f"The {len(al):,} concatenated stops.txt rows ({rows}) represent {u.stop_id.nunique():,} distinct "
+                   f"stop IDs, because {len(shared):,} stop IDs appear in both archives with "
+                   f"{'identical' if same else 'differing'} attributes.")
+        b.R.answer("No, that is not the number of physical bus stops: many IDs are directional or bay variants with the "
+                   f"same name and coordinates (only {xy:,} distinct coordinate pairs), and parent_station is empty, so "
+                   "the feed does not group stop IDs into physical stops.")
 
 
-def routes(b):
+def routes(b, answer=False):
     ids = {n: list(gt.feed(p)["routes"].route_id) for n, p in b.feeds.items()}
     names = list(ids)
     for n in names:
@@ -65,9 +72,19 @@ def routes(b):
         b.R.fact(f"Verdict: No, operator A alone is not the complete package. {names[1]} adds {len(c - a)} route_ids not "
                  f"in {names[0]} (overlap {len(a & c)}); combined total {len(a | c)} distinct route_ids.")
     _guide(b, r"two separate operators", "Seremban uses two separate operators/endpoints")
+    if len(names) == 2 and answer:
+        ag = [gt.feed(b.feeds[n])["agency"].agency_name.iloc[0] for n in names]
+        if c - a:
+            b.R.answer(f"No. Operator A ({names[0]}, {ag[0]}) has {len(a)} route IDs, and operator B ({names[1]}, "
+                       f"{ag[1]}) contributes {len(c - a)} additional route IDs not in A (overlap {len(a & c)}), for "
+                       f"{len(a | c)} distinct route IDs in the package.")
+            if any("separate operators" in n for n in b.R.notes):
+                b.R.answer("The SourceGuide notes that Seremban uses two separate operators/endpoints.")
+        else:
+            b.R.answer(f"Yes. Operator B ({names[1]}) adds no route IDs beyond the {len(a)} in operator A ({names[0]}).")
 
 
-def calendar(b):
+def calendar(b, answer=False):
     for n, p in b.feeds.items():
         cal = gt.feed(p)["calendar"]
         for _, r in cal.iterrows():
@@ -83,6 +100,19 @@ def calendar(b):
              f"{b.day_txt()} only. Tomorrow ({nxt:%A} {nxt.day} {nxt:%B %Y}) is outside that range, so "
              f"{'no' if not any(on.values()) else 'some'} service is defined for it in these archives.")
     _guide(b, r"historical scheduled snapshots", "historical scheduled snapshots, not real-time predictions")
+    if answer and not any(on.values()):
+        rows = [r for p in b.feeds.values() for _, r in gt.feed(p)["calendar"].iterrows()]
+        rng = {(r.start_date, r.end_date) for r in rows}
+        allon = all("".join(r[d] for d in gt.DAYS) == "1111111" for r in rows)
+        nocd = all("calendar_dates" not in gt.feed(p) for p in b.feeds.values())
+        if len(rng) == 1 and allon:
+            sd, ed = next(iter(rng))
+            b.R.answer(f"No. calendar.txt in {' and '.join(b.feeds)} has all seven day flags set to 1, but start_date "
+                       f"{sd} and end_date {ed} limit service to {b.day_txt() if sd == ed else sd + '-' + ed}.")
+            b.R.answer(f"Tomorrow ({nxt:%A} {nxt.day} {nxt:%B %Y}) is outside that range"
+                       + (" and there is no calendar_dates.txt" if nocd else "")
+                       + ", so these timetables do not define any service for it; the feeds are historical scheduled "
+                       "snapshots.")
 
 
 def fares(b):
@@ -93,6 +123,11 @@ def fares(b):
     b.R.fact("Verdict: No, a missing fare file does not mean the trip is free; GTFS fare files are optional, so the "
              "feed is simply silent on price. Check the operators' published fares.")
     _guide(b, r"historical scheduled snapshots", "feeds are historical scheduled snapshots")
+    if not any(has_f.values()):
+        b.R.answer("The cost cannot be determined from these files: neither " + " nor ".join(b.feeds) +
+                   " contains fare_attributes.txt, fare_rules.txt or any other fare file.")
+        b.R.answer("No, a missing fare file does not mean the journey is free; GTFS fare files are optional, so the "
+                   "feed is simply silent on price.")
 
 
 def access(b):
@@ -105,6 +140,10 @@ def access(b):
              "wheelchair_boarding (stops.txt), so accessibility is unknown from these files, neither confirmed nor "
              "ruled out." if not found else "Wheelchair fields are present; see the columns above.")
     _guide(b, r"historical scheduled snapshots", "historical scheduled snapshots, not real-time")
+    if not found:
+        b.R.answer("No, we cannot promise a wheelchair-accessible bus from these files: neither " + " nor ".join(b.feeds)
+                   + " has a wheelchair_accessible column in trips.txt or wheelchair_boarding in stops.txt.")
+        b.R.answer("Accessibility for that journey is therefore unknown, neither confirmed nor ruled out.")
 
 
 def overview(b):
@@ -123,11 +162,11 @@ def transport(q, S, R):
     elif has(t, r"\bcost|\bfare|price|free\b|ticket"):
         fares(b)
     elif has(t, r"tomorrow|weekday flags|calendar|another day|other days"):
-        calendar(b)
+        calendar(b, answer=True)
     elif has(t, r"stop ids?|stop count|physical (bus )?stops"):
         stops(b)
     elif has(t, r"routes?\b|route ids"):
-        routes(b)
+        routes(b, answer=True)
     elif re.search(r"legs?:", b.ct) and (b.times() or has(t, r"late|delay")):
         bus.journey(b)
     elif has(t, r"first and last|first .* last") and len(b.places(q.question)) >= 2:

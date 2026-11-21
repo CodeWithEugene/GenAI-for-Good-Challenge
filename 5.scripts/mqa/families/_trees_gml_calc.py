@@ -42,13 +42,36 @@ def genus_stats(q, S, R):
            + "; ".join(f"{g} {pooled[g]} of {n} = {pct(pooled[g], n)}%" for g in best)
            + f" [{tag}][{tag2}]. Runners-up: " + ", ".join(f"{g} {c} ({pct(c, n)}%)" for g, c in top[len(best):len(best) + 3])
            + ".")
-    for g in genera_in(q.question, recs) or best:
-        parts, shares = [], []
+    t = norm(q.question)
+    named = genera_in(q.question, recs)
+    if re.search(r"most common|commonest|most frequent", t) and len(best) == 1 and not named:
+        g = best[0]
+        cp, cs = (sum(r["gattung"] == g for r in D.layer_records(S, lay)) for lay in D.LAYERS)
+        R.answer(f"{g} is the most common Latin genus (gattung) in the supplied records, with {pooled[g]} of the {n} "
+                 f"returned trees across both layers ({cp} park + {cs} street), a share of {pct(pooled[g], n)}%.")
+    for g in named or best:
+        parts, shares, cnt = [], [], []
         for lay in D.LAYERS:
             L = D.layer_records(S, lay)
             c = sum(1 for r in L if r["gattung"] == g)
             shares.append(c / len(L) * 100)
+            cnt.append((c, len(L)))
             parts.append(f"{D.LABEL[lay]} layer {c} of {len(L)} = {pct(c, len(L))}%")
+        if len(named) == 1:
+            (c1, n1), (c2, n2) = cnt
+            avg_s, pool_s = fmt(sum(shares) / 2), pct(pooled[g], n)
+            if re.search(r"averag|pooled|weight", t):
+                R.answer(f"{'Yes' if avg_s == pool_s else 'No'}. The simple average of the park ({fmt(shares[0])}%) "
+                         f"and street ({fmt(shares[1])}%) {g} percentages is {avg_s}%, but the pooled share of all "
+                         f"returned trees is {pooled[g]} of {n} = {pool_s}%. The pooled figure weights each layer by its "
+                         f"number of records ({n1} park vs {n2} street), whereas the simple average gives the smaller "
+                         f"layer the same weight as the larger one.")
+            elif re.search(r"equally|each layer|both layers|park and street", t):
+                same_s = fmt(shares[0]) == fmt(shares[1])
+                R.answer(f"{'Yes' if same_s else 'No'}. {g} is {c1} of {n1} park records ({fmt(shares[0])}%) and "
+                         f"{c2} of {n2} street records ({fmt(shares[1])}%)"
+                         + ("." if same_s else f", so it is {fmt(abs(shares[0] - shares[1]))} percentage points more "
+                            f"common in the {'street' if shares[1] > shares[0] else 'park'} layer."))
         same = "equally common" if abs(shares[0] - shares[1]) < 1e-9 else "NOT equally common"
         avg = sum(shares) / 2
         R.fact(f"{g} within each layer (layer's own record count as denominator): " + "; ".join(parts)
@@ -77,6 +100,15 @@ def labels(q, S, R):
            f"{', '.join(cult[:3])}), {len(spec)} are genus-only 'spec.' labels (e.g. {', '.join(spec[:3])}), and some are "
            f"hybrids (e.g. {', '.join(hyb[:2])}). So {len(bot)} is a count of distinct botanical labels (Baumart), "
            f"not of biological species.")
+    R.answer(f"Across the two layers there are {len(bot)} distinct native art_bot labels and {len(gat)} distinct "
+             f"gattung labels.")
+    if re.search(r"species", norm(q.question)) and (cult or spec):
+        R.answer(f"No, the art_bot count cannot simply be presented as a count of biological species: art_bot is "
+                 f"documented as '{D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}' (botanical tree type), and its labels "
+                 f"include {len(cult)} cultivar or trade-name labels (e.g. {cult[0] if cult else 'none'}) and "
+                 f"{len(spec)} genus-only 'spec.' labels (e.g. {spec[0] if spec else 'none'})"
+                 + (f", plus hybrids such as {hyb[0]}" if hyb else "") + ", so it counts distinct botanical labels, "
+                 "not species.")
     xt = D.ev_xsd(S, R, "anlagenbaeume", "art_bot", f"art_bot = {D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}")
     R.note(f"XSD: art_bot is documented as '{D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}' (tree type, botanical) and gattung "
            f"as '{D.xsd_doc(S, 'anlagenbaeume', 'gattung')}' (genus) [{xt}].")
@@ -96,9 +128,19 @@ def german_genus(q, S, R, gids):
     ngd, ngl = sum(r.get("gattung_deutsch") is None for r in recs), sum(r.get("gattung") is None for r in recs)
     R.fact(f"Both layers: {ngd} null German genus labels (gattung_deutsch) but {ngl} null Latin genus fields (gattung). "
            f"A missing German label is not an unknown genus: every one of those records still has a Latin gattung.")
+    if not gids:
+        per = [sum(r.get("gattung_deutsch") is None for r in D.layer_records(S, lay)) for lay in D.LAYERS]
+        gens = sorted({r["gattung"] for r in recs if r.get("gattung_deutsch") is None and r.get("gattung")})
+        R.answer(f"{ngd} German genus labels (gattung_deutsch) are null across the returned records ({per[0]} park + "
+                 f"{per[1]} street), but {ngl} Latin genus fields (gattung) are null."
+                 + (f" So none of these records is of unknown genus: each still has a Latin genus"
+                    + (f" ({', '.join(gens)})." if len(gens) <= 3 else ".") if ngl == 0 and ngd else ""))
     idx = D.by_gisid(S)
     for g in gids:
         r = idx.get(g)
+        if r and r.get("gattung_deutsch") is None and r.get("gattung"):
+            R.answer(f"Yes. Tree {g} has no German genus label (gattung_deutsch is null), but its native record still "
+                     f"identifies the Latin genus (gattung) as {r['gattung']} (art_bot {r['art_bot']}).")
         if r:
             tag = D.ev_rec(S, R, r, "gattung_deutsch absent, gattung and art_bot",
                            f"{g}: gattung_deutsch null, gattung={r['gattung']}")
@@ -122,6 +164,17 @@ def owner(q, S, R):
         R.fact(f"{D.LABEL[lay]} layer: eigentuemer = " + "; ".join(f"'{k}' in {v} of {len(L)}" for k, v in cl.items())
                + f" [{tag}].")
     R.fact("Both layers: " + "; ".join(f"'{k}' in {v} of {len(recs)} returned records" for k, v in c.items()) + ".")
+    np_, ns = (len(D.layer_records(S, lay)) for lay in D.LAYERS)
+    doc = D.xsd_doc(S, "anlagenbaeume", "eigentuemer")
+    if len(c) == 1 and None not in c:
+        k = next(iter(c))
+        R.answer(f"The register's owner field eigentuemer ('{doc}') records '{k}' for all {len(recs)} returned trees "
+                 f"({np_} park + {ns} street). This is the label stored in the tree register, not a separate legal "
+                 f"ownership determination.")
+    elif c:
+        R.answer("The register's owner field eigentuemer records " + "; ".join(
+            f"'{k}' for {v} of the {len(recs)} returned trees" for k, v in c.most_common()) + ". This is the label "
+                 "stored in the tree register, not a separate legal ownership determination.")
     xt = D.ev_xsd(S, R, "anlagenbaeume", "eigentuemer", "eigentuemer = Eigentümer (owner)")
     R.note(f"The XSD documents eigentuemer as '{D.xsd_doc(S, 'anlagenbaeume', 'eigentuemer')}' (owner) [{xt}]. This is the "
            "register's recorded owner label, not a legal ownership determination (no cadastral or title data supplied).")
@@ -130,12 +183,14 @@ def owner(q, S, R):
 def standortnr(q, S, R):
     vals = re.findall(r"[\"“”']([^\"“”']{1,20})[\"“”']", q.question) or \
         [m for m in re.findall(r"value\s+(\S+)", q.question)]
+    found = []
     for v in vals[:2]:
         for lay in layers_named(q.question) if re.search(r"park|street", q.question, re.I) else D.LAYERS:
             L = [r for r in D.layer_records(S, lay) if r.get("standortnr") == v]
             if not L and lay != layers_named(q.question)[0]:
                 continue
             objs = Counter((r.get("kennzeich"), r.get("namenr")) for r in L)
+            found.append((v, lay, len(L), len(objs)))
             tag = D.ev_layer(S, R, lay, f"standortnr = '{v}'", f"{len(L)} {lay} records with standortnr '{v}'")
             R.fact(f"{D.LABEL[lay]} records with standortnr exactly '{v}': {len(L)} [{tag}], spread over {len(objs)} "
                    f"different objects (kennzeich/namenr), e.g. " + "; ".join(f"{k} {n}" for (k, n), _ in
@@ -146,6 +201,13 @@ def standortnr(q, S, R):
     R.fact(f"No: standortnr is documented as '{D.xsd_doc(S, lay, 'standortnr')}' (local tree number, optional and "
            f"nillable) and repeats across objects. The native field documented as the technical key is gisid "
            f"('{D.xsd_doc(S, lay, 'gisid')}', required: minOccurs=1, nillable=false) [{xs}].")
+    if len(found) == 1 and found[0][2] > 1:
+        v, flay, n, nobj = found[0]
+        R.answer(f"No. {n} {'park' if flay == 'anlagenbaeume' else 'street'} records have the exact standortnr value "
+                 f"'{v}', spread over {nobj} different objects, so this local tree number "
+                 f"('{D.xsd_doc(S, flay, 'standortnr')}') repeats and does not identify a record on its own. The native "
+                 f"field documented as the technical key is gisid ('{D.xsd_doc(S, flay, 'gisid')}'), which is required "
+                 f"and not nillable.")
     g = D.guide(S, R, r"Retain gisid")
     if g:
         R.note(f"SourceGuide.txt: \"{g[0]}\" [{g[1]}]")
@@ -169,18 +231,34 @@ def fid_join(q, S, R):
     R.fact(f"Of those {len(both)} fid matches, {same} have the same gisid; the two layers share {shared} gisids at all. "
            f"So a fid-only join pairs {len(both) - same} different trees: fid is a per-file row number, not a tree key "
            f"(e.g. fid {both[0]} = park {a[both[0]]} vs street {s[both[0]]}).")
+    if both:
+        verdict = ("No, none of them identify the same tree" if same == 0 else
+                   "Yes, they identify the same trees" if same == len(both) else
+                   f"Only {same} of them identify the same tree")
+        R.answer(f"{len(both)} fid values occur in both GeoPackage files (park fid {min(a)} to {max(a)}, street fid "
+                 f"{min(s)} to {max(s)}). {verdict}: {same} of the {len(both)} fid matches have the same gisid, and "
+                 f"the two layers share {shared} gisids at all, because fid is only a per-file row number while gisid "
+                 f"is the documented technical key.")
     g = D.guide(S, R, r"row numbers are not")
     if g:
         R.note(f"SourceGuide.txt: \"{g[0]}\" [{g[1]}] The technical key is gisid (XSD: Technischer Schlüssel).")
 
 
 def zeros(q, S, R):
-    for r in D.all_records(S):
-        if r.get("kronedurch") == 0 and r.get("baumhoehe") == 0:
-            tag = D.ev_rec(S, R, r, "kronedurch and baumhoehe", f"{r['gisid']}: kronedurch=0, baumhoehe=0")
-            R.fact(f"Record with kronedurch = 0 and baumhoehe = 0: gisid {r['gisid']} ({D.LABEL[r['layer']]}, "
-                   f"{r.get('namenr')}, {r.get('art_bot')}; stammumfg = {r.get('stammumfg')} cm, pflanzjahr = "
-                   f"{r.get('pflanzjahr')}, standalter = {r.get('standalter')}) [{tag}].")
+    hits = [r for r in D.all_records(S) if r.get("kronedurch") == 0 and r.get("baumhoehe") == 0]
+    g0 = D.guide(S, R, r"reinterpret zero", "Do not reinterpret zero measurements as a removal event")
+    if len(hits) == 1:
+        r = hits[0]
+        R.answer(f"The record is gisid {r['gisid']} ({'park' if r['layer'] == 'anlagenbaeume' else 'street'} tree, "
+                 f"{r.get('namenr') or r.get('strname')}, {r.get('art_bot')}), with kronedurch and baumhoehe both "
+                 f"stored as 0. No, these fields alone do not establish that the tree was removed: the record is still "
+                 f"returned in the register, the schema has no removal or status field"
+                 + (", and the source guide says not to reinterpret zero measurements as a removal event." if g0 else "."))
+    for r in hits:
+        tag = D.ev_rec(S, R, r, "kronedurch and baumhoehe", f"{r['gisid']}: kronedurch=0, baumhoehe=0")
+        R.fact(f"Record with kronedurch = 0 and baumhoehe = 0: gisid {r['gisid']} ({D.LABEL[r['layer']]}, "
+               f"{r.get('namenr')}, {r.get('art_bot')}; stammumfg = {r.get('stammumfg')} cm, pflanzjahr = "
+               f"{r.get('pflanzjahr')}, standalter = {r.get('standalter')}) [{tag}].")
     g = D.guide(S, R, r"reinterpret zero", "Do not reinterpret zero measurements as a removal event")
     R.fact("No: zero crown diameter and height alone do not establish that the tree was removed. The record is still "
            "returned as a current register feature, and the schema has no removal, felling or status field."
@@ -205,6 +283,20 @@ def planting_nulls(q, S, R):
     R.fact(f"Both layers ({tot['n']} records): {tot['npj']} records have no planting year (pflanzjahr null) and "
            f"{tot['nag']} have no stored age (standalter null); {tot['both']} lack both; {tot['withage']} have a null "
            f"planting year but a stored age value. Null counts are the same in GML, GeoJSON and GeoPackage.")
+    g0 = D.guide(S, R, r"silently fill nulls")
+    t = norm(q.question)
+    if re.search(r"still have|age value|make .*known|stored age make", t):
+        ages = sorted({r["standalter"] for lay in D.LAYERS for r in D.layer_records(S, lay)
+                       if r.get("pflanzjahr") is None and r.get("standalter") is not None})
+        R.answer(f"{tot['withage']} records have a missing planting year (pflanzjahr null) but a stored age "
+                 f"(standalter)" + (f", and the stored age is {ages[0]:g} in every case" if len(ages) == 1 else "")
+                 + ". No, a stored age does not make their native planting-year field known: pflanzjahr remains null"
+                 + (" and the source guide says not to silently fill nulls." if g0 else "."))
+    else:
+        lay_np = [sum(r.get("pflanzjahr") is None for r in D.layer_records(S, lay)) for lay in D.LAYERS]
+        R.answer(f"Across the {tot['n']} complete returned records, {tot['npj']} have no planting year (pflanzjahr "
+                 f"null: {lay_np[0]} park, {lay_np[1]} street) and {tot['nag']} have no stored age (standalter null); "
+                 f"{tot['both']} records lack both fields.")
     if tot["withage"]:
         R.fact(f"A stored age does not make the native planting-year field known: pflanzjahr stays null in those "
                f"{tot['withage']} records. Do not back-fill it from standalter (e.g. a stored age of 0 with no year is "
@@ -228,6 +320,12 @@ def age_check(q, S, R):
     R.fact(f"Agreement does not tell us when each tree was measured: standalter matches age as of {ref} computed from "
            f"the planting year, and the schema has no survey or measurement date field. The only dates are the export "
            f"timestamps of the WFS response, which are not per-tree measurement dates.")
+    R.answer(f"{len(dis)} of the {len(both)} records with both pflanzjahr and standalter present disagree: "
+             f"{len(both) - len(dis)} have a stored age equal to {ref} minus the planting year.")
+    if re.search(r"measured|measurement|date", norm(q.question)):
+        R.answer("No, agreement does not tell us the actual date each tree was measured: "
+                 + (f"the stored age simply matches a calculation from the planting year to {ref}, and " if not dis else "")
+                 + "the schema has no survey or measurement date field (the only dates are the export timestamps).")
     xt = D.ev_xsd(S, R, "anlagenbaeume", "standalter", "standalter = Standalter (age at site), no date field")
     R.note(f"XSD: pflanzjahr = '{D.xsd_doc(S, 'anlagenbaeume', 'pflanzjahr')}', standalter = "
            f"'{D.xsd_doc(S, 'anlagenbaeume', 'standalter')}'; no measurement-date element exists [{xt}].")
@@ -239,17 +337,28 @@ def planting_range(q, S, R):
         return
     a, b = int(m.group(1)), int(m.group(2))
     tot_k = tot_in = 0
+    per = {}
     for lay in D.LAYERS:
         known = [D.year(r.get("pflanzjahr")) for r in D.layer_records(S, lay)]
         known = [y for y in known if y is not None]
         k_in = sum(a <= y <= b for y in known)
         tot_k, tot_in = tot_k + len(known), tot_in + k_in
+        per[lay] = (k_in, len(known))
         tag = D.ev_layer(S, R, lay, "pflanzjahr", f"{k_in} of {len(known)} known pflanzjahr in {a}-{b}")
         R.fact(f"{D.LABEL[lay]} layer: {k_in} of {len(known)} records with a known planting year were planted {a}-{b} "
                f"inclusive = {pct(k_in, len(known))}% [{tag}].")
     R.fact(f"Both layers combined: {tot_in} of {tot_k} records with a known planting year (pflanzjahr not null) were "
            f"planted from {a} through {b} inclusive = {pct(tot_in, tot_k)}%. Records with null pflanzjahr are excluded "
            f"from the denominator.")
+    lays = layers_named(q.question)
+    (pi, pk), (si, sk) = per["anlagenbaeume"], per["strassenbaeume"]
+    if len(lays) == 2 and tot_k:
+        R.answer(f"Of the {tot_k} records with a known planting year in both layers, {tot_in} were planted from {a} "
+                 f"through {b} inclusive, i.e. {pct(tot_in, tot_k)}% (park {pi} of {pk}, street {si} of {sk}).")
+    elif len(lays) == 1 and per[lays[0]][1]:
+        k_in, k = per[lays[0]]
+        R.answer(f"Of the {k} {'park' if lays[0] == 'anlagenbaeume' else 'street'} records with a known planting "
+                 f"year, {k_in} were planted from {a} through {b} inclusive, i.e. {pct(k_in, k)}%.")
 
 
 def timestamps(q, S, R):
@@ -272,6 +381,16 @@ def timestamps(q, S, R):
                 d = abs((parsed[ks[j]] - parsed[ks[i]]).total_seconds())
                 R.fact(f"{D.LABEL[lay]} {ks[i]} vs {ks[j]}: actual separation = {d:.3f} seconds (not an hour apart; "
                        f"the apparent 1-hour gap is only the +01:00 versus Z (UTC) offset notation).")
+        if len(lays) == 1 and len(ks) == 2:
+            k1, k2 = ks
+            d = abs((parsed[k2] - parsed[k1]).total_seconds())
+            hour = abs(d - 3600) < 1
+            utc = {k: parsed[k].astimezone(timezone.utc).strftime("%H:%M:%S.%f")[:-3] for k in ks}
+            R.answer(f"{'Yes' if hour else 'No'}. The {'park' if lay == 'anlagenbaeume' else 'street'} {k1} timestamp "
+                     f"{fs[k1]['time']} is {utc[k1]} UTC and the {k2} timestamp {fs[k2]['time']} is {utc[k2]} UTC, so "
+                     f"their actual separation is {d:.3f} seconds"
+                     + ("." if hour else "; the apparent one-hour difference is only the time-zone offset notation "
+                        "(+01:00 versus Z)."))
 
 
 def trunk(q, S, R, gids):
@@ -289,6 +408,16 @@ def trunk(q, S, R, gids):
                f"and not metres. {c} cm = {fmt(c / 100)} m circumference.")
         R.fact(f"Circle approximation: trunk diameter = circumference / pi = {c} / {math.pi:.6f} = {fmt(c / math.pi)} cm "
                f"(= {fmt(c / math.pi / 100)} m; unrounded {c / math.pi:.4f} cm).")
+        doc = D.xsd_doc(S, r["layer"], "stammumfg")
+        if len(gids) == 1 and re.search(r"\bcm\b", doc):
+            t = norm(q.question)
+            if re.search(r"what does|mean|meaning|read .* as", t):
+                R.answer(f"stammumfg is documented as '{doc}', i.e. the trunk circumference in centimetres, not a "
+                         f"diameter in metres. For tree {g} the stored value {c} means a circumference of {c} cm = "
+                         f"{fmt(c / 100)} m (equivalent to a trunk diameter of about {fmt(c / math.pi / 100)} m).")
+            elif re.search(r"diameter", t):
+                R.answer(f"Treating the trunk of tree {g} as a perfect circle, its recorded circumference (stammumfg "
+                         f"= {c} cm) gives a diameter of {c} / π = {fmt(c / math.pi)} cm.")
 
 
 FIELDS = (("baumhoehe", r"height|tall|baumhoehe", "m"), ("kronedurch", r"crown|kronedurch", "m"),

@@ -32,6 +32,12 @@ class Ctx:
         self.B = self.D["blds"]
         self.ids = ids_in(q.question, self.B)
         self.rec = REC if S.has(REC) else DET
+        self.authors = []
+
+    def say(self, who, text):
+        """Compose a sentence of the final answer; who names the handler (one handler per answer)."""
+        self.authors.append(who)
+        self.R.answer(text)
 
     def ev(self, name, loc, claim):
         if not self.S.has(name):
@@ -52,6 +58,19 @@ class Ctx:
 
     def area_txt(self, b):
         return f"{fmt(b['area'])} m² (unrounded {b['area']:.4f})"
+
+
+def join_ids(xs):
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def tally(c, n):
+    """'true for all 100' or 'X for 60, Y for 40' from a Counter of field values."""
+    v = lambda x: str(x).lower() if isinstance(x, bool) else f"'{x}'"
+    if len(c) == 1:
+        return f"{v(next(iter(c)))} for all {n}"
+    return ", ".join(f"{v(k)} for {m}" for k, m in c.most_common())
 
 
 def area_ev(K, b):
@@ -83,6 +102,19 @@ def h_snapshot(K):
         K.R.fact(f"{b['id']}: shape is only a {b['stype']} (lon {b['lonlat'][0]}, lat {b['lonlat'][1]}), same as its point "
                  f"marker; it has no outline, so its footprint cannot be measured and needs an outline [{e3}].")
     K.guide(r"shape is its representative geometry")
+    t = K.q.question
+    if has(t, r"how many building records|repeat|duplicate"):
+        K.say("snap", f"The extract has {n} building records in {K.rec}, with {len(set(ids))} distinct RNB IDs, so "
+              + (f"some RNB IDs repeat: {join_ids(dup)}." if dup else "no RNB ID repeats.")
+              + (" BuildingDetails.json and Buildings.geojson hold the same set of RNB IDs." if other and same else ""))
+    if has(t, r"only a point|point-only|need an outline"):
+        K.say("snap", f"{len(pts)} of the {n} records have a shape that is only a Point and still need an outline before their "
+              f"footprints can be measured: {join_ids(b['id'] for b in pts)}." if pts else
+              f"None of the {n} records has a Point-only shape; all have polygon outlines.")
+    if has(t, r"polygon-footprint total|left out\b|percentage of the supplied buildings"):
+        K.say("snap", f"{len(polys)} of the {n} supplied buildings ({fmt(len(polys) / n * 100)}%) have a Polygon or MultiPolygon "
+              f"shape and can be included in a polygon-footprint total; {len(pts)} ({fmt(len(pts) / n * 100)}%) would be left out"
+              + (f" because their shape is only a Point ({join_ids(b['id'] for b in pts)})." if pts else "."))
 
 
 def h_collection(K):
@@ -104,6 +136,14 @@ def h_collection(K):
              "acquired {}; not complete, not a random sample'; it does not support 'all buildings in {}' and is not "
              "statistically representative of the city.".format(n, cf.get("city_name"), cf.get("insee_code"),
                                                                  c.get("acquired_date"), cf.get("city_name")))
+    if c.get("city_complete") is False:
+        lo = lambda x: str(x).lower()
+        K.say("col", f"No: Collection.json records city_complete = {lo(c.get('city_complete'))} and random_sample = "
+              f"{lo(c.get('random_sample'))} (continuation_available = {lo(c.get('continuation_available'))}), and its selection "
+              f"method is \"{c.get('selection_method')}\".")
+        K.say("col", f"It supports only a label such as \"the first {n} RNB buildings returned for {cf.get('city_name')} "
+              f"(INSEE {cf.get('insee_code')}), acquired {c.get('acquired_date')}\", not \"all buildings in {cf.get('city_name')}\" "
+              "and not a representative sample of the city.")
 
 
 def h_status(K):
@@ -112,8 +152,13 @@ def h_status(K):
     act, st = Counter(b["rec"].get("is_active") for b in B), Counter(b["rec"].get("status") for b in B)
     e = K.ev(K.rec, "all objects, fields is_active and status", f"is_active {dict(act)}; status {dict(st)}")
     K.R.fact(f"In the {len(K.B)} records: is_active values {dict(act)}; status values {dict(st)} [{e}].")
-    K.guide(r"is_active")
+    g = K.guide(r"is_active")
     K.guide(r"No height|occupancy")
+    if g and has(K.q.question, r"occupied|occupancy"):
+        K.say("status", "No: SourceGuide.txt says is_active concerns the RNB identifier and status describes the building's "
+              "physical state, and the package adds no occupancy data, so is_active cannot be read as currently occupied.")
+        K.say("status", f"In these {len(K.B)} records, is_active is {tally(act, len(K.B))} and status is "
+              f"{tally(st, len(K.B))}.")
     K.R.note("So is_active cannot be read as 'currently occupied': it concerns whether the RNB identifier is active, "
              "status is the physical state (e.g. constructed), and the package contains no occupancy data.")
 
@@ -140,6 +185,18 @@ def h_footprints(K):
         K.R.note("Interior holes are excluded from areas: " + "; ".join(
             f"{b['id']} has {b['holes']} hole(s) of {fmt(b['filled'] - b['area'])} m²" for b in holed) + ".")
     K.R.note("Areas: source WGS84 shapes projected unchanged to EPSG:2154 (Lambert-93, metres), planar area.")
+    t, k = K.q.question, n - len(polys)
+    if has(t, r"largest|biggest"):
+        K.say("foot", f"{big[0]['id']} has the largest measurable footprint, {fmt(big[0]['area'])} m² (planar area of its "
+              "supplied polygon in EPSG:2154, holes excluded).")
+    if has(t, r"average|(?<!i )\bmean\b"):
+        K.say("foot", f"The mean footprint over the {len(polys)} buildings with a polygon is {fmt(tot)} m² / {len(polys)} = "
+              f"{fmt(tot / len(polys))} m²; the denominator is {len(polys)}"
+              + (f", and the {k} Point-only records are excluded rather than counted as zero." if k else "."))
+    if has(t, r"add up|hectare|\btotal\b"):
+        K.say("foot", f"The {len(polys)} measurable polygon footprints add up to {fmt(tot)} m² = {fmt(tot / 1e4, 5)} ha in "
+              "EPSG:2154, with interior holes excluded"
+              + (f"; the {k} Point-only records have no area and are not included." if k else "."))
 
 
 def h_hole(K):
@@ -151,6 +208,9 @@ def h_hole(K):
         K.R.fact(f"{i}: footprint with hole excluded = {K.area_txt(b)}; outline with hole filled = {fmt(b['filled'])} m²; "
                  f"filling the {b['holes']} interior hole(s) would overstate the footprint by {fmt(b['filled'] - b['area'])} m² "
                  f"(unrounded {b['filled'] - b['area']:.4f}) [{e}].")
+        if b["holes"]:
+            K.say("hole", f"Filling the interior hole of {i} would overstate its footprint by {fmt(b['filled'] - b['area'])} m²: "
+                  f"{fmt(b['filled'])} m² with the hole filled versus {fmt(b['area'])} m² with the hole excluded (EPSG:2154).")
 
 
 def h_pair_cap(K):
@@ -173,6 +233,8 @@ def h_pair_cap(K):
     e1, e2 = area_ev(K, a), area_ev(K, b)
     K.R.fact(f"Best pair under the {fmt(cap, 0)} m² cap (pairs of the {len(polys)} polygon buildings, combined area <= cap): "
              f"{a['id']} ({fmt(a['area'])} m²) + {b['id']} ({fmt(b['area'])} m²) = {fmt(s)} m² [{e1}][{e2}].")
+    K.say("cap", f"The pair with the greatest combined area within the {fmt(cap, 0)} m² cap is {a['id']} ({fmt(a['area'])} m²) "
+          f"and {b['id']} ({fmt(b['area'])} m²), together {fmt(s)} m² of EPSG:2154 polygon footprint.")
     if len(best) > 1:
         s2, c, d = best[1]
         K.R.fact(f"Runner-up pair: {c['id']} + {d['id']} = {fmt(s2)} m². Point-only buildings are excluded (no area).")
@@ -193,6 +255,10 @@ def h_pv(K):
         K.R.fact(f"{i}: projected footprint {K.area_txt(b)} [{e}]; usable = {fmt(fr * 100, 0)}% x footprint = {fmt(usable)} m²; "
                  f"capacity = {fmt(usable)} m² x {kk} kWp/m² = {fmt(cap)} kWp; annual generation = capacity x {yy:g} kWh/kWp "
                  f"= {fmt(cap * yy)} kWh per year (~{fmt(cap * yy / 1000)} MWh/yr).")
+        K.say("pv", f"Using {i}'s projected EPSG:2154 footprint of {fmt(b['area'])} m², {fr * 100:g}% usable gives {fmt(usable)} m², "
+              f"so the capacity is {fmt(usable)} m² x {kk:g} kWp/m² = {fmt(cap)} kWp and the annual generation is "
+              f"{fmt(cap)} kWp x {yy:g} kWh/kWp = {fmt(cap * yy)} kWh per year.")
+        K.say("pv", "This is only the question's illustrative rule on the 2D footprint; the package contains no measured roof surface.")
     K.R.note("This is the question's hypothetical rule applied to the 2D projected footprint, not a measured roof.")
     K.guide(r"No height|roof")
 
@@ -208,6 +274,10 @@ def h_marker(K):
         K.R.fact(f"{i} marker (field point, WGS84, GeoJSON order [longitude, latitude]): longitude {lon}, latitude {lat} [{e}].")
         K.R.fact(f"For the outline use the shape field (in Buildings.geojson it is the feature geometry); for {i} it is a "
                  f"{b['stype']} [{e2}]. The point field is only a marker location, not the outline.")
+        K.say("marker", f"In {K.rec}, {i}'s marker (the point field, WGS84) is at longitude {lon} and latitude {lat}.")
+        K.say("marker", f"For the building outline use the shape field (the feature geometry in Buildings.geojson), which for {i} is a "
+              f"{b['stype']}" + ("; the point field is only the marker." if b["poly"] else
+                                 ", so this record has no polygon outline yet."))
     K.guide(r"point locates")
 
 
@@ -229,6 +299,13 @@ def h_radius(K):
     out = [(d, b) for d, b in _dist_table(K, i) if d > r][:1]
     if out:
         K.R.fact(f"Nearest marker outside the limit: {out[0][1]['id']} at {fmt(out[0][0])} m.")
+    if inside:
+        K.say("radius", f"{len(inside)} other supplied marker{'s' if len(inside) > 1 else ''} fall inside or on the {fmt(r, 0)} m "
+              f"limit from {i}'s marker (straight lines in EPSG:2154): "
+              + join_ids([f"{b['id']} ({fmt(d)} m)" for d, b in inside]) + ".")
+    elif out:
+        K.say("radius", f"No other supplied marker falls inside or on the {fmt(r, 0)} m limit from {i}'s marker; the nearest is "
+              f"{out[0][1]['id']} at {fmt(out[0][0])} m (straight line in EPSG:2154).")
 
 
 def h_nearest(K):
@@ -241,6 +318,8 @@ def h_nearest(K):
     K.R.fact(f"Closest other marker to {i}: {b['id']} at {fmt(d)} m straight-line in EPSG:2154 (unrounded {d:.4f}) [{e}]; "
              "next: " + "; ".join(f"{x['id']} {fmt(y)} m" for y, x in tab[1:3]) + ".")
     K.R.note("Marker distances are straight lines between the point fields projected to EPSG:2154, not walking or road distances.")
+    K.say("near", f"The closest other supplied marker to {i} is {b['id']}, {fmt(d)} m away as a straight line between the point "
+          "markers in EPSG:2154, not a walking distance.")
 
 
 def pair_geom(K, a, b):
@@ -248,6 +327,7 @@ def pair_geom(K, a, b):
     d = A["p93"].distance(B["p93"])
     e = K.ev(K.rec, f"[rnb_id={a}].point and [rnb_id={b}].point", f"marker distance {fmt(d)} m")
     K.R.fact(f"Marker-to-marker distance {a} to {b} (EPSG:2154 straight line) = {fmt(d)} m (unrounded {d:.4f}) [{e}].")
+    K.say("pair", f"The markers of {a} and {b} are {fmt(d)} m apart (straight line in EPSG:2154).")
     if A["g93"] is None or B["g93"] is None:
         return
     gap, inter = A["g93"].distance(B["g93"]), A["g93"].intersection(B["g93"]).area
@@ -258,6 +338,11 @@ def pair_geom(K, a, b):
         txt += (f" ({fmt(inter / A['area'] * 100)}% of {a}'s {fmt(A['area'])} m², "
                 f"{fmt(inter / B['area'] * 100)}% of {b}'s {fmt(B['area'])} m²)")
     K.R.fact(txt + (" - the footprints do not overlap." if inter == 0 else ".") + f" [{e2}]")
+    if inter == 0:
+        K.say("pair", f"Their supplied geometries do not overlap (overlap 0.00 m²); the shortest gap between them is {fmt(gap)} m.")
+    elif A["poly"] and B["poly"]:
+        K.say("pair", f"Their supplied footprints overlap by {fmt(inter)} m² ({fmt(inter / A['area'] * 100)}% of {a} and "
+              f"{fmt(inter / B['area'] * 100)}% of {b}), so the shortest gap between them is {fmt(gap)} m.")
 
 
 # ---------- external ids ----------
@@ -278,6 +363,9 @@ def h_ext_list(K):
     K.R.fact(f"Buildings with a {want} external reference but no {lack} reference: {len(sel)} [{e}]: {', '.join(sel)}.")
     K.R.fact(f"For comparison, {sum(1 for b in K.B.values() if {want, lack} <= {_src(x['source']) for x in b['ext']})} "
              f"of {len(K.B)} buildings have both.")
+    nm = {"bdnb": "BDNB", "bdtopo": "BD Topo"}
+    K.say("extl", f"{len(sel)} supplied buildings have a {nm[want]} external reference but no {nm[lack]} reference"
+          + (f": {join_ids(sel)}." if sel else "."))
 
 
 def h_ext_building(K):
@@ -286,10 +374,22 @@ def h_ext_building(K):
             e = K.ev(K.rec, f"[rnb_id={i}].ext_ids[id={x['id']}]", f"{x['source']} {x['id']}, {x.get('source_version')}")
             K.R.fact(f"{i} external reference: source {x['source']}, id {x['id']}, source_version {x.get('source_version')}, "
                      f"created_at {x.get('created_at')} [{e}].")
-    if has(K.q.question, r"created_at|construction|built|timestamp|date"):
-        K.guide(r"ext_ids")
+    t = K.q.question
+    want = "bdtopo" if has(t, r"bd ?topo") else "bdnb" if has(t, r"bdnb") else None
+    nm = {"bdnb": "BDNB", "bdtopo": "BD Topo"}
+    hits = [(i, x) for i in K.ids for x in K.B[i]["ext"] if want and _src(x["source"]) == want]
+    if has(t, r"created_at|construction|built|timestamp|date"):
+        g = K.guide(r"ext_ids")
         K.R.note("So created_at dates when the external-ID link was created in RNB, not when the building was constructed; "
                  "the records hold no construction-date field.")
+        if g and len(hits) == 1:
+            i, x = hits[0]
+            K.say("ext", f"The created_at value {x.get('created_at')} on {i}'s {nm[want]} link ({x['id']}) dates when that "
+                  "external-ID link was created; SourceGuide.txt describes it as the timestamp when each link was created.")
+            K.say("ext", "It is not the building's construction date, and the records contain no construction-date field.")
+    elif hits:
+        for i, x in hits:
+            K.say("ext", f"{i}'s {nm[want]} external reference is {x['id']}, with source_version {x.get('source_version')}.")
 
 
 # ---------- overview and dispatch ----------
@@ -329,3 +429,6 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     hit = links.route(K, pair_geom) or hit
     if not hit:
         overview(K)
+    # one handler per composed answer (address lookup + pair geometry may combine); otherwise defer to the model
+    if len(set(K.authors) - {"addr"}) > 1:
+        R.answers.clear()

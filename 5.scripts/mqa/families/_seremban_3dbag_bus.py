@@ -84,6 +84,19 @@ class Bus:
         return f"{self.day:%A} {self.day.day} {self.day:%B %Y}"
 
 
+def nice(name: str) -> str:
+    return " ".join(w if any(ch.isdigit() for ch in w) else w.title() for w in name.split())
+
+
+def leg_plain(lg, late=0) -> str:
+    return (f"the {gt.hhmm(lg['dep'])} {lg['route']} from {nice(lg['o_name'])} ({lg['o_stop']}), arriving "
+            f"{nice(lg['d_name'])} at {gt.hhmm(lg['arr'] + late)}")
+
+
+def it_plain(lgs, late) -> str:
+    return ", then ".join(leg_plain(lg, late.get((lg["route"], lg["dep"]), 0)) for lg in lgs)
+
+
 def _it_txt(bus, arr, its, late) -> str:
     parts = [bus.leg_txt(lg, late.get((lg["route"], lg["dep"]), 0)) for lg in its]
     if len(its) == 2:
@@ -120,13 +133,23 @@ def journey(bus: Bus):
             nxt = next((it for it in its if it[1][0]["trip"] == l1["trip"]), None)
             if nxt:
                 R.fact("Valid onward option from that same arrival: " + _it_txt(bus, nxt[0], nxt[1], {}))
+            R.answer(f"{'Yes' if ok else 'No'}. The {l1['route']} (trip {l1['trip']}) reaches {nice(l1['d_name'])} "
+                     f"({l1['d_stop']}) at {gt.hhmm(l1['arr'])} and the {l2['route']} (trip {l2['trip']}) leaves "
+                     f"{nice(l2['o_name'])} ({l2['o_stop']}) at {gt.hhmm(l2['dep'])}, a {gap}-minute gap, "
+                     f"{'which meets' if ok else 'below'} the {tr}-minute minimum transfer.")
+            if not ok and nxt and len(nxt[1]) == 2:
+                l3 = nxt[1][1]
+                R.answer(f"From that arrival the next valid onward bus is the {gt.hhmm(l3['dep'])} {l3['route']}, which "
+                         f"reaches {nice(l3['d_name'])} at {gt.hhmm(l3['arr'])}.")
             return
     if deadline or lm:
         dl = gt.mins(deadline.group(1)) if deadline else 10**6
         its = gt.plan(bus.feeds, a, b, c, bus.day, 0, tr, late)
+        delayed = []
         for (rt, dep), mins in late.items():
             hit = [it for it in its if it[1][0]["route"] == rt and it[1][0]["dep"] == dep]
             for arr, lgs in hit[:1]:
+                delayed.append((arr, lgs, mins))
                 R.fact(f"With the delay, the {gt.hhmm(dep)} {rt}: " + _it_txt(bus, arr, lgs, late) +
                        f" -> {'meets' if arr <= dl else 'misses'} the {gt.hhmm(dl)} target.")
         ok = sorted([it for it in its if it[0] <= dl and not any((lg["route"], lg["dep"]) in late for lg in it[1])],
@@ -136,8 +159,22 @@ def journey(bus: Bus):
                    + _it_txt(bus, ok[0][0], ok[0][1], late))
             for arr, lgs in ok[1:3]:
                 R.fact("Earlier valid alternative: " + _it_txt(bus, arr, lgs, late))
+            if deadline and len(delayed) == 1 and delayed[0][0] > dl and len(delayed[0][1]) == 2:
+                arr, lgs, mins = delayed[0]
+                d1 = lgs[0]
+                R.answer(f"Yes, you can still reach {nice(ok[0][1][-1]['d_name'])} by {gt.hhmm(dl)}.")
+                R.answer(f"The delayed {gt.hhmm(d1['dep'])} {d1['route']} would reach {nice(d1['d_name'])} at "
+                         f"{gt.hhmm(d1['arr'] + mins)} instead of {gt.hhmm(d1['arr'])}, too late for any onward bus "
+                         f"before the {gt.hhmm(lgs[1]['dep'])} {lgs[1]['route']} under the {tr}-minute transfer rule, "
+                         f"which would only arrive at {gt.hhmm(arr)}.")
+                R.answer(f"Instead use {it_plain(ok[0][1], late)}.")
         else:
             R.fact(f"Verdict: No itinerary reaches the destination by {gt.hhmm(dl)} under the rules.")
+            if deadline and delayed:
+                arr, lgs, mins = delayed[0]
+                R.answer(f"No. With the delay, the best connection using {it_plain(lgs, late)} arrives only at "
+                         f"{gt.hhmm(arr)}, and no other itinerary under the {tr}-minute transfer rule arrives by "
+                         f"{gt.hhmm(dl)}.")
         return
     t0 = T[0] if T else 0
     its = gt.plan(bus.feeds, a, b, c, bus.day, t0, tr)
@@ -153,11 +190,28 @@ def journey(bus: Bus):
             R.fact(("Earliest itinerary" if len(seen) == 1 else "Tied alternative (same arrival)") +
                    f" leaving at or after {gt.hhmm(t0)}: " + _it_txt(bus, arr, lgs, {}))
     l1 = best[0][1][0]
+    missed = []
     if len(best[0][1]) == 2:
         missed = [x for x in gt.legs(bus.feeds, b, c, bus.day) if l1["arr"] <= x["dep"] < l1["arr"] + tr]
         for x in missed:
             R.fact(f"Not usable: {x['route']} {gt.hhmm(x['dep'])} from {x['o_name']} leaves only "
                    f"{x['dep'] - l1['arr']} min after the {gt.hhmm(l1['arr'])} arrival (< {tr} min).")
+    uniq, keys = [], set()
+    for arr, lgs in best:
+        k = tuple(lg["trip"] for lg in lgs)
+        if k not in keys:
+            keys.add(k)
+            uniq.append(lgs)
+    dest = nice(uniq[0][-1]["d_name"])
+    R.answer(f"Leaving at or after {gt.hhmm(t0)} on {bus.day_txt()}, the earliest scheduled arrival at {dest} is "
+             f"{gt.hhmm(best[0][0])}: take {it_plain(uniq[0], {})}.")
+    for lgs in uniq[1:3]:
+        R.answer(f"Equally, {it_plain(lgs, {})} gives the same arrival.")
+    if missed:
+        R.answer(f"The {' and '.join(sorted({x['route'] for x in missed}))} departing at "
+                 f"{', '.join(sorted({gt.hhmm(x['dep']) for x in missed}))} leave only "
+                 f"{missed[0]['dep'] - l1['arr']} minutes after the {gt.hhmm(l1['arr'])} arrival, so they break the "
+                 f"{tr}-minute transfer rule.")
     first = sorted({lg["dep"] for lg in gt.legs(bus.feeds, a, b | c, bus.day) if lg["dep"] >= t0})[:3]
     R.note(f"First departures from the origin group at or after {gt.hhmm(t0)}: {', '.join(gt.hhmm(x) for x in first)}.")
 
@@ -177,6 +231,19 @@ def direct(bus: Bus):
         if x:
             bus.R.fact(f"First {r} at or after {gt.hhmm(t0)}: " + bus.leg_txt(x) + f" (ride {x['arr'] - x['dep']} min).")
     win = [x for x in ls if x["arr"] == best]
+    if len({x["dep"] for x in win}) == 1:
+        if len(win) > 1:
+            bus.R.answer(f"Take the {gt.hhmm(win[0]['dep'])} departure: " + " and ".join(
+                f"the {x['route']} (from {x['o_stop']})" for x in win) + f" both leave {nice(win[0]['o_name'])} at "
+                f"{gt.hhmm(win[0]['dep'])} and reach {nice(win[0]['d_name'])} at {gt.hhmm(best)}, so they tie.")
+        else:
+            bus.R.answer(f"Take {leg_plain(win[0])}, the earliest arrival among the direct "
+                         f"{' and '.join(sorted(rs)) or 'buses'}.")
+        for r in sorted(rs - {x["route"] for x in win}):
+            x = next((x for x in ls if x["route"] == r), None)
+            if x:
+                bus.R.answer(f"The first {r} at or after {gt.hhmm(t0)} leaves at {gt.hhmm(x['dep'])} and arrives only "
+                             f"at {gt.hhmm(x['arr'])}.")
     bus.R.fact(f"Earliest arrival {gt.hhmm(best)}: take the {gt.hhmm(win[0]['dep'])} departure ("
                + " or ".join(f"{x['route']}" for x in win) + ("; tied, both arrive at the same time" if len(win) > 1 else "")
                + f"), on {bus.day_txt()}.")
@@ -208,6 +275,11 @@ def window(bus: Bus):
                f"{gt.hhmm(lo)} and {'before ' if excl else ''}{gt.hhmm(hi)} on {bus.day_txt()}: "
                f"{', '.join(gt.hhmm(x[0]) for x in out)} [{tag}].")
     bus.R.note("Trips where this stop is the last stop (arrivals in the opposite direction) are excluded.")
+    if o and rs:
+        bus.R.answer(f"{len(out)} {'/'.join(sorted(rs))} departures toward {', '.join(nice(x) for x in dests)} leave "
+                     f"{nice(sorted(o)[0])} from {gt.hhmm(lo)} "
+                     f"{'up to, but not including,' if excl else 'up to and including'} {gt.hhmm(hi)} on "
+                     f"{bus.day_txt()}: {', '.join(gt.hhmm(x[0]) for x in out)}.")
 
 
 def first_last(bus: Bus):
@@ -223,6 +295,9 @@ def first_last(bus: Bus):
                f"(routes {', '.join(sorted({x['route'] for x in ls}))}).")
     bus.R.note("Opposite-direction trips (toward the origin) are excluded: only trips that call at the origin before the "
                "destination are counted.")
+    bus.R.answer(f"On {bus.day_txt()}, the first scheduled departure from {nice(f['o_name'])} to {nice(f['d_name'])} is "
+                 f"{leg_plain(f)}, and the last is {leg_plain(l)}.")
+    bus.R.answer(f"There are {len(ls)} trips in that direction; buses going the other way are excluded.")
 
 
 def members(bus: Bus) -> str:

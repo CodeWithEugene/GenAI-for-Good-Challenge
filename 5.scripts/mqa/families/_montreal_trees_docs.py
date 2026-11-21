@@ -47,6 +47,15 @@ def h_join(c: Ctx) -> bool:
     c.R.fact(f"The Latin species name is not a key: current.csv has only {len(sp)} distinct Essence_latin values for "
              f"{n(len(cur))} rows, and the most common ('{sp.index[0]}') covers {n(sp.iloc[0])} rows [{t3}]. Use it only "
              f"as a check after the key join: species agree for {n(agree)} of {n(len(last))} matched pairs (latest history row).")
+    if ck.nunique() == len(cur) and sp.iloc[0] > 1:
+        c.R.answer(f"Join history.csv to current.csv on RAD_TYPE = INV_TYPE and RAD_EMP_NO = EMP_NO, compared as strings: "
+                   f"that pair is unique in current.csv ({n(ck.nunique())} pairs for {n(len(cur))} rows) and {n(both)} of "
+                   f"the {n(len(hk))} distinct history pairs find a match.")
+        c.R.answer(f"No, the Latin species name is not enough: current.csv has only {len(sp)} distinct Essence_latin "
+                   f"values for {n(len(cur))} rows (the most common, '{sp.index[0]}', covers {n(sp.iloc[0])} rows)"
+                   + (f", and even EMP_NO alone repeats across R and H ({n(shared)} numbers)" if shared else "")
+                   + f", so use the species name only as a check after the key join (it agrees for {n(agree)} of "
+                     f"{n(len(last))} matched pairs).")
     return True
 
 
@@ -63,6 +72,7 @@ def h_removal(c: Ctx) -> bool:
     c.R.fact(f"Pair-level comparison: {n(both)} pairs are in both files; {n(len(hk) - both)} history pairs are absent from "
              f"current.csv and {n(len(ck) - both)} current rows have no history pair, so the difference of counts nets two "
              "different groups and is not a count of removals.")
+    m, only_h, only_c = None, [], []
     if c.sid("catalogue.json"):
         cr = cat_resource(c.sid("catalogue.json"), r"Historique")
         m = re.search(r"\(([^()]*,[^()]*)\)", cr[1]["description"]) if cr else None
@@ -81,6 +91,19 @@ def h_removal(c: Ctx) -> bool:
     c.R.note((d + ". " if d else "") + "The identifiers are location numbers and the history file has no status or "
              "removal field, so a pair missing from today's file may reflect scope, renumbering or a replanted site; "
              "subtracting counts is not a valid removal estimate.")
+    c.R.answer(f"No. history.csv has {n(len(hk))} distinct RAD_TYPE/RAD_EMP_NO pairs and current.csv has {n(len(cur))} "
+               f"rows, a difference of {n(len(hk) - len(cur))}, but that net figure mixes {n(len(hk) - both)} history pairs "
+               f"absent from current.csv with {n(len(ck) - both)} current rows that have no history.")
+    if m and (only_h or only_c):
+        c.R.answer("The files also cover different boroughs: the catalogue lists "
+                   + (f"{', '.join(only_h)} for the history file, which current.csv does not contain" if only_h else "")
+                   + ("; " if only_h and only_c else "")
+                   + (f"current.csv includes {', '.join(only_c)}, which the history list omits" if only_c else "") + ".")
+    if d and re.search(r"emplacement", d, re.I) and not any(
+            re.search(r"statut|status|etat|état|retir|abatt", x, re.I) for x in list(h.columns) + list(cur.columns)):
+        c.R.answer("EMP_NO numbers a tree location (emplacement) and neither file records removals, so a missing pair can "
+                   "reflect scope, renumbering or replanting; subtracting the counts is not a valid estimate of trees "
+                   "removed.")
     return True
 
 

@@ -180,6 +180,21 @@ def weekday_name(iso: str) -> str:
     return calendar.day_name[date.fromisoformat(iso).weekday()]
 
 
+def long_date(iso: str) -> str:
+    """'2012-02-29' -> '29 February 2012'."""
+    d = date.fromisoformat(iso)
+    return f"{d.day} {calendar.month_name[d.month]} {d.year}"
+
+
+def labels_text(xs: list[int]) -> str:
+    """Absent hour labels as a clause: 'hour label 4 is absent' / 'hour labels 0-12 (13 labels) are absent'."""
+    if not xs:
+        return "no hour label is absent"
+    if len(xs) == 1:
+        return f"hour label {xs[0]} is absent"
+    return f"hour labels {ranges(xs)} ({len(xs)} labels) are absent"
+
+
 def missing_summary(d: pd.DataFrame, h: pd.DataFrame) -> dict:
     per = h.groupby("dteday").size().reindex(d.dteday, fill_value=0)
     short = per[per < 24]

@@ -87,6 +87,17 @@ def traffic_change(c: Ctx):
     c.R.fact(f"Direction: {'same direction' if same else 'NOT the same direction - requests fell while unique visitors rose' if dh < 0 else 'NOT the same direction - requests rose while unique visitors fell'}.")
     c.cite(r"unique visitors refer to", note=True,
            lead="Definition (footnote): ")
+    h0 = f"{fmt(t['hits0'], 0)} million" + (f" ({t['hits0'] / 1000:g} billion)" if t["hits0"] >= 1000 else "")
+    c.R.answer(f"Using {t['s'].section} (PDF page {t['s'].page}), requests (hits) went from {h0} in {t['y0']} to "
+               f"{fmt(t['hits'], 0)} million in {t['y']}, a change of {_signed(dh)}%, while unique visitors went from "
+               f"{t['vis0']:g} million to {t['vis']:g} million, a change of {_signed(dv)}%.")
+    c.R.answer("They moved in the same direction." if same else
+               f"They did not move in the same direction: requests {'fell' if dh < 0 else 'rose'} while unique visitors "
+               f"{'fell' if dv < 0 else 'rose'}.")
+
+
+def _signed(x) -> str:
+    return ("+" if x > 0 else "") + fmt(x)
 
 
 def traffic_conflict(c: Ctx):
@@ -102,10 +113,24 @@ def traffic_conflict(c: Ctx):
     c.R.fact(f"The two pairs differ by {fmt(_n(m.group(1)) - t['hits'], 0)} million hits and "
              f"{fmt(_n(m.group(2)) - t['vis'], 1)} million unique visitors. The PDF gives no reconciliation or erratum, so it does "
              "NOT settle which pair is correct; report both and flag the inconsistency.")
-    if "vis0" in t and abs(t["vis0"] - _n(m.group(2))) < 1e-9:
+    same_as_prev = "vis0" in t and abs(t["vis0"] - _n(m.group(2))) < 1e-9
+    if same_as_prev:
         c.R.note(f"Observation: the conclusions' {m.group(2)} million visitors equals the {t['y0']} visitor figure given in "
                  f"{t['prev'].section} [{c.R.ev(c.sid, loc(t['prev']), excerpt(t['prev'].text))}].")
-    c.cite(r"more than " + NUM + r" million users", r"hits", section="abstract", note=True, lead="Abstract wording: ")
+    ab = c.cite(r"more than " + NUM + r" million users", r"hits", section="abstract", note=True, lead="Abstract wording: ")
+    tail = re.search(r"unique visitors (up to [A-Za-z]+ \d{4})", concl.text)
+    c.R.answer(f"{t['s'].section} (PDF page {t['s'].page}) reports {fmt(t['hits'], 0)} million hits and {t['vis']:g} million "
+               f"unique visitors for {t['y']}, while {concl.section} (PDF page {concl.page}) reports {m.group(1)} million hits "
+               f"and {m.group(2)} million unique visitors{' ' + tail.group(1) if tail else ''}.")
+    extra = []
+    am = re.search(r"more than " + NUM + r" million users and over " + NUM + r" million hits", ab.text) if ab else None
+    if am:
+        extra.append(f"the abstract's 'more than {am.group(1)} million users and over {am.group(2)} million hits' "
+                     f"(PDF page {ab.page}) is closer to {t['s'].section.split(' ')[0]}")
+    if same_as_prev:
+        extra.append(f"the conclusions' {m.group(2)} million visitors equals the {t['y0']} figure")
+    c.R.answer("This PDF does not settle which pair is correct, because it never reconciles the two" +
+               (f"; {' and '.join(extra)}, but neither point confirms either pair." if extra else "."))
 
 
 def visitors_definition(c: Ctx):
@@ -114,13 +139,23 @@ def visitors_definition(c: Ctx):
         c.R.fact("Reported figure: " + c.quote(t["s"], f"{t['vis']:g} million unique visitors in {t['y']}"))
     fn = c.cite(r"unique visitors refer to",
                 lead="Footnote: ")
-    c.cite(r"definition might be debatable", lead="Footnote continues: ")
+    deb = c.cite(r"definition might be debatable", lead="Footnote continues: ")
     if fn:
         c.R.fact(f"Verdict: NO. The {t.get('vis', 0):g} million counts IP-address/day views including spiders (bots), not distinct "
                  "people: one person on several days or devices counts several times, shared IPs merge people, and crawlers are included.")
     concl = find(c.D, r"million unique visitors", section=r"conclusion|summary")
     if concl:
         c.R.note("The report is also internally inconsistent: " + c.quote(concl, "Conclusions give a different unique-visitor count"))
+    dm = re.match(r"(\d+) unique visitors refer to (.+?)\.?$", fn.text, re.I) if fn else None
+    if t.get("s") and dm:
+        c.R.answer(f"No. {t['s'].section} (PDF page {t['s'].page}) reports {t['vis']:g} million unique visitors for {t['y']}, but "
+                   f"footnote {dm.group(1)} defines unique visitors as {dm.group(2)}" +
+                   (", and the report itself calls this definition debatable" if deb else "") +
+                   ", so the figure counts IP-address views per day, including automated spiders, not different people.")
+        cm = re.search(NUM + r" million unique visitors", concl.text) if concl else None
+        if cm and _n(cm.group(1)) != t["vis"]:
+            c.R.answer(f"The report's {concl.section} section also gives a different figure, {cm.group(1)} million unique "
+                       f"visitors (PDF page {concl.page}).")
 
 
 def geo_share(c: Ctx):
@@ -138,6 +173,16 @@ def geo_share(c: Ctx):
         c.R.fact(f"{reg.title()}: {fmt(old, 0)}% (last year) -> {fmt(new, 0)}% (now){'' if ok else ' (values from the question; not both found in the sentence)'}. "
                  f"Change in percentage points = {fmt(new, 0)} - {fmt(old, 0)} = {fmt(new - old)} percentage points. "
                  f"Relative change = ({fmt(new, 0)} - {fmt(old, 0)}) / {fmt(old, 0)} x 100 = {_pct(new, old)}%.")
+        if ok and len(regions) == 1:
+            c.R.answer(f"In section {s.section} (PDF page {s.page}), the share of PVGIS visitor traffic from {reg.title()} goes "
+                       f"from {fmt(old, 0)}% last year to {fmt(new, 0)}% now, a change of {_signed(new - old)} percentage points, "
+                       f"or a relative change of ({fmt(new, 0)} - {fmt(old, 0)}) / {fmt(old, 0)} = {_signed((new - old) / old * 100)}%.")
+    fig = find(c.D, r"geographic breakdown")
+    if fig and c.R.answers and has(c.q.question, r"citizen|population|people|residents|not the share"):
+        who = "European citizens" if regions[0] == "europe" else f"people in {regions[0].title()}"
+        label = " ".join(fig.text.split(" ")[:2])
+        c.R.answer(f"This is the report's traffic measure, the share of PVGIS website visitors by IP origin ({label}, PDF page "
+                   f"{fig.page}), not the share of {who} using solar.")
     c.cite(r"geographic breakdown", note=True,
            lead="What is measured: the share of PVGIS website traffic by IP origin, ")
     c.cite(r"unique visitors refer to", note=True,
@@ -169,10 +214,22 @@ def emails(c: Ctx):
     if inbox:
         c.R.fact(f"Same column, {inbox[0]} = {inbox[col]} emails not yet allocated to a subject "
                  f"[{c.R.ev(c.sid, f'{loc(t)}, row {inbox[0]}, column {head[col]}', f'{inbox[0]} = {inbox[col]}')}].")
-    c.cite(r"only a fraction of the emails were sorted", note=True,
-           lead="Caveat: ")
+    frac = c.cite(r"only a fraction of the emails were sorted", note=True,
+                  lead="Caveat: ")
     c.cite(r"functional mailbox received " + NUM,
            note=True, lead="Denominator scope: ")
+    if len(picked) == 1 and total and re.fullmatch(r"\d+", picked[0][col]) and re.fullmatch(r"\d+", total[col]):
+        r, yr = picked[0], head[col]
+        c.R.answer(f"In Table 1 (PDF page {t.page}), the {r[0]} row has {r[col]} of the {total[col]} emails reported for {yr}, "
+                   f"about {fmt(_n(r[col]) / _n(total[col]) * 100)}% of the reported total.")
+        if has(c.q.question, r"all (service )?users|share of (all )?users|can we (take|treat|read)|users who"):
+            why = []
+            if frac and yr in frac.text:
+                why.append(f"the report says only a fraction of the {yr} emails were sorted by subject")
+            if inbox and re.fullmatch(r"\d+", inbox[col]) and int(inbox[col]) > 0:
+                why.append(f"{inbox[col]} emails still sit in '{inbox[0]}'")
+            c.R.answer("No: it is a share of emails sent to the PVGIS functional mailbox, not of all service users, most of "
+                       "whom never email" + (", and " + " and ".join(why) if why else "") + ".")
     c.R.note("The share is of mailbox emails (requests sent to the functional mailbox), not of all PVGIS users: the service "
              "had millions of unique visitors, most of whom never email, and sorting by subject was incomplete. It cannot be "
              "read as the share of all users needing help on that topic.")
@@ -188,20 +245,32 @@ def data_volume(c: Ctx):
     c.R.fact(f"Arithmetic: {mon:g} TB x 12 = {fmt(mon * 12, 1)} TB, which rounds to {fmt(mon * 12, 0)} TB; and {yr:g} TB / 12 = "
              f"{fmt(yr / 12, 2)} TB, which displays as {fmt(yr / 12, 1)} TB. The {fmt(abs(yr - mon * 12), 1)} TB gap is rounding of the "
              f"displayed monthly average, so the two figures are NOT necessarily a contradiction.")
-    c.cite(r"way this is measured has varied",
-           lead="Graph caveat: ")
+    cav = c.cite(r"way this is measured has varied",
+                 lead="Graph caveat: ")
     c.R.fact("Verdict on growth: the graph (Figure 5) is NOT a sound basis for claiming monthly demand grew over time, because "
              "the report says the measurement method changed over the period and the graph is not meant for conclusions on variation over time.")
+    if fmt(mon * 12, 0) == fmt(yr, 0) or fmt(yr / 12, 1) == fmt(mon, 1):
+        c.R.answer(f"Not necessarily: {mon:g} TB x 12 months = {fmt(mon * 12, 1)} TB, which rounds to {fmt(mon * 12, 0)} TB, and "
+                   f"{yr:g} TB / 12 = {fmt(yr / 12, 2)} TB, which displays as {fmt(yr / 12, 1)} TB, so the "
+                   f"{fmt(abs(yr - mon * 12), 1)} TB gap is just rounding of the displayed monthly average (PDF page {s.page}).")
+        if cav and has(c.q.question, r"graph|grew|growth|trend|over time"):
+            c.R.answer(f"The graph is not a sound basis for claiming that monthly demand grew, because the report says the way "
+                       f"the data volume is measured has varied over the period and the graph only gives a broad idea rather "
+                       f"than supporting conclusions about variations over time (PDF page {cav.page}).")
 
 
 # ---------------------------------------------------------------- datasets, release, versions
 
 def nan_gaps(c: Ctx):
+    parts = []
     for s in find_all(c.D, r"nan values is close to", r"out of"):
         m = re.search(r"(sarah-\d).*?close to " + NUM + r".*?out of (?:almost )?" + NUM + r".*?(\d+) years", norm(s.text))
         if not m:
             continue
         n, tot = _n(m.group(2)), _n(m.group(3))
+        pos = norm(c.q.question).find(m.group(1))
+        parts.append((pos if pos >= 0 else 999, f"{m.group(1).upper()} is missing about {m.group(2)} of {m.group(3)} hourly "
+                      f"timestamps over its {m.group(4)}-year range, or {fmt(n / tot * 100)}%", s.page))
         rep = re.findall(NUM + r"%", s.text)
         c.R.fact(f"{m.group(1).upper()}: " + c.quote(s, f"{m.group(1).upper()} worst-case SID NaN ~{m.group(2)} of ~{m.group(3)} hourly stamps") +
                  f" -> {m.group(2)} / {m.group(3)} x 100 = {fmt(n / tot * 100)}% missing (report states {rep[0] if rep else '?'}%; "
@@ -209,11 +278,20 @@ def nan_gaps(c: Ctx):
     era = c.cite(r"no nan values were found",
                  lead="ERA5LandPlus check: ")
     c.cite(r"inherited from the raw sarah", lead="")
-    c.cite(r"nan values is not critical", note=True)
+    crit = c.cite(r"nan values is not critical", note=True)
     c.cite(r"only the hourly timestamps are utilized", note=True)
     if era:
         c.R.fact("Verdict: NO. A clean ERA5LandPlus check says nothing about SARAH; the report explicitly found NaN gaps in both "
                  "SARAH-2 and SARAH-3, so the radiation series cannot be called complete (gaps are small, judged not critical).")
+    if len(parts) >= 2 and era and re.search(r"found in the original files of both sarah", norm(era.text)):
+        parts.sort()
+        c.R.answer(f"Using the approximate worst-case SID counts in the missing-data discussion (PDF page {parts[0][2]}), "
+                   + ", and ".join(p[1] for p in parts) + ".")
+        if has(c.q.question, r"era5"):
+            c.R.answer("No, a clean ERA5LandPlus check would not justify saying that neither SARAH series contains gaps: the "
+                       "report found no NaN values in ERA5LandPlus but did find NaN values in the original files of both SARAH "
+                       "versions, inherited from the raw SARAH data, so neither series is gap-free" +
+                       (", even though the report judges the gaps not critical." if crit else "."))
 
 
 def release(c: Ctx):
@@ -224,6 +302,11 @@ def release(c: Ctx):
         d = re.search(r"released on (.+?\d{4})", rel.text).group(1)
         y = re.search(r"up to the year (\d{4})", cov.text).group(1)
         c.R.fact(f"Answer: released {d}; the latest data year included is {y} (the release date and the data year differ).")
+        vm = re.search(r"(PVGIS [\d.]+) was released", rel.text)
+        if vm:
+            c.R.answer(f"{vm.group(1)} was released on {d} (PDF page {rel.page}), and the latest data year included in that "
+                       f"release is {y}, because its solar radiation and meteorological datasets were extended up to the year "
+                       f"{y} (PDF page {cov.page}).")
 
 
 def _table2(c: Ctx):
@@ -277,18 +360,43 @@ def table2_resolution(c: Ctx):
                  "frame and the sea coverage.")
     elif any(changed):
         c.R.fact("Verdict: Table 2 lists a changed spatial resolution for at least one radiation dataset (see rows above).")
+    met = None
     if rows:
         for label, pairs in rows:
             if not label.lower().startswith("solar") and any("spatial resolution" in o for o, _ in pairs):
                 o = pairs[0][0]
+                met = o
                 c.R.note(f"Not radiation: Table 2 row '{label}' ({o['name']}) has spatial resolution {o['spatial resolution']}; "
                          f"do not mix it with the radiation grids [{c.R.ev(c.sid, f'{loc(t)}, row {label}', o['name'] + ' ' + o['spatial resolution'])}].")
                 break
+    rad = [(lbl, o, n) for lbl, pairs in rows if lbl.lower().startswith("solar radiation")
+           for o, n in pairs if "spatial resolution" in o and "spatial resolution" in n]
+    if len(rad) >= 2 and not any(changed):
+        def short(v):
+            return re.sub(r"\s*\(.*\)", "", v).strip()
+        descr = []
+        for lbl, o, n in rad:
+            kind = re.search(r"\((.+)\)", lbl)
+            name = o["name"] if short(o["name"]) == short(n["name"]) else f"{o['name']} to {n['name']}"
+            descr.append(f"the {kind.group(1) if kind else lbl} grid ({name}) stays at {short(n['spatial resolution'])}")
+        temporal = {short(n.get("temporal resolution", "")) for _, _, n in rad}
+        c.R.answer(f"No. Table 2 (PDF page {t.page}) marks the spatial resolution of both solar-radiation datasets as unchanged "
+                   f"from {short(v_old)} to {short(v_new)}: " + ", and ".join(descr) +
+                   (f", both with {temporal.pop()} temporal resolution." if len(temporal) == 1 and "" not in temporal else "."))
+        tf = {short(n.get("time frame", "")) for _, _, n in rad}
+        sea = {short(n.get("sea", "")) for _, _, n in rad}
+        if len(tf) == 1 and len(sea) == 1 and "" not in tf | sea:
+            c.R.answer(f"What changed is the time frame (now {tf.pop()}) and the sea coverage (now {sea.pop()}), so the newer "
+                       "release does not give a finer solar-radiation grid.")
+        if met:
+            c.R.answer(f"The {met['spatial resolution']} figure in Table 2 belongs to {met['name'].split(':')[-1].strip()} for temperature and wind "
+                       "variables, not to solar radiation.")
 
 
 def table2_years(c: Ctx):
     t, rows = _table2(c)
     rows = rows[1:]
+    spans = []
     for label, pairs in rows:
         if not label.lower().startswith("solar radiation"):
             continue
@@ -304,24 +412,53 @@ def table2_years(c: Ctx):
             c.R.fact(f"Table 2, {label}: old {o['name']} {o['time frame']} = {yo[1]} - {yo[0]} + 1 = {a} calendar years; new "
                      f"{n['name']} {n['time frame']} = {yn[1]} - {yn[0]} + 1 = {b} calendar years [{tag}]. New range is {b - a} years "
                      f"longer = {b - a} / {a} x 100 = {fmt((b - a) / a * 100)}% longer than the old range.")
+            spans.append((o, n, a, b))
     c.cite(r"temporal range", r"\d+ years", note=True,
            lead="Cross-check, the report's own year counts: ")
+    if not spans:
+        return
+    if len({(o["time frame"], n["time frame"]) for o, n, _, _ in spans}) == 1:
+        o, n, a, b = spans[0]
+        names = " and ".join(dict.fromkeys(re.sub(r"^\S+ ", "", x["name"]).split("-")[0] for x, _, _, _ in spans))
+        c.R.answer(f"In Table 2 (PDF page {t.page}), the old {names} solar-radiation range {o['time frame']} covers {a} calendar "
+                   f"years and the new range {n['time frame']} covers {b} calendar years, counting both end years.")
+    else:
+        c.R.answer(f"In Table 2 (PDF page {t.page}), counting both end years: " + "; ".join(
+            f"{o['name']} {o['time frame']} is {a} calendar years and {n['name']} {n['time frame']} is {b}" for o, n, a, b in spans) + ".")
+    gains = {(a, b) for _, _, a, b in spans}
+    if len(gains) == 1:
+        a, b = gains.pop()
+        c.R.answer(f"The new range is {b - a} years longer, which is {b - a} / {a} = {fmt((b - a) / a * 100)}% of the old range.")
+    else:
+        c.R.answer(" ".join(f"For {n['name']} the new range is {fmt((b - a) / a * 100)}% longer." for _, n, a, b in spans))
 
 
 def dataset_status(c: Ctx):
     acronyms = {m.lower() for m in re.findall(r"\b[A-Z][A-Za-z0-9-]*[A-Z0-9][A-Za-z0-9-]*\b", c.q.question)}
     names = sorted(m for m in acronyms - {"pvgis"} if find(c.D, re.escape(m), r"removed|offline|no longer available"))
+    offs, fut = [], None
     for nm in names[:2]:
         for s in find_all(c.D, re.escape(nm), r"removed|offline|no longer available|considered in the future")[:3]:
             c.R.fact(c.quote(s, f"{nm.upper()}: " + re.sub(r"\s+", " ", s.text)[:70]))
-        c.cite(re.escape(nm), r"future", note=True)
+            if re.search(r"removed|offline|no longer available", norm(s.text)):
+                offs.append(s)
+        fut = c.cite(re.escape(nm), r"future", note=True) or fut
     t, rows = _table2(c)
     (_, v_old, v_new), rows = (rows[0], rows[1:]) if rows else ((None, "", ""), [])
+    tab = None
     for label, pairs in rows:
         for o, n in pairs:
             if any(nm in norm(o["name"]) for nm in names):
                 tag = c.R.ev(c.sid, f"{loc(t)}, row {label}", f"{v_old}: {o['name']} {o.get('time frame', '')}; {v_new}: {n['name']}")
                 c.R.fact(f"Table 2, {label}: {v_old} had {o['name']} ({o.get('time frame', '')}); the {v_new} column says '{n['name']}' [{tag}].")
+                tab = (n["name"], re.sub(r"\s*\(.*\)", "", v_new).strip())
+    if len(names) == 1 and offs:
+        quotes = " and ".join(f'"{s.text}" (PDF page {s.page})' for s in offs[:2])
+        c.R.answer(f"No. The report says {quotes}" +
+                   (f", and Table 2 (PDF page {t.page}) lists '{tab[0]}' in the {tab[1]} column." if tab else "."))
+        if fut:
+            c.R.answer(f"{names[0].upper()} is therefore not one of the supplied datasets; the report only says that "
+                       f"\"{fut.text[0].lower() + fut.text[1:].rstrip('.')}\" (PDF page {fut.page}).")
     if names:
         c.R.fact(f"Verdict: NO - the report says {', '.join(n.upper() for n in names)} has been removed / taken offline, so it is not "
                  "one of the datasets supplied with the new release.")
@@ -332,8 +469,9 @@ OFF, ON = r"removed|decommission|no longer available|taken offline", r"available
 
 def versions(c: Ctx):
     """Availability statements for each PVGIS version named in the question."""
-    seen = []
-    for v in dict.fromkeys(re.findall(r"\b(\d\.\d(?:\.\d)?)\b", c.q.question)):
+    seen, status_of = [], {}
+    asked = list(dict.fromkeys(re.findall(r"\b(\d\.\d(?:\.\d)?)\b", c.q.question)))
+    for v in asked:
         major = re.escape(v[:3])  # '5.2.1' is also written 'PVGIS 5.2' in the report
         hits = [s for s in find_all(c.D, r"pvgis " + major + r"|" + major + r"(\.\d)? and \d\.\d", OFF + "|" + ON)
                 if s.section != "Abstract" and not re.search(r"used temperature", norm(s.text))]
@@ -348,6 +486,26 @@ def versions(c: Ctx):
         status = ("still available (" + "; ".join(excerpt(s.text, major, 60) for s in on[:1]) + ")") if on and not off else \
                  "removed / decommissioned" if off else "status unclear"
         c.R.fact(f"PVGIS {v}: {status} according to the report.")
+        if bool(on) != bool(off):
+            status_of[v] = ("on", on) if on else ("off", off)
+    # versions the question names, minus the target release it migrates to ("moving to 5.3")
+    target = re.search(r"(?:moving|migrat\w*|upgrad\w*|switch\w*) to (?:pvgis )?(\d\.\d(?:\.\d)?)", norm(c.q.question))
+    named = [v for v in asked if not (target and v == target.group(1))]
+    if not named or any(v not in status_of for v in named):
+        return
+    claim = re.search(r"(?:nobody|no one|cannot|can't|can no longer)[^.?]*?(\d\.\d(?:\.\d)?)", norm(c.q.question))
+    parts, used = [], set()
+    for v in named:
+        kind, sents = status_of[v]
+        sents = [s for s in sents if s not in used] or sents[:1]
+        used.update(sents[:2])
+        quotes = " and ".join(f'"{s.text}" (PDF page {s.page})' for s in sents[:2])
+        parts.append(f"For PVGIS {v} the report says {quotes}, so it " +
+                     ("remains available." if kind == "on" else "is the version that can no longer be used."))
+    verdict = ""
+    if claim and claim.group(1) in status_of:
+        verdict = "No. " if status_of[claim.group(1)][0] == "on" else "Yes. "
+    c.R.answer(verdict + " ".join(parts))
 
 
 def coastal(c: Ctx):

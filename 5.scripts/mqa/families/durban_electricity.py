@@ -68,6 +68,14 @@ class Ctx:
         return f"{num(v)} {unit}"
 
 
+SHORT = {"kva": "maximum kVA", "sold": "energy sold", "purch": "energy purchased", "cust": "customer accounts",
+         "loss": "reported loss share", "pf": "power factor at system peak", "lf": "average monthly load factor"}
+
+
+def verb(x):
+    return "rose" if x > 0 else "fell" if x < 0 else "was unchanged"
+
+
 # ---------------------------------------------------------------- utility series handlers
 def h_records(D):
     if not (D.E and has_(D.t, r"populated|how many .*records|looks longer|first and last|record count")) \
@@ -82,6 +90,12 @@ def h_records(D):
              f"last period label {rows[-1].label} [{tag}].")
     D.R.fact(f"The sheet's recorded used range is {E.dims} (max row {E.max_row}), so rows {rows[-1].row + 1}-"
              f"{E.max_row} and any columns after {last_col} lie inside the range but hold no values; they are not records.")
+    D.R.answer(f"The electricity sheet has {len(rows)} populated period records, in rows {rows[0].row} to "
+               f"{rows[-1].row} of {E.sheet}; the first period label is {rows[0].label} and the last is "
+               f"{rows[-1].label}.")
+    if E.max_row > rows[-1].row:
+        D.R.answer(f"The sheet's recorded used range extends to {E.dims}, but rows {rows[-1].row + 1} to {E.max_row} "
+                   f"hold no values, so they are not records.")
     return True
 
 
@@ -99,6 +113,11 @@ def h_calendar(D):
         D.R.fact(f"Neither workbook nor the data dictionary states the start and end months of a period: the dictionary "
                  f"defines {len(titles)} fields ({titles[0]} ... {titles[-1]}) and has no entry for the Year column "
                  f"[{tg}]. A January-to-December interval is therefore not known from the files.")
+        which = "final record" if r is D.E.rows[-1] else "record"
+        D.R.answer(f"No. The {which} is labelled {r.label}, a split-year period spanning parts of {a} and {b}, and "
+                   f"neither workbook nor the data dictionary states the start and end months of a period, so a "
+                   f"January-to-December interval is not known. It should not be relabelled as calendar year {b}; "
+                   f"keep the source label {r.label}.")
     if D.S.has(CAT):
         notes = load_cat(D.S.path(CAT)).get("notes", "")
         m = re.search(r"[^.\n]*available from[^.\n]*", notes)
@@ -124,6 +143,13 @@ def h_blank(D):
             D.R.fact(f"{lab} (row {r.row}): no blank cells.")
         if zeros:
             D.R.fact(f"{lab}: cells storing an actual 0: " + ", ".join(f"{L}{r.row}" for L in zeros) + ".")
+        desc = " and ".join(f"{D.E.header[L].replace(' (%)', '').lower()} (cell {L}{r.row})" for L in blanks)
+        if blanks and not zeros:
+            D.R.answer(f"No. For {lab} the {desc} cells are blank: no value is stored, so they are not reported, "
+                       f"not reported as zero.")
+        elif blanks:
+            D.R.answer(f"For {lab} the {desc} cells are blank (no value stored, not zero), while cells "
+                       + ", ".join(f"{L}{r.row}" for L in zeros) + " store an actual 0.")
     return True
 
 
@@ -141,6 +167,11 @@ def h_kva_growth(D):
                      f"record (row {r.row}); the workbook has no earlier period row, so there is no preceding peak value "
                      f"and this growth figure cannot be independently reconstructed from the workbook; it can only be "
                      f"reported as published.")
+            if g is not None:
+                D.R.answer(f"The published percent growth of maximum kVA for {lab} is {fmt(pct(g))}% (cell "
+                           f"{D.E.cell(r, 'kva_g')} stores {g!r}). It cannot be independently reconstructed from this "
+                           f"workbook, because {lab} is the first populated record and there is no preceding peak value "
+                           f"to compare it with, so it can only be reported as published.")
             continue
         pv = pval(D, p, "kva")
         diff, rec = cur - pv, (cur - pv) / pv * 100
@@ -151,6 +182,20 @@ def h_kva_growth(D):
                  f"growth = {fmt(rec, 4)}% ({fmt(rec)}% to two decimals); published growth for {lab} = {gtxt} [{tag}]."
                  + (f" Verdict: {same} - the published 0 reflects a change of {num(diff)} kVA that rounds to 0.00%."
                     if g == 0 and diff != 0 else ""))
+        if g is None:
+            continue
+        moved = (f"Maximum kVA went from {num(pv)} kVA in {p.label} to {num(cur)} kVA in {lab}, a change of "
+                 f"{num(diff)} kVA ({fmt(rec, 4)}%)")
+        if has_(D.t, r"unchanged|exactly"):
+            if diff == 0:
+                D.R.answer(f"Yes. {moved}, so it was exactly unchanged.")
+            else:
+                D.R.answer(f"No. {moved}, so it was not exactly unchanged.")
+                D.R.answer(f"The published growth for {lab} is {fmt(pct(g))}% (cell {D.E.cell(r, 'kva_g')} stores "
+                           f"{g!r})" + (", a rounded figure rather than an exact zero change." if g == 0 else "."))
+        else:
+            D.R.answer(f"{moved}; the published growth for {lab} is {fmt(pct(g))}% (cell {D.E.cell(r, 'kva_g')} "
+                       f"stores {g!r}) and the recomputed growth is {fmt(rec)}%.")
     if labs:
         D.dnote("kva", "Maximum kVA is power, not energy. ")
     return bool(labs)
@@ -190,6 +235,15 @@ def h_range(D):
     D.R.fact(f"Comparison: pooled loss {fmt(pooled)}% is {fmt(abs(d))} percentage points "
              f"{'higher' if d > 0 else 'lower'} than the simple average {fmt(avg)}%. The pooled figure weights each "
              f"period by its purchases; the simple average weights every period equally.")
+    D.R.answer(f"For {p[0].label} through {p[1].label} combined ({len(rows)} periods), total purchases of {fmt(F / 1e6)} "
+               f"GWh minus total sales of {fmt(S / 1e6)} GWh, divided by total purchases, give a loss of {fmt(pooled)}%.")
+    if fmt(abs(d)) == fmt(0):
+        D.R.answer(f"That is essentially the same as the simple average of the {len(rows)} reported loss percentages, "
+                   f"{fmt(avg)}% ({pooled:.4f}% versus {avg:.4f}% unrounded).")
+    else:
+        D.R.answer(f"That is {fmt(abs(d))} percentage points {'higher' if d > 0 else 'lower'} than the simple average "
+                   f"of the {len(rows)} reported loss percentages, {fmt(avg)}% ({pooled:.4f}% versus {avg:.4f}% "
+                   f"unrounded), because the pooled figure weights each period by its purchases.")
     return True
 
 
@@ -199,36 +253,50 @@ def h_pair(D):
         return False
     a, b = p
     keys = [k for k in D.metrics if k in ("kva", "sold", "purch", "cust", "loss", "pf", "lf")] or ["sold", "purch", "cust"]
-    dirs = {}
+    dirs, says, ok = {}, [], True
     for k in keys:
         va, vb = pval(D, a, k), pval(D, b, k)
         name, unit, frac = METRICS[k][1], METRICS[k][2], METRICS[k][3]
         if va is None or vb is None:
             D.R.fact(f"{name}: {a.label} {D.val_str(a, k)}, {b.label} {D.val_str(b, k)}; change not computable.")
+            ok = False
             continue
         cells = [D.E.cell(a, k), D.E.cell(b, k)]
         if frac:
             tag = D.ev_cells(cells, f"{name} {a.label} {fmt(pct(va))}%, {b.label} {fmt(pct(vb))}%")
             D.R.fact(f"Reported {name}: {a.label} = {fmt(pct(va))}%, {b.label} = {fmt(pct(vb))}%; change = "
                      f"{fmt(pct(vb - va))} percentage points (stored fractions {va!r} and {vb!r}) [{tag}].")
+            says.append(f"The {SHORT[k]} {verb(vb - va)} from {fmt(pct(va))}% in {a.label} to {fmt(pct(vb))}% in "
+                        f"{b.label}, a change of {fmt(pct(vb - va))} percentage points.")
             continue
         ch = (vb - va) / va * 100
-        dirs[name] = "up" if vb > va else "down" if vb < va else "flat"
+        dirs[SHORT[k]] = verb(vb - va)
         gk = k + "_g"
-        pub = ""
+        pub, pub_say = "", ""
         if gk in D.E.cols and D.E.prev(b) is a and pval(D, b, gk) is not None:
             g = pval(D, b, gk)
             cells.append(D.E.cell(b, gk))
             f_ = D.E.formulas.get(D.E.cell(b, gk))
             pub = (f"; the sheet's growth cell {D.E.cell(b, gk)} stores the fraction {g!r}"
                    + (f" (formula {f_})" if f_ else "") + f", i.e. {fmt(pct(g))}% as an ordinary percentage")
+            if fmt(pct(g)) == fmt(ch):
+                pub_say = f"; the spreadsheet stores this growth as the fraction {g!r} in cell {D.E.cell(b, gk)}"
         tag = D.ev_cells(cells, f"{name} {a.label} {num(va)}, {b.label} {num(vb)}")
         D.R.fact(f"{name.capitalize()}: {a.label} = {num(va)} {unit}, {b.label} = {num(vb)} {unit}; change = "
                  f"{num(vb - va)} {unit}; percentage change with {a.label} as base = {fmt(ch)}%{pub} [{tag}].")
+        amount = f" by {fmt(abs(ch))}%" if vb != va else ""
+        says.append(f"{SHORT[k][0].upper() + SHORT[k][1:]} {verb(vb - va)}{amount} from {num(va)} {unit} in {a.label} "
+                    f"to {num(vb)} {unit} in {b.label} (a change of {fmt(ch)}% with {a.label} as the base){pub_say}.")
     if has_(D.t, r"same direction|direction") and len(dirs) >= 2:
         same = len(set(dirs.values())) == 1
         D.R.fact(("Same direction: " if same else "Not the same direction: ")
                  + ", ".join(f"{n} went {d}" for n, d in dirs.items()) + f" from {a.label} to {b.label}.")
+        says.insert(0, (f"Yes, they moved in the same direction from {a.label} to {b.label}." if same else
+                        f"No, they did not move in the same direction from {a.label} to {b.label}: "
+                        + " while ".join(f"{n} {d}" for n, d in dirs.items()) + "."))
+    if ok:
+        for s in says:
+            D.R.answer(s)
     if has_(D.t, r"stored fraction|ordinary percentage"):
         D.R.note("Growth and loss columns store fractions; the dictionary says value x 100 = percent.")
     return True
@@ -254,6 +322,18 @@ def h_loss(D):
                      f"{fmt(pct(L))}% as the reported loss and present the recomputation separately.")
         elif L is not None:
             D.R.fact(f"{lab}: published and recomputed loss agree to two decimals ({fmt(rec)}%).")
+        if has_(D.t, r"not sold|gap"):
+            D.R.answer(f"In {lab}, energy purchased was {num(F)} kWh and energy sold was {num(S)} kWh, so {num(gap)} kWh "
+                       f"= {fmt(gap / 1e6)} GWh of purchased energy was not sold, which is {fmt(rec)}% of energy "
+                       f"purchased" + (f", matching the published loss of {fmt(pct(L))}%." if L is not None
+                                       and fmt(rec) == fmt(pct(L)) else "."))
+        elif L is not None:
+            D.R.answer(f"For {lab}, the published loss percentage is {fmt(pct(L))}% (cell {D.E.cell(r, 'loss')} "
+                       f"stores {L!r}), while 100 x (purchased - sold) / purchased = 100 x ({num(F)} - {num(S)}) / "
+                       f"{num(F)} gives {fmt(rec)}%.")
+            D.R.answer(f"They differ by {fmt(abs(rec - pct(L)))} percentage points, so the published source figure of "
+                       f"{fmt(pct(L))}% is retained as the reported loss." if fmt(rec) != fmt(pct(L))
+                       else "The two agree to two decimals.")
     D.dnote("loss")
     return True
 
@@ -276,6 +356,13 @@ def h_extreme(D):
              f"(row {top.row}) with {shown}{extra} [{tag}]. Next: {nxt.label} with {D.val_str(nxt, key)}.")
     if key == "kva":
         D.dnote("kva", "Unit: kVA is a peak power (apparent power) value, not energy; energy sold is in kWh. ")
+    if not D.R.answers:
+        word = "lowest" if lo else ("largest" if key == "kva" else "highest")
+        D.R.answer(f"{top.label} has the {word} recorded {SHORT[key]} in this file, "
+                   + (f"{fmt(pct(v))}%." if frac else f"{num(v)} {unit}{extra.replace(' (kWh / 1,000,000)', '')}."))
+        if key == "kva":
+            D.R.answer("Maximum kVA is a peak (apparent) power value measured in kVA, not energy; energy sold is a "
+                       "separate quantity measured in kWh.")
     return True
 
 
@@ -319,6 +406,17 @@ def h_screen(D):
         for k, op, t_, *_ in conds) == len(conds) - 1][-3:]
     if near:
         D.R.fact("Meet all but one condition (excluded): " + "; ".join(f"{r.label} ({show(r)})" for r in near) + ".")
+    thresholds = re.findall(r"(?<![\d/.,])\d[\d,]*(?:\.\d+)?(?![\d/])", D.t)
+    if len(thresholds) == len(conds):  # every number in the question became a condition
+        words = desc.replace(">=", "at least").replace("<=", "at most").replace(">", "above").replace("<", "below")
+        if keep:
+            D.R.answer(f"{len(keep)} period label{'s qualify' if len(keep) > 1 else ' qualifies'} under the hypothetical "
+                       f"screen ({words}): " + "; ".join(f"{r.label} ({show(r)})" for r in keep) + ".")
+        else:
+            D.R.answer(f"No period qualifies under the hypothetical screen ({words}).")
+        if near:
+            D.R.answer("Excluded because they fail one condition: " + "; ".join(f"{r.label} ({show(r)})" for r in near)
+                       + ".")
     return True
 
 
@@ -335,6 +433,9 @@ def h_power(D):
     D.R.fact(f"{r.label}: P = S x PF = {num(S)} kVA x {pf!r} (power factor at system peak, {fmt(pct(pf))}%) = "
              f"{fmt(P)} kW (= {fmt(P / 1000)} MW) [{tag}]. Hypothetical estimate under the question's formula, "
              f"not a published value.")
+    D.R.answer(f"Using P = S x PF for {r.label}, the maximum of {num(S)} kVA times the recorded power factor at system "
+               f"peak of {pf!r} ({fmt(pct(pf))}%) gives {fmt(P)} kW (about {fmt(P / 1000)} MW). This is a hypothetical "
+               f"estimate under the question's formula, not a published value.")
     D.dnote("pf")
     return True
 
@@ -344,6 +445,10 @@ def h_kwh_from_kva(D):
         return False
     r = D.E.by_label(D.periods[0]) if D.periods else D.E.rows[-1]
     S, lf, sold, pur = (pval(D, r, k) for k in ("kva", "lf", "sold", "purch"))
+    if None in (S, lf, sold, pur):
+        D.R.fact(f"{r.label}: a needed cell (max kVA, load factor, sold or purchased) is blank, so the product cannot "
+                 f"be computed for that period.")
+        return True
     est = S * 8760 * lf
     tag = D.ev_cells([D.E.cell(r, k) for k in ("kva", "lf", "sold", "purch")],
                      f"{r.label}: kVA, load factor, sold, purchased")
@@ -355,6 +460,15 @@ def h_kwh_from_kva(D):
              "not kWh, unless a power factor is applied; the load factor is a monthly ratio relative to each billing "
              "period's own peak demand, and the column is an average of monthly values, not an annual load factor "
              "against the single annual maximum kVA." + (f" The load factor is blank for {', '.join(blank)}." if blank else ""))
+    off = (est - pur) / pur * 100
+    D.R.answer("No. Maximum kVA is apparent power, so kVA x 8760 hours gives kVAh rather than kWh unless a power factor "
+               "is applied, and the data dictionary defines the load factor per billing period against that period's own "
+               "peak demand, so this file's average of monthly load factors is not an annual factor for the single "
+               "annual maximum kVA.")
+    D.R.answer(f"For {r.label}, {num(S)} kVA x 8760 x {lf!r} = {fmt(est / 1e6)} million, which "
+               f"{'overshoots' if off > 0 else 'undershoots'} the reported energy purchased of {fmt(pur / 1e6)} GWh by "
+               f"{fmt(abs(off))}% (energy sold was {fmt(sold / 1e6)} GWh)"
+               + (f", and the load factor is blank for {', '.join(blank)}." if blank else "."))
     D.dnote("kva")
     D.dnote("lf")
     return True
@@ -372,11 +486,19 @@ def h_per_account(D):
              "eThekwini Municipality customers (accounts of every type, not households), and energy sold is the total "
              "sold to all of them; the files give no residential split of either.")
     D.dnote("cust")
+    users = ""
     if D.S.has(CAT):
         notes = load_cat(D.S.path(CAT)).get("notes", "")
         first = re.split(r"(?<=\.)\s", notes.strip())[0]
         tg = D.R.ev(D.S.sid(CAT), "notes (dataset description)", "distributes power to all types of users")
         D.R.note(f"Catalogue notes: \"{first}\" [{tg}]")
+        m = re.search(r"all types of users[^.;]*", first)
+        users = f" (the catalogue says the utility distributes power to {m.group().strip()})" if m else ""
+    D.R.answer(f"For {r.label}, energy sold per reported customer account is {num(sold)} kWh / {int(cust):,} accounts "
+               f"= {fmt(sold / cust)} kWh per account.")
+    D.R.answer(f"No, it should not be presented as average household electricity use: the count covers all eThekwini "
+               f"Municipality customer accounts of every type, not households{users}, and energy sold is the total sold "
+               f"to all of them, with no residential split in the files.")
     return True
 
 
@@ -389,13 +511,23 @@ def h_revenue(D):
              f"'{list(D.F[1].values())[-1] if D.F else ''}'. There is no revenue, tariff, price or charge field, so "
              f"energy sold (kWh) cannot be converted into billing revenue. Missing input: the electricity tariffs "
              f"(price per kWh and fixed/demand charges by customer category) or recorded revenue for the period.")
-    supplied = set(D.S.names())
+    supplied, unsupplied = set(D.S.names()), []
     for pat in (r"revenue", r"tariff"):
         i, res, tg = D.cat(pat)
         if res and res_file(res) not in supplied:
+            unsupplied.append(f"'{res['name']}' ({res_file(res)})")
             D.R.fact(f"The catalogue lists resource '{res['name']}' ({res_file(res)}), but that file is not among the "
                      f"supplied files [{tg}].")
     D.guide(r"not necessarily a supplied file")
+    if D.E:
+        per = f" for {D.periods[0]}" if D.periods else ""
+        D.R.answer(f"No. The supplied workbooks hold energy, maximum demand, loss and customer-count fields plus FBE "
+                   f"claims, but no revenue, tariff or price field, so actual billing revenue{per} cannot be calculated; "
+                   f"one concrete missing input is the electricity tariff{per} (the price per kWh, by customer "
+                   f"category).")
+        if unsupplied:
+            D.R.answer("The catalogue lists " + " and ".join(unsupplied) + ", but "
+                       + ("that file is" if len(unsupplied) == 1 else "those files are") + " not supplied.")
     return True
 
 

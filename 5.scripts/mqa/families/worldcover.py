@@ -8,6 +8,7 @@ and shares to 0.01 percentage points. Class names are decoded from each TIFF's l
 import re
 
 from ..core import Question, Retrieval, Sources, has, norm
+from . import _worldcover_answer as A
 from . import _worldcover_data as D
 from . import _worldcover_docs as W
 from . import _worldcover_stats as T
@@ -123,3 +124,4 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                 for r in picked:
                     T.single(c, feat, r, green=green)
         W.convention_notes(c)
+    A.compose(c, fired, cmp, green)

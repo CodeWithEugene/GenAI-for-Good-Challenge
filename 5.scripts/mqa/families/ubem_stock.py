@@ -54,6 +54,21 @@ def distinct(q, R, X) -> bool:
                 pairs = df.groupby(c)[other].first()
                 R.fact(f"Each {c} value occurs with exactly one {other}: " + "; ".join(f"{D.val(k)} = {v}" for k, v in pairs.items())
                        + f", so it behaves like a {other} attribute, not a building identifier.")
+                X.setdefault("pairs", {})[c] = (other, pairs)
+        if len(cols) == 1:
+            vals = (" (" + ", ".join(D.val(k) for k in sorted(vc.index)) + ")") if vc.size <= 12 else ""
+            R.answer(f"{c} has {vc.size:,} different values across the {len(df):,} data rows of the CSV{vals}.")
+            if vc.size < len(df):
+                po = X.get("pairs", {}).get(c)
+                link = (f", and each value occurs with exactly one {po[0]} (" + ", ".join(
+                    f"{D.val(k)} = {v}" for k, v in po[1].items()) + ")") if po else ""
+                R.answer(f"No, it is not a suitable unique key: every value repeats (between {vc.min():,} and {vc.max():,} "
+                         f"rows per value){link}, so a join on it would match each value to many simulation rows.")
+                s0, _ = _note_sentence(X, r"simulation")
+                R.answer("The CSV has no building identifier at all" + (
+                    "; the SourceNote describes physics-based simulations, not a municipal address census." if s0 else "."))
+            else:
+                R.answer("Every value occurs once, so it is unique in this file.")
         e = D.entry(X["xlsx_path"], c)
         if e:
             R.note(f"ReadMe {c}: {e['type']}, unit '{e['unit']}': {e['desc'].split(': ', 1)[-1]} "
@@ -91,6 +106,18 @@ def headers(q, R, X) -> bool:
     s, tag = _note_sentence(X, r"discrepanc")
     if s:
         R.note(f"SourceNote: \"{s}\" [{tag}]")
+    if not only_wb and not only_csv:
+        R.answer(f"There are no name mismatches: all {len(names)} workbook names appear in the CSV header.")
+    elif len(only_wb) <= 3 and len(only_csv) <= 3:
+        R.answer("The mismatching headers are " + ", ".join(f"the workbook's {d['name']} (ReadMe row {d['row']})"
+                                                             for d in only_wb)
+                 + (", which " + ("does" if len(only_wb) == 1 else "do") + " not exist in the CSV" if only_wb else "")
+                 + ("; the CSV instead has " + ", ".join(f"{c} (column {col_letter(csv_cols.index(c))})" for c in only_csv)
+                    + (", which has" if len(only_csv) == 1 else ", which have") + " no ReadMe row" if only_csv else "") + ".")
+        if moved:
+            R.answer("The column order also differs (" + "; ".join(f"position {i + 1} is {a} in the workbook but {b} in the CSV"
+                                                                    for i, a, b in moved[:3])
+                     + "), so columns should be matched by name, not by position.")
     return True
 
 
@@ -109,7 +136,13 @@ def rows(q, R, X) -> bool:
                f"1,000,000 is {1_000_000 - len(df):,} rows. A 'more than a million records' description does not fit this file.")
     provenance(X)
     R.note("So the rows should be described as simulation records/configurations, not as real homes surveyed.")
-    return True
+    R.answer(f"The supplied version 3 CSV has {len(df):,} data rows ({n_lines:,} lines including the header on line 1)"
+             + (f", which is {'fewer' if len(df) < 1_000_000 else 'more'} than one million" if "million" in t else "") + ".")
+    if re.search(r"real|homes?|houses?|survey|buildings", t):
+        s0, _ = _note_sentence(X, r"simulation")
+        if s0:
+            R.answer("No, they should not be described as real homes surveyed: each row is a simulated parameter "
+                     f"configuration, and the SourceNote says \"{s0.rstrip('.')}\".")
 
 
 def weather(q, R, X) -> bool:
@@ -130,6 +163,12 @@ def weather(q, R, X) -> bool:
                "simulation was run with (a future-climate scenario label), not a year of measurements: no meter "
                "readings exist in these sources, for 2030 or any year.")
     provenance(X)
+    R.answer("The CSV has " + " and ".join(f"{v:,} {k} weather rows" for k, v in vc.items())
+             + f" ({vc.sum():,} rows in total).")
+    if re.search(r"meter|reading|measur|actual|observ", t) and e:
+        R.answer(f"No, 2030 does not mean there are meter readings from that year: Weather_File is a simulation "
+                 f"{e['type'].lower()} described as '{e['desc'].split(': ', 1)[-1].rstrip('.')}', so 2030 identifies the "
+                 "weather file the simulations were run with, and the sources contain no metered data.")
     return True
 
 
@@ -170,7 +209,32 @@ def units(q, R, X) -> bool:
         if re.search(r"person|people", u + " " + e["desc"].lower()) and re.search(r"per square|area|m²|m2", t):
             R.fact(f"The dictionary defines {c} as a headcount ('{e['unit']}', number of people), not people per m², so "
                    "multiplying it by floor area would be wrong; divide by area only if a density is needed.")
+        if len(cols) == 1:
+            _units_answer(q, R, X, c, e, obs)
     return True
+
+
+def _units_answer(q, R, X, c, e, obs):
+    t, u = norm(q.question), e["unit"].lower()
+    desc = e["desc"].split(": ", 1)[-1].rstrip(". ")
+    where = f"ReadMe row {e['row']}"
+    if "area" in c.lower() and not re.search(r"m²|m2|ft", u):
+        eui = D.entry(X["xlsx_path"], D.EUI)
+        R.answer(f"The workbook gives {c} the unit '{e['unit']}' ({where}).")
+        R.answer(f"No, that unit cannot be used as a floor-area measure without further questions: '{e['unit']}' is an "
+                 f"energy-per-year unit, which contradicts the field's own description ('{desc}')"
+                 + (f" and the '{eui['unit']}' unit of {D.EUI}" if eui else "")
+                 + f", so treating the values ({obs}) as m² is an assumption that must be confirmed or stated explicitly.")
+    elif re.search(r"\bkw\b", t) and "kwh" in u:
+        R.answer(f"No. The supplied dictionary gives {c} the unit '{e['unit']}' and describes it as '{desc}' ({where}), "
+                 "which is an annual energy quantity, whereas kW is a unit of power, so the column name alone does not "
+                 f"justify a kW label; the dictionary supports {e['unit']}.")
+    elif re.search(r"person|people", u + " " + desc.lower()) and re.search(r"per square|area|m²|m2", t):
+        R.answer(f"According to the workbook, {c} is a number of people, not people per square metre: its unit is "
+                 f"'{e['unit']}' and it is described as '{desc}' ({where}).")
+        R.answer(f"It is a headcount (CSV values {obs}), so it should not be multiplied by floor area.")
+    elif re.search(r"what unit|which unit", t) and not re.search(r"\?.*\?", q.question):
+        R.answer(f"The workbook gives {c} the unit '{e['unit']}' and describes it as '{desc}' ({where}).")
 
 
 def doc_range(q, R, X) -> bool:
@@ -201,6 +265,15 @@ def doc_range(q, R, X) -> bool:
         if e:
             R.note(f"The ReadMe puts '{e['unit']}' in the Unit column (D{e['row']}) for {c} ('{e['label']}'), so no "
                    "physical unit is stated; the CSV values are kept as published (not clipped).")
+        if not R.answers:
+            def vals(part):
+                v = sorted(part.unique())
+                return "" if not v else f" (values {D.val(v[0])}" + (f" to {D.val(v[-1])})" if len(v) > 1 else ")")
+            R.answer(f"The CSV's actual {c} minimum is {D.val(s.min())} and maximum is {D.val(s.max())}, against the "
+                     f"documented range of {D.val(lo)} to {D.val(hi)}.")
+            R.answer(f"{len(below):,} rows fall below {D.val(lo)}{vals(below)} and {len(above):,} rows fall above "
+                     f"{D.val(hi)}{vals(above)}, so {len(below) + len(above):,} of the {len(s):,} rows lie outside the "
+                     "documented range.")
     return bool(R.facts)
 
 

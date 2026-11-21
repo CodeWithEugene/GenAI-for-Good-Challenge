@@ -4,8 +4,10 @@ from __future__ import annotations
 import re
 
 from ..core import fmt, norm
-from ._vic_gtfs_data import LOCTYPE, MODES, STEP_FREE, dur, geodist, graph, gtfs_secs, hms, shortest
+from ._vic_gtfs_data import (LOCTYPE, MODES, STEP_FREE, dur, geodist, graph, gtfs_secs, hms, mode_name, say_dur,
+                              shortest)
 
+WB_ANS = {"1": "1 (wheelchair boarding possible)", "2": "2 (no wheelchair boarding)"}
 WB = {"": "blank (no value)", "0": "0 (no information / inherit)", "1": "1 (wheelchair boarding possible)",
       "2": "2 (no wheelchair boarding)"}
 
@@ -18,6 +20,16 @@ def label(g, sid: str) -> str:
     s = g.stops.loc[sid]
     pc = f", platform {s.platform_code}" if s.platform_code and ltype(s.location_type) == "0" else ""
     return f"{sid} ({s.stop_name}{pc}; {LOCTYPE.get(ltype(s.location_type), s.location_type)})"
+
+
+def plat(g, sid: str) -> str:
+    """Answer wording for a stop: 'platform 1 (stop 10920)'."""
+    s = g.stops.loc[sid]
+    return f"platform {s.platform_code} (stop {sid})" if s.platform_code else f"stop {sid} ({s.stop_name})"
+
+
+def ent(g, sid: str) -> str:
+    return f"the {g.stops.loc[sid].stop_name} entrance ({sid})"
 
 
 def find_station(g, *texts):
@@ -90,6 +102,24 @@ def h_inherit(g) -> None:
     if named and all(c.wheelchair_boarding in ("", "0") for c in named):
         g.R.fact("So do not label it inaccessible: a blank value is not 2 (no boarding); it is a child record and "
                  "takes its parent's value.")
+    if len(named) == 1 and named[0].wheelchair_boarding in ("", "0") and s.wheelchair_boarding == "1":
+        c = named[0]
+        g.R.answer(f"Do not label it inaccessible: {c.stop_name} ({c.stop_id}) is a child of {s.stop_name} ({stn}), so "
+                   "under the reading guide its blank wheelchair_boarding inherits the parent's value instead of "
+                   "meaning no access.")
+        g.R.answer(f"The parent record has wheelchair_boarding = {WB_ANS['1']}.")
+    explicit = [c for c in rows if c.wheelchair_boarding in WB_ANS]
+    if not named and s.wheelchair_boarding in ("", "0") and explicit and len(rows) <= 6:
+        def who(c):
+            if re.search("replacement", f"{c.stop_name} {c.platform_code}", re.I):
+                return f"the replacement-bus stop {c.stop_id}"
+            return f"platform {c.platform_code} (stop {c.stop_id})" if c.platform_code else f"{c.stop_name} ({c.stop_id})"
+        parts = [f"{who(c)} has {WB_ANS[c.wheelchair_boarding]}" if c.wheelchair_boarding in WB_ANS
+                 else f"{who(c)} is blank, so it inherits the station's uninformative value" for c in rows]
+        g.R.answer(f"No. The station-level wheelchair_boarding of {s.wheelchair_boarding or 'blank'} for {s.stop_name} "
+                   "gives no information, and each child stop's own explicit value takes precedence.")
+        g.R.answer(("; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 1 else parts[0])[0].upper()
+                   + ("; ".join(parts[:-1]) + "; and " + parts[-1] if len(parts) > 1 else parts[0])[1:] + ".")
     g.note_guide(r"child boarding flag", r"Empty numeric")
 
 
@@ -121,6 +151,11 @@ def h_radius(g) -> None:
              f"{', '.join(keys)}.")
     g.R.fact("Records found: " + "; ".join(f"{x.stop_id} {x.stop_name} (type {x.location_type or 'blank'}, "
                                              f"{fmt(x.dist)} m)" for x in w.itertuples()) + ".")
+    kl = f" ({', '.join(keys)})" if len(keys) <= 5 else ""
+    g.R.answer(f"Within {m.group(1)} metres of {plat(g, sid)}, {c.stop_name}, there are {len(w)} location records in "
+               "total (WGS84 ellipsoidal distance, boundary included, counting the centre itself).")
+    g.R.answer(f"{len(sp)} of them are stop/platform-coded (location_type 0 or blank), and collapsing those by "
+               f"parent_station leaves {len(keys)} station key{'s' if len(keys) != 1 else ''}{kl}.")
     g.note_guide(r"geodesic", r"Location types")
 
 
@@ -144,6 +179,11 @@ def h_nearest(g) -> None:
                  f"({', '.join(same.stop_id)}), so cite the stop_id {best.stop_id}.")
     g.R.fact("Next closest: " + "; ".join(f"{x.stop_id} \"{x.stop_name}\" {fmt(x.dist)} m" for x in d.iloc[1:4].itertuples()) + ".")
     g.R.note("A straight-line distance is not a walking route: it ignores the directed pathway links, levels and modes.")
+    g.R.answer(f"The closest entrance to {plat(g, pid)} at {g.stops.loc[p.parent_station].stop_name} in a straight line "
+               f"is {best.stop_id} (\"{best.stop_name}\"), {fmt(best.dist)} m away by WGS84 ellipsoidal distance, among "
+               f"the {len(d)} entrance/exit records of {p.parent_station}.")
+    if len(same) > 1:
+        g.R.answer(f"Cite the stop_id {best.stop_id}, because {len(same)} entrances share the name \"{best.stop_name}\".")
     g.note_guide(r"geodesic")
 
 
@@ -170,6 +210,16 @@ def h_levels(g) -> None:
         g.R.fact(f"No, it cannot be called a {max(idx) - min(idx):g}-metre drop: levels.txt has only level_id, "
                  "level_index and level_name (names blank) and no height, elevation or metre field, so the index "
                  "difference is an order of levels, not a vertical distance.")
+        if len(idx) >= 2 and max(idx) != min(idx):
+            hi = next(c for c, i in zip(picks, idx) if i == max(idx))
+            lo = next(c for c, i in zip(picks, idx) if i == min(idx))
+            desc = lambda c: ent(g, c.stop_id) if c.location_type == "2" else plat(g, c.stop_id)
+            g.R.answer(f"The absolute difference between level index {max(idx):g} ({desc(hi)}) and level index "
+                       f"{min(idx):g} ({desc(lo)}) is {max(idx) - min(idx):g}.")
+            if re.search(r"metre|meter|drop|height|deep", g.text):
+                g.R.answer(f"No, it cannot be called a {max(idx) - min(idx):g}-metre drop: the reading guide says level "
+                           "indices order levels and do not measure height, and levels.txt has no height or elevation "
+                           "field.")
     g.note_guide(r"Level indices")
 
 
@@ -198,6 +248,14 @@ def h_stops(g) -> None:
              f"stop/platform-coded rows never appear in it. So the {len(st):,}-row count of stops.txt is not a count of "
              "boarding platforms: it mixes stations, entrances/exits, generic pathway nodes, replacement-bus stops and "
              "platforms.")
+    zero = f"all {len(t0):,} are blank here" if not int(vc.get("0", 0)) else f"{int(vc.get('0', 0)):,} explicit 0"
+    extra = f", {int(vc['4']):,} boarding areas" if "4" in vc else ""
+    g.R.answer(f"stops.txt has {len(st):,} rows: {len(t0):,} stop/platform-coded rows (location_type 0 or blank; "
+               f"{zero}), {int(vc.get('1', 0)):,} stations, {int(vc.get('2', 0)):,} entrances/exits and "
+               f"{int(vc.get('3', 0)):,} generic nodes{extra}.")
+    g.R.answer("Its row count is not a count of boarding platforms because it mixes stations, entrances and pathway "
+               f"nodes with the stop/platform rows, and even those {len(t0):,} rows include {len(repl):,} rail "
+               f"replacement bus stops; only {len(rail):,} carry a numbered platform code.")
     g.note_guide(r"Location types")
 
 
@@ -217,6 +275,19 @@ def h_zero(g) -> None:
     g.R.fact("It should not drop them: the study rule routes on recorded traversal times including 0. A 0 is a "
              "recorded schedule-model value, not proof of physically instantaneous travel; the feed holds no "
              "measured walking times.")
+    nb = int((z.is_bidirectional == "1").sum())
+    one = ""
+    if len(z) == 1:
+        r = z.iloc[0]
+        one = (f" ({r.from_stop_id} to {r.to_stop_id}, a {mode_name(r.pathway_mode)}"
+               f"{', bidirectional, so 2 directed links' if r.is_bidirectional == '1' else ''})")
+    elif len(z):
+        one = f" ({nb} of them bidirectional, so {len(z) + nb} directed links)"
+    g.R.answer(f"A loader that drops zero traversal_time links would remove {len(z)} source link record"
+               f"{'s' if len(z) != 1 else ''} from pathways.txt{one}.")
+    g.R.answer("It should not do that: the study rule routes on native traversal seconds, including 0. A recorded 0 does "
+               "not prove physically instantaneous travel; it is a modelled value, and the reading guide says model "
+               "routes are not physical-accessibility or real-time guarantees.")
     g.note_guide(r"native traversal seconds", r"not physical-accessibility")
 
 
@@ -314,6 +385,12 @@ def _budget(g, res) -> None:
     tot = sf + buf
     g.R.fact(f"Time budget = step-free route {sf} s + {buf} s buffer = {dur(tot)}; latest start at the entrance = "
              f"{hms(dep)} - {tot} s = {hms(dep - tot)}.")
+    if b and len(res) and getattr(g, "_route_pair", None):
+        src, pid = g._route_pair
+        g.R.answer(f"On the model without stairs the route from {ent(g, src)} to {plat(g, pid)} takes {say_dur(sf)}; adding "
+                   f"the {buf}-second boarding buffer gives a total time budget of {say_dur(tot)}.")
+        g.R.answer(f"The latest start at the entrance for the {hms(dep)} departure is therefore {hms(dep - tot)}.")
+        g._budget_done = True
 
 
 def _rank(g, pid, ents, sf) -> None:
@@ -338,4 +415,13 @@ def _rank(g, pid, ents, sf) -> None:
     nt = f"{near[0]} s" if near[0] < 10**9 else "no step-free route"
     g.R.fact(f"For comparison, the straight-line closest entrance is {near[1]} \"{near[2]}\" ({fmt(near[4])} m), "
              f"whose step-free route time is {nt}; the winner {sid} is {fmt(dist)} m away in a straight line.")
+    if len(rows) < 2 or rows[1][0] > secs:
+        legs_txt = ", ".join(f"{mode_name(l[3])} {l[2]} s" for l in legs)
+        g.R.answer(f"The fastest modelled route without stairs (modes 1, 5, 6 and 7) to {plat(g, pid)} starts at "
+                   f"{ent(g, sid)} and takes {say_dur(secs)} ({legs_txt}).")
+        if near[1] == sid:
+            g.R.answer("That entrance is also the closest one in a straight line.")
+        else:
+            g.R.answer(f"The straight-line closest entrance, {near[1]} ({near[2]}, {fmt(near[4])} m), needs "
+                       + (f"{say_dur(near[0])} on the same model." if near[0] < 10**9 else "a route with stairs, as it has no step-free route."))
     g.note_guide(r"directed links", r"hypothetical model without stairs", r"not physical-accessibility")

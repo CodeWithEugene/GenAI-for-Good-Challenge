@@ -11,6 +11,7 @@ import re
 from ..core import Question, Retrieval, Sources, fmt, has, norm, numbers, pct_change
 from . import _dublin_certificates_data as D
 from ._dublin_certificates_monthly import monthly
+from ._dublin_certificates_answers import compose_certs, compose_geo, compose_monthly
 
 CERT = re.compile(r"^certificates-(\d{4})\.csv$")
 GEO = re.compile(r"^certificates-(\d{4})\.geojson$")
@@ -62,9 +63,12 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     did = False
     if S.has("historic-monthly.csv"):
         monthly(q, S, R, gnote, pct)
+        compose_monthly(q, S, R)
         did = True
     if any(GEO.match(n) for n in S.names()):
         geo(q, S, R)
+        if not R.answers:
+            compose_geo(q, S, R, [n for n in S.names() if GEO.match(n)])
         did = True
     snaps = snapshots(S)
     if snaps:
@@ -133,6 +137,8 @@ def certs(q, S, R, snaps, overview):
         gnote(S, R, r"hypothetical")
     if len(R.facts) == n0 and overview:
         counts(S, R, snaps, common)
+    if not R.answers:
+        compose_certs(q, S, R, snaps, names, asked, common, kind)
     if has(text, r"common|cohort|all three|\bids?\b|\bjoin|listed"):
         gnote(S, R, r"exact unique strings")
     if has(text, r"proxy|annuali|cut|reduc"):

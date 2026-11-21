@@ -24,6 +24,16 @@ def unit(X, col):
     return e["unit"] if e else "unit not given in the ReadMe"
 
 
+def num(x) -> str:
+    """Question parameter as text: 2670 -> '2,670', 160.5 -> '160.5'."""
+    return f"{x:,.0f}" if float(x).is_integer() else D.val(float(x))
+
+
+def rec(q, ln) -> str:
+    return "the first data record (CSV line 2)" if ln == 2 and re.search(r"first (data )?(record|row)", norm(q.question)) \
+        else f"CSV line {ln}"
+
+
 def hypothetical(q, R, X) -> bool:
     """Scenario arithmetic on one record's design input: lighting power/energy, hot water volume/heat, glazing."""
     t, df = norm(q.question), X["df"]
@@ -42,6 +52,9 @@ def hypothetical(q, R, X) -> bool:
         if hours:
             R.fact(f"Annual lighting energy at full power = {fmt(w)} W × {D.val(hours)} h = {fmt(w * hours)} Wh = "
                    f"{fmt(w * hours / 1000)} kWh/year (unrounded {w * hours / 1000!r} kWh).")
+            R.answer(f"Using the Lighting_Density of {D.val(d)} W/m² from {rec(q, ln)}, a hypothetical {num(area)} m² space "
+                     f"has an installed lighting power of {fmt(w)} W ({fmt(w / 1000)} kW). Operated for {num(hours)} hours "
+                     f"per year at full lighting power, that gives {fmt(w * hours)} Wh, or {fmt(w * hours / 1000)} kWh per year.")
         done = True
     if area and re.search(r"hot[- ]water|domestic_hot_water", t):
         ln = lines[0]
@@ -52,8 +65,11 @@ def hypothetical(q, R, X) -> bool:
         lpd = rate * area
         R.fact(f"CSV line {ln} Domestic_Hot_Water_Usage = {D.val(rate)} {unit(X, 'Domestic_Hot_Water_Usage')} [{tag}; "
                f"unit {ut}]. Daily volume = {D.val(rate)} × {D.val(area)} m² = {fmt(lpd)} litres/day.")
+        ans = [f"Applying the Domestic_Hot_Water_Usage of {D.val(rate)} {unit(X, 'Domestic_Hot_Water_Usage')} from "
+               f"{rec(q, ln)} to a hypothetical {num(area)} m² building gives {fmt(lpd)} litres per day"]
         if days:
             R.fact(f"Annual volume = {fmt(lpd)} L/day × {D.val(days)} days = {fmt(lpd * days)} litres/year.")
+            ans[0] += f" and, over {num(days)} days, {fmt(lpd * days)} litres per year"
             cp = D.num_before(q.question, r"heat capacity|specific heat")
             dt = D.num_after(q.question, r"k (?:temperature )?(?:rise|increase|difference)|k\b")
             if cp and dt:
@@ -63,9 +79,19 @@ def hypothetical(q, R, X) -> bool:
                 R.fact(f"Annual useful water-heating energy = {fmt(lpd * days)} L × {D.val(rho)} kg/L × {D.val(cp)} kJ/(kg·K)"
                        f" × {D.val(dt)} K = {fmt(kj)} kJ; ÷ 3,600 kJ/kWh = {fmt(kj / 3600)} kWh/year "
                        f"(unrounded {kj / 3600!r}).")
+                ans.append(f"With a water density of {D.val(rho)} kg/L, a heat capacity of {D.val(cp)} kJ/(kg·K) and a "
+                           f"{num(dt)} K temperature rise, the annual useful water-heating energy is {fmt(kj / 3600)} kWh")
                 if eff:
                     R.fact(f"Annual input (delivered) energy = {fmt(kj / 3600)} kWh ÷ efficiency {D.val(eff)} = "
                            f"{fmt(kj / 3600 / eff)} kWh/year (computed from unrounded useful energy).")
+                    ans.append(f"Dividing by the constant boiler efficiency of {D.val(eff)}, the annual input energy is "
+                               f"{fmt(kj / 3600 / eff)} kWh")
+            elif re.search(r"kwh|energy", t):
+                ans = []  # energy asked but constants not parsed: leave the answer to the model
+        if not days and re.search(r"kwh|energy|per year|annual", t):
+            ans = []  # annual figure asked but no day count parsed
+        for a in ans:
+            R.answer(a + ".")
         done = True
     if area and re.search(r"window[_ -]to[_ -]wall", t):
         out = []
@@ -75,7 +101,11 @@ def hypothetical(q, R, X) -> bool:
             out.append((ln, w, area * w / 100))
             R.fact(f"CSV line {ln}: Window_to_Wall_Ratio = {D.val(w)} % [{tag}] → glazed area = {D.val(area)} m² × "
                    f"{D.val(w)}/100 = {fmt(area * w / 100)} m².")
+        R.answer(f"For a hypothetical {num(area)} m² wall, " + ", and ".join(
+            f"the Window_to_Wall_Ratio of {D.val(w)}% on CSV line {ln} gives a glazed area of {fmt(g)} m²"
+            for ln, w, g in out) + ".")
         for (l1, _, g1), (l2, _, g2) in zip(out, out[1:]):
+            R.answer(f"The increase from line {l1} to line {l2} is {fmt(g2 - g1)} m².")
             R.fact(f"Increase from line {l1} to line {l2} = {fmt(g2)} − {fmt(g1)} = {fmt(g2 - g1)} m² "
                    f"({fmt((g2 - g1) / g1 * 100) if g1 else 'n/a'}% relative).")
         ut = ev_dict(R, X, "Window_to_Wall_Ratio", f"Window_to_Wall_Ratio unit {unit(X, 'Window_to_Wall_Ratio')}")
@@ -118,6 +148,16 @@ def formula(q, R, X) -> bool:
     R.fact(f"Reported {tgt} on line {ln} = {D.val(rep)} → {fmt(rep)} [{t2}]. "
            f"{'Match' if same else 'No match'} to two decimals ({fmt(value)} vs {fmt(rep)}; "
            f"full-precision difference {value - rep:.3g}).")
+    shown = expr
+    for c in sorted(used, key=len, reverse=True):
+        shown = re.sub(r"(?<![\w-])" + re.escape(c) + r"(?![\w-])", D.val(r[c]), shown)
+    assume = (f"Assuming the Total_Building_Area value {D.val(r['Total_Building_Area'])} is in square metres, "
+              if "Total_Building_Area" in used and re.search(r"square met|m²|m2", norm(q.question)) else "")
+    yn = ("Yes. " if same else "No. ") if re.search(r"\b(does|do|is) (it|this|that|the)\b", norm(q.question)) else ""
+    body = (f"{assume}the formula on {rec(q, ln)} gives {shown} = {fmt(value)} {unit(X, tgt)}, "
+            f"{'which matches' if same else 'which does not match'} the reported {tgt} of {fmt(rep)} "
+            f"({D.val(rep)}) to two decimals.")
+    R.answer(yn + body[0].upper() + body[1:])
     R.note("The formula and the reading of the area value as m² are the question's explicit scenario assumptions; "
            f"the ReadMe itself labels Total_Building_Area with unit '{unit(X, 'Total_Building_Area')}'.")
     return True
@@ -185,7 +225,47 @@ def components(q, R, X) -> bool:
     if "Heating_Energy" in terms and not D.entry(X["xlsx_path"], "Heating_Energy"):
         R.note("Heating_Energy has no ReadMe row; the workbook row with the matching role is named Heating_Usage "
                f"('{(D.entry(X['xlsx_path'], 'Heating_Usage') or {}).get('desc', '')}').")
+    _components_answer(q, R, X, dict(terms=terms, sign=sign, ln=ln, r=r, calc=calc, rep=rep, tgt=tgt, close=close,
+                                     double=bool(re.search(r"(add|sum)\W+(?:\w+\W+){0,2}" + re.escape(tgt.lower()), t))))
     return True
+
+
+def _two(x) -> str:
+    """Raw value in brackets when it carries more than two decimals."""
+    v = D.val(float(x))
+    return f" ({v})" if "." in v and len(v.split(".")[1]) > 2 else ""
+
+
+def _components_answer(q, R, X, k):
+    t, df, tgt, u = norm(q.question), X["df"], k["tgt"], unit(X, k["tgt"])
+    calc, rep, r = k["calc"], k["rep"], k["r"]
+    parts = " ".join(("+ " if k["sign"][c] > 0 else "− ") + f"{c} {fmt(r[c])}" for c in k["terms"])
+    parts = parts[2:] if parts.startswith("+ ") else parts
+    if k["double"]:
+        if k["close"] < 0.99 * len(df):
+            return
+        desc = (D.entry(X["xlsx_path"], tgt) or {}).get("desc", "").split(": ", 1)[-1].rstrip(". ")
+        tot = rep + calc
+        rows = f"all {len(df):,}" if k["close"] == len(df) else f"{k['close']:,} of {len(df):,}"
+        R.answer(f"No. {tgt} already includes {' and '.join(k['terms'])}: the ReadMe defines it as '{desc}', and "
+                 f"{' plus '.join(k['terms'])} reproduces it within 0.01 in {rows} data rows.")
+        R.answer(f"Adding {tgt} to them as well would count those components twice (on {rec(q, k['ln'])}, {fmt(rep)} + {fmt(calc)} = "
+                 f"{fmt(tot)} {u}, about {fmt(tot / rep)} times the reported total), so use {tgt} alone ({u}) or the "
+                 "components alone, never both.")
+        return
+    asks_assign = re.search(r"assign|attribut|missing component|explain the gap", t)
+    if asks_assign and tgt != "Total_Electricity_Energy":
+        return  # no documented basis to compose the attribution part
+    within = abs(calc - rep) <= 0.0100001
+    yn = ("Yes. " if within else "No. ") if re.search(r"\b(does|do|is)\b", t) and re.search(r"reproduce|match|equal", t) else ""
+    gap = rep - calc
+    rel = "equal to" if fmt(gap) == "0.00" else f"{fmt(abs(gap))} {u} {'below' if gap > 0 else 'above'}"
+    R.answer(f"{yn}For {rec(q, k['ln'])}, {parts} = {fmt(calc)} {u}, which is {rel} the reported {tgt} of "
+             f"{fmt(rep)}{_two(rep)}.")
+    if asks_assign and not within:
+        R.answer("The gap cannot be assigned to a particular missing component: the ReadMe documents only lighting, "
+                 "equipment and photovoltaic generation as electricity-related outputs and defines no other electrical "
+                 "end use, so the supplied sources do not say what the difference is.")
 
 
 def line_change(q, R, X) -> bool:
@@ -214,4 +294,18 @@ def line_change(q, R, X) -> bool:
         R.note(f"Because {len(diff)} inputs change at once between the two simulation rows, the difference cannot be "
                "attributed to any single parameter (such as HVAC_Efficiency); isolating one parameter needs rows that "
                "differ only in that parameter.")
+    attrib = has(q.question, r"attribut|caus|because|due to|just|entire")
+    if attrib and len(diff) <= 1:
+        return True  # a single differing input would need a different verdict: leave it to the model
+    R.answer(f"{col} is {fmt(va)} {unit(X, col)} on CSV line {a} and {fmt(vb)} on CSV line {b}, so the change from line {a} "
+             f"to line {b} is {fmt(pct)}% (a {fmt(abs(pct))}% {'decrease' if pct < 0 else 'increase'}).")
+    if attrib:
+        named = [c for c in D.columns_in(q.question, df.columns) if c in diff]
+        focus = named[0] if named else None
+        others = [c for c in diff if c != focus][:5]
+        lead = (f"No, the entire change cannot be attributed to the different {focus} ({D.val(ra[focus])} on line {a} "
+                f"vs {D.val(rb[focus])} on line {b})" if focus else "No, the change cannot be attributed to one parameter")
+        R.answer(f"{lead}: {len(diff)} of the {len(inputs)} ReadMe input parameters differ between the two simulation rows, "
+                 "including " + ", ".join(f"{c} ({D.val(ra[c])} vs {D.val(rb[c])})" for c in others)
+                 + ", so the effect of any single parameter is not isolated.")
     return True

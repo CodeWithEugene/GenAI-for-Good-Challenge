@@ -8,7 +8,7 @@ import pandas as pd
 
 from ..core import fmt, has, norm
 from . import _dft_road_casualty_data as D
-from ._dft_road_casualty_tables import code_for, pct, scope_ids
+from ._dft_road_casualty_tables import area, code_for, pct, scope_ids
 
 DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
@@ -50,7 +50,19 @@ def child(c) -> None:
     if p:
         c.R.note(f"Analysis.md: \"{D.sentence(p[1], r'missing/out of range')}\" \"{D.sentence(p[1], r'keep age')}\" "
                  f"[{p[0]}]")
+    nmiss, nzero, a = int((age == miss).sum()), int((age == 0).sum()), area(c)
     if not has(c.q.question, r"window|weekday|school|time"):
+        if miss is None:
+            return
+        if has(c.q.question, r"percent|share|proportion|%|denominator"):
+            c.R.answer(f"{pct(len(kid), len(x))} of all {len(x):,} {a} casualties in 2025 were under {hi + 1} "
+                       f"({len(kid):,} of {len(x):,}), and {pct(len(kid), known)} of the {known:,} casualties with a "
+                       f"known age ({len(kid):,} of {known:,}, excluding the {nmiss:,} with age missing).")
+        else:
+            c.R.answer(f"In 2025, {len(kid):,} {a} casualties were under {hi + 1} (recorded ages {lo} to {hi}).")
+            c.R.answer(f"{nmiss:,} casualties have age missing (age_of_casualty = {miss}, '{mlab}'), and {nzero:,} "
+                       f"are recorded as age 0, which are valid infant ages included in the under-{hi + 1} count rather "
+                       "than treated as missing.")
         return
     d0, d1 = an["days"] or (0, 4)
     win = an["windows"]
@@ -74,6 +86,22 @@ def child(c) -> None:
     p = c.amd(r"time-window screen")
     if p:
         c.R.note(f"Analysis.md: \"{D.sentence(p[1], r'not a verified')}\" [{p[0]}]")
+    if not (win and an["days"] and an["ages"]):
+        return  # methods note not parsed: leave the answer to the model
+    wplain = " or ".join(f"{s} to {e}" for s, e in win)
+    if has(c.q.question, r"pedestrian|walking|school"):
+        n = int((g.casualty_class == ped).sum())
+        c.R.answer(f"Of the {len(g):,} {a} under-{hi + 1} casualties in the weekday time windows, {n:,} were "
+                   f"pedestrians, which is {pct(n, len(g))}.")
+        if p and has(c.q.question, r"school"):
+            c.R.answer("No, it is not accurate to describe them all as walking to or from school: the methods note "
+                       "defines the windows as an analytical screen, not a verified school-journey or term-time "
+                       f"population, the casualty data has no journey-purpose field, and {len(g) - n:,} of them were "
+                       "not pedestrians.")
+    else:
+        c.R.answer(f"Using the methods-note windows ({DAYS[d0].title()} to {DAYS[d1].title()}, {wplain} by collision "
+                   f"date and clock time, start inclusive and end exclusive), {len(g):,} {a} casualties aged under "
+                   f"{hi + 1} fall in those windows, involving {g.collision_index.nunique():,} separate collisions.")
 
 
 # ---------- calendar and clock ----------
@@ -94,8 +122,10 @@ def calendar(c) -> None:
     did = False
     dg = D.decode(c.gp, "date", tab="collision")
     gdate = c.ev(c.guide_sid, f"sheet {dg[0][6]}, row {dg[0][0]} (collision date)", f"date format {dg[0][3]}") if dg else ""
+    found, a = [], area(c)
     for raw, d in _dates_in(c.q.question):
         sel = x[x["_date"] == pd.Timestamp(d)]
+        found.append((raw, d, len(sel)))
         c.R.fact(f"'{raw}' read as day/month/year = {d.strftime('%A %d %B %Y').replace(' 0', ' ')}: {len(sel):,} "
                  f"{scope} collisions recorded on that date [{gdate}] [" +
                  c.ev(D.COLLISION, f"date={d.strftime('%d/%m/%Y')}" + ("" if ids is None else ", police_force filter"),
@@ -115,24 +145,32 @@ def calendar(c) -> None:
             c.R.fact("Verdict: no, every recorded time cannot simply be shifted by one hour; the file gives local "
                      "clock times only, and a time-zone policy must be established before any UTC conversion.")
         did = True
+    _date_answer(c, found, a)
     day = re.search(r"\b(" + "|".join(DAYS) + r")s?\b", c.t)
     times = re.findall(r"\b(\d{1,2}:\d{2})\b", c.q.question)
     if day and len(times) >= 2 and not _dates_in(c.q.question):
         di = DAYS.index(day.group(1))
-        a, b = (t.zfill(5) for t in times[:2])
-        cal = x[(x["_date"].dt.dayofweek == di) & _in_windows(x.time, [(a, b)])]
+        t0, t1 = (t.zfill(5) for t in times[:2])
+        cal = x[(x["_date"].dt.dayofweek == di) & _in_windows(x.time, [(t0, t1)])]
         dcode, dlab, _ = code_for(c, "day_of_week", "^" + DAYS[di], "collision")
-        bycode = x[(x.day_of_week == dcode) & _in_windows(x.time, [(a, b)])]
-        c.R.fact(f"{scope}: {len(cal):,} collisions dated {DAYS[di].title()} (calendar date) with time {a} inclusive "
-                 f"to {b} exclusive [" + c.ev(D.COLLISION, f"date, time, day_of_week={dcode}" +
-                                               ("" if ids is None else ", police_force filter"),
-                                               f"{len(cal)} {DAYS[di].title()} {a}-{b} collisions") +
+        bycode = x[(x.day_of_week == dcode) & _in_windows(x.time, [(t0, t1)])]
+        c.R.fact(f"{scope}: {len(cal):,} collisions dated {DAYS[di].title()} (calendar date) with time {t0} inclusive "
+                 f"to {t1} exclusive [" + c.ev(D.COLLISION, f"date, time, day_of_week={dcode}" +
+                                                ("" if ids is None else ", police_force filter"),
+                                                f"{len(cal)} {DAYS[di].title()} {t0}-{t1} collisions") +
                  f"]; using the day_of_week code ({dcode} = {dlab}) gives {len(bycode):,} "
                  f"({'same' if len(bycode) == len(cal) else 'different'}).")
         p = c.amd(r"sunday-midnight")
         if p:
             c.R.note(f"Analysis.md: \"{D.sentence(p[1], r'sunday-midnight')}\" So they stay on {DAYS[di].title()}; "
                      f"do not move them to the previous day [{p[0]}].")
+        c.R.answer(f"{len(cal):,} {a} collisions are dated {DAYS[di].title()} (by calendar date) with a recorded time "
+                   f"from {t0} inclusive to {t1} exclusive.")
+        prev = DAYS[(di - 1) % 7].title()
+        if p and has(c.q.question, r"move|shift|reassign|" + prev.lower()):
+            c.R.answer(f"No, they should not be moved into {prev}: the analysis conventions say these questions use "
+                       f"the recorded calendar date, not a renamed {prev}-night shift, so they stay on "
+                       f"{DAYS[di].title()}.")
         did = True
     if has(c.q.question, r"day_of_week|weekday code|day of week") or (not did and has(c.q.question, r"weekday")):
         codes = {code: lab for _, _, f, code, lab, _, _ in D.code_list(c.gp) if f == "day_of_week"}
@@ -145,11 +183,37 @@ def calendar(c) -> None:
                  c.ev(D.COLLISION, "date and day_of_week (all rows)", f"{len(bad)} mismatches of {len(x):,}") +
                  "] [" + c.ev(c.guide_sid, f"sheet {g[0][6]}, rows {g[0][0]}-{g[-1][0]} (day_of_week)",
                               "1 = Sunday ... 7 = Saturday") + "].")
+        if len(name) == 7 and expect.notna().all():
+            where = "the Great Britain collision file" if ids is None else f"the {a} collisions"
+            c.R.answer((f"None: all {len(x):,} collisions in {where} have a day_of_week code that matches the "
+                        "weekday of their day/month/year date, so 0 disagree." if len(bad) == 0 else
+                        f"{len(bad):,} of the {len(x):,} collisions in {where} have a day_of_week code that "
+                        "disagrees with the weekday of their day/month/year date."))
         did = True
     p = c.amd(r"day/month/year")
     if p and did:
         c.R.note(f"Analysis.md: \"{D.sentence(p[1], r'day/month/year')}\" "
                  f"\"{D.sentence(p[1], r'do not invent utc')}\" [{p[0]}]")
+
+
+def _dname(d: date) -> str:
+    return f"{d.strftime('%A')} {d.day} {d.strftime('%B %Y')}"
+
+
+def _date_answer(c, found, a) -> None:
+    if not found:
+        return
+    if all("/" in raw for raw, _, _ in found):
+        c.R.answer("Dates in the file are day/month/year, so " +
+                   " and ".join(f"{raw} means {_dname(d)}" for raw, d, _ in found) + "; the file records " +
+                   " and ".join(f"{n:,} {a} collisions on {_dname(d)}" for _, d, n in found) + ".")
+    else:
+        c.R.answer(" and ".join(f"{n:,} {a} collisions are recorded on {_dname(d)}" for _, d, n in found) + ".")
+    if has(c.q.question, r"utc|gmt|time ?zone|subtract") and c.amd(r"timezone policy|time-zone policy"):
+        c.R.answer("No, you cannot convert every recorded time to UTC simply by subtracting one hour: the time field "
+                   "is a local HH:MM clock time with no time-zone or offset information, and the analysis conventions "
+                   "say a time-zone policy must be established before any UTC conversion rather than inventing offsets "
+                   "or transition rules.")
 
 
 # ---------- one collision / vehicle / casualty ----------
@@ -167,6 +231,25 @@ def _desc(c, row, fields, tab) -> str:
             lab = D.label(c.gp, f, v, tab)
             out.append(f"{f} = {v}" + ("" if lab.startswith("not listed") and f.startswith("age") else f" ({lab})"))
     return "; ".join(out)
+
+
+def _record_answer(c, cid, cr, vr) -> None:
+    role = D.label(c.gp, "casualty_class", cr.casualty_class, "casualty")
+    detail = ""
+    for f in ("bus_or_coach_passenger", "car_passenger"):
+        if f in cr and int(cr[f]) > 0 and not D.label(c.gp, f, cr[f], "casualty").startswith("not listed"):
+            detail = f", recorded as '{D.label(c.gp, f, cr[f], 'casualty')}' in {f}"
+    vt = D.label(c.gp, "vehicle_type", vr.vehicle_type, "vehicle")
+    age = int(cr.age_of_casualty)
+    m = re.search(r"\b(zero|\d+)[- ]year[- ]old", c.t)
+    if m and (0 if m.group(1) == "zero" else int(m.group(1))) != age:
+        return  # the flagged age is not the casualty's age: leave it to the model
+    age_txt = f"aged {age}" if age >= 0 else f"of unknown age (age_of_casualty {age})"
+    c.R.answer(f"In collision {cid}, casualty {cr.casualty_reference} is {age_txt} and their role is "
+               f"{role.lower()} (casualty_class {cr.casualty_class}){detail}, not driver.")
+    c.R.answer(f"The associated vehicle {vr.vehicle_reference} ({vt}) has a recorded driver age (age_of_driver) of "
+               f"{int(vr.age_of_driver)}, so the flagged age belongs to the casualty, not the driver, and the record "
+               "should not be changed on that basis.")
 
 
 def record(c, cid: str) -> None:
@@ -209,6 +292,8 @@ def record(c, cid: str) -> None:
                      f"{', '.join(D.label(c.gp, 'casualty_class', x, 'casualty') for x in roles)}); age_of_casualty "
                      f"belongs to the casualty, while the associated vehicle's driver age (age_of_driver) is {ages}. "
                      "The casualty age must not be read as a driver age.")
+            if len(k) == 1 and len(assoc) == 1 and int(assoc.age_of_driver.iloc[0]) >= 0:
+                _record_answer(c, cid, k.iloc[0], assoc.iloc[0])
     p = c.amd(r"vehicle_reference together")
     if p:
         c.R.note(f"Analysis.md: \"{D.sentence(p[1], r'vehicle_reference together')}\" [{p[0]}]")

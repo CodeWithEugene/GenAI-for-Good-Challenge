@@ -79,6 +79,16 @@ def _metadata_notes(S, R):
     return tag
 
 
+def _state_def(S, state):
+    """Definition of an Etat de fonctionnement code in status-metadata.json ('KO' -> 'non fonctionnel'), else None."""
+    _, p = _path(S, "status-metadata.json")
+    if not p or not state:
+        return None
+    desc = re.sub(r"<[^>]+>", " ", json.loads(p.read_text(encoding="utf-8"))["metas"]["default"]["description"])
+    m = re.search(rf"\b{re.escape(state)}\s*:\s*(\w+(?:\s+\w+)?)", desc.replace("\xa0", " "), re.I)
+    return m.group(1) if m else None
+
+
 def _equip_line(e, xml_sid, R, st_sid, rows, centre=None, cite_all=True):
     """One equipment item; cite_all=False registers evidence only for items not OK in the status CSV."""
     r = rows.get(e["id"])
@@ -134,6 +144,21 @@ def station_coverage(q, S, R, xml_name):
     if shared and not dups:
         R.note("Among the shared GUIDs the match is one-to-one (each GUID appears once on each side); the gap is coverage, "
                "so the CSV is a subset of the XML station list, not a full copy.")
+    if dups:
+        return  # duplicate CSV keys need a judgement the template does not make; leave to the model
+    R.answer(f"{verdict}. Matching passenger-stations.csv Id_Gare to the station GUID inside each StopPlace id of {xml_name}, "
+             f"{len(shared):,} GUIDs are shared, {len(c_only):,} occur only in the CSV and {len(x_only):,} occur only in the "
+             f"XML ({len(rows):,} CSV rows versus {len(xs):,} StopPlaces), so {len(c_only) + len(x_only):,} GUIDs are on one "
+             "side only.")
+    if verdict == "No":
+        gap = []
+        if x_only:
+            names = ", ".join(n["stops"][g]["name"] for g in x_only) if len(x_only) <= 10 else ""
+            gap.append(f"lacks {len(x_only):,} XML StopPlaces" + (f" ({names})" if names else ""))
+        if c_only:
+            gap.append(f"has {len(c_only):,} stations that are not StopPlaces in the XML")
+        R.answer(f"The shared GUIDs match one-to-one, but the CSV {' and '.join(gap)}, so it is "
+                 + ("a subset of the XML's StopPlaces, not a complete copy." if not c_only else "not a complete copy."))
 
 
 def equipment_diff(q, S, R):
@@ -157,6 +182,28 @@ def equipment_diff(q, S, R):
     R.note(f"A net change of {len(B) - len(A):+d} hides {len(added)} additions and {len(gone)} removals. An id entering the "
            "file shows it was added to the published inventory; the XML carries no installation or commissioning date, "
            "so these counts are inventory ids, not proof of newly built installations.")
+    R.answer(f"Between {n_old} ({len(A):,} equipment IDs) and {n_new} ({len(B):,}), {len(added):,} equipment IDs were added "
+             f"and {len(gone):,} disappeared, so the net change is {len(B) - len(A):+,d} while {len(added) + len(gone):,} IDs "
+             "changed in total.")
+    parts = []
+    for label, ids, src in (("added", added, b), ("disappeared", gone, a)):
+        if not ids:
+            continue
+        if len(ids) <= 3:
+            parts.append(f"the {label} {'ID is' if len(ids) == 1 else 'IDs are'} " + "; ".join(
+                f"{KIND[src['equip'][i]['type']]} '{src['equip'][i]['name']}' at {src['equip'][i]['stop_name']}" for i in ids))
+        else:
+            kinds, sts = {}, {}
+            for i in ids:
+                kinds[KIND[src["equip"][i]["type"]]] = kinds.get(KIND[src["equip"][i]["type"]], 0) + 1
+                sts[src["equip"][i]["stop_name"]] = sts.get(src["equip"][i]["stop_name"], 0) + 1
+            parts.append(f"the {label} IDs are " + ", ".join(f"{v} {k}{'s' if v > 1 else ''}" for k, v in kinds.items())
+                         + (" at " + ", ".join(f"{s} ({v})" for s, v in sts.items()) if len(sts) <= 8 else ""))
+    if parts:
+        R.answer(parts[0][0].upper() + parts[0][1:] + ("; " + "; ".join(parts[1:]) if parts[1:] else "") + ".")
+    R.answer(f"The {len(B) - len(A):+,d} is a net count of inventory IDs, not a number of installations: it hides "
+             f"{len(added):,} additions and {len(gone):,} removals, and the XML carries no installation date, so an ID "
+             "appearing in the newer file does not prove newly built equipment.")
 
 
 def equipment_check(q, S, R, xml_name, station):
@@ -179,6 +226,24 @@ def equipment_check(q, S, R, xml_name, station):
     R.fact(f"In {xml_name} (published {n['timestamp']}) every equipment status attribute counts as: {sm} of "
            f"{len(n['equip']):,} items, so 'active' marks an inventoried item, not a live working state.")
     _metadata_notes(S, R)
+    if len(hits) != 1 or not rows.get(hits[0]["id"]):
+        return
+    e = hits[0]
+    state = rows[e["id"]]["Etat de fonctionnement"]
+    gloss = {"OK": "working", "KO": "not working", "INCONNU": "unknown"}.get(state.upper(), state)
+    meaning = _state_def(S, state)
+    xml_cnt = statuses.get(e["status"], 0)
+    flag = (f"every one of the {len(n['equip']):,} equipment items in that file is \"{e['status']}\", so the flag marks an "
+            "inventoried item rather than a working state" if xml_cnt == len(n["equip"]) else
+            f"{xml_cnt:,} of the {len(n['equip']):,} items in that file carry the same flag, which is an inventory "
+            "attribute rather than the operating state")
+    R.answer(f"{'No' if state.upper() != 'OK' else 'Not on its own'}. {e['stop_name']}'s {KIND[e['type']]} \"{e['name']}\" "
+             f"({e['desc']}) carries status=\"{e['status']}\" in {xml_name}, but {flag}.")
+    R.answer(f"The supplied equipment-status.csv gives this {KIND[e['type']]} the state {state}"
+             + (f", which status-metadata.json defines as \"{meaning}\" ({gloss})" if meaning else f" ({gloss})")
+             + (f", so it should not be recommended as a working {KIND[e['type']]} in the frozen snapshot."
+                if state.upper() != "OK" else
+                f", so the snapshot does support it as working, on the strength of the CSV state rather than the XML flag."))
 
 
 def station_access(q, S, R, xml_name, station):
@@ -225,6 +290,26 @@ def station_access(q, S, R, xml_name, station):
               "no lift-to-quay route connectivity is published.")
            + " The equipment-status state is an hourly, non-contractual snapshot.")
     _metadata_notes(S, R)
+    if not reasons or not st["quays"]:
+        return
+    R.answer(f"No. {st['name']}'s WheelchairAccess={acc.get('WheelchairAccess')} (with StepFreeAccess="
+             f"{acc.get('StepFreeAccess')} and MobilityImpairedAccess={acc.get('MobilityImpairedAccess')}) in {xml_name} is a "
+             "single station-level flag, not a check of each route.")
+    if ko:
+        states = {e["id"]: rows.get(e["id"], {}).get("Etat de fonctionnement", "missing") for e in ko}
+        R.answer(f"In the supplied equipment-status.csv, {len(ko)} of the station's {len(lifts)} lifts are not working: "
+                 + " and ".join(f"{e['name']} ({e['desc']}, state {states[e['id']]})" for e in ko) + ".")
+    geo = []
+    if same:
+        descs = sorted({qq["desc"] for qq in same if qq["desc"]})
+        geo.append(f"{'all' if len(same) == len(st['quays']) else f'{len(same)} of the'}{len(st['quays'])} quays ("
+                   + ", ".join(qq["name"] for qq in st["quays"]) + ") carry exactly the StopPlace centroid as their "
+                   "coordinates" + (f" (\"{descs[0]}\")" if descs else ""))
+    if not links:
+        geo.append("the XML publishes no path links between lifts and quays")
+    if geo:
+        R.answer(f"The geometry cannot close the gap, because {' and '.join(geo)}, so no source shows a working lift "
+                 "reaching each quay.")
 
 
 def proximity(q, S, R, xml_name, station, radius):
@@ -250,6 +335,13 @@ def proximity(q, S, R, xml_name, station, radius):
         states[k] = states.get(k, 0) + 1
     tag = R.ev(xml_sid, f"StopPlace {st['id']} Centroid and EquipmentPlace Centroids", f"{len(near)} items within {radius:g} m")
     R.fact(f"Equipment-status states of those {len(near)} items: {states} [{tag}].")
+    if len(near) <= 10:
+        R.answer(f"{len(near)} equipment item{'' if len(near) == 1 else 's'} lie within {radius:g} m of {st['name']}'s "
+                 f"StopPlace centroid in {xml_name} (WGS84 ellipsoidal distance, boundary included; {nocoord} items without "
+                 "coordinates omitted)" + (": " + "; ".join(
+                     f"{KIND[e['type']]} '{e['name']}' at {fmt(d)} m, state "
+                     f"{rows.get(e['id'], {}).get('Etat de fonctionnement', 'not in equipment-status.csv')}"
+                     for d, e in near) if near else "") + ".")
 
 
 def hours_compare(q, S, R):
@@ -261,6 +353,7 @@ def hours_compare(q, S, R):
     t = norm(q.question)
     days = [fr for en, fr in DAYS.items() if en in t] or sorted({r["Jour de la semaine"] for r in rows if r["Gare"] == name})
     cols = ("Horaire en jour normal", "Horaire en jour férié")
+    composed = []
     for day in days:
         rs = [r for r in rows if r["Gare"] == name and r["Jour de la semaine"] == day]
         if not rs:
@@ -283,6 +376,9 @@ def hours_compare(q, S, R):
         diff = res[cols[1]][1] - res[cols[0]][1]
         R.fact(f"{name}, {day} [{tag}]: " + "; ".join(parts) + f". Holiday minus normal = {diff:+d} min = {fmt(diff / 60)} h "
                f"({'longer' if diff > 0 else 'shorter' if diff < 0 else 'same length'} on the holiday).")
+        ans = _hours_answer(q, name, day, res, cols)
+        if ans:
+            composed.append(ans)
         a, b = res[cols[0]][0], res[cols[1]][0]
         if a and b:
             open_shift, close_shift = min(s for s, _ in b) - min(s for s, _ in a), max(e for _, e in b) - max(e for _, e in a)
@@ -291,7 +387,39 @@ def hours_compare(q, S, R):
                    f"{'does not' if diff <= 0 else 'does'} mean longer opening.")
     R.note("Interval length is the union of all listed intervals for that station and day (closing minus opening, "
            "minutes); 'Fermé' means closed. Horaire en jour férié gives the hours when a public holiday falls on that weekday.")
+    if len(days) == 1 and len(composed) == 1:
+        for s in composed[0]:
+            R.answer(s)
     return True
+
+
+def _hm(m):
+    return f"{m // 60} h {m % 60:02d} min"
+
+
+def _hours_answer(q, name, day, res, cols):
+    """Answer sentences comparing normal-day and holiday hours for one station/day, or None if incomplete."""
+    (a, ma, ra), (b, mb, rb) = res[cols[0]], res[cols[1]]
+    if not a or not b:
+        return None
+    en = next((k for k, v in DAYS.items() if v == day), day).capitalize()
+    diff = mb - ma
+    out = []
+    lead = ""
+    if re.search(r"open(ed)? longer|longer", norm(q.question)):
+        lead = "Yes. " if diff > 0 else "No. "
+    out.append(f"{lead}On a normal {en} {name} is open {ra}, i.e. {_hm(ma)} ({fmt(ma / 60)} h), while on a public-holiday "
+               f"{en} it is open {rb}, i.e. {_hm(mb)} ({fmt(mb / 60)} h).")
+    o, c = min(s for s, _ in b) - min(s for s, _ in a), max(e for _, e in b) - max(e for _, e in a)
+    shifts = []
+    if c:
+        shifts.append(f"closes {_hm(abs(c))} {'later' if c > 0 else 'earlier'}")
+    if o:
+        shifts.append(f"opens {_hm(abs(o))} {'later' if o > 0 else 'earlier'}")
+    verdict = (f"the holiday opening is {_hm(abs(diff))} ({abs(diff)} minutes, {fmt(abs(diff) / 60)} h) "
+               f"{'longer' if diff > 0 else 'shorter'}" if diff else "both days are open for the same length of time")
+    out.append((f"On the holiday it {' but '.join(shifts)}, so " if shifts else "So ") + verdict + ".")
+    return out
 
 
 def overview(q, S, R, xml_name):

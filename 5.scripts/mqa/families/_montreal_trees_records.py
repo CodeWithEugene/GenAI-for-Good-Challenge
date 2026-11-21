@@ -70,13 +70,53 @@ def h_dhp_values(c: Ctx) -> bool:
             c.R.note(f"{name}: {s} rows look shifted one column to the right (the field after {p['col']} holds a bare "
                      f"integer such as 5 while the next date field holds the measurement date), consistent with an "
                      f"unquoted decimal-comma DHP like '4,5' split in two; their {p['col']} keeps only the integer part.")
+    d = None
     if c.has(r"dead|mortal|died"):
         d = define(c, "DHP", "DHP")
         c.R.note("A DHP of 0 is a recorded diameter value, not a status. " + (d + ". " if d else "")
                  + "The dictionary defines no dead/alive status and the listed file has no status column ("
                  + ", ".join(c.df(c.data_files()[0]).columns) + "), so zero-DHP rows do not count dead trees."
                  if c.data_files() else "")
+    if len(c.data_files()) == 1:
+        _answer_dhp_values(c, c.data_files()[0], d)
     return True
+
+
+def _height(d: str | None) -> str | None:
+    """'1,4 m' in a DHP definition -> '1.4 m'."""
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*m\b", d or "")
+    return m.group(1).replace(",", ".") + " m" if m else None
+
+
+def _answer_dhp_values(c: Ctx, name: str, d: str | None) -> None:
+    df = c.df(name)
+    p = dhp_profile(df)
+    col_, le0 = p["col"], p["zero"] + p["neg"]
+    split = f"{n(p['zero'])} equal to 0 and {n(p['neg'])} negative"
+    status = [cn for cn in df.columns if re.search(r"etat|état|status|statut|mort|dead", cn, re.I)]
+    if c.has(r"dead|mortal|died"):
+        h = _height(d)
+        if not h or status:
+            return
+        c.R.answer(f"{n(le0)} of the {n(p['rows'])} measurement rows in {name} have a {col_} value at or below zero "
+                   f"({split}).")
+        c.R.answer(f"No, that does not tell us how many trees were dead: the dictionary defines DHP only as the trunk "
+                   f"diameter measured at breast height ({h} above the ground), and the file has no status or mortality "
+                   f"field (its columns are {', '.join(df.columns)}), so a zero is a recorded diameter value, not a "
+                   "death record.")
+    elif c.has(r"positive|every row") and p["blank"] == 0:
+        if le0:
+            c.R.answer(f"No. {name} has no blank {col_} values in its {n(p['rows'])} records, but {n(le0)} rows record a "
+                       f"{col_} at or below zero ({split}), so only {n(p['pos'])} rows have a positive diameter "
+                       "measurement; a non-blank value is not necessarily a positive one.")
+        else:
+            c.R.answer(f"Yes. All {n(p['rows'])} {col_} values in {name} are present and greater than zero.")
+    else:
+        c.R.answer(f"{name} has {n(p['blank'])} blank {col_} values out of {n(p['rows'])} records, and {n(le0)} present "
+                   f"values are at or below zero ({split}).")
+        if c.has(r"bucket|separate|keep them"):
+            c.R.answer(f"Kept separate, that is {n(p['blank'])} missing measurements versus {n(le0)} recorded zero or "
+                       f"negative diameters, not one bucket of {n(p['blank'] + le0)}.")
 
 
 # ---------- encoding and decimal comma ----------
@@ -114,6 +154,19 @@ def h_encoding(c: Ctx) -> bool:
                      "and decimal=',' or a comma-to-dot replacement on numeric text; keep identifiers such as "
                      f"{df.columns[1]} ('{df.iloc[0, 1]}') as strings so leading zeros survive."
                      if off is not None else f"Parse comma decimals in {name} by replacing ',' with '.'.")
+            if off is not None and dc and re.fullmatch(r"-?\d+,\d+", first.strip()) and len(c.data_files()) == 1:
+                ch = bytes([raw[off]]).decode("cp1252")
+                val = float(first.strip().replace(",", "."))
+                acc = next((a for a in accents if ch in a), accents[0] if accents else None)
+                c.R.answer(f"Decode {name} as Windows-1252 (cp1252) instead of UTF-8: its first invalid UTF-8 byte is "
+                           f"0x{raw[off]:02X} at byte {off} (line {line}), which cp1252 reads as '{ch}', so accented text"
+                           + (f" such as '{acc}'" if acc else "") + " is kept intact.")
+                c.R.answer(f"The comma is a decimal separator, so the first {dc} value '{first.strip()}' is "
+                           f"{fmt(val, 2)}, not {float(first.strip().replace(',', '')):,.0f}; read the field as text and "
+                           f"replace the comma with a dot (or use decimal=','), which gives {dc} values from "
+                           f"{p['min']:g} to {p['max']:g}.")
+                c.R.answer(f"Keep identifiers such as {df.columns[1]} ('{df.iloc[0, 1]}') as strings so leading zeros "
+                           "are not lost.")
     d = define(c, "DHP", "DHP")
     if d and c.has(r"dhp|\d+,\d\d"):
         c.R.note(d + " The dictionary gives the measurement height but not the unit or a decimal format.")
@@ -131,6 +184,10 @@ def h_inv_split(c: Ctx) -> bool:
     if d:
         c.R.fact(d + " (H = hors rue, off-street trees in parks and public places; R = arbre de rue, street tree). "
                  "It is an inventory-type code, not a height class." if hr or c.has(r"height") else d + ".")
+    hr_ok = bool(d and re.search(r"H pour Hors rue", d, re.I) and re.search(r"R pour arbre de Rue", d, re.I))
+    if hr and hr_ok:
+        c.R.answer("H and R are the inventory-type code, not a height category: in the dictionary, H means hors rue "
+                   "(an off-street tree, in parks and public places) and R means arbre de rue (a street tree).")
     for name in c.data_files():
         df = c.df(name)
         tc = type_col(df)
@@ -138,6 +195,16 @@ def h_inv_split(c: Ctx) -> bool:
             continue
         vc = df[tc].str.strip().value_counts()
         b = int(vc.get("", 0))
+        if b == len(df) and len(c.data_files()) == 1 and not hr:
+            rue = col(df, r"Rue")
+            parc = int(df[rue].str.strip().str.upper().str.startswith("PARC").sum()) if rue else 0
+            c.R.answer(f"No. {tc} is blank in all {n(len(df))} {name} records, so counting it gives no street (R) versus "
+                       f"off-street (H) split for this file" + (", even though the dictionary defines it as the "
+                                                               "inventory type (H = hors rue, R = arbre de rue)."
+                                                               if hr_ok else "."))
+            if rue and parc:
+                c.R.answer(f"The street addresses are not a substitute: {n(parc)} of the {n((~blank(df[rue])).sum())} "
+                           f"filled {rue} values name a park ('PARC ...'), so a street name does not prove a street tree.")
         if b == len(df):
             t = c.ev(name, f"column {tc}, all {n(len(df))} data rows", f"{tc} blank in every row")
             c.R.fact(f"{name}: {tc} is blank in all {n(len(df))} data rows, so a street versus off-street split by "
@@ -153,9 +220,22 @@ def h_inv_split(c: Ctx) -> bool:
         t = c.ev(name, f"column {tc}, value counts over {n(len(df))} data rows", f"R {n(r_)}, H {n(h_)}")
         c.R.fact(f"{name}: {tc} = R (street trees) {n(r_)} records; {tc} = H (off-street) {n(h_)} records"
                  + (f"; blank {n(b)}" if b else "") + f"; total {n(len(df))} records in this snapshot [{t}].")
+        other = len(df) - r_ - h_ - b
+        if hr and hr_ok:
+            c.R.answer(f"{name} has {n(r_)} R (street) and {n(h_)} H (off-street) records"
+                       + (f", plus {n(b)} with no type" if b else "") + ".")
+        elif not hr and len(c.data_files()) == 1 and not other:
+            c.R.answer(f"In this {name} snapshot, {n(r_)} records are street trees ({tc} R) and {n(h_)} are off-street "
+                       f"trees ({tc} H)" + (f", with {n(b)} records of blank type" if b else "")
+                       + f", for a total of {n(len(df))} records; these are counts of records in the supplied file, not a "
+                       "census of trees on the ground.")
         park, rue = col(df, r"NOM_PARC", r"Nom_parc"), col(df, r"Rue")
         if hr and park and rue:
             h, r = df[tc] == "H", df[tc] == "R"
+            if hr_ok and (r & ~blank(df[rue])).sum() == r.sum() and (h & ~blank(df[park])).sum() == h.sum() \
+                    and not (h & ~blank(df[rue])).any() and not (r & ~blank(df[park])).any():
+                c.R.answer(f"In {name}, every R row has a street name and every H row a park name, which confirms the "
+                           "street versus off-street meaning.")
             c.R.fact(f"{name} cross-check: {rue} is filled for {n((r & ~blank(df[rue])).sum())} of {n(r.sum())} R rows and "
                      f"{n((h & ~blank(df[rue])).sum())} H rows; {park} is filled for {n((h & ~blank(df[park])).sum())} H rows "
                      f"and {n((r & ~blank(df[park])).sum())} R rows, consistent with R = street, H = parks/off-street.")
@@ -184,12 +264,14 @@ def h_coords(c: Ctx) -> bool:
         c.R.fact(f"dictionary.pdf p.{proj[0]}: Coord_X and Coord_Y each carry '{proj[1]}', i.e. projected x/y "
                  f"(easting/northing in metres) in NAD83 MTM zone 8, not longitude/latitude; longitude and latitude are "
                  f"separate WGS 84 fields [{t}].")
+    counts = {}
     for name in c.data_files():
         df = c.df(name)
         parts = []
         for a, b in PAIRS:
             if a in df.columns and b in df.columns:
                 k = int((~blank(df[a]) & ~blank(df[b])).sum())
+                counts.setdefault(name, {})[a] = k
                 parts.append(f"complete {a}/{b} pairs {n(k)}")
         if not parts:
             continue
@@ -219,4 +301,53 @@ def h_coords(c: Ctx) -> bool:
         c.R.note("No bus-stop locations are among the listed sources, and without tree coordinates a nearest-stop "
                  "assignment cannot be computed from these files; street names and civic numbers would need an "
                  "external geocoder, which is outside the supplied package.")
+    _answer_coords(c, proj, counts)
     return True
+
+
+def _answer_coords(c: Ctx, proj, counts: dict) -> None:
+    zone = re.search(r"Zone\s*(\d+)", proj[1], re.I) if proj else None
+    datum = re.search(r"NAD\s?83", proj[1]) if proj else None
+    lon = define(c, "Longitude", "Longitude") or ""
+    wgs = "WGS 84" if re.search(r"WGS\s?84", lon) else None
+    files = c.data_files()
+    if not files:
+        if zone and datum and wgs and c.has(r"longitude|latitude"):
+            c.R.answer(f"No. The dictionary defines Coord_X and Coord_Y as the x and y of the location's centre point in "
+                       f"the Québec MTM zone {zone.group(1)} projection (NAD83), which are projected coordinates in "
+                       f"metres, while longitude and latitude are separate fields in {wgs}.")
+            c.R.answer("Treat Coord_X/Coord_Y as MTM eastings and northings and reproject them, or use the Longitude and "
+                       "Latitude fields, before mapping.")
+        return
+    if len(files) != 1 or files[0] not in counts:
+        return
+    name, k = files[0], counts[files[0]]
+    rows = len(c.df(name))
+    if c.has(r"nearest|bus stop"):
+        if any(k.values()):
+            return
+        cols = " and ".join(f"{a}/{b}" for a, b in PAIRS if a in k)
+        cr = None
+        if c.sid("catalogue.json"):
+            from ._montreal_trees_data import cat_resource
+            cr = cat_resource(c.sid("catalogue.json"), r"Montr[ée]al-Nord") if name == "north.csv" else None
+        ok = cr and re.search(r"n'est pas disponible|not available", cr[1].get("description", ""), re.I)
+        c.R.answer(f"No. {name} supplies no usable coordinates: its {cols} fields are blank in all {n(rows)} records"
+                   + (" and it has no latitude/longitude fields" if "Latitude" not in k else "")
+                   + (", and the catalogue states that geographic positioning (XY or lat/long) is not available for "
+                      "this borough file." if ok else "."))
+        c.R.answer("The package also contains no bus-stop locations, so a nearest-stop assignment cannot be computed "
+                   "from these sources.")
+        return
+    if "Latitude" in k and "Coord_X" in k:
+        xy, ll = k["Coord_X"], k["Latitude"]
+        c.R.answer(f"{'Yes' if xy else 'No'}, projected coordinates are {'still' if xy else 'not'} available: {name} has "
+                   f"{n(ll)} rows with complete Latitude/Longitude pairs and {n(xy)} of {n(rows)} rows with complete "
+                   "Coord_X/Coord_Y pairs.")
+        if xy and zone and datum:
+            comma = c.df(name)["Coord_X"].str.fullmatch(r"-?\d+,\d+").any()
+            c.R.answer(f"The Coord_X/Coord_Y values are NAD83 MTM zone {zone.group(1)} projected coordinates"
+                       + (" written with a decimal comma" if comma else "")
+                       + ", so " + ("parse the comma and " if comma else "")
+                       + f"reproject them (NAD83 / MTM zone {zone.group(1)} = EPSG:{32180 + int(zone.group(1))}) "
+                       "to WGS 84 before mapping.")

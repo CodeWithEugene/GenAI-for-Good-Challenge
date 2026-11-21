@@ -88,6 +88,20 @@ def dur(secs: int) -> str:
     return f"{int(secs)} s ({m} min {s} s)" if m else f"{int(secs)} s"
 
 
+def say_dur(secs: int) -> str:
+    """Answer wording: '330 seconds (5 minutes 30 seconds)'."""
+    secs = int(secs)
+    m, s = divmod(secs, 60)
+    if not m:
+        return f"{secs} second{'s' if secs != 1 else ''}"
+    parts = f"{m} minute{'s' if m != 1 else ''}" + (f" {s} second{'s' if s != 1 else ''}" if s else "")
+    return f"{secs:,} seconds ({parts})"
+
+
+def mode_name(m: str) -> str:
+    return MODES.get(m, f"mode {m}").split(" (")[0]
+
+
 def geodist(lat1, lon1, lat2, lon2) -> float:
     return GEOD.inv(float(lon1), float(lat1), float(lon2), float(lat2))[2]
 

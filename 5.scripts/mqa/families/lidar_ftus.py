@@ -93,6 +93,19 @@ def total(C):
                  + f". It has no building class, so no record count here is a building count [{t2}].")
     C.R.note("A point record is one laser return (an x/y/z sample), not an object: many records fall on one "
              "building, tree or water surface, and the total also includes withheld noise records.")
+    if L["count"] != L["n"]:
+        return
+    names = _cls_names(C)
+    no_bldg = bool(names) and not any(re.search(r"build", v, re.I) for v in names.values())
+    inv = C.ok(D.GUIDE) and D.guide_quote(C.path(D.GUIDE), r"not a current building or tree inventory")[1]
+    C.R.answer(f"The tile (Survey.laz) contains {n(L['count'])} point records.")
+    C.R.answer("That is not a number of buildings: each record is one laser return, so a single building, tree or "
+               f"water surface produces many records and one pulse can produce several, and the total includes "
+               f"{n(L['wh'].sum())} withheld records.")
+    if no_bldg or inv:
+        C.R.answer(" ".join(filter(None, [
+            "The metadata class list has no building class." if no_bldg else "",
+            "The reading guide states that the data are not a current building or tree inventory." if inv else ""])))
 
 
 def first_returns(C, union=False):
@@ -109,6 +122,10 @@ def first_returns(C, union=False):
         C.R.fact(f"The remaining {n((~first).sum())} records ({fmt((~first).mean() * 100)}%) are second or later returns.")
         C.R.note("This is a share of point records (returns), not of pulses or ground objects; a first return is the "
                  "first echo of a pulse, so it says nothing about how many trees or buildings exist.")
+        C.R.answer(f"{n(first.sum())} of the {n(L['n'])} point records in this tile (Survey.laz) are marked as first "
+                   f"returns (return number 1), which is {fmt(first.mean() * 100)}% of all records.")
+        C.R.answer("This is a statistic about laser return records, not a count of objects on the ground, because "
+                   "many returns can come from one object and one object can produce several first returns.")
         return
     both = first & last
     C.R.fact(f"Records that are a first OR a last return, each record counted once: {n((first | last).sum())} of "
@@ -120,6 +137,13 @@ def first_returns(C, union=False):
     C.R.fact(f"Records that are neither first nor last (intermediate returns): {n((~(first | last)).sum())}.")
     C.R.note("Adding the two totals is wrong because the categories overlap: a pulse with only one return produces a "
              "single record that is at once its first and its last return, so it would be counted twice.")
+    u = int((first | last).sum())
+    C.R.answer(f"Keeping every record that is a first or a last return, each counted once, leaves {n(u)} of the "
+               f"{n(L['n'])} records in Survey.laz.")
+    C.R.answer(f"Simply adding the {n(first.sum())} first returns and {n(last.sum())} last returns gives "
+               f"{n(first.sum() + last.sum())}, which is wrong because the {n(both.sum())} single-return records "
+               f"(return 1 of 1) are both first and last and would be counted twice: {n(first.sum())} + "
+               f"{n(last.sum())} - {n(both.sum())} = {n(u)}.")
 
 
 def density(C):
@@ -152,6 +176,12 @@ def density(C):
              "the bounding rectangle of the recorded x/y extrema. It is not a pulse density and points are not spread "
              "uniformly (returns cluster on surfaces, water returns are sparse), so it must not be presented as a "
              "uniform pulse density across the area.")
+    C.R.answer(f"The rectangle between the file's recorded x/y extrema is {w:,.2f} by {h:,.2f} US survey feet, "
+               f"which is {fmt(a_m)} m² ({fmt(a_ft)} square US survey feet at 1200/3937 m per foot), and the "
+               f"{n(L['count'])} point records over it give a mean of {fmt(L['count'] / a_m)} records per m².")
+    C.R.answer(f"This is only a mean record density over a bounding rectangle: it counts every return of every pulse, "
+               f"including {n(wh)} withheld records, and the points are not spread evenly, so it should not be "
+               f"presented as a uniform pulse density across the area.")
 
 
 def _class_list(text):
@@ -199,9 +229,21 @@ def screen(C):
         s = D.xml_text(C.path(D.XML), ".//laswheld")
         t2 = C.ev(D.XML, "lidar/lasinfo/laswheld", s[:85])
         C.R.note(f"SurveyMetadata.xml: \"{s}\" [{t2}]")
+    if not codes:
+        return
+    sep = "; ".join([f"withheld {n(wh.sum())}"] + [f"class {c} {n((L['cls'] == c).sum())}" for c in codes])
+    C.R.answer(f"Dropping every record that is withheld or class {' or '.join(map(str, codes))} removes "
+               f"{n(rem.sum())} records and leaves {n((~rem).sum())} of the {n(L['n'])} in Survey.laz.")
+    if naive > rem.sum():
+        C.R.answer(f"Adding the separate counts ({sep}) gives {n(naive)}, which does not work: the withheld flag and "
+                   f"the classification are separate fields, so the groups overlap, and {n(naive - rem.sum())} "
+                   f"records would be counted twice; the removal must count the union once.")
+    else:
+        C.R.answer(f"Here the separate counts ({sep}) do not overlap, so their sum, {n(naive)}, happens to equal "
+                   f"the union; in general flags and classes are separate fields and overlaps must be removed.")
 
 
-def class_stats(C, code):
+def class_stats(C, code, answer=False):
     L = C.L
     sel = L["cls"] == code
     name = _cls_names(C).get(code, "")
@@ -216,6 +258,12 @@ def class_stats(C, code):
         t2 = C.ev(D.XML, f"lidar/lasinfo/lasclass (clascode {code})", f"class {code} = {name}")
         C.R.note(f"SurveyMetadata.xml defines class {code} as \"{name}\" [{t2}]. Elevations are NAVD88 (Geoid18) "
                  f"orthometric heights in US survey feet, converted at 1200/3937 m per ftUS.")
+    if answer:
+        label = f" ({name.lower()})" if name else ""
+        C.R.answer(f"There are {n(sel.sum())} class-{code}{label} records in Survey.laz, with elevations from "
+                   f"{fmt(z.min())} US survey feet ({fmt(z.min() * C.m)} m) to {fmt(z.max())} US survey feet "
+                   f"({fmt(z.max() * C.m)} m), measured above the vertical datum"
+                   + (f" ({C.cp['v_name']})." if C.cp.get("v_name") else "."))
     return sel
 
 
@@ -230,6 +278,15 @@ def class1(C):
     C.R.note(f"So the {n(sel.sum())} class-1 records cannot be labelled trees: class 1 is a residual 'processed, "
              "but unclassified' bin that mixes whatever was not put in another class (vegetation, buildings, "
              "vehicles, structures), and records are returns, not individual trees.")
+    name1 = names.get(1, "")
+    if sel.any() and re.search(r"unclassified", name1, re.I) and not any(
+            re.search(r"veget|tree", v, re.I) for v in names.values()):
+        C.R.answer(f"That label covers {n(sel.sum())} class-1 records in Survey.laz ({n((C.L['wh'] & sel).sum())} of "
+                   f"them withheld).")
+        C.R.answer(f"No, the classification does not support calling them trees: SurveyMetadata.xml defines class 1 "
+                   f"as \"{name1}\" and its class list has no vegetation or tree class, so these returns can come "
+                   f"from buildings, vehicles and other features as well as vegetation, and a return is not an "
+                   f"individual tree.")
 
 
 def zmin(C):
@@ -256,6 +313,14 @@ def zmin(C):
         C.R.note(f"SurveyMetadata.xml: class 7 = \"{names.get(7)}\"; \"{s}\" [{t2}]")
     C.R.note("Not evidence of an underground structure: the minimum is a low-noise, withheld record (a spurious "
              "return far below the ground surface), so it should be excluded and not put on a planning map.")
+    cname = names.get(c, "")
+    if (L["wh"][i] or c in excl_codes(C)) and re.search(r"noise", cname, re.I) and g.any():
+        C.R.answer(f"The minimum elevation, {fmt(L['z'][i])} US survey feet ({fmt(L['z'][i] * C.m)} m), belongs to a "
+                   f"class {c} ({cname}) record" + (" that carries the withheld flag." if L["wh"][i] else "."))
+        C.R.answer(f"No, it is not evidence of an underground structure: it is a {cname.lower()} return"
+                   + (" flagged as withheld (to be ignored)" if L["wh"][i] else "")
+                   + f", far below the class-2 ground range of {fmt(L['z'][g].min())} to {fmt(L['z'][g].max())} US "
+                   f"survey feet, so it should be excluded rather than put on the planning map.")
 
 
 def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
@@ -267,24 +332,26 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     else:
         C.m = float(D.US_FT)
     t = q.question
-    hit = False
+    hit = 0
     if C.L:
         if has(t, r"first") and has(t, r"last"):
-            first_returns(C, union=True); hit = True
+            first_returns(C, union=True); hit += 1
         elif has(t, r"first[- ]return"):
-            first_returns(C); hit = True
+            first_returns(C); hit += 1
         if has(t, r"density|per square met"):
-            density(C); hit = True
+            density(C); hit += 1
         if has(t, r"withheld") and has(t, r"drop|remov|exclud|filter|remain|screen"):
-            screen(C); hit = True
+            screen(C); hit += 1
         if has(t, r"class[- ]?1\b|as a tree|label\w* .*trees?\b") and not has(t, r"grid"):
-            class1(C); hit = True
+            class1(C); hit += 1
         if has(t, r"bare[- ]earth|class[- ]?2 record") and not has(t, r"grid"):
-            class_stats(C, 2); hit = True
+            class_stats(C, 2, answer=True); hit += 1
         if has(t, r"minimum elevation|lowest|negative"):
-            zmin(C); hit = True
+            zmin(C); hit += 1
         if not hit and has(t, r"how many (point )?records|number of (point )?records|records are in"):
-            total(C); hit = True
-    hit = G.dispatch(C) or hit
+            total(C); hit += 1
+    hit += G.dispatch(C)
+    if hit > 1:
+        R.answers.clear()  # several topics fired: a stitched draft may misorder or miss parts, let the model compose
     if not hit:
         G.overview(C)

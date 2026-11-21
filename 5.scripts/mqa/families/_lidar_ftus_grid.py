@@ -50,6 +50,12 @@ def cell_area(C, G=None):
              f"{fmt(a_ft - a_ft * C.m ** 2)} m² per cell ({fmt((1 / C.m ** 2 - 1) * 100)}%).")
     C.guide(r"10-US-survey-foot cell")
     C.guide(r"rather than silently becoming metres")
+    if re.search(r"us survey foot", unit, re.I):
+        C.R.answer(f"A cell size of {s:g} is in US survey feet, the unit of the grid's coordinate system, so one cell "
+                   f"is {s:g} by {s:g} US survey feet = {fmt(a_ft)} square US survey feet, which is "
+                   f"{fmt(a_ft * C.m ** 2)} m² (1 US survey foot = 1200/3937 m; each side is {fmt(s * C.m)} m).")
+        C.R.answer(f"It is not {s:g} m by {s:g} m: that would be {fmt(a_ft)} m², overstating each cell by "
+                   f"{fmt(a_ft - a_ft * C.m ** 2)} m².")
     return a_ft * C.m ** 2
 
 
@@ -76,6 +82,16 @@ def max_only(C):
         hit[row[s], col[s]] = True
         C.R.fact(f"Of those {n(mo.sum())} cells, {n((hit & mo).sum())} contain eligible class 9 (water) records; none "
                  f"contains an eligible class-2 record, which is why the class-2 grid is blank there.")
+    gq = C.ok(D.GUIDE) and D.guide_quote(C.path(D.GUIDE), r"No interpolation or gap-filling")[1]
+    if mo.any():
+        C.R.answer(f"{n(mo.sum())} teaching-grid cells have a maximum-grid value but no class-2 value; at "
+                   f"{fmt(cell)} m² per {abs(A['res'][0]):g} by {abs(A['res'][1]):g} US-survey-foot cell that is "
+                   f"{fmt(mo.sum() * cell / 1e4)} ha ({fmt(mo.sum() * cell)} m²).")
+        C.R.answer("No, a blank class-2 cell does not mean the ground elevation is zero: it means no eligible "
+                   "bare-earth (class 2) record fell in that cell"
+                   + (f" (for example, {n((hit & mo).sum())} of these cells contain water returns)" if C.L else "")
+                   + (", and the grids are not interpolated or gap-filled, so the ground elevation there is unknown "
+                      "(NaN), not 0." if gq else ", so the ground elevation there is unknown (NaN), not 0."))
     C.guide(r"No interpolation or gap-filling")
     C.R.note("No: a blank (NaN) class-2 cell means no eligible bare-earth (class 2) record fell in that cell (for "
              "example water, buildings or other cover). Its ground elevation is unknown, not zero; filling it with 0 "
@@ -100,6 +116,11 @@ def diff(C):
         k = int((d >= round(thr * 100)).sum() if incl else (d > round(thr * 100)).sum())
         C.R.fact(f"Jointly valid cells where the difference {'is at least' if incl else 'exceeds'} {thr:g} ftUS "
                  f"(compared at 0.01-ft precision): {n(k)} of {n(both.sum())} ({fmt(k / both.sum() * 100)}%) [{ta}][{tb}].")
+        C.R.answer(f"{n(both.sum())} cells have both teaching-grid values, and in {n(k)} of them the maximum eligible "
+                   f"Z minus the minimum class-2 Z {'is at least' if incl else 'exceeds'} {thr:g} US survey feet, "
+                   f"compared at the source's 0.01-foot precision.")
+        C.R.answer("Cells missing either value were left out rather than filled with zero, and the result is only a "
+                   "screening statistic, not a measured tree or building height.")
     C.guide(r"Subtraction uses only jointly valid")
     C.guide(r"Missing values are NaN")
     C.R.note("Cells missing either value were left out, not filled with zero. The difference is a screening statistic "
@@ -128,6 +149,22 @@ def official(C):
              "eligible return (which may be a building, bridge, water or vegetation) and the lowest ground return; "
              "class 1 is unclassified, not vegetation, and no individual trees were segmented, so it is not an "
              "individual-tree height inventory.")
+    deriv = tg.get("derivative", "")
+    gq = C.ok(D.GUIDE) and D.guide_quote(C.path(D.GUIDE), r"not official USGS DEM/DSM")[1]
+    if re.search(r"not an? official", deriv, re.I) or gq:
+        why = []
+        if re.search(r"not an? official", deriv, re.I):
+            why.append(f"their own GeoTIFF tag reads \"{deriv}\"")
+        if gq:
+            why.append("the reading guide says these organiser-made grids are not official USGS DEM/DSM products, "
+                       "tree heights or a reconstruction of individual objects")
+        C.R.answer("No to both. The two rasters are organiser teaching aggregates (the highest eligible Z and the "
+                   "lowest class-2 Z per 10-US-survey-foot cell), not official USGS terrain (DEM) or surface (DSM) "
+                   "products: " + " and ".join(why) + ".")
+        C.R.answer(f"Their difference is a single value per cell, available in only {n(both.sum())} of "
+                   f"{n(A['a'].size)} cells, taken from whatever return is highest (a building, bridge, water or "
+                   f"vegetation), and no individual trees were identified, so it is not an individual-tree height "
+                   f"inventory.")
 
 
 def crs(C):
@@ -158,6 +195,17 @@ def crs(C):
         G = D.raster(C.path(D.MAXG))
         C.R.note(f"The teaching rasters carry the same compound CRS (\"{G['crs'].to_wkt().split(chr(34))[1]}\").")
     C.R.note("Record horizontal and vertical references separately; do not invent one combined EPSG code.")
+    if cp["h_epsg"] and cp.get("v_epsg"):
+        geoid = D.xml_text(C.path(D.XML), ".//ldrgeoid") if C.ok(D.XML) else ""
+        gpart = f", with orthometric heights from {geoid}" if geoid and geoid.replace(" ", "").lower() not in \
+            cp["v_name"].replace(" ", "").lower() else ""
+        C.R.answer(f"Write the horizontal coordinate system as {cp['h_name']} (EPSG:{cp['h_epsg']}), a {cp['h_proj']} "
+                   f"projection on the {cp['h_datum']} datum with coordinates in {cp['h_unit']}, and the vertical "
+                   f"reference separately as {cp['v_name']} (EPSG:{cp['v_epsg']}){gpart}, with elevations in "
+                   f"{cp['v_unit']}.")
+        if not cp["epsg"]:
+            C.R.answer("The LAS file stores the two together as one compound WKT that has no single EPSG code of its "
+                       "own, so keep the two codes separate rather than inventing a combined one.")
 
 
 def units(C):
@@ -196,6 +244,15 @@ def units(C):
     C.guide(r"Original data units remain valid")
     C.R.note("No: raw x/y cannot go straight onto a longitude/latitude map; they are State Plane feet and must be "
              "reprojected (with the source CRS declared) first.")
+    if cp.get("v_unit") and all(re.search(r"us survey foot", u, re.I) for u in (cp["h_unit"], cp["v_unit"])):
+        C.R.answer(f"The x and y values are projected {cp['h_name']} (EPSG:{cp['h_epsg']}) grid coordinates in US "
+                   f"survey feet, and the z values are elevations above {cp['v_name']} (EPSG:{cp['v_epsg']}), also in "
+                   f"US survey feet; all three are stored in steps of {L['scales'][0]:g} ft, and 1 US survey foot = "
+                   f"1200/3937 m.")
+        C.R.answer(f"No, the raw x/y values cannot go straight onto a longitude/latitude map: they are planar "
+                   f"distances in feet, not degrees, and must first be reprojected from the declared coordinate system "
+                   f"(the tile lies at roughly longitude {min(lon):.4f} to {max(lon):.4f} and latitude "
+                   f"{min(lat):.4f} to {max(lat):.4f}).")
 
 
 def dates(C):
@@ -230,7 +287,36 @@ def dates(C):
                      f"window; the XML rngdates is the stated project acquisition window, and this tile's own "
                      f"timestamps are within it.")
     C.guide(r"acquisition dates, publication dates")
-    C.R.note("No, a November 2021 catalogue publication does not make this a November survey.")
+    C.R.note("A catalogue publication date does not make the survey happen in that month.")
+    if not C.ok(D.XML):
+        return
+    months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+              "november", "december"]
+    qm = [i + 1 for i, mname in enumerate(months) if re.search(rf"\b{mname}\b", norm(C.q.question))]
+    try:
+        bd, ed = (datetime.datetime.strptime(s[:8], "%Y%m%d") for s in (b, e))
+    except ValueError:
+        return
+    span, y, mo = set(), bd.year, bd.month
+    while (y, mo) <= (ed.year, ed.month):
+        span.add(mo)
+        y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+    if not qm or qm[0] in span:
+        return  # verdict would be yes or unclear: let the model handle it
+    pub = ""
+    if C.ok(D.CAT):
+        try:
+            pub = datetime.datetime.strptime(str(c.get("publicationDate"))[:10], "%Y-%m-%d").strftime("%-d %B %Y")
+        except ValueError:
+            pub = ""
+    C.R.answer(f"No: {pub + ' is' if pub else 'the ' + months[qm[0] - 1].title() + ' date is'} when the catalogue "
+               f"entry was published, not when the lidar was collected.")
+    tile = ""
+    if C.L and bd <= a and z < ed + datetime.timedelta(days=1):
+        tile = (f", and this tile's own point timestamps fall on {a:%-d %B %Y}" if a.date() == z.date()
+                else f", and this tile's own point timestamps fall between {a:%-d %B} and {z:%-d %B %Y}")
+    C.R.answer(f"The source project metadata (SurveyMetadata.xml) gives an acquisition window of {_date(b)} to "
+               f"{_date(e)}{tile}.")
 
 
 def zmax(C):
@@ -256,6 +342,18 @@ def zmax(C):
     C.R.note("No: the maximum is one withheld, unclassified return (likely spurious) measured as elevation above "
              "NAVD88, not a building's height above ground; no building class exists in this file, and a height "
              "would need ground at the same spot subtracted.")
+    zi = float(L["z"][i])
+    v = stated[0] if stated else zi
+    if abs(v - zi) < 0.005 and C.cp.get("v_name"):
+        no_bldg = bool(names) and not any(re.search(r"build", s, re.I) for s in names.values())
+        C.R.answer(f"{fmt(v)} US survey feet is {fmt(v * C.m)} m (multiplying by 1200/3937 m per US survey foot).")
+        C.R.answer(f"No, it should not be described as the height of the tallest building above ground: Z is an "
+                   f"elevation above the vertical datum ({C.cp['v_name']}), not a height above local ground, and this "
+                   f"maximum is a single class {c}" + (f" ({names[c]})" if c in names else "") + " record"
+                   + (" carrying the withheld flag" if L["wh"][i] else "")
+                   + f"; the highest non-withheld, non-noise record is {fmt(L['z'][j])} US survey feet "
+                   f"({fmt(L['z'][j] * C.m)} m)" + (", and the file's class list has no building class." if no_bldg
+                                                   else "."))
 
 
 def overview(C):
@@ -282,24 +380,26 @@ def overview(C):
             C.R.note(f"ReadingGuide.md {label}: {para[:600]}")
 
 
-def dispatch(C) -> bool:
+def dispatch(C) -> int:
+    """Run every grid/provenance topic the wording asks for; returns how many fired."""
     t = C.q.question
     grid = has(t, r"grid|cell") and C.ok(D.MAXG) and C.ok(D.MING)
-    hit = False
+    hit = 0
     if grid and has(t, r"cell size|one cell|per cell|each cell") and not has(t, r"both"):
-        cell_area(C); hit = True
+        cell_area(C); hit += 1
     if grid and has(t, r"(but|and) no class[- ]?2|blank|no .*value|missing ground|without") and not has(t, r"both"):
-        max_only(C); hit = True
+        max_only(C); hit += 1
     if grid and has(t, r"both|minus|difference") and not has(t, r"official|inventory"):
-        diff(C); hit = True
-    if grid and has(t, r"official|inventory|tree[- ]height|dem|dsm"):
-        official(C); hit = True
+        diff(C); hit += 1
+    if grid and has(t, r"official|inventory|tree[- ]height|\bdem\b|\bdsm\b"):
+        official(C); hit += 1
     if C.L and has(t, r"coordinate system|vertical reference|epsg|datum|handover"):
-        crs(C); hit = True
+        crs(C); hit += 1
     if C.L and has(t, r"units?\b|longitude|latitude"):
-        units(C); hit = True
+        units(C); hit += 1
     if has(t, r"acquisition|published|publication|survey date|when was|month"):
-        dates(C); hit = True
-    if C.L and has(t, r"highest|tallest|maximum z|max(imum)? elevation") and not grid:
-        zmax(C); hit = True
+        dates(C); hit += 1
+    if C.L and has(t, r"highest|tallest|maximum z|max(imum)? elevation") and not grid \
+            and not has(t, r"class[- ]?2|bare[- ]earth"):
+        zmax(C); hit += 1
     return hit

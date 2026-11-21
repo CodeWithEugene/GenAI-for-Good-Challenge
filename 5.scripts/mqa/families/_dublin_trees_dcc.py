@@ -7,8 +7,8 @@ from collections import Counter
 from itertools import combinations
 
 from ..core import fmt, has, numbers
-from ._dublin_trees_data import (ANALYSIS, COSTS, DCC, DCC_META, GUIDE, blank, label_head, load_costs, mean,
-                                 pct, street_key)
+from ._dublin_trees_data import (ANALYSIS, COSTS, DCC, DCC_META, GUIDE, and_join, blank, label_head, load_costs,
+                                 mean, n_, ordinal, pct, street_key)
 
 Q = '"'
 
@@ -55,6 +55,7 @@ def _street_fact(c, key, counts, label=""):
     if near:
         c.R.fact(f"Other labels starting with {first} are NOT merged into {key} (abbreviations/other spellings stay "
                  f"separate): " + "; ".join(f"{s} {n}" for s, n in near) + ".")
+    return spell, exact, near
 
 
 def streets(c) -> bool:
@@ -67,12 +68,25 @@ def streets(c) -> bool:
     counts = Counter(street_key(x["Street"]) for x in c.dcc if not blank(x["Street"]))
     if top:
         k, n = counts.most_common(1)[0]
-        _street_fact(c, k, counts, "Street label with the most records: ")
+        spell, exact, near = _street_fact(c, k, counts, "Street label with the most records: ")
         second = counts.most_common(2)[1]
         c.R.fact(f"Runner-up after normalisation: {second[0]} with {second[1]} records.")
+        if second[1] < n:
+            c.R.answer(f"{k} has the most DCC records after trimming spaces and ignoring letter case, with a total of "
+                       f"{n_(n)}.")
+            others = [(s, v) for s, v in spell.items() if s != k]
+            if others and k in c.raw.upper():
+                c.R.answer(f"Searching only the exact label {Q}{k}{Q} finds {n_(exact)}, because "
+                           + and_join(f"{n_(v)} records are spelled {Q}{s}{Q}" for s, v in others)
+                           + " (a letter-case difference only); under the rule, abbreviations and other spelling "
+                           "variants" + (f" such as {Q}{near[0][0]}{Q} ({n_(near[0][1])} records)" if near else "")
+                           + " are not merged.")
     for k in named:
         if not top or k != counts.most_common(1)[0][0]:
-            _street_fact(c, k, counts)
+            spell, exact, near = _street_fact(c, k, counts)
+            c.R.answer(f"Ignoring letter case (after trimming spaces), {k} has {n_(counts[k])} DCC records in total"
+                       + (", split between " + and_join(f"{Q}{s}{Q} ({n_(v)})" for s, v in spell.most_common())
+                          if len(spell) > 1 else f", all spelled {Q}{next(iter(spell))}{Q}") + ".")
     c.guide_note(ANALYSIS, r"ignore english letter case")
     return True
 
@@ -88,7 +102,13 @@ def pt_screen(c) -> bool:
              f"[{tag}]. Of these, {n_st} have nonblank Street text and {len(rows) - n_st} have null/blank Street.")
     if c.sid[COSTS] and (c.S.has(COSTS) or has(c.text, r"credit|cost")):
         allocate(c, rows)
-    elif has(c.text, r"street") and has(c.text, r"which|most|rank|largest|top|win"):
+    elif not (has(c.text, r"street") and has(c.text, r"which|most|rank|largest|top|win")):
+        c.R.answer(f"{n_(len(rows))} DCC records meet the Poor-and-tall screening rule (Condition {Q}{c.rules['poor']}"
+                   f"{Q}, Height {and_join(c.rules['tall'])}, excluding Species {Q}{c.rules['spl']}{Q}).")
+        if has(c.text, r"street"):
+            c.R.answer(f"{n_(n_st)} of those {n_(len(rows))} records have nonblank Street text"
+                       + (" (all of them)." if n_st == len(rows) else f"; {n_(len(rows) - n_st)} do not."))
+    else:
         pt = Counter(street_key(x["Street"]) for x in rows if not blank(x["Street"]))
         allc = Counter(street_key(x["Street"]) for x in c.dcc if not blank(x["Street"]))
         (k1, n1), = pt.most_common(1)
@@ -101,6 +121,15 @@ def pt_screen(c) -> bool:
         verdict = "Yes, the same street" if big == k1 else "No: the largest inventory street does not win"
         c.R.fact(f"{verdict}. Largest overall inventory street is {big} with {nb} records in total [{t2}], but it "
                  f"has {pt[big]} Poor-and-tall records (rank {rank}) versus {pt[k1]} for {k1}.")
+        top2 = pt.most_common(2)
+        if len(top2) < 2 or top2[1][1] < n1:
+            c.R.answer(f"{k1} has the most Poor-and-tall screening records, with {n_(n1)} qualifying (Street compared "
+                       "after trimming spaces and ignoring letter case).")
+            if big == k1:
+                c.R.answer(f"Yes, {big} is also the street with the largest overall inventory ({n_(nb)} records).")
+            elif rank:
+                c.R.answer(f"No, the street with the largest overall inventory, {big} ({n_(nb)} records), has only "
+                           f"{n_(pt[big])} Poor-and-tall records and ranks {ordinal(rank)}.")
     c.guide_note(ANALYSIS, r"organiser-defined inspection screen")
     return True
 
@@ -125,7 +154,14 @@ def allocate(c, rows) -> None:
         return
     pairs.sort(reverse=True)
     best = pairs[0][0]
-    for cnt, negc, a, b in [p for p in pairs if p[0] == best]:
+    ties = [p for p in pairs if p[0] == best]
+    cnt, negc, a, b = ties[0]
+    c.R.answer(f"Choose {a} and {b}: their hypothetical costs total {costs[a]:g} + {costs[b]:g} = {-negc:g} credits, "
+               f"within the {budget:g}-credit cap, and they cover {cov[a]} + {cov[b]} = {cnt} Poor-and-tall records"
+               + (", the maximum of any feasible pair" if len(ties) == 1 else
+                  " (tied with " + and_join(f"{x} + {y}" for _, _, x, y in ties[1:]) + ")") + ".")
+    c.R.answer("The costs are organiser assumptions, not real council prices.")
+    for cnt, negc, a, b in ties:
         t = c.ev(DCC, f"Poor-and-tall records, Street normalised in ({a.upper()}, {b.upper()})",
                  f"{cov[a]} + {cov[b]} = {cnt} records")
         c.R.fact(f"Best pair within the {budget:g}-credit cap: {a} + {b}, total cost {costs[a]:g} + {costs[b]:g} = "
@@ -161,7 +197,22 @@ def labels(c) -> bool:
         c.R.fact(f"{field} {Q}{lab}{Q}: {k} records [{tag}] = {fmt(pct(k, n))}% of all {n} DCC rows "
                  f"(denominator: every row); = {fmt(pct(k, known))}% of the {known} rows with a recorded (non-null) "
                  f"{field} (denominator excludes {n - known} null {field} rows).")
+    if has(c.text, r"percent|share|%|proportion"):
+        for _, field, lab, k in found:
+            known = sum(x[field] is not None for x in c.dcc)
+            c.R.answer(f"{n_(k)} DCC records have {field} {Q}{lab}{Q}, which is {fmt(pct(k, n))}% of all {n_(n)} DCC "
+                       f"rows (denominator: every row).")
+            c.R.answer(f"Using only the {n_(known)} rows with a recorded (non-null) {field} as the denominator, the "
+                       f"share is {fmt(pct(k, known))}%.")
+    else:
+        c.R.answer("In the DCC export, " + and_join(f"{n_(k)} records have {field} {Q}{lab}{Q}"
+                                                    for _, field, lab, k in found)
+                   + (", kept as separate categories." if len(found) > 1 else "."))
     if any(f == "Age" for _, f, _, _ in found):
+        if has(c.text, r"average|mean|years"):
+            c.R.answer("No, they cannot be averaged into an age in years: the Age field holds descriptive life-stage "
+                       "categories (such as " + and_join(f"{Q}{lab}{Q}" for _, f, lab, _ in found if f == "Age")
+                       + "), not numbers of years, and the export has no age-in-years field.")
         cats = [k for k, _ in Counter(x["Age"] for x in c.dcc if x["Age"]).most_common()]
         c.R.note("DCC Age is a descriptive life-stage category, not a number of years. Its labels are: "
                  + "; ".join(cats) + ". No age-in-years field exists in the export, so these labels cannot be "
@@ -183,6 +234,14 @@ def no_height(c) -> bool:
         c.R.fact(f"Poor-condition records ({len(p)} in total) with no height band (Height null): {kp} [{t}]. "
                  "They cannot satisfy the tall-height criterion and must not be treated as measured zero heights.")
         c.guide_note(ANALYSIS, r"unknown height does not satisfy")
+        c.R.answer(f"{n_(kp)} of the {n_(len(p))} Poor DCC records have no Height band (Height is null).")
+        if has(c.text, r"zero|treat"):
+            c.R.answer("No, the tall-height screen should not treat them as measured zero-height trees: Analysis.md "
+                       "says a record with unknown height does not satisfy a known height-band criterion and is not a "
+                       "measured zero, so they are simply excluded from that criterion.")
+    else:
+        c.R.answer(f"{n_(k)} of the {n_(n)} DCC records have no Height value (null), which is {fmt(pct(k, n))}% of "
+                   "all records.")
     return True
 
 
@@ -199,6 +258,9 @@ def species_prefix(c) -> bool:
     t2 = c.ev(DCC, f"Species starts with {Q}{pre}{Q} AND Condition = {Q}{c.rules['poor']}{Q}", f"{poor} records")
     c.R.fact(f"Species text starting with {Q}{pre}{Q}: {len(grp)} records [{t1}]; Poor condition: {poor} [{t2}]; "
              f"Poor share within the group = {poor}/{len(grp)} = {fmt(pct(poor, len(grp)))}%.")
+    if grp:
+        c.R.answer(f"{n_(len(grp))} DCC records have Species text starting with {Q}{pre}{Q}; {n_(poor)} of them have "
+                   f"Condition {Q}{c.rules['poor']}{Q}, which is {fmt(pct(poor, len(grp)))}% of that group.")
     sub = Counter(x["Species"] for x in grp)
     c.R.note(f"The group spans {len(sub)} distinct Species labels (largest: "
              + "; ".join(f"{s} {k}" for s, k in sub.most_common(3)) + ").")
@@ -220,6 +282,12 @@ def lower_edge(c) -> bool:
     c.R.fact(f"No finite upper bound: the top band {Q}{top}{Q} ({cnt[top]} records) is open-ended, so an "
              "upper-edge mean cannot be computed; bands give only a range per record, so no exact observed mean.")
     c.guide_note(ANALYSIS, r"conservative band-bound")
+    c.R.answer(f"{n_(n)} DCC records have a supplied Height band and can be used (the {n_(len(c.dcc) - n)} without "
+               f"one are excluded), and the mean of their band lower edges is {fmt(m)} m.")
+    if has(c.text, r"upper|exact|observed"):
+        c.R.answer(f"No, the same bands cannot give a finite upper bound, because the top band {Q}{top}{Q} is "
+                   "open-ended, and they cannot give an exact observed mean, because each band is only an interval; "
+                   "the lower-edge figure is a conservative band-bound value.")
     return True
 
 
@@ -241,6 +309,14 @@ def crown(c) -> bool:
     c.R.fact("Summing such circles would not give measured canopy cover: it is an assumed geometry from a band, "
              "overlapping crowns would double count, and the export holds no crown polygons or coordinates.")
     c.guide_note(ANALYSIS, r"circular-crown exercise")
+    if lab:
+        c.R.answer(f"Assuming a circular crown with a diameter of {lo:g} to {hi:g} m, the crown area ranges from "
+                   f"{fmt(a1)} m² to {fmt(a2)} m² (pi x radius²), and {n_(k)} DCC records carry the Spread band "
+                   f"{Q}{lab}{Q}.")
+        if has(c.text, r"canopy cover|measured"):
+            c.R.answer("No, adding those circles would not give measured canopy cover: the circle is an assumption "
+                       "applied to a diameter interval, not observed canopy geometry, and the export has no crown "
+                       "outlines or positions to account for overlap.")
     return True
 
 
@@ -261,12 +337,16 @@ def schema(c) -> bool:
                      f"{', '.join(fm)} [{t}]; that describes the portal's other resources, not columns in this "
                      "tabular export.")
         c.guide_note(GUIDE, r"no coordinates")
+        if not geo:
+            c.R.answer("No, the supplied DCC tabular export has no X/Y or latitude/longitude columns; its fields are "
+                       + and_join(f for f in fields if f != "_id") + ".")
         hit = True
     if c.dcc and has(c.text, r"street") and has(c.text, r"null|no street|missing street|(?<!non)blank street"):
         k = sum(x["Street"] is None for x in c.dcc)
         kb = sum(blank(x["Street"]) for x in c.dcc)
         tag = c.ev(DCC, "Street is null", f"{k} records")
         c.R.fact(f"Records with Street null: {k} of {len(c.dcc)} [{tag}] (null or blank after trimming: {kb}).")
+        c.R.answer(f"{n_(k)} of the {n_(len(c.dcc))} DCC records have Street recorded as null.")
         hit = True
     return hit
 
@@ -287,6 +367,15 @@ def spl(c) -> bool:
                  "confirmed existing trees: the Species label itself records a planting location, so the record "
                  "is contradictory/ambiguous and needs checking, not counting as a tree.")
     c.guide_note(ANALYSIS, r"excludes Species exactly")
+    c.R.answer(f"{n_(len(rows))} DCC rows have Species {Q}{lab}{Q}.")
+    if has(c.text, r"\bfair\b"):
+        if fair:
+            c.R.answer(f"Yes, {n_(cond[fair[0]])} of them also have Condition {Q}{fair[0]}{Q}.")
+            c.R.answer("No, that would not make them confirmed existing trees: the Species value records a suitable "
+                       "planting location rather than a tree, so the condition entry conflicts with the label and "
+                       "needs checking instead of being counted as a tree.")
+        else:
+            c.R.answer("No, none of them has a Fair condition.")
     return True
 
 
@@ -305,6 +394,8 @@ def ids(c) -> bool:
         c.R.fact(f"DCC rows: {n}; distinct ID values: {len(idc)}; ID values occurring more than once: {len(dup)} "
                  f"[{tag}]. An ID-only deduplication (keep one row per ID) would discard {n} - {len(idc)} = "
                  f"{n - len(idc)} rows.")
+        c.R.answer(f"The DCC export has {n_(n)} rows and {n_(len(idc))} distinct ID values; {n_(len(dup))} ID values "
+                   f"occur more than once, so an ID-only deduplication would discard {n_(n - len(idc))} rows.")
         c.R.fact("Most repeated IDs: " + "; ".join(f"{Q}{k}{Q} x{v}" for k, v in
                                                    sorted(dup.items(), key=lambda kv: -kv[1])[:4]) + ".")
     for t in lit:
@@ -317,6 +408,11 @@ def ids(c) -> bool:
                  f"street(s), {bn} BuildingNumber values and {sp} different Species labels, so they are many distinct "
                  "records, not one tree; the ID is "
                  "a text value (it looks like a spreadsheet scientific-notation rendering), not a usable unique key.")
+        c.R.answer(f"{n_(len(rows))} DCC rows have the exact ID string {Q}{t}{Q}.")
+        if has(c.text, r"number|zero|one (confirmed )?tree|should") and (bn > 1 or sp > 1):
+            c.R.answer(f"No, it should be kept as the literal text, not turned into the number zero, and the rows are "
+                       f"not one confirmed tree: they cover {n_(bn)} different BuildingNumber values and {n_(sp)} "
+                       "different Species labels, and Analysis.md says to preserve literal IDs.")
     c.guide_note(ANALYSIS, r"preserve literal ids")
     return True
 
@@ -329,6 +425,12 @@ def species_distinct(c) -> bool:
     tag = c.ev(DCC, "Species (distinct non-null values)", f"{len(sp)} distinct labels; {nn} null")
     c.R.fact(f"DCC distinct non-null Species labels: {len(sp)} [{tag}]; rows with no Species label (null): {nn}.")
     odd = [s for s in sp if re.search(r"\bsp\.|unknown|suitable|shrubbery|vacant|stump|mixed", s, re.I)]
+    c.R.answer(f"DCC has {n_(len(sp))} distinct non-null Species labels, and {n_(nn)} rows have no Species label "
+               "(null).")
+    if not c.dlr and has(c.text, r"biolog|species count|necessarily") and odd:
+        c.R.answer(f"No, that is not necessarily a count of biological species: {n_(len(odd))} of the labels are "
+                   "genus-only, unknown or non-tree entries such as "
+                   + and_join(f"{Q}{s}{Q}" for s in sorted(odd, key=lambda s: -sp[s])[:3]) + ".")
     c.R.fact(f"Not necessarily biological species: {len(odd)} of the labels are genus-only, unknown or non-tree "
              "entries, e.g. " + "; ".join(sorted(odd, key=lambda s: -sp[s])[:6]) + ".")
     return True
@@ -353,6 +455,15 @@ def dates(c) -> bool:
                  "any tree's condition at a later date.")
     c.guide_note(GUIDE, r"not per-tree observation dates")
     c.guide_note(ANALYSIS, r"not an asserted current census")
+    if not df:
+        when = re.search(r"((?:january|february|march|april|may|june|july|august|september|october|november|"
+                         r"december)\s+\d{4})", c.raw, re.I)
+        c.R.answer("No, the supplied DCC rows have no per-record observation, survey or inspection date, so they "
+                   f"cannot confirm any tree's condition {'in ' + when.group(1) if when else 'at a later date'}.")
+        if md and has(c.text, r"update|portal|file"):
+            c.R.answer(f"No, the portal's dates (issued {md.get('issued')}, resource last modified "
+                       f"{res.get('last_modified', '')[:10]}) cannot stand in: SourceGuide.md says metadata resource "
+                       "and update dates are not per-tree observation dates.")
     return True
 
 

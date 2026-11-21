@@ -5,7 +5,8 @@ import re
 from collections import Counter
 
 from ..core import fmt, has
-from ._dublin_trees_data import ANALYSIS, DCC, DCC_META, DLR, DLR_META, GUIDE, blank, mean, pct
+from ._dublin_trees_data import ANALYSIS, DCC, DCC_META, DLR, DLR_META, GUIDE, and_join, blank, mean, pct
+from ._dublin_trees_data import n_ as num
 
 Q = '"'
 TEXT_FIELDS = ("Location", "Site_name")
@@ -22,6 +23,13 @@ def _codes_note(c) -> None:
         c.R.note(f"DLR_metadata.json notes: \"{c.meta_notes(DLR_META)}\" [{t}]. It gives no code list for the "
                  "integer Height, Spread, Trunk or Age fields.")
     c.guide_note(ANALYSIS, r"undocumented class-code")
+
+
+def _dlr_year(c) -> str | None:
+    """Inventory year stated in the DLR portal metadata title or notes (e.g. 'Trees DLR <year>')."""
+    md = c.meta(DLR_META)
+    m = re.search(r"\b(19|20)\d\d\b", f"{md.get('title', '')} {md.get('notes', '')}") if md else None
+    return m.group(0) if m else None
 
 
 def places(c) -> bool:
@@ -59,7 +67,26 @@ def places(c) -> bool:
             c.R.fact("The filter only shows the removed values are zero, not that they are bad measurements: the "
                      "export has no quality flag, and zeros include stumps and vacant/suitable planting positions "
                      "where zero height can be a true record.")
+            if vals:
+                c.R.answer(f"For {v}, the raw mean Act_height over all {num(len(vals))} records is {fmt(m)}; keeping "
+                           f"only strictly positive values leaves {num(len(p))} records with a mean of "
+                           f"{fmt(mean(p))}, so {num(len(vals) - len(p))} values are removed.")
+                if has(c.text, r"bad|identify|error|wrong|invalid"):
+                    ex = [f"{Q}{k}{Q}" for k, _ in zc.most_common() if k.strip()][:2]
+                    c.R.answer("No, the filter only shows that those values are zero, not that they are bad "
+                               "measurements: the export has no quality flag"
+                               + (", and the removed records include entries such as " + and_join(ex)
+                                  + ", where a zero height can be a genuine record" if ex else "") + ".")
         res.append((v, n, m))
+    if not pos and len(res) == 1 and res[0][1]:
+        v, n, m = res[0]
+        c.R.answer(f"{v} has {num(n)} DLR records ({found[0][0]} field), and the mean of their recorded Act_height "
+                   f"values, using every matching record, is {fmt(m)}.")
+    if not pos and len(res) == 2 and res[0][1] != res[1][1] and fmt(res[0][2]) != fmt(res[1][2]):
+        (a, na, ma), (b, nb, mb) = res
+        c.R.answer(f"{a} has {num(na)} DLR records with a raw mean Act_height of {fmt(ma)}, while {b} has {num(nb)} "
+                   f"records with a raw mean of {fmt(mb)}.")
+        c.R.answer(f"{a if na > nb else b} has more records, and {a if ma > mb else b} has the higher mean.")
     if len(res) == 2:
         (a, na, ma), (b, nb, mb) = res
         c.R.fact(f"Comparison: {a if na > nb else b} has more records ({max(na, nb)} vs {min(na, nb)}); "
@@ -86,14 +113,29 @@ def tree_code(c) -> bool:
             same = [y["Act_height"] for y in c.dlr if y["Age"] == 0 and _num(y["Act_height"])]
             c.R.fact(f"Age=0 does not establish new planting: Age is an undocumented integer code, this record has "
                      f"Act_height {x['Act_height']} (a tall tree), and across all {len(same)} Age-0 records "
-                     f"{sum(a >= 10 for a in same)} have Act_height >= 10. The dataset is a 2019 inventory, so it "
-                     "says nothing about this year.")
+                     f"{sum(a >= 10 for a in same)} have Act_height >= 10."
+                     + (f" The dataset is a {_dlr_year(c)} inventory, so it says nothing about this year."
+                        if _dlr_year(c) else ""))
+        if has(c.text, r"act_height") and has(c.text, r"\bage\b"):
+            c.R.answer(f"Tree_code {code} has Act_height {num(x['Act_height'])}, Height {num(x['Height'])} and Age "
+                       f"{num(x['Age'])}.")
+            if x["Age"] == 0 and has(c.text, r"newly|planted"):
+                c.R.answer("No, Age=0 does not establish that the tree was newly planted this year: Age is an integer "
+                           "code whose meaning the supplied metadata does not document, the record has Act_height "
+                           f"{num(x['Act_height'])}"
+                           + (f", and the data is a {_dlr_year(c)} inventory rather than a current record"
+                              if _dlr_year(c) else "") + ".")
     if has(c.text, r"garden|owner|public|access|council"):
         fields = list(c.dlr[0].keys())
         c.R.fact(f"No: inclusion does not establish council ownership or current public access. The record's own "
                  f"Tree_locn text is {Q}{rows[0]['Tree_locn']}{Q}, and the export has no ownership, land-status or "
                  f"access field (fields: {', '.join(fields)}).")
         c.guide_note(ANALYSIS, r"not an asserted current census")
+        if len(rows) == 1 and has(c.text, r"owner|access"):
+            c.R.answer(f"No, its inclusion does not establish council ownership or current public access: record "
+                       f"{code}'s own location text reads {Q}{rows[0]['Tree_locn'].strip()}{Q}, the export has no "
+                       "ownership or access field, and the DLR metadata describes the dataset as only a partial "
+                       "representation for information purposes, not a current census.")
     _codes_note(c)
     return True
 
@@ -112,6 +154,9 @@ def max_height(c) -> bool:
                  f"Site_name {Q}{x['Site_name']}{Q} ({'blank' if blank(x['Site_name']) else 'present'}); Location "
                  f"{Q}{x['Location']}{Q} ({'blank' if blank(x['Location']) else 'present'}); Height code "
                  f"{x['Height']}; Act_spread {x['Act_spread']}.")
+    codes = and_join(str(x["Tree_code"]) for x in rows)
+    if has(c.text, r"which|stored"):
+        c.R.answer(f"The stored maximum Act_height is {num(mx)}, attained by Tree_code {codes}.")
     top = sorted(set(vals), reverse=True)[:6]
     c.R.fact("Highest distinct Act_height values: " + ", ".join(f"{v:g}" for v in top) + ".")
     if has(c.text, r"map|place|locat|where"):
@@ -119,12 +164,21 @@ def max_height(c) -> bool:
         c.R.fact("Not reliably mappable from this export alone: their Location and Site_name are blank, Tree_locn "
                  f"holds only a fragment, and the export has no coordinate fields ({', '.join(fields)}).")
         c.guide_note(GUIDE, r"no coordinates")
+        if all(blank(x["Location"]) and blank(x["Site_name"]) for x in rows):
+            c.R.answer(f"The records at the maximum Act_height ({num(mx)}; Tree_code {codes}) have blank Location and "
+                       "Site_name; the only location text is Tree_locn "
+                       + and_join(f"{Q}{x['Tree_locn'].strip()}{Q} (Tree_code {x['Tree_code']})" for x in rows) + ".")
+            c.R.answer("No, they cannot be placed reliably on a map from this export alone: it has no coordinates "
+                       "and the remaining text is only a house-number fragment without a street or site name.")
     m = re.search(r"\b(\d+\.\d+)\b", c.text)
     if m:
         c.R.fact(f"Not justified to silently change {mx:g} to {m.group(1)}: no source documents a decimal-place error "
                  "or unit conversion; the value can be flagged as a suspected outlier and handled transparently "
                  "(reported as stored, with any exclusion or correction stated as an assumption).")
         c.guide_note(ANALYSIS, r"without inventing unit conversions")
+        c.R.answer(f"No, silently changing it to {m.group(1)} is not justified: no source documents a decimal or unit "
+                   "error, and Analysis.md says to report the recorded statistic without inventing conversions, so the "
+                   "value should be kept as stored and openly flagged as a suspected outlier.")
     return True
 
 
@@ -143,6 +197,9 @@ def exclusion(c) -> bool:
     c.R.fact("Excluded by exact Common_nam: " + "; ".join(f"{Q}{lab}{Q} {names[lab]}" for lab in labs)
              + f" (total {sum(names[lab] for lab in labs)}) [{tag}]. Records left: {len(c.dlr)} - "
              f"{sum(names[lab] for lab in labs)} = {rem}.")
+    c.R.answer("Removing exact Common_nam values excludes " + and_join(f"{num(names[lab])} {Q}{lab}{Q}" for lab in labs)
+               + f" records ({num(sum(names[lab] for lab in labs))} in total), leaving {num(rem)} of the "
+               f"{num(len(c.dlr))} DLR records.")
     left = [(k, v) for k, v in names.most_common() if k not in labs
             and re.search(r"unknown|suitable|vacant|stump|dead|mixed", k, re.I)]
     if left:
@@ -150,6 +207,11 @@ def exclusion(c) -> bool:
                  "; ".join(f"{Q}{k}{Q} {v}" for k, v in left[:5]) + ", and the records are a partial historic "
                  "inventory without condition verification.")
     c.guide_note(ANALYSIS, r"does not certify")
+    if has(c.text, r"census|living|verified"):
+        c.R.answer("No, the remainder is not a verified living-tree census: Analysis.md says the screen does not "
+                   "certify the remaining records as living trees, the DLR metadata calls the data a partial "
+                   "representation" + (f", and it still includes entries such as {Q}{left[0][0]}{Q} ({num(left[0][1])})"
+                                       if left else "") + ".")
     md = c.meta(DLR_META)
     if md and c.S.has(DLR_META):
         t = c.ev(DLR_META, "result.notes", "partial representation of the actual tree count")
@@ -166,6 +228,11 @@ def zeros(c) -> bool:
     c.R.fact(f"Yes. DLR records with Act_height = 0: {len(z)} in total; {len(z) - len(ns)} are Common_nam "
              f"{Q}Stump{Q} and {len(ns)} are not Stump [{tag}]. Most common non-Stump labels among them: "
              + "; ".join(f"{k} {v}" for k, v in Counter(x["Common_nam"] for x in ns).most_common(5)) + ".")
+    top = Counter(x["Common_nam"] for x in ns).most_common(2)
+    c.R.answer(("Yes, a DLR record not labelled Stump can have Act_height=0. " if ns else
+                "No, every DLR record with Act_height=0 is labelled Stump. ")
+               + f"{num(len(z))} DLR records have Act_height 0 in total, and {num(len(ns))} of them are not Stump"
+               + (" (for example " + and_join(f"{Q}{k}{Q} {num(v)}" for k, v in top) + ")." if top else "."))
     return True
 
 
@@ -178,6 +245,9 @@ def positive_counts(c) -> bool:
     c.R.fact(f"{'Yes, different' if h != a else 'Same'}: Height > 0 keeps {h} of {len(c.dlr)} rows; Act_height > 0 "
              f"keeps {a} rows (difference {abs(h - a)}) [{tag}]. Height is an integer code, Act_height a recorded "
              "numeric height, so the fields are not interchangeable.")
+    c.R.answer(("Yes, they retain different numbers of rows: " if h != a else "No, they retain the same number: ")
+               + f"Height>0 keeps {num(h)} DLR rows and Act_height>0 keeps {num(a)}"
+               + (f", a difference of {num(abs(h - a))}." if h != a else "."))
     return True
 
 
@@ -198,6 +268,13 @@ def height_code(c) -> bool:
     c.R.fact(f"No support for reading code {code} as a {code}-metre measurement: the recorded Act_height values "
              f"for this code are {min(vals):g} to {max(vals):g}, so Height is a class code whose meaning is not "
              "documented in the supplied sources.")
+    if vals:
+        c.R.answer(f"There are {num(n)} DLR rows with Height code {code}, and their raw Act_height ranges from "
+                   f"{num(min(vals))} to {num(max(vals))}.")
+        if not (min(vals) <= code <= max(vals)) and has(c.text, r"metre|meter|measurement"):
+            c.R.answer(f"No, that does not support reading the code as a {code}-metre measurement: the recorded "
+                       "heights lie well away from that value, so Height is a class code whose meaning the supplied "
+                       "sources do not document.")
     _codes_note(c)
     return True
 
@@ -218,17 +295,31 @@ def text_fields(c) -> bool:
         t1 = c.ev(DLR, "Location, trimmed nonblank", f"{loc_nb} of {n} records")
         c.R.fact(f"Location nonblank after trimming spaces: {loc_nb} of {n} records = {fmt(pct(loc_nb, n))}% of the "
                  f"full export [{t1}]; blank Location: {len(bl)} (JSON null Location: {l_null}).")
+        if not site or has(c.text, r"share|cover|percent"):
+            c.R.answer(f"After trimming spaces, {num(loc_nb)} of the {num(n)} DLR records have nonblank Location text, "
+                       f"which is {fmt(pct(loc_nb, n))}% of the full export.")
     if loc and site:
         t2 = c.ev(DLR, "Location blank AND Site_name trimmed nonblank", f"{site_in_bl} records")
         c.R.fact(f"Among the {len(bl)} rows with blank Location, {site_in_bl} still have nonblank Site_name and "
                  f"{len(bl) - site_in_bl} have both fields blank [{t2}], so the two are "
                  f"{'not always' if site_in_bl else 'always'} missing together.")
+        c.R.answer((f"Yes, among the {num(len(bl))} DLR rows with blank Location, {num(site_in_bl)} still have a "
+                    f"nonblank Site_name, while {num(len(bl) - site_in_bl)} have both fields blank, so the two are not "
+                    "always missing together.") if site_in_bl else
+                   (f"No, all {num(len(bl))} DLR rows with blank Location also have blank Site_name, so the two are "
+                    "always missing together."))
     if site:
         t3 = c.ev(DLR, "Site_name: IS NULL vs trimmed empty", f"null {s_null}; blank after trim {s_blank}")
         c.R.fact(f"Site_name: JSON null (what an SQL IS NULL check counts) = {s_null}; blank after trimming spaces "
                  f"(trim-aware check) = {s_blank} [{t3}]"
                  + (f"; so yes, {s_blank - s_null} missing names are space-only strings, not nulls." if s_blank > s_null
                     else "."))
+        if has(c.text, r"sql|null|trim-aware"):
+            c.R.answer((f"Yes, a trim-aware check finds missing Site_name text: an SQL-style null check finds "
+                        f"{num(s_null)} nulls, but {num(s_blank)} Site_name values are blank after trimming spaces "
+                        "(space-only strings).") if s_blank > s_null else
+                       (f"No, the trim-aware check finds no extra missing Site_name text: {num(s_null)} nulls and "
+                        f"{num(s_blank)} blank values."))
     c.guide_note(ANALYSIS, r"null-only check differs")
     return True
 
@@ -250,6 +341,13 @@ def age_zero(c) -> bool:
         c.R.fact(f"DCC records with Age {Q}{lab}{Q}: {k} [{t}].")
         c.R.fact("Not the same age group: DCC's label is explicit text, while DLR Age is an integer code with no "
                  "documented meaning in the supplied metadata, so Age 0 cannot be equated with newly planted.")
+        if lab:
+            c.R.answer(f"{num(len(z))} DLR entries have Age code 0, compared with {num(k)} DCC records labelled "
+                       f"{Q}{lab}{Q}.")
+            c.R.answer("No, they cannot be counted as the same age group: DLR Age is an integer code whose meaning the "
+                       "supplied metadata does not document, unlike DCC's explicit text label"
+                       + (f", and {num(tall)} of the DLR Age-0 records have Act_height of 10 or more" if tall else "")
+                       + ".")
     _codes_note(c)
     return True
 
@@ -266,6 +364,15 @@ def labels_cross(c) -> bool:
     odd = [k for k in cn if re.search(r"spp|unknown|mixed|stump|vacant|suitable", k, re.I)]
     c.R.fact(f"DLR labels include {len(odd)} genus-level, mixed, unknown or non-tree entries, e.g. "
              + "; ".join(sorted(odd, key=lambda s: -cn[s])[:6]) + ".")
+    c.R.answer(f"DLR has {num(len(cn))} distinct non-null Common_nam labels"
+               + (f" (one of them is a blank, space-only label, so {num(len(cn) - len(blanks))} are nonblank)"
+                  if len(blanks) == 1 else "") + ".")
+    if c.dcc and has(c.text, r"biodiversity|rank"):
+        nd = len({x["Species"] for x in c.dcc if x["Species"] is not None})
+        big = "DCC" if nd > len(cn) else "DLR"
+        c.R.answer(f"No, {big}'s larger label count is not enough to rank the two areas' biodiversity: the exports "
+                   "use different naming schemes, many labels are genus-level, mixed, unknown or non-tree entries "
+                   "rather than species, both inventories are partial, and a label count ignores abundance.")
     if c.dcc:
         c.R.fact("Not enough to rank biodiversity: the two label systems differ (DCC mostly scientific names, DLR "
                  "common names), labels are not all species, both exports are partial inventories of different "
@@ -300,6 +407,14 @@ def combined_height(c) -> bool:
     c.R.fact("No: the inputs are not comparable (imputed band midpoints vs undocumented integer codes, different "
              "councils, years and coverage), so one combined mean would mix incompatible units/definitions.")
     c.guide_note(ANALYSIS, r"not midpoint imputation")
+    top = max(c.rules["bands"], key=c.rules["bands"].get)
+    c.R.answer("No, the inputs are not already comparable: DCC Height holds text bands whose midpoints would have to "
+               f"be imputed, and the open-ended top band {Q}{top}{Q} has no midpoint, while DLR Height is an integer "
+               "class code with no documented meaning (DLR's numeric height field is Act_height).")
+    if md1 and md2:
+        c.R.answer(f"The two inventories also differ in council, period (DCC Date Range {md1.get('Date Range')}, DLR "
+                   f"{Q}{md2.get('title')}{Q}) and partial coverage, so a single combined mean would mix incompatible "
+                   "definitions.")
     return True
 
 

@@ -59,15 +59,21 @@ def guide_sentence(S, R, pat, claim):
     return None
 
 
-def counts(b: B):
+def _ids(ids):
+    ids = [city.short(i) for i in ids]
+    return ", ".join(ids[:-1]) + " and " + ids[-1] if len(ids) > 1 else "".join(ids)
+
+
+def counts(b: B, answer=False):
     R = b.R
-    parts, tot_ret = [], 0
+    parts, tot_ret, per = [], 0, []
     for name, path in b.pages:
         pg = city.page(path)
         ids = [f["id"] for f in b.feats if f["file"] == name]
         tag = b.ev(name, "numberMatched, numberReturned and features array",
                    f"numberMatched {pg.get('numberMatched')}, numberReturned {pg.get('numberReturned')}, {len(ids)} features")
         tot_ret += int(pg.get("numberReturned") or 0)
+        per.append((name, len(ids), pg.get("numberReturned"), pg.get("numberMatched")))
         parts.append(f"{name}: features array holds {len(ids)} CityJSONFeature objects ({', '.join(city.short(i) for i in ids)}); "
                      f"numberReturned = {pg.get('numberReturned')}, numberMatched = {pg.get('numberMatched')} [{tag}]")
     dups = {i: b.bldg[i] for i in b.bldg if b.bldg[i].get("copies")}
@@ -82,23 +88,45 @@ def counts(b: B):
     g = b.guide(r"page counters", "page counters are not a substitute for inspecting the feature array")
     if g:
         R.note(f"SourceGuide: \"{g[0]}\" [{g[1]}]")
+    if answer and b.bldg:
+        R.answer(f"We actually downloaded {len(b.bldg)} distinct buildings across the two pages ({_ids(sorted(b.bldg))}).")
+        feats = " and ".join(f"{n} in {name}" for name, n, _, _ in per)
+        why = (f", because building {_ids(dups)} appears on both pages" if dups else "")
+        R.answer(f"The pages hold {len(b.feats)} features ({feats}){why}, while the numberReturned counters say "
+                 + " and ".join(str(r) for _, _, r, _ in per) + f" (sum {tot_ret}), so the counters do not count the "
+                 "buildings actually present.")
+        if g:
+            R.answer("The SourceGuide says page counters are not a substitute for inspecting the actual feature array.")
 
 
 def inventory(b: B):
     counts(b)
+    partial, desc = False, []
     for name, path in b.pages:
         pg = city.page(path)
         links = {l.get("rel"): l.get("href") for l in pg.get("links", [])}
         bbox = re.search(r"bbox=([\d.,]+)", links.get("self", "") or "")
-        tag = b.ev(name, "links (rel=self, rel=next)", f"query bbox {bbox.group(1) if bbox else '?'}; a next page link exists")
+        nf = sum(f["file"] == name for f in b.feats)
+        nm = pg.get("numberMatched")
+        nxt = links.get("next")
+        partial |= bool(nxt) or (isinstance(nm, int) and nm > nf)
+        tag = b.ev(name, "links (rel=self, rel=next)",
+                   f"query bbox {bbox.group(1) if bbox else '?'}; next page link {'present' if nxt else 'absent'}")
         b.R.fact(f"{name}: query bbox {bbox.group(1) if bbox else 'unknown'} (RD New); it reports numberMatched = "
-                 f"{pg.get('numberMatched')} matching buildings but contains only {sum(f['file'] == name for f in b.feats)}"
-                 f" features, and it has a rel=next link ({links.get('next', 'none')}) to further pages [{tag}].")
-    b.R.fact("Verdict: No. These pages are not a complete inventory: the API says far more buildings match than the "
-             "pages contain, more pages exist (next links), and the two pages use different bounding boxes.")
+                 f"{nm} matching buildings but contains only {nf} features, and it has "
+                 f"{'a rel=next link (' + nxt + ') to further pages' if nxt else 'no rel=next link'} [{tag}].")
+        desc.append(f"{name} (bbox {bbox.group(1) if bbox else 'unknown'}) reports numberMatched {nm} but holds only "
+                    f"{nf} features{' and has a next-page link' if nxt else ''}")
     g = b.guide(r"partial extracts", "files are partial extracts")
     if g:
         b.R.note(f"SourceGuide: \"{g[0]}\" [{g[1]}]")
+    if partial:
+        b.R.fact("Verdict: No. These pages are not a complete inventory: the API reports more matching buildings than "
+                 "the pages contain and/or further pages exist.")
+        b.R.answer("No, these pages are not a complete building inventory for the queried area.")
+        b.R.answer("; ".join(desc) + ".")
+        b.R.answer(f"Only {len(b.bldg)} distinct buildings are present" +
+                   (", and the SourceGuide states that the files are partial extracts." if g else "."))
 
 
 def attrs(b: B, keys, why=""):
@@ -135,17 +163,35 @@ def ridge(b: B):
             b.R.note(f"Published roof areas: flat {plat} m², sloping {schuin} m², so most of this roof is flat, "
                      "consistent with zero detected ridge lines. Heights are NAP metres (EPSG:7415), so a 0 would put "
                      "the roof at about ground level and dropping it would delete a roof that the LoD 2.2 mesh contains.")
+            if rf and hmax is not None and g is not None and a.get("b3_h_dak_70p") is not None and len(b.focus()) == 1:
+                b.R.answer(f"Neither: for building {city.short(f['id'])}, b3_h_nok is null and b3_n_nok = "
+                           f"{a.get('b3_n_nok')}, meaning no ridge line was detected, which is missing information, "
+                           "not a zero roof height.")
+                b.R.answer(f"The building still has {len(rf)} LoD 2.2 roof faces totalling {fmt(area, 1)} m² and "
+                           f"published roof heights b3_h_dak_70p = {fmt(a.get('b3_h_dak_70p'), 2)} m and b3_h_dak_max = "
+                           f"{fmt(hmax, 2)} m NAP (ground b3_h_maaiveld = {fmt(g, 2)} m NAP), so keep the roof and use "
+                           "those heights instead of 0.")
 
 
 def year(b: B):
     keys = ["oorspronkelijkbouwjaar", "begingeldigheid", "documentdatum", "tijdstipregistratie", "voorkomenidentificatie",
             "status"]
+    qy = re.findall(r"\b(1[89]\d\d|20\d\d)\b", b.qt)
     for f, a in attrs(b, keys):
-        b.R.fact(f"Use construction year {a.get('oorspronkelijkbouwjaar')} (oorspronkelijkbouwjaar = original year of "
-                 f"construction). The January 2024 date is tijdstipregistratie {a.get('tijdstipregistratie')}, the moment "
-                 f"this record version was registered; begingeldigheid/documentdatum {a.get('begingeldigheid')} is when "
-                 f"this version became valid (voorkomenidentificatie {a.get('voorkomenidentificatie')} = second "
-                 "occurrence of the record). Those are administrative dates, not the build date.")
+        bj = a.get("oorspronkelijkbouwjaar")
+        hit = [k for k in ("tijdstipregistratie", "begingeldigheid", "documentdatum")
+               if qy and str(a.get(k) or "").startswith(qy[0])]
+        b.R.fact(f"Use construction year {bj} (oorspronkelijkbouwjaar = original year of construction). "
+                 f"tijdstipregistratie {a.get('tijdstipregistratie')} is the moment this record version was registered; "
+                 f"begingeldigheid/documentdatum {a.get('begingeldigheid')} is when this version became valid "
+                 f"(voorkomenidentificatie {a.get('voorkomenidentificatie')} = occurrence number of the record). "
+                 "Those are administrative dates, not the build date.")
+        if bj and hit and str(bj) != qy[0] and len(b.focus()) == 1:
+            b.R.answer(f"No, building {city.short(f['id'])} was not built in {qy[0]}: use its original construction "
+                       f"year {bj} (oorspronkelijkbouwjaar).")
+            b.R.answer(f"The {qy[0]} date is {hit[0]} {a.get(hit[0])}, the administrative registration of record version "
+                       f"{a.get('voorkomenidentificatie')}, which has been valid since {a.get('begingeldigheid')} "
+                       "(begingeldigheid/documentdatum), not a construction date.")
 
 
 def roof_area(b: B):
@@ -172,7 +218,23 @@ def roof_area(b: B):
             b.R.fact(f"Published attributes: b3_opp_dak_plat {plat} m² + b3_opp_dak_schuin {schuin} m² = {fmt(s, 2)} m² "
                      f"[{t2}]. They {verdict}: mesh minus attributes = {fmt(a3 - s, nd)} m² "
                      f"({fmt((a3 - s) / s * 100, 1)}% of the attribute sum).")
-        miss = (a3 - axy) / a3 * 100
+        miss = (a3 - axy) / a3 * 100 if a3 else 0.0
+        if len(b.focus()) == 1 and rf:
+            if has(b.qt, r"top-down|projected|plan area|footprint|from above"):
+                b.R.answer(f"The top-down (horizontally projected) area of building {city.short(bid)}'s LoD 2.2 roof "
+                           f"faces is {fmt(axy, nd)} m², against {fmt(a3, nd)} m² of sloped 3D roof surface.")
+                b.R.answer(f"Using the top-down area would miss {fmt(a3 - axy, nd)} m², i.e. {fmt(miss, 1)}% of the "
+                           "roof surface.")
+            elif plat is not None and schuin is not None:
+                b.R.answer(f"The LoD 2.2 mesh of building {city.short(bid)} has {fmt(a3, nd)} m² of roof surface across "
+                           f"{len(rf)} RoofSurface faces.")
+                if verdict == "agree":
+                    b.R.answer(f"That agrees with the published b3_opp_dak_plat {plat} m² + b3_opp_dak_schuin {schuin} m² "
+                               f"= {fmt(s, 2)} m².")
+                else:
+                    b.R.answer(f"That does not agree with simply adding the published b3_opp_dak_plat {plat} m² and "
+                               f"b3_opp_dak_schuin {schuin} m² (= {fmt(s, 2)} m²): the mesh is {fmt(abs(a3 - s), nd)} m² "
+                               f"({fmt(abs(a3 - s) / s * 100, 1)}%) {'smaller' if a3 < s else 'larger'}.")
         b.R.fact(f"Top-down (horizontally projected) area of the same roof faces = {fmt(axy, nd)} m² (unrounded "
                  f"{axy:.3f}). Using it would miss {fmt(a3 - axy, nd)} m², i.e. {fmt(miss, 1)}% of the {fmt(a3, nd)} m² "
                  f"sloped roof surface ((3D - projected) / 3D). LoD 0 footprint area = {fmt(city.footprint_area(f), nd)} m².")
@@ -198,10 +260,26 @@ def volume(b: B):
             b.R.fact(f"Building {bid}: LoD {lod} closed solid ({nf} roof, wall and ground faces, one solid) enclosed "
                      f"volume from decoded coordinates = {fmt(v, nd)} m³ (unrounded {v:.3f}) [{tag}]. For comparison "
                      f"the precomputed attribute {fld} = {fmt(a.get(fld), 3) if a.get(fld) is not None else 'n/a'} m³.")
+        one = len(b.focus()) == 1 and all(v == v and v > 0 for v in vols.values())
         if len(vols) == 2:
             (l1, v1), (l2, v2) = sorted(vols.items())
             b.R.fact(f"LoD {l2} volume is {fmt(v1 - v2, nd)} m³ smaller than LoD {l1} "
                      f"({fmt(v1, nd)} - {fmt(v2, nd)}); reduction relative to LoD {l1} = {fmt((v1 - v2) / v1 * 100, 1)}%.")
+            if one and v2 < v1:
+                b.R.answer(f"From the decoded coordinates, building {city.short(bid)}'s complete closed LoD {l1} solid "
+                           f"encloses {fmt(v1, nd)} m³ and its LoD {l2} solid {fmt(v2, nd)} m³.")
+                b.R.answer(f"The LoD {l2} mesh volume is therefore {fmt(v1 - v2, nd)} m³ smaller, a "
+                           f"{fmt((v1 - v2) / v1 * 100, 1)}% reduction relative to LoD {l1}.")
+        elif one:
+            lod, v = next(iter(vols.items()))
+            fld = f"b3_volume_lod{lod.replace('.', '')}"
+            g, _ = city.solid(f, lod)
+            b.R.answer(f"One complete closed LoD {lod} solid for building {city.short(bid)} ({len(g['boundaries'][0])} "
+                       f"roof, wall and ground faces) encloses {fmt(v, nd)} m³ from the decoded coordinates"
+                       + (f", compared with the precomputed {fld} of {fmt(a.get(fld), 3)} m³." if a.get(fld) is not None
+                          else "."))
+        if one and f.get("copies"):
+            b.R.answer("The building appears on more than one page with identical decoded geometry, so it is counted once.")
         if f.get("copies"):
             b.R.note(f"The building appears on {len(f['copies']) + 1} pages; the decoded copies are identical, so one "
                      "solid is used (not summed).")
@@ -242,6 +320,7 @@ def solar(b: B, generation=False):
              f"{len(b.bldg)} distinct buildings each counted once, LoD 2.2 3D face area) = {fmt(total, nd)} m² "
              f"[{'] ['.join(tags)}].")
     b.R.fact("Per building: " + " | ".join(lines))
+    kwp = None
     if cov and wp:
         c, w = float(cov.group(1)), float(wp.group(1))
         panel = total * c / 100
@@ -254,13 +333,30 @@ def solar(b: B, generation=False):
     for sid, x in rejected:
         b.R.note(f"{sid} face {x['i']} faces azimuth {fmt(x['sem']['b3_azimut'], 2)}° but its tilt "
                  f"{fmt(x['sem']['b3_hellingshoek'], 2)}° is outside the tilt range, so it is excluded.")
+    parts = [f"{city.short(f['id'])} {fmt(a, nd)} m²" for items in by_page.values() for f, _, a in items]
+    screen = (f"the LoD 2.2 roof faces with recorded tilt {tilt[0]:g}–{tilt[1]:g}° and azimuth {az[0]:g}–{az[1]:g}° "
+              f"(inclusive) across the {len(b.bldg)} distinct buildings")
+    if not generation and kwp is not None:
+        b.R.answer(f"Counting each building once, {screen} total {fmt(total, nd)} m² of roof area"
+                   + (f" ({', '.join(parts)})." if parts else "."))
+        for sid, x in rejected:
+            b.R.answer(f"Building {sid} has a face at azimuth {fmt(x['sem']['b3_azimut'], 2)}° that is excluded because "
+                       f"its tilt of {fmt(x['sem']['b3_hellingshoek'], 2)}° is outside the range.")
+        b.R.answer(f"At {c:g}% panel coverage that is {fmt(panel, nd)} m² of panel, which at {w:g} Wp/m² gives a "
+                   f"hypothetical peak capacity of {fmt(kwp, nd)} kWp.")
+    if generation and kwp is not None:
+        b.R.answer(f"No. The packet gives only roof geometry, tilt and azimuth, from which the screen yields "
+                   f"{fmt(total, nd)} m² of roof and a hypothetical {fmt(kwp, nd)} kWp nameplate capacity.")
+        b.R.answer("It contains no solar irradiance, specific yield (kWh per kWp per year), shading or system-loss data, "
+                   "so an annual kWh generation figure cannot be derived from it alone; kWp is a peak rating, not "
+                   "annual energy.")
     if generation:
         b.R.fact("Verdict: No. The packet gives only geometry and roof orientation/tilt; it contains no solar "
                  "irradiance, specific yield (kWh/kWp per year), shading, temperature, inverter or system-loss data, so "
                  "an annual kWh figure cannot be derived from it alone. kWp is a rated peak, not energy per year.")
         g = b.guide(r"hypothetical", "questions use explicitly hypothetical planning assumptions")
         if g:
-            b.R.note(f"SourceGuide: \"{g[0]}\" [{g[1]}] (the 55%/200 Wp/m² screen is such an assumption).")
+            b.R.note(f"SourceGuide: \"{g[0]}\" [{g[1]}] (the coverage and Wp/m² screen is such an assumption).")
 
 
 def overview(b: B):
@@ -290,7 +386,7 @@ def retrieve(q, S, R):
     elif has(t, r"complete|inventory|all (the )?buildings|whole area"):
         inventory(b)
     elif has(t, r"how many|count|distinct|different buildings"):
-        counts(b)
+        counts(b, answer=True)
     else:
         overview(b)
     R.note("CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers "

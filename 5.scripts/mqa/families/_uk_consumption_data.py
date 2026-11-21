@@ -19,6 +19,9 @@ from lxml import etree
 from ..core import col_letter, fmt, norm
 
 METRICS = (("count", r"number of dwellings"), ("mean", r"\bmean\b"), ("median", r"\bmedian\b"))
+GEOS = {"EW": ("Consumption_headline_EW_2024.xlsx", "Consumption_headline_EW_2024.ods", "England and Wales"),
+        "SC": ("Consumption_headline_Scotland_2024.xlsx", "Consumption_headline_Scotland_2024.ods", "Scotland")}
+GUIDE = "SourceGuide.txt"
 
 
 @dataclass

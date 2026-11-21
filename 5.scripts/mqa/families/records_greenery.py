@@ -100,6 +100,15 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
             line += (f"; versus the {fmt(bench, 0)} benchmark this is {'above' if d > 0 else 'below' if d < 0 else 'equal to'} "
                      f"it by {fmt(abs(d), 0)} ({'passes' if new >= bench else 'does not pass'})")
         R.fact(line + ". The added figures are the question's assumptions, not observations.")
+        ans = (f"Starting from the published {base_y} cumulative net of {fmt(base, 0)} trees, adding {fmt(add, 0)} "
+               f"plantings and subtracting {fmt(rem, 0)} removals gives a new net total of {fmt(new, 0)} trees.")
+        R.answer(ans)
+        if bench is not None:
+            d = new - bench
+            R.answer(f"That {'would pass' if d > 0 else 'would just meet' if d == 0 else 'would not pass'} the "
+                     f"{fmt(bench, 0)} benchmark" + (f", being {fmt(abs(d), 0)} trees {'above' if d > 0 else 'below'} it."
+                                                    if d else "."))
+        R.answer("The added plantings and removals are hypothetical assumptions, not published observations.")
 
     # benchmark comparison of the latest cumulative entry
     elif has(t, r"benchmark|target|comparison") and nums:
@@ -112,6 +121,9 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         R.fact(f"Published {y} cumulative net (solde_net_cumule) = {fmt(c, 0)} trees [{tag}]; against the "
                f"{fmt(bench, 0)} benchmark that is {fmt(c / bench * 100, 1)}% of it (exact {c / bench * 100:.4f}%), "
                f"{fmt(abs(d), 0)} trees {'above' if d >= 0 else 'below'} it.")
+        R.answer(f"The published {y} cumulative net entry is {fmt(c, 0)} trees, which is {fmt(c / bench * 100, 1)}% of "
+                 f"the {fmt(bench, 0)} benchmark" + (f", {fmt(abs(d), 0)} trees {'above' if d > 0 else 'below'} it."
+                                                    if d else ", exactly equal to it."))
 
     # change in cumulative between two entries, reconciled with annual nets
     if has(t, r"go up|increase|between|change|reconcil") and len(qyears) >= 2:
@@ -130,6 +142,15 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                f"increase {fmt(c1 - c0, 0)} trees.")
         R.fact(f"Reconciliation: the annual net entries after {y0}: " + "; ".join(parts) +
                f"; sum = {fmt(s, 0)}, which {'equals' if s == c1 - c0 else 'does NOT equal'} the cumulative increase.")
+        R.answer(f"The published cumulative net total rose from {fmt(c0, 0)} trees in the {y0} entry to {fmt(c1, 0)} "
+                 f"in the {y1} entry, an increase of {fmt(c1 - c0, 0)} trees.")
+        listing = " and ".join(f"{fmt(by_year[y]['solde_net_annuel'], 0)} ({y})" for y in mids)
+        if s == c1 - c0:
+            R.answer(f"This reconciles exactly with the intervening annual net entries, {listing}, which sum to "
+                     f"{fmt(s, 0)}.")
+        else:
+            R.answer(f"The intervening annual net entries, {listing}, sum to {fmt(s, 0)}, which differs from the "
+                     f"cumulative increase by {fmt(abs(s - (c1 - c0)), 0)} trees.")
 
     # totals across all entries
     if not changed and not hypo and has(t, r"\btotal|\bacross\b|\bgross\b|all (the )?(published )?entries"):
@@ -147,6 +168,12 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         R.fact(f"Check: sum of annual net = {fmt(sn, 0)}; published {last['annee']} cumulative net = "
                f"{fmt(last['solde_net_cumule'], 0)} [{tl}] ({'consistent' if sn == last['solde_net_cumule'] == net else 'inconsistent'}). "
                f"Gross planting ({fmt(p, 0)}) is larger than the net figure because removals are subtracted.")
+        R.answer(f"Across the {len(sel)} published entries from {sel[0]['annee']} to {last['annee']}, total plantings "
+                 f"(gross) were {fmt(p, 0)} trees and total removals were {fmt(-a, 0)}, giving a net addition of "
+                 f"{fmt(net, 0)} trees.")
+        R.answer(f"Gross planting is larger than the net figure because removals are subtracted"
+                 + (f"; the net matches the published {last['annee']} cumulative net of "
+                    f"{fmt(last['solde_net_cumule'], 0)}." if net == last["solde_net_cumule"] == sn else "."))
 
     # someone summed the cumulative column
     if has(t, r"cumulative") and has(t, r"\badded\b|\badding\b|\bsumm(ed|ing)\b|\bevery\b"):
@@ -158,11 +185,22 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                f"{fmt(bad, 0)}, which double counts because each cumulative value already includes all earlier years.")
         R.fact(f"Cross-check: sum of the annual net column {years_all[0]}-{latest} = "
                f"{fmt(sum(r['solde_net_annuel'] for r in rows), 0)}.")
+        sn_all = sum(r["solde_net_annuel"] for r in rows)
+        R.answer(f"Use the single latest cumulative entry, {fmt(cum_latest, 0)} trees ({latest} solde_net_cumule), "
+                 f"which is already the running net of trees planted minus trees removed since {years_all[0]}.")
+        R.answer(f"Adding every cumulative entry gives {fmt(bad, 0)}, which counts earlier years again in each later "
+                 f"entry" + (f"; the annual net entries sum to the same {fmt(cum_latest, 0)}." if sn_all == cum_latest
+                             else "."))
 
     for y in qyears:
         if y in by_year and not hypo and not changed and (has(t, r"planted|removed|removals|net addition") or not asked):
             year_fact(y)
             asked = True
+            r = by_year[y]
+            if len(qyears) == 1 and not R.answers:
+                R.answer(f"In the {y} entry, {fmt(r['plantes_annuel'], 0)} trees were planted and "
+                         f"{fmt(-r['abattus_annuel'], 0)} were removed (stored as {r['abattus_annuel']}; the minus sign "
+                         f"only marks removals), a net addition of {fmt(r['solde_net_annuel'], 0)} trees.")
     if not asked:
         for y in years_all:
             year_fact(y)

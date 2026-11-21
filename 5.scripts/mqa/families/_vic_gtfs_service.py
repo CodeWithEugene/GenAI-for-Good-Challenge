@@ -5,7 +5,7 @@ import re
 from datetime import date, timedelta
 
 from ..core import norm
-from ._vic_gtfs_data import DAYS, civil, dur, gtfs_secs, hms, nice_date, parse_dates, services_on, ymd
+from ._vic_gtfs_data import DAYS, civil, dur, gtfs_secs, hms, nice_date, parse_dates, say_dur, services_on, ymd
 
 BIKES = {"": "blank = no information", "0": "0 = no information", "1": "1 = at least one bicycle can be carried",
          "2": "2 = no bicycles allowed"}
@@ -13,6 +13,10 @@ WHEEL = {"": "blank = no information", "0": "0 = no information",
          "1": "1 = the vehicle can accommodate at least one rider in a wheelchair",
          "2": "2 = no riders in wheelchairs can be accommodated"}
 TRIP_RE = r"\b\d{2}-[A-Z]{3}-[\w+-]*\w"
+BIKE_ANS = {"1": ("Yes", "bicycles are allowed", "1 (at least one bicycle can be carried)"),
+            "2": ("No", "bicycles are not allowed", "2 (no bicycles allowed)")}
+WHEEL_ANS = {"1": "1, meaning the vehicle can accommodate at least one rider in a wheelchair",
+             "2": "2, meaning no riders in wheelchairs can be accommodated"}
 
 
 def _sentences(text: str) -> list[str]:
@@ -71,6 +75,10 @@ def is_active(g, trip, d) -> str:
     return f"NOT active on {nice_date(d)} (service {svc_line(g, s)}; {why})"
 
 
+def active_bool(g, trip, d) -> bool:
+    return trip.service_id in active(g, d)[0]["final"]
+
+
 def trip_route(g, trip) -> str:
     r = g.t("routes.txt").set_index("route_id").loc[trip.route_id]
     return f"route {trip.route_id} ({r.route_short_name}{' / ' + r.route_long_name if r.route_long_name else ''})"
@@ -91,6 +99,12 @@ def h_trip_attrs(g) -> None:
                  f"{WHEEL.get(t.wheelchair_accessible, t.wheelchair_accessible)} [{e}].")
         if d:
             g.R.fact(f"Trip {tid} is {is_active(g, t, d)}.")
+        if len(ids) == 1 and t.bikes_allowed in BIKE_ANS and t.wheelchair_accessible in WHEEL_ANS:
+            yn, verdict, code = BIKE_ANS[t.bikes_allowed]
+            rname = g.t("routes.txt").set_index("route_id").loc[t.route_id].route_short_name
+            g.R.answer(f"{yn}, {verdict} on trip {tid} ({rname}, headsign {t.trip_headsign}): its bikes_allowed "
+                       f"value in trips.txt is {code}.")
+            g.R.answer(f"The vehicle wheelchair flag wheelchair_accessible is {WHEEL_ANS[t.wheelchair_accessible]}.")
     g.note_guide(r"bike flag", r"wheelchair vehicle flag")
     g.R.note("The wheelchair flag describes the vehicle on that trip, not step-free access at the stops.")
 
@@ -136,6 +150,18 @@ def h_through(g) -> None:
             g.R.fact(f"Incoming trip {r.from_trip_id} arrives at stop {r.from_stop_id} at {a.arrival_time} [{e2}]; "
                      f"onward trip {r.to_trip_id} departs stop {r.to_stop_id} at {b.departure_time} [{e3}]. "
                      f"Scheduled separation = {dur(gap)}.")
+            if len(rows) == 1 and gap >= 0:
+                sname = stops.loc[r.from_stop_id].stop_name
+                if r.transfer_type == "4":
+                    g.R.answer(f"Yes: transfers.txt has a trip-specific transfer_type 4 record from trip {r.from_trip_id} "
+                               f"to trip {r.to_trip_id} at stop {r.from_stop_id} ({sname}), which permits an in-seat "
+                               "continuation, so the rider can remain on board.")
+                else:
+                    g.R.answer(f"No: the transfers.txt record from trip {r.from_trip_id} to trip {r.to_trip_id} at stop "
+                               f"{r.from_stop_id} ({sname}) has transfer_type {r.transfer_type}, not the in-seat "
+                               "continuation type 4.")
+                g.R.answer(f"The incoming trip arrives at {a.arrival_time} and the onward trip departs at "
+                           f"{b.departure_time}, a scheduled separation of {say_dur(gap)}.")
         if d:
             for tid in (r.from_trip_id, r.to_trip_id):
                 g.R.fact(f"Trip {tid} is {is_active(g, T.loc[tid], d)}.")
@@ -164,6 +190,14 @@ def h_transfer_empty(g) -> None:
                  + f"; {int(at.from_trip_id.ne('').sum()):,} of them are tied to specific trips [{e2}]. "
                  "Each record covers only its own stop/route/trip pair, so one record cannot set a rule for "
                  "every connection at the station.")
+        if len(rows) == 1 and r.transfer_type == "4" and r.min_transfer_time == "":
+            sname = g.stops.loc[r.from_stop_id].stop_name
+            g.R.answer(f"No. The selected record (trip {r.from_trip_id} to trip {r.to_trip_id} at stop {r.from_stop_id}, "
+                       f"{sname}) is a trip-specific transfer_type 4 in-seat continuation for that one trip pair, not a "
+                       "walking transfer, and its blank min_transfer_time is an empty field, not zero seconds (the "
+                       "reading guide says empty numeric fields are not zero).")
+            g.R.answer(f"{sname} has {len(at):,} separate transfer records in transfers.txt, each covering only its "
+                       "own trips, so this record sets no rule for every connection there.")
     g.R.fact(f"Whole file: {len(tf):,} transfer records; transfer_type counts "
              + ", ".join(f"{k}: {v:,}" for k, v in tf.transfer_type.value_counts().sort_index().items())
              + f"; min_transfer_time blank in {int((tf.min_transfer_time == '').sum()):,}.")
@@ -193,10 +227,20 @@ def h_route_type(g) -> None:
              f"through a route_type={val} filter [{e2}].")
     g.R.fact(f"The {len(ro) - len(rep)} train-line routes and the {len(rep)} replacement-bus routes can only be "
              "told apart by route_short_name / route_id suffix (or colour), not by route_type.")
+    if len(kept) and len(rep):
+        n_val = int((ro.route_type == val).sum())
+        first = (f"all {len(ro)} route records in routes.txt have route_type {val}" if n_val == len(ro)
+                 else f"{n_val} of the {len(ro)} route records in routes.txt have route_type {val}")
+        g.R.answer(f"No: {first}, including {len(kept)} of the {len(rep)} replacement-bus routes (route_short_name "
+                   f"{rep.route_short_name.mode().iloc[0]}, route_id ending in -R), so keeping only route_type={val} "
+                   f"lets {len(kept)} replacement-bus route records slip through.")
+        g.R.answer("Replacement buses have to be removed by route_short_name or route_id, not by route_type.")
 
 
 def h_bike_count(g) -> None:
     d = service_day(g)
+    if not d:
+        return
     tr = g.t("trips.txt")
     sv, act = active(g, d)
     nb = int((act.bikes_allowed == "2").sum())
@@ -210,6 +254,13 @@ def h_bike_count(g) -> None:
              f"cover every service window and weekday pattern in calendar.txt "
              f"({g.t('calendar.txt').start_date.min()} to {g.t('calendar.txt').end_date.max()}), not one day; "
              f"using it would overstate the day's count by {whole - nb:,}.")
+    cal = g.t("calendar.txt")
+    g.R.answer(f"On {nice_date(d)}, {nb:,} of the {len(act):,} active trips prohibit bicycles (bikes_allowed = 2 in "
+               "trips.txt).")
+    if whole > nb:
+        g.R.answer(f"The whole trip table has {whole:,} bike-prohibited records, but it pools every service window and "
+                   f"weekday pattern in calendar.txt ({cal.start_date.min()} to {cal.end_date.max()}) rather than the "
+                   f"trips active on one day, so it would overstate that day's count by {whole - nb:,}.")
     _calendar_note(g)
     g.note_guide(r"bike flag")
 
@@ -234,11 +285,18 @@ def h_trip_count(g) -> None:
         g.R.fact(f"No, the full-file count ({len(tr):,}) cannot stand in for one day: it is {len(tr) / len(act):.1f} "
                  f"times the {len(act):,} trips of {nice_date(d)}, because it pools every weekday pattern and "
                  "service window of the snapshot.")
+        if 0 < len(act) < len(tr):
+            g.R.answer(f"trips.txt contains {tr.trip_id.nunique():,} distinct trip IDs, but only {len(act):,} are active "
+                       f"on {nice_date(d)} (services {', '.join(sorted(sv['final']))}).")
+            g.R.answer(f"No, the full-file count cannot stand in for that day: it pools every weekday pattern and service "
+                       f"window of the snapshot and is {len(tr) / len(act):.1f} times the one-day count.")
     _calendar_note(g)
 
 
 def h_day_exception(g) -> None:
     d = service_day(g)
+    if not d:
+        return
     cd = g.t("calendar_dates.txt")
     tr = g.t("trips.txt")
     sv, act = active(g, d)
@@ -263,6 +321,14 @@ def h_day_exception(g) -> None:
         names = sorted({ro.loc[r].route_short_name + (" (" + ro.loc[r].route_long_name + ")" if ro.loc[r].route_long_name else "")
                         for r in act.route_id.unique()})
         g.R.fact(f"Routes of the remaining trips: {'; '.join(names[:8])}{' ...' if len(names) > 8 else ''}.")
+    changes = [f"removes service {s} (exception_type 2)" for s in sorted(sv["removed"])] + \
+              [f"adds service {s} (exception_type 1)" for s in sorted(sv["added"])]
+    if changes and rem:
+        svc = (f"only service {rem[0]} remains" if len(rem) == 1 else f"services {', '.join(rem)} remain")
+        g.R.answer(f"On {nice_date(d)}, calendar_dates.txt {' and '.join(changes)}, so after exceptions {svc}, giving "
+                   f"{len(act):,} active trip IDs.")
+        g.R.answer(f"Using the ordinary {DAYS[d.weekday()].title()} flags and ignoring exceptions would select "
+                   f"{', '.join(sorted(sv['base']))} and give {n_base:,} trip IDs.")
     _calendar_note(g)
 
 
@@ -295,6 +361,18 @@ def h_end_date(g) -> None:
     sv, act = active(g, dend)
     g.R.fact(f"On the end date itself ({nice_date(dend)}) {len(act):,} trips on {act.route_id.nunique()} of {len(ro)} routes are "
              f"active. So no: the end date does not mean every route runs on every date up to then.")
+    if len(miss) or len(rem) or len(early):
+        g.R.answer(f"The latest end_date in calendar.txt is {end} ({nice_date(dend)}).")
+        why = [f"{len(early)} of the {len(cal)} service_ids end earlier" if len(early) else "",
+               f"calendar_dates.txt removes services on {len(rem)} service-dates" if len(rem) else ""]
+        g.R.answer("No, that does not mean every route runs on every date up to then: each service runs only on its "
+                   "flagged weekdays inside its own window" + "".join(f", {w}" for w in why if w) + ".")
+        if len(miss):
+            who = (f"{len(mrep)} replacement-bus routes" if len(mrep) else "") + (
+                (" and " if len(mrep) else "") + ", ".join(r.route_long_name or r.route_short_name for r in other.itertuples())
+                if len(other) else "")
+            g.R.answer(f"Only {len(r_last)} of the {len(ro)} routes have any trips on services that reach {end}; the other "
+                       f"{len(miss)} ({who}) do not.")
     _calendar_note(g)
 
 
@@ -337,4 +415,39 @@ def h_overnight(g) -> None:
                      f"{loc.strftime('%H:%M:%S')} on {nice_date(loc.date())} ({loc.tzname()}, UTC{loc.strftime('%z')[:3]}:"
                      f"{loc.strftime('%z')[3:]}); {'the following calendar date' if nd == 1 else 'the same calendar date' if nd == 0 else f'{nd} days later'}. "
                      f"In UTC: {utc.strftime('%Y-%m-%d %H:%M:%S')} UTC ({nice_date(utc.date())}).")
+        _overnight_answer(g, t, d, first, dest, a0, a1)
     g.note_guide(r"beyond ?24", r"agency time zone")
+
+
+def _overnight_answer(g, t, d, first, dest, a0, a1) -> None:
+    loc, utc = civil(d, a1, g.tz)
+    off = loc.strftime("%z")
+    zone = f"{loc.tzname()}, UTC{off[:3]}:{off[3:]}"
+    dname = g.stops.loc[dest.stop_id].stop_name
+    row = f"arrival_time {dest.arrival_time} at stop {dest.stop_id} ({dname}) on service day {nice_date(d)}"
+    nd = (loc.date() - d).days
+    if re.search(r"\butc\b", g.text):
+        g.R.answer(f"The destination row ({row}) is {loc.strftime('%H:%M:%S')} local {g.tz} time ({zone}) on "
+                   f"{nice_date(loc.date())}, which is {utc.strftime('%H:%M:%S')} UTC on {nice_date(utc.date())}.")
+    elif re.search(r"end-to-end|how long|duration", g.text):
+        fname = g.stops.loc[first.stop_id].stop_name
+        g.R.answer(f"Trip {t.trip_id} departs stop {first.stop_id} ({fname}) at {first.departure_time} and arrives at stop "
+                   f"{dest.stop_id} ({dname}) at {dest.arrival_time}, so the scheduled end-to-end trip is "
+                   f"{say_dur(a1 - a0)}.")
+        if nd >= 1:
+            g.R.answer(f"Yes, the arrival falls on the following calendar date: {loc.strftime('%H:%M:%S')} local time on "
+                       f"{nice_date(loc.date())}, because hours beyond 24 extend the service day of {nice_date(d)}.")
+        else:
+            g.R.answer(f"No, the arrival is on the same calendar date, {nice_date(loc.date())}, at "
+                       f"{loc.strftime('%H:%M:%S')} local time.")
+    elif re.search(r"sunday|monday|tuesday|wednesday|thursday|friday|saturday|service day|filter", g.text):
+        on = active_bool(g, t, d)
+        nxt_on = active_bool(g, t, d + timedelta(days=1))
+        g.R.answer(f"They should check service day {nice_date(d)}, not {nice_date(d + timedelta(days=1))}: times beyond "
+                   "24:00 belong to the service day on which the trip starts.")
+        g.R.answer(f"Trip {t.trip_id} (service_id {t.service_id}) is {'active' if on else 'not active'} on "
+                   f"{nice_date(d)}, and it is {'also active' if nxt_on else 'not active'} on the next calendar date.")
+    elif re.search(r"calendar date|clock|meet", g.text) and nd >= 1:
+        g.R.answer(f"{dest.arrival_time} on service day {nice_date(d)} means {nice_date(loc.date())} at "
+                   f"{loc.strftime('%H:%M')} local {g.tz} time ({zone}), because hours beyond 24 extend the service day "
+                   "on which the trip started.")

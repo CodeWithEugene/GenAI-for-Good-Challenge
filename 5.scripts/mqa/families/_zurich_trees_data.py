@@ -140,6 +140,25 @@ def namespace(ids):
     return ids.str.extract(r"^([A-Za-z0-9]+)_")[0]
 
 
+INTERVAL_EN = {"woechentlich": "weekly", "jaehrlich": "yearly", "monatlich": "monthly", "taeglich": "daily"}
+
+
+def interval_en(m: dict) -> str:
+    """Catalogue updateInterval translated to English where the German term is known."""
+    return ", ".join(INTERVAL_EN.get(v, v) for v in m.get("updateInterval", []))
+
+
+def yn(q_text: str) -> bool:
+    """True when the question contains a yes/no clause (a sentence or clause opening with an auxiliary verb)."""
+    return bool(re.search(r"(^|[.?!]\s+|,\s*(?:and\s+)?|\band\s+)(are|is|should|can|could|would|does|do|did|have|has|"
+                          r"will|was|were)\b", q_text.strip(), re.I))
+
+
+def no(q_text: str) -> str:
+    """'No. ' prefix only for yes/no questions."""
+    return "No. " if yn(q_text) else ""
+
+
 def stamp(s: str) -> str:
     """'202212151503' -> '2022-12-15 15:03'; '20221212' -> '2022-12-12'."""
     s = str(s)

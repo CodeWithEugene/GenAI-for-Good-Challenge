@@ -7,6 +7,7 @@ import re
 
 from ..core import Question, Retrieval, Sources, fmt, has
 from . import _uci_load_data as D
+from ._uci_load_answer import compose
 from ._uci_load_topics import topics
 
 CSV, META = "EightClients_CompletePeriod.csv", "PublisherMetadata.json"
@@ -202,3 +203,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     if not done:
         from ._uci_load_topics import overview
         overview(x)
+    try:
+        compose(x)
+    except Exception:  # noqa: BLE001 - a failed composition must not lose the facts; the model fallback answers
+        R.answers.clear()
