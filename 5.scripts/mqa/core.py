@@ -130,6 +130,8 @@ class Retrieval:
 
     def render(self) -> str:
         parts = []
+        if self.answers:
+            parts.append("ANSWER (composed by the toolkit)\n" + self.draft())
         if self.facts:
             parts.append("FACTS (computed from the sources)\n" + "\n".join(f"- {t}" for t in self.facts))
         if self.notes:
