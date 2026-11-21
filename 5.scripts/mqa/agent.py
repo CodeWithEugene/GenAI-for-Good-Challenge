@@ -23,6 +23,7 @@ MAX_TOKENS = 12_000   # competition limit per question, thinking included
 MAX_REPAIRS = 2
 CALC_TOKENS = 2_500
 ANSWER_TOKENS = 3_000
+FALLBACK_TOKENS = 1_500
 
 CALC_SYSTEM = """You are a careful municipal data analyst. You receive a QUESTION, its CONTEXT (the conventions that apply) and RETRIEVED material computed from the source files by trusted tools.
 
@@ -106,8 +107,15 @@ def run_calc(code: str) -> tuple[bool, str]:
     return (True, out[:3000]) if out else (False, "Error: the program printed nothing")
 
 
+def strip_think(text: str) -> str:
+    """Drop reasoning. Text after the last </think> is the reply; an unclosed <think> means no reply."""
+    if "</think>" in text:
+        return text.rsplit("</think>", 1)[1].strip()
+    return "" if "<think>" in text else text.strip()
+
+
 def parse_answer(text: str, valid_tags: list[str]) -> tuple[str, list[str]]:
-    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+    text = strip_think(text)
     m = re.search(r"ANSWER:\s*(.*?)(?:\n\s*EVIDENCE:\s*(.*))?$", text, re.S)
     answer, ev = (m.group(1), m.group(2) or "") if m else (text, "")
     answer = re.sub(r"\s*\[[A-Za-z0-9_.!:-]+\]", "", answer)       # drop inline tags
@@ -137,7 +145,7 @@ def run(tasks: list[dict], generate) -> list[dict]:
     pending = []
     items, outs = wave(tasks, CALC_SYSTEM, user_block, CALC_TOKENS, True, "calc")
     for t, text in zip(items, outs):
-        code = extract_code(re.sub(r"<think>.*?</think>", "", text, flags=re.S))
+        code = extract_code(strip_think(text))
         if code:
             ok, out = run_calc(code)
             res[t["id"]].update(calc_code=code, calc_out=out if ok else "")
@@ -163,6 +171,12 @@ def run(tasks: list[dict], generate) -> list[dict]:
                 pending.append((t, code, out))
     # 3. answer
     items, outs = wave(tasks, ANSWER_SYSTEM, lambda t: user_block(t, res[t["id"]]["calc_out"]), ANSWER_TOKENS, True, "answer")
+    for t, text in zip(items, outs):
+        answer, tags = parse_answer(text, t["tags"])
+        res[t["id"]].update(answer=answer, evidence_tags=tags)
+    # 4. fallback: thinking ran out of budget or the reply was unusable, so answer once without thinking
+    retry = [t for t in tasks if not res[t["id"]].get("answer")]
+    items, outs = wave(retry, ANSWER_SYSTEM, lambda t: user_block(t, res[t["id"]]["calc_out"]), FALLBACK_TOKENS, False, "answer_nothink")
     for t, text in zip(items, outs):
         answer, tags = parse_answer(text, t["tags"])
         res[t["id"]].update(answer=answer, evidence_tags=tags)
