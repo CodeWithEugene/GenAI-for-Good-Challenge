@@ -99,7 +99,28 @@ def cmd_submit(args):
             f"\n## {q}\n\n{answers[q]}\n\n### Evidence\n" + "\n".join(ev_lines[q][:keep[q]]) + "\n" for q in order)
     keep = {q: 1 for q in order}
     size = len(render(keep).encode("utf-8"))
-    assert size <= args.max_bytes, f"answers plus one evidence line already need {size} bytes"
+    # too big even with one line each: shorten evidence claims, then trim the longest answers at sentence ends
+    for cap in (45, 25):
+        if size <= args.max_bytes:
+            break
+        for q in order:
+            t, r = tasks[q], results[q]
+            tags = pick_evidence(answers[q], t["retrieved"], t["tags"], r["evidence_tags"])
+            ev_lines[q] = [_ev_line(t["evidence"][tag], cap) for tag in tags] or ev_lines[q]
+        size = len(render(keep).encode("utf-8"))
+    trimmed = 0
+    while size > args.max_bytes:
+        q = max(order, key=lambda k: len(answers[k]))
+        sents = re.split(r"(?<=[.!?])\s+", answers[q])
+        if len(sents) < 2:
+            break
+        cut = " ".join(sents[:-1])
+        size -= len(answers[q].encode("utf-8")) - len(cut.encode("utf-8"))
+        answers[q] = cut
+        trimmed += 1
+    assert size <= args.max_bytes, f"cannot fit {args.max_bytes} bytes"
+    if trimmed:
+        print(f"note: trimmed the last sentence of the longest answers {trimmed} times to fit the byte budget")
     for depth in range(2, 6):
         for q in order:
             if len(ev_lines[q]) >= depth:
