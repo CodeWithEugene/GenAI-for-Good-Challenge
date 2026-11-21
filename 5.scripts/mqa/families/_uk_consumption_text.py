@@ -220,7 +220,7 @@ def ans_subtotals(c, g, y, tot, subs, rest, naive):
     if any(abs(v - sum(x for _, x in comps)) > 0.5 for _, v, comps in subs) or abs(sum(v for _, v, _ in subs) - tot) > 0.5:
         return
     c.R.answer(f"The actual {y} {_geo(g)} {c.fuel}-sample total is {fmt(tot, 0)} dwellings, the 'All dwellings' column.")
-    c.R.answer(_join(f"{_q(s)} ({fmt(v, 0)}) is the sum of {_join(_q(x) for x, _ in comps)}" for s, v, comps in subs) + ".")
+    c.R.answer("; ".join(f"{_q(s)} ({fmt(v, 0)}) is the sum of {_join(_q(x) for x, _ in comps)}" for s, v, comps in subs) + ".")
     gap = f" (the {_join(_q(x) for x, _ in rest)} column shows {rest[0][1]})" if rest else ""
     c.R.answer(f"Together they make {fmt(sum(v for _, v, _ in subs), 0)}, which equals the total{gap}; adding every column "
                f"including the subtotals counts those dwellings twice and gives {fmt(naive, 0)} instead of {fmt(tot, 0)}.")

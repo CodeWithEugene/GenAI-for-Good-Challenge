@@ -41,6 +41,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         return
     d = Doc(key, S)
     handled = HANDLERS[key](q, d, R)
+    if len(R.answers) > 5:  # several composers fired: too risky to submit, leave it to the model
+        R.answers.clear()
     if not handled:
         for hit in d.search(q.question, k=4):
             R.fact(f"\"{hit[0]}\" (p. {hit[3]}, {hit[1]}) [{d.cite(R, hit, hit[0][:80])}]")

@@ -74,6 +74,8 @@ def handle(q, d, R) -> bool:
         R.fact(f"The article was published on {d.published()} "
                f"[{R.ev(d.sid_pdf, 'page 1, citation box', f'Published {d.published()}')}]; that is the publication "
                f"date, not the fieldwork date.")
+    if not R.answers:
+        _compose(text, d, R, reqs)
     return done
 
 
@@ -105,6 +107,12 @@ def _counts(text, d, R, reqs) -> bool:
            f"CS stop itself {len(by.get('CS', []))}: {', '.join(by.get('CS', []))}); non-critical = {non} (NCA access "
            f"to stop {len(by.get('NCA', []))}: {', '.join(by.get('NCA', []))}; NCS stop itself "
            f"{len(by.get('NCS', []))}: {', '.join(by.get('NCS', []))}); total {crit + non} [{tag}].")
+    if crit and non:
+        k = {x: len(by.get(x, [])) for x in PREFIX}
+        R.answer(f"The checklist has {crit} critical and {non} non-critical requirements ({crit + non} in all).")
+        R.answer(f"The critical ones split into {k['CA']} for access to the stop (CA) and {k['CS']} for the stop itself "
+                 f"(CS); the non-critical ones split into {k['NCA']} for access to the stop (NCA) and {k['NCS']} for the "
+                 f"stop itself (NCS).")
     return True
 
 
@@ -123,7 +131,7 @@ def _threshold(i, reqs, d):
 
 def _measures(text, d, R, reqs) -> bool:
     t = norm(text)
-    found = []
+    found, meta = [], []
     for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(m|cm|metres|meters)\b", t):
         before = t[max(0, m.start() - 60):m.start()]
         after = t[m.end():m.end() + 25]
@@ -133,12 +141,15 @@ def _measures(text, d, R, reqs) -> bool:
                 label = re.sub(r"^.*?\b(the|a|an|is)\b\s+", "", before.split(",")[-1]).strip()
                 found.append((float(m.group(1)) / (100 if m.group(2) == "cm" else 1), rid,
                               f"{label} {m.group()} {after.split(',')[0].split('.')[0].strip()}".strip()))
+                meta.append((m.group(), re.search(kw, win).group(), win))
                 break
     if not found:
         return False
-    for v, rid, win in found:
+    parts, verdicts = [], []
+    for (v, rid, win), (raw, kwm, w) in zip(found, meta):
         thr = _threshold(rid, reqs, d)
         if not thr:
+            parts = None
             continue
         tv, kind, src = thr
         ok = v >= tv if kind == "min" else v < tv
@@ -147,11 +158,23 @@ def _measures(text, d, R, reqs) -> bool:
         tag = d.cite(R, hit, f"{rid}: {rule}") if hit else R.ev(
             d.sid_pdf, f"page {reqs[rid][2]}, Table 3, requirement {rid}", f"{rid}: {rule}")
         R.fact(f"Hypothetical '{win}': {fmt(v, 2)} m vs {rid} ({rule}): {'PASS' if ok else 'FAIL'} [{tag}].")
+        if parts is not None:
+            kind_word = "distance" if kind == "max" else "height" if re.search(r"height|headroom", w) else "width"
+            parts.append(f"the {kwm} {kind_word} of {raw} {'passes' if ok else 'fails'} {rid} ({rule})")
+            verdicts.append((rid, ok))
     if any(rid == "CA.4" for _, rid, _ in found) and "CA.3" in reqs:
         hit = d.find(r"sidewalk slope \(CA3\)")
         if hit:
             R.note(f"Table 3 labels CA.3 '{reqs['CA.3'][0]}', but the results describe CA3 as the sidewalk slope "
                    f"(\"{hit[0][:90]}…\" [{d.cite(R, hit, 'CA3 = sidewalk slope')}]); the pavement-width criterion is CA4.")
+    if parts:
+        txt = "; ".join(parts) + "."
+        R.answer(txt[0].upper() + txt[1:])
+        ok_ids = [r for r, ok in verdicts if ok]
+        bad_ids = [r for r, ok in verdicts if not ok]
+        if ok_ids and bad_ids:
+            R.answer(f"So {_join(ok_ids)} {'is' if len(ok_ids) == 1 else 'are'} met and {_join(bad_ids)} "
+                     f"{'is' if len(bad_ids) == 1 else 'are'} not.")
     return True
 
 
@@ -180,6 +203,11 @@ def _pct_pair(text, d, R, reqs) -> bool:
         R.fact(f"Whole-number count consistent with both: {k} ({k} / {n1} = {fmt(k / n1 * 100, 4)}% -> {fmt(lo, 2)}%; "
                f"{k} / {n2} = {fmt(k / n2 * 100, 4)}% -> {fmt(hi, 2)}%)"
                + (f"; it is the only integer that fits both." if len(ks) == 1 else f"; other fits: {ks[1:]}."))
+        if len(ks) == 1:
+            R.answer(f"{k} is the only whole number consistent with both rounded percentages: {k} / {n1} = "
+                     f"{fmt(k / n1 * 100, 2)}% and {k} / {n2} = {fmt(k / n2 * 100, 2)}%.")
+            R.answer(f"The two denominators are the {n1} bus stops assessed and the {n2} stops reviewed against all "
+                     f"requirements, which leaves out the {n1 - n2} stops without identification.")
     else:
         R.fact(f"No whole number k gives both {lo}% of {n1} and {hi}% of {n2} after rounding to two decimals.")
     return True
@@ -195,6 +223,12 @@ def _flow(text, d, R, reqs) -> bool:
     lack = int(re.search(r"(\d+) lacked", h[0]).group(1))
     R.fact(f"Flow: {tt[0][0]} stops assessed − {lack} without identification = {tt[0][0] - lack} with the full checklist "
            f"(paper: {tt[1][0]}).")
+    if tt[0][0] - lack == tt[1][0]:
+        R.answer(f"{tt[1][0]} stops received the full checklist ({tt[0][0]} assessed minus {lack} without any "
+                 f"identification).")
+        if d.find(r"not entirely excluded") and d.find(r"both elements classified as"):
+            R.answer(f"The {lack} stops without identification were not excluded: only the presence of a line post "
+                     f"and/or a shelter was assessed for them, and both were recorded as 'No'.")
     return True
 
 
@@ -209,6 +243,15 @@ def _seat(text, d, R, reqs) -> bool:
                f"tolerance (range {fmt(nom - tol, 2)} to {fmt(nom + tol, 2)} cm, i.e. negative at the low end), so the "
                f"value as printed is not a usable specification; {m.group(1)} m (= {fmt(nom * 100, 0)} cm) would be "
                f"plausible, but the paper never states the corrected unit.")
+        hm = d.find(r"seat height requirement \(NCS7\) is met")
+        pm = re.search(r"\((\d+(?:\.\d+)?)%\)", hm[0]) if hm else None
+        if nom < tol and pm:
+            R.answer(f"No. The paper's checklist item NCS.7 reads '{txt}', and a ±{m.group(2)} cm tolerance that is larger "
+                     f"than the {m.group(1)} cm value shows the unit is wrong ({m.group(1)} m, i.e. {fmt(nom * 100, 0)} cm, "
+                     f"would be plausible), but the paper never corrects it.")
+            R.answer(f"NCS.7 is a non-critical assessment item reported only as compliance (met at {pm.group(1)}% of "
+                     f"stops), not a construction specification, and the full S1 checklist is not supplied, so the "
+                     f"governing regulation should be checked before using the figure.")
     R.note("NCS.7 is a non-critical checklist item in an accessibility assessment (and the S1 Appendix checklist is not "
            "among the supplied files); the paper reports compliance, not construction specifications, so the governing "
            "regulation would have to be checked before using the figure.")
@@ -228,4 +271,98 @@ def _complements(text, d, R, reqs) -> bool:
            f"flush, NCA.1), whereas {b}% of tree surrounds are uncovered or not flush (implying about {fmt(100 - b, 1)}% "
            f"compliant, NCA.2). Note the tree figure is phrased as a share of tree surrounds, the manhole figure as a "
            f"share of stops.")
+    same = abs(a - (100 - b)) < 1
+    R.answer(f"{'Yes' if same else 'No'}. Manhole covers, grilles and gratings were flush with the pavement at {a:g}% of "
+             f"stops (NCA1), whereas {b:g}% of tree surrounds were uncovered or not flush, i.e. about "
+             f"{fmt(100 - b, 1)}% compliant (NCA2)" + (", so tree pits were in clearly worse condition." if not same
+                                                    else "."))
     return True
+
+
+WORDNUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                      "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+WORDNUM.update({w: 10 * i for i, w in enumerate("x x twenty thirty forty fifty sixty seventy eighty ninety".split())
+                if i >= 2})
+
+
+def _num(word: str):
+    if word.isdigit():
+        return int(word)
+    parts = word.lower().split("-")
+    return sum(WORDNUM[p] for p in parts) if all(p in WORDNUM for p in parts) else None
+
+
+def _join(xs) -> str:
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def _compose(text, d, R, reqs):
+    """Final-answer sentences for the quote-based question types (each only when its sentences are found)."""
+    if has(text, r"display|audible|announcement"):
+        h, h2 = d.find(r"bus information displays \(NCS8\)"), d.find(r"audible announcement system")
+        m = re.match(r"([\w-]+) bus stops \((\d+(?:\.\d+)?)%\)", h[0]) if h else None
+        n = _num(m.group(1)) if m else None
+        if n is not None and h2 and re.match(r"None of these", h2[0]):
+            R.answer(f"{n} stops ({m.group(2)}%) had a digital information display (NCS8), and none of those displays "
+                     f"offered audible announcements (NCS9).")
+        return
+    if has(text, r"glass|stripe|marking"):
+        txt = reqs.get("CS.5", ("",))[0]
+        mm = re.search(r"(\d+) horizontal stripes of ([\d.]+\s*[–-]\s*[\d.]+\s*cm) in width and at a height of between "
+                       r"([\d.]+) to ([\d.]+) m and ([\d.]+\s*[–-]\s*[\d.]+) m", txt)
+        hb = d.find(r"have \w+ horizontal bands of smaller width")
+        wb = re.search(r"have (\w+) horizontal bands", hb[0]) if hb else None
+        if mm and wb and d.find(r"None of the installed bus shelters meet"):
+            R.answer(f"Because requirement CS.5 calls for {mm.group(1)} horizontal contrasting stripes {mm.group(2)} wide, "
+                     f"placed at {mm.group(3)}–{mm.group(4)} m and {mm.group(5)} m above the floor, whereas the Burgos "
+                     f"shelters have {wb.group(1)} bands that are narrower than required.")
+            R.answer("The authors found that none of the installed shelters met this requirement, so the number of "
+                     "stripes alone does not make them compliant.")
+        return
+    if has(text, r"braille|audio") and has(text, r"important|optional"):
+        if d.find(r"Non-critical requirements, while important according to regulations") and d.find(
+                r"deemed essential for people with other disabilities"):
+            R.answer("Neither. In this paper 'non-critical' means that people with physical disabilities can manage "
+                     "without the feature without significantly affecting their autonomy and safety, and the authors "
+                     "describe these requirements as important according to regulations.")
+            tail = (", and they found that no signpost or bus shelter in Burgos offered Braille information"
+                    if d.find(r"None of the signposts and bus shelters provide information") else "")
+            R.answer(f"They kept them in the checklist because they are essential for people with visual or hearing "
+                     f"impairments{tail}.")
+        return
+    if has(text, r"fully accessible|fully"):
+        h1 = d.find(r"(\d+(?:\.\d+)?)% of the bus stops meet all critical requirements for access")
+        h2 = d.find(r"none of the \d+ bus stops met all \w+ requirements")
+        m1 = re.search(r"(\d+(?:\.\d+)?)% of the bus stops", h1[0]) if h1 else None
+        m2 = re.search(r"none of the (\d+) bus stops met all (\w+) requirements", h2[0]) if h2 else None
+        if m1 and m2 and d.find(r"not fully met at any bus stop"):
+            R.answer(f"No. The {m1.group(1)}% figure covers only the critical requirements for access to the stop (CA); "
+                     f"none of the {m2.group(1)} stops met all {m2.group(2)} critical requirements for the stop itself "
+                     f"(CS), and no stop fully met the non-critical requirements.")
+            R.answer("So the percentage cannot be described as the share of fully accessible stops.")
+        return
+    if has(text, r"shelter") and has(text, r"legislat"):
+        h = d.find(r"bus shelter \(CS2\)[^.]*not a legislative requirement")
+        hp = d.find(r"(\d+(?:\.\d+)?)% of the stops had a bus shelter")
+        mp = re.search(r"(\d+(?:\.\d+)?)% of the stops had", hp[0]) if hp else None
+        if h and mp and "CS.2" in reqs and d.find(r"If a stop has a bus shelter, it must meet"):
+            R.answer("No. The authors state that the presence of a bus shelter (CS2) is not a legislative requirement, "
+                     "although a shelter that is installed must meet specific requirements.")
+            R.answer(f"In their own evaluation they nevertheless listed '{reqs['CS.2'][0]}' as critical stop requirement "
+                     f"CS.2, and {mp.group(1)}% of stops had a shelter.")
+        return
+    if has(text, r"period|fieldwork|carried out|when"):
+        h = d.find(r"Conducted between")
+        per = re.search(r"Conducted between (.+?), the", h[0]) if h else None
+        fg = d.find(r"focus group discussions conducted in \w+ \d{4}")
+        fgm = re.search(r"conducted in (\w+ \d{4})", fg[0]) if fg else None
+        pub = d.published()
+        py = re.search(r"(20\d\d)", pub or "")
+        qy = re.search(r"\b(20\d\d)\b", text)
+        if per and py:
+            years = re.findall(r"20\d\d", per.group(1))
+            verdict = ("Yes. " if qy.group(1) in years else "No. ") if qy else ""
+            R.answer(f"{verdict}The fieldwork was carried out between {per.group(1)}"
+                     + (f", starting with focus groups in {fgm.group(1)}" if fgm else "")
+                     + f"; {py.group(1)} is the publication year (published {pub}).")
