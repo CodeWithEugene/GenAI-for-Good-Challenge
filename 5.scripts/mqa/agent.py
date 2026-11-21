@@ -57,8 +57,6 @@ If every number the answer needs is already in the FACTS, reply with exactly: NO
 
 ANSWER_SYSTEM = """You write the final answer to a QUESTION for city staff. Trusted tools have already read the source files and computed everything: the FACTS are correct and complete. Your job is only to turn the relevant FACTS into a short, direct answer.
 
-The first FACTS usually answer the question directly; later FACTS and SOURCE NOTES add detail and caveats.
-
 Rules:
 1. Answer every part of the question, in the order asked, by restating the FACTS that answer it. Always include the specific numbers, counts, identifiers, field values, names and dates from those FACTS, also when the answer is Yes or No: give the figures behind the verdict. Copy them exactly as written (they are already rounded correctly), with units.
 2. Never contradict a FACT. Never say information is missing, unavailable or impossible to calculate when a FACT gives it.
@@ -180,11 +178,11 @@ def score_answer(answer: str, task: dict, calc_out: str = "") -> float:
     """
     if not answer:
         return -1e9
-    ret = {n.replace(",", "") for n in _numset(task["retrieved"] + "\n" + task["question"] + "\n" + task["context"])}
-    calc = {n.replace(",", "") for n in _numset(calc_out)} - ret
+    source = task["retrieved"] + "\n" + task["question"] + "\n" + task["context"] + "\n" + calc_out
+    src_nums = {n.replace(",", "") for n in _numset(source)}
     ans_nums = {n.replace(",", "") for n in _numset(answer)}
-    invented = len(ans_nums - ret - calc)
-    covered = len(ans_nums & ret) + 0.25 * len(ans_nums & calc)  # tool facts are trusted more than model-written code
+    invented = len(ans_nums - src_nums)
+    covered = len(ans_nums & src_nums)
     refusal = bool(_REFUSAL.search(answer)) and not _REFUSAL.search(task["retrieved"][:4000])
     short = len(answer) < 60
     return 2.0 * min(covered, 8) - 4.0 * invented - 6.0 * refusal - 3.0 * short + min(len(answer), 600) / 300
@@ -268,9 +266,7 @@ def run(tasks: list[dict], generate) -> list[dict]:
     for t, text in zip(items, outs):
         cands[t["id"]].append(parse_answer(text, t["tags"]))
     for k in range(SAMPLES):  # sampled alternatives, each one counted as a call
-        # every second sample is written without the calc output, so a wrong program cannot steer all candidates
-        b = build if k % 2 == 0 else (lambda t: user_block(t, ""))
-        items, outs = wave(tasks, ANSWER_SYSTEM, b, SAMPLE_TOKENS, False, f"sample{k + 1}",
+        items, outs = wave(tasks, ANSWER_SYSTEM, build, SAMPLE_TOKENS, False, f"sample{k + 1}",
                            temperature=SAMPLE_TEMPERATURE, seed=k + 1)
         for t, text in zip(items, outs):
             cands[t["id"]].append(parse_answer(text, t["tags"]))
