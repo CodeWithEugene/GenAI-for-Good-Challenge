@@ -29,6 +29,7 @@ REGIONS = {
     "notes": (0.651, 0.250, 0.848, 0.334),       # sheet 1: population, water facilities, fire department
     "key": (0.013, 0.778, 0.100, 0.900),         # sheet 1: KEY text
     "keysym": (0.0169, 0.7889, 0.0461, 0.8058),  # sheet 1: KEY symbol column (storeys, roof marks)
+    "keycol": (0.0194, 0.8481, 0.0969, 0.8699),  # sheet 1: KEY colour lines only
     "index_l": (0.533, 0.388, 0.815, 0.619),     # sheet 1: index, streets + specials A-M
     "index_r": (0.807, 0.388, 0.955, 0.619),     # sheet 1: index, specials O-W
     "index_s": (0.5329, 0.3876, 0.6759, 0.6189),  # sheet 1: index, streets column only
@@ -80,7 +81,8 @@ def prep(img: Image.Image, scale=1.0, slant=0.0, thr=None) -> Image.Image:
     return ImageOps.expand(img, 12, fill=255)
 
 
-_SCALES = {"keysym": (2.0, 3.0, 4.0), "index_s": (1.0, 1.5, 2.0),"copyright": (2.0, 3.0, 4.0), "m6": (1.5, 2.0, 3.0), "m7": (1.5, 2.0, 3.0)}
+_PSMS = {"keycol": (6, 4), "keysym": (6, 4), "index_s": (6, 4)}
+_SCALES = {"keysym": (2.0, 3.0, 4.0), "keycol": (1.5, 2.0, 3.0), "index_s": (1.0, 1.5, 2.0), "copyright": (2.0, 3.0, 4.0), "m6": (1.5, 2.0, 3.0), "m7": (1.5, 2.0, 3.0)}
 
 
 @lru_cache(maxsize=64)
@@ -93,8 +95,50 @@ def block_texts(path, name, script=False) -> tuple:
     for sl in slants:
         for sc in scales:
             for thr in (None, 160):
-                out.append(pytesseract.image_to_string(prep(crop, sc, sl, thr), config="--psm 6"))
+                for psm in _PSMS.get(name, (6,)):
+                    out.append(pytesseract.image_to_string(prep(crop, sc, sl, thr), config=f"--psm {psm}"))
     return tuple(out)
+
+
+def token_boxes(path, name, follow, script=True):
+    """Sheet-pixel boxes of the OCR token that precedes a word matching `follow` in a text region (all variants)."""
+    x0, y0, x1, y1 = region_box(path, name)
+    crop = gray(path).crop((x0, y0, x1, y1))
+    boxes = []
+    for sl in ((0.2, 0.3, 0.4) if script else (0.0,)):
+        for sc in ((0.5, 0.65, 0.8) if script else (1.0,)):
+            ws = _ocr_words(crop, sc, sl, 0, 6, x0, y0, min_conf=0)
+            for a, b in zip(ws, ws[1:]):
+                if re.match(follow, b[0], re.I) and len(a[0]) <= 4:
+                    boxes.append(a[2:6])
+    return boxes
+
+
+def _glyph(a):
+    ys, xs = np.nonzero(a)
+    if len(xs) < 15:
+        return None
+    g = Image.fromarray((a[ys.min():ys.max() + 1, xs.min():xs.max() + 1] * 255).astype(np.uint8))
+    return np.asarray(g.resize((24, 32), Image.BILINEAR), dtype=float) / 255
+
+
+def repeated_glyph(path, box, pad=6):
+    """For a two-digit hand-lettered number: normalised correlation of its left and right glyphs (1 = identical).
+
+    The two halves are split at the emptiest ink column in the middle third of the box."""
+    x0, y0, x1, y1 = map(int, box)
+    a = np.asarray(gray(path).crop((x0 - pad, y0 - pad, x1 + pad, y1 + pad))) < 150
+    if a.shape[1] < 12:
+        return None
+    cols = a.sum(0)
+    lo, hi = a.shape[1] // 3, 2 * a.shape[1] // 3
+    cut = lo + int(np.argmin(cols[lo:hi]))
+    g1, g2 = _glyph(a[:, :cut]), _glyph(a[:, cut:])
+    if g1 is None or g2 is None:
+        return None
+    g1, g2 = g1 - g1.mean(), g2 - g2.mean()
+    den = np.sqrt((g1 ** 2).sum() * (g2 ** 2).sum())
+    return float((g1 * g2).sum() / den) if den else None
 
 
 def fold_number(tok: str) -> str:
@@ -127,15 +171,26 @@ def count_hits(texts, pattern):
     return sum(bool(re.search(pattern, t, re.I | re.M)) for t in texts)
 
 
-def fuzzy_in(name: str, text: str, cut=0.62) -> float:
-    """Best similarity of each word of name to some OCR token of text; the mean over the name's words (0 below cut)."""
+def word_score(word: str, tok: str) -> float:
+    """Similarity of a name word to an OCR token; a clean prefix fragment ('ARI' of ARIZONA) also counts."""
+    tok = tok.upper().strip(".'’,:;()")
+    if not tok:
+        return 0.0
+    r = difflib.SequenceMatcher(None, word, tok).ratio()
+    if len(tok) >= 2 and word.startswith(tok):
+        r = max(r, min(0.9, 0.7 + 0.05 * len(tok)))
+    return r
+
+
+def fuzzy_in(name: str, text: str, cut=0.62, top=0.65) -> float:
+    """Mean over the name's words of the best word_score against the OCR tokens (0 below cut / weak best word)."""
     toks = [t for t in re.findall(r"[A-Za-z][A-Za-z'.]+", text.upper())]
     words = [w for w in re.findall(r"[A-Za-z]{3,}", name.upper())]
     if not words or not toks:
         return 0.0
-    best = [max(difflib.SequenceMatcher(None, w, t.strip(".'")).ratio() for t in toks) for w in words]
+    best = [max(word_score(w, t) for t in toks) for w in words]
     s = sum(best) / len(best)
-    return s if s >= cut and max(best) >= 0.8 else 0.0
+    return s if s >= cut and max(best) >= top else 0.0
 
 
 # ---------- word boxes inside regions ----------
@@ -195,8 +250,8 @@ def find_label(path, name, regions=MAP_REGIONS):
         ws = region_words(path, rg)
         s = fuzzy_in(name, " ".join(w[0] for w in ws))
         if s > best[1]:
-            parts = [w for w in ws for nw in re.findall(r"[A-Za-z]{3,}", name.upper())
-                     if difflib.SequenceMatcher(None, nw, w[0].upper().strip(".'")).ratio() >= 0.72]
+            parts = [w for w in ws if any(word_score(nw, w[0]) >= 0.65
+                                          for nw in re.findall(r"[A-Za-z]{3,}", name.upper()))]
             best = (rg, s, parts)
     return best
 
@@ -341,14 +396,46 @@ def street_lines(path, names):
 def vertical_streets(path):
     """x-centres of vertical street labels ('ST.' set vertically), clustered west to east."""
     xs = sorted((w[2] + w[4]) / 2 for w in sheet_words(path)
-                if w[6] == 270 and re.fullmatch(r"ST\.?", w[0], re.I) and w[1] >= 80)
+                if w[6] == 270 and re.fullmatch(r"ST\.?,?", w[0], re.I) and w[1] >= 60
+                and (w[5] - w[3]) > (w[4] - w[2]))
     clusters = []
     for x in xs:
         if clusters and x - clusters[-1][-1] < 400:
             clusters[-1].append(x)
         else:
             clusters.append([x])
-    return [int(np.mean(c)) for c in clusters]
+    # a real street label is found at both OCR scales; single stray hits are dropped
+    return [int(np.mean(c)) for c in clusters if len(c) >= 2]
+
+
+def roof_marks(path, bld, exclude=()):
+    """Small marks inside a building outline classified from pixels (not OCR):
+    'open circle' (ink ring with a hole), 'solid dot' (filled blob), 'x' (crossing strokes, no hole).
+    Size window 9-30 px keeps out full stops and lettering."""
+    win, mask, f = bld["win"], bld["mask"], bld["f"]
+    g = np.asarray(gray(path).crop(win))
+    big = np.kron(mask, np.ones((f, f), dtype=bool))[: g.shape[0], : g.shape[1]]
+    big = ndimage.binary_erosion(big, iterations=3)  # stay inside the outline
+    ink = np.zeros(g.shape, dtype=bool)
+    ink[: big.shape[0], : big.shape[1]] = (g[: big.shape[0], : big.shape[1]] < 140) & big
+    lab, n = ndimage.label(ink)
+    out = Counter()
+    for i, sl in enumerate(ndimage.find_objects(lab), 1):
+        h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if not (9 <= h <= 30 and 9 <= w <= 30 and 0.6 <= h / w <= 1.6):
+            continue
+        cx, cy = win[0] + (sl[1].start + sl[1].stop) / 2, win[1] + (sl[0].start + sl[0].stop) / 2
+        if any(b[0] - 15 <= cx <= b[2] + 15 and b[1] - 15 <= cy <= b[3] + 15 for b in exclude):
+            continue  # part of the OCR'd label lettering
+        comp = lab[sl] == i
+        area, filled = comp.sum(), ndimage.binary_fill_holes(comp).sum()
+        if filled - area > 0.25 * area:
+            out["open circle"] += 1
+        elif area / (h * w) > 0.6:
+            out["solid dot"] += 1
+        else:
+            out["x"] += 1
+    return out
 
 
 def block_number(path, cell):

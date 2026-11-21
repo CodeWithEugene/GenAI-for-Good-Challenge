@@ -58,6 +58,35 @@ def _names(question):
 
 # ---------- sheet-1 printed blocks ----------
 
+HYD = r"(\S{1,3})\s+(?:[HA]\w*[dt]\w*a\w*t\w*s?\b|Hyd)"
+
+
+def hydrants(p, tx):
+    """Hydrant count: plain vote, corrected by a pixel check when the two hand-lettered digits are the same glyph.
+
+    Tesseract versions disagree on the first italic 5 (3/5/8/9) but agree on the second; if the left and right
+    glyphs correlate strongly they are the same digit, so the digit with most votes over both positions wins."""
+    v, n, tot = T.vote(tx, HYD)
+    toks = []
+    for t in tx:
+        m = re.search(HYD, t, re.I | re.M)
+        if m and re.fullmatch(r"\d\d", T.fold_number(m.group(1))):
+            toks.append(T.fold_number(m.group(1)))
+    boxes = T.token_boxes(p, "notes", r"^[HA]\w*[dt]\w*a|^Hy")
+    if not toks or not boxes:
+        return v, n, tot
+    box = sorted(boxes, key=lambda b: b[0])[len(boxes) // 2]
+    corr = T.repeated_glyph(p, box)
+    if corr is not None and corr >= 0.6:
+        score = T.Counter()
+        for tk in toks:
+            score[tk[0]] += 1
+            score[tk[1]] += 1
+        d, s = score.most_common(1)[0]
+        return f"{d}{d} [both glyphs identical by pixel correlation {corr:.2f}; digit votes over both positions {s}/{2 * len(toks)}; plain token vote {v}]", s, 2 * len(toks)
+    return v, n, tot
+
+
 def notes_facts(S, R, which):
     p = S.path(S1)
     tx = T.block_texts(p, "notes", script=True)
@@ -68,7 +97,7 @@ def notes_facts(S, R, which):
         miles = T.vote(tx, r"(\S{1,3})\s+\S*[mnj]\S*[il]\S*es\b")
         feet = T.vote(tx, r"&\s+(\S{3,6})\s+\S*(?:ab|ah|wh|ch|th)\S*[ov]\S*e")
         pipe = T.vote(tx, r"(\d)\W{0,2}\s*[PTF]\w{0,3}es\s+t", leading=True)
-        hyd = T.vote(tx, r"(\S{1,3})\s+[HA]\w*[dt]\w*a\w*t\w*s?\b|(\S{1,3})\s+Hyd")
+        hyd = hydrants(p, tx)
         hua = T.count_hits(tx, r"hu?[ai]?\w?ach\w*ca|hu.chuca")
         fam = T.count_hits(tx, r"fam|tamily|tantly|ranily|tasmily")
         R.fact(f"Sheet 1 'Water Facilities' note, OCR of the hand lettering [{tag}]: water from the Huachuca Water "
@@ -95,7 +124,7 @@ def notes_facts(S, R, which):
 
 
 def key_colours(S, R):
-    tx = T.block_texts(S.path(S1), "key")
+    tx = T.block_texts(S.path(S1), "keycol") + T.block_texts(S.path(S1), "key")
     votes = {}
     for t in tx:
         for ln in t.splitlines():
@@ -104,7 +133,7 @@ def key_colours(S, R):
                 continue
             best = max(((T.difflib.SequenceMatcher(None, c, w).ratio(), c, i) for i, w in enumerate(toks[:-1])
                         for c in COLOURS), default=(0, None, None))
-            if best[0] >= 0.75 and len(toks[-1]) >= 4:
+            if best[0] >= 0.7 and len(toks[-1]) >= 4 and toks[-1] not in COLOURS:
                 votes.setdefault(best[1], T.Counter())[toks[-1]] += 1
     out = {c: votes[c].most_common(1)[0] for c in COLOURS if c in votes}
     tag = R.ev(S.sid(S1), "sheet 1, KEY (lower left), colour lines 'BLDGS COLORED ... ARE ...'",
@@ -296,14 +325,18 @@ def describe_building(S, R, name, key=None, want_marks=True):
     meaning = f" -> per the KEY, {main} = {key[main.upper()][0].lower()}" if key and main and main.upper() in key else ""
     line = f"{name} [{tag}]: fill colour of its building (pixel classes) {cols}{meaning}"
     if want_marks:
-        digits, marks = T.marks_inside(p, b)
-        if digits:
-            d, n = digits.most_common(1)[0]
-            line += f"; storey number OCR-read inside the outline: {d} ({n} reads; all reads {dict(digits.most_common(4))})"
+        digits, _ = T.marks_inside(p, b)
+        top = digits.most_common(2)
+        if top and top[0][1] >= 3 and (len(top) == 1 or top[0][1] >= 2 * top[1][1]):
+            line += (f"; storey number OCR-read inside the outline: {top[0][0]} ({top[0][1]} reads; all reads "
+                     f"{dict(digits.most_common(4))})")
         else:
-            line += "; storey number not OCR-read"
+            line += (f"; storey number NOT reliably OCR-read (reads {dict(digits.most_common(4)) or 'none'}); "
+                     f"do not state a storey count from this")
+        marks = T.roof_marks(p, b, exclude=[w[2:6] for w in loc["parts"]])
         if marks:
-            line += f"; roof marks read inside: {dict(marks)} (x = x mark, o = small circle)"
+            line += (f"; small roof marks inside, classified from pixels: {dict(marks)} (compare the KEY's roof "
+                     f"symbols: x, solid dot, open circle)")
     R.fact(line + ".")
     loc.update(b)
     loc["tag"] = tag
@@ -410,10 +443,15 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
             R.fact(f"Miners Cabins label [{tag}]: {len(comps)} separate small yellow-filled outlines within 300 px of "
                    f"the label; letters OCR-read beside them: {', '.join(letters) or 'none'}.")
             if comps:
-                b = T.building(p, comps[0][:4])
-                digits, marks = T.marks_inside(p, b) if b else ({}, {})
-                R.fact(f"Marks inside one cabin outline (OCR): digits {dict(digits)}, marks {dict(marks)} "
-                       f"(x = x mark). Yellow = {key.get('YELLOW', ('?',))[0].lower()} per the KEY.")
+                marks, digits = T.Counter(), T.Counter()
+                for c in comps:
+                    b = T.building(p, c[:4])
+                    if b:
+                        marks.update(T.roof_marks(p, b))
+                        digits.update(T.marks_inside(p, b)[0])
+                R.fact(f"Marks inside the {len(comps)} cabin outlines: pixel-classified small marks {dict(marks)}; "
+                       f"OCR digit reads {dict(digits.most_common(3))}. Yellow = "
+                       f"{key.get('YELLOW', ('?',))[0].lower()} per the KEY.")
         R.note("Per the KEY the digit is the number of stories and the x is a roof-covering mark, not a sign "
                "that a building is closed; Analysis.md says a symbol is not current condition.")
         describe_building(S, R, "Fire Eng. Ho.", key, want_marks=False)

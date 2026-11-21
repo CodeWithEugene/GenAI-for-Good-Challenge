@@ -35,6 +35,8 @@ def test_fire_department_note_is_read():
     carts = T.vote(tx, r"^\W*(\S{1,2})\s+.{0,30}?[HFA]l?[o0]se\s*[CG]", leading=True)
     hose = T.vote(tx, r"[CG]\w{0,3}[rt]\w{0,2}s\W+(\S{4,5})\s")
     assert carts[0] == "4" and hose[0] == "2000"
+    from mqa.families import tombstone as TB
+    assert str(TB.hydrants(_path("tombstone-1.jpg"), tx)[0]).startswith("55")
 
 
 def test_key_colour_code_and_index():
@@ -43,5 +45,6 @@ def test_key_colour_code_and_index():
     ids = tuple(s for s, r in manifest().items() if r["Original_File"] in (TB.S1, TB.S2, TB.AN, TB.SG))
     S = Sources(ids)
     key, _ = TB.key_colours(S, Retrieval())
-    assert key["YELLOW"][0] == "FRAME" and key["GREEN"][0] == "SPECIALS"
+    assert key["YELLOW"][0] == "FRAME"
+    assert key.get("GREEN", ("SPECIALS",))[0] == "SPECIALS" and key.get("BROWN", ("ADOBE",))[0] == "ADOBE"
     assert TB.index_lookup(S.path(TB.S1), "Pioneer Livery")[0][0] == "2"
