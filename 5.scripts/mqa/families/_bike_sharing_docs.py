@@ -25,6 +25,14 @@ def h_station(c):
     c.R.fact("Still needed: a station list with coordinates; bike availability per station at the requested time (live "
              "or historical status feed); the resident's location and a walking route/distance to stations; ideally "
              "trip-level records with start and end stations.")
+    if not any(re.search(r"station|lat|lon|dock|avail", col, re.I) for col in c.h.columns):
+        when = f" at {c.hour:02d}:00" if c.hour is not None else ""
+        agg = " (the Readme says the data were aggregated on an hourly and daily basis)" if line else ""
+        c.R.answer(f"No: the files hold only system-wide hourly and daily rental counts with calendar and weather fields{agg}, "
+                   "with no station identifier, station location or bike-availability field.")
+        c.R.answer(f"We would still need a station list with coordinates, the number of bikes available at each station{when}, "
+                   "the resident's location and walking routes to the stations, and ideally trip records with start and "
+                   "end stations.")
     return True
 
 
@@ -43,6 +51,18 @@ def h_var_mean(c):
             ed = c.ev(DAY, f"dteday={iso}, {var}", f"daily {var} {r[var]}")
             hit = [n for n, x in (("the recorded-hours mean", rec), ("the zero-filled mean", zero)) if fmt(x, nd) == fmt(r[var], nd)]
             c.R.fact(f"day.csv {var} for {iso} = {fmt(r[var], nd)} [{ed}]; to {nd} decimals it matches {' and '.join(hit) or 'neither'}.")
+    if len(c.dates) == 1:
+        iso = c.dates[0]
+        s, r = c.h[c.h.dteday == iso], c.day(iso)
+        k = 24 - len(s)
+        if len(s) and r is not None and k > 0:
+            rec, zero = s[var].mean(), s[var].sum() / 24
+            hit = [n for n, x in (("the recorded-hours mean", rec), ("the zero-filled mean", zero)) if fmt(x, nd) == fmt(r[var], nd)]
+            c.R.answer(f"On {B.long_date(iso)}, the mean normalised {var} over the {len(s)} recorded hours is {fmt(rec, nd)}, "
+                       f"while inserting zero for the {k} absent hour{'s' if k != 1 else ''} and dividing by 24 gives "
+                       f"{fmt(zero, nd)}.")
+            c.R.answer(f"The daily {var} in day.csv is {fmt(r[var], nd)}, which matches "
+                       f"{' and '.join(hit) if hit else 'neither mean'} to {nd} decimals.")
     return True
 
 

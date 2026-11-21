@@ -482,8 +482,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         w = notes_facts(S, R, ("streets",))
         _quote(S, R, AN, r"not current|historical", "historical snapshot")
         if w["notp"] >= w["n"] / 3 and w["board"] >= w["n"] / 3:
-            R.answer("The sheet-1 note says 'Streets not paved. Board Sidewalks.', so describe the streets as unpaved "
-                     "and the sidewalks as wooden board sidewalks.")
+            R.answer("The sheet-1 notes block says the streets are not paved and the sidewalks are board, so describe "
+                     "the streets as unpaved and the sidewalks as wooden board sidewalks.")
             R.answer("Neither is paved in this historical snapshot, so calling both paved would contradict the map.")
         done = True
 

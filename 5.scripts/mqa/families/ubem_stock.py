@@ -309,11 +309,14 @@ def means(q, R, X) -> bool:
                f"Equal weighting of the {len(g)} group means = ({' + '.join(fmt(x) for x in g['mean'])}) / {len(g)} = "
                f"{fmt(eq)}. Difference all-row minus equal-weight = {fmt(allm - eq)}; they differ because the groups have "
                f"different row counts ({', '.join(f'{k}: {int(r['count']):,}' for k, r in g.iterrows())}).")
+    diffs = None
     if has(q.question, r"caus|isolate|effect|attribut"):
         num = [d["name"] for d in D.dictionary(X["xlsx_path"]) if d["type"] == "Input" and d["name"] in df.columns
                and d["name"] != gcol and pd.api.types.is_numeric_dtype(df[d["name"]])]
         gm = sub.groupby(sub[gcol].astype(str))[num].mean()
         rel = ((gm.max() - gm.min()) / gm.abs().mean()).sort_values(ascending=False).head(5)
+        diffs = "; ".join(f"mean {c} " + " vs ".join(f"{fmt(gm.loc[k, c])} ({k})" for k in gm.index)
+                          for c in rel.index[:3])
         R.fact(f"Other inputs differ between the {gcol} groups: " + "; ".join(
             f"mean {c} " + " vs ".join(f"{k} {fmt(gm.loc[k, c])}" for k in gm.index) for c in rel.index) + ".")
         if gcol == "Renewable_Energy_Usage":
@@ -325,7 +328,41 @@ def means(q, R, X) -> bool:
                f"rows, not an isolated causal effect of {gcol}. A causal estimate needs otherwise-identical "
                "configurations (paired rows differing only in that input).")
     provenance(X)
+    _means_answer(q, R, X, dict(t=t, col=col, sub=sub, w=w, scope=scope, gcol=gcol, g=g, m=m, diffs=diffs))
     return True
+
+
+def _means_answer(q, R, X, k):
+    t, col, sub, g, gcol = k["t"], k["col"], k["sub"], k["g"], k["gcol"]
+    u = C.unit(X, col)
+    where = f"Within {k['scope'].split(' = ')[1]} weather" if k["w"] else "Across all rows"
+    groups = ", and ".join(f"{fmt(r['mean'])} {u} for {gcol}={i} ({int(r['count']):,} rows)" for i, r in g.iterrows())
+    if re.search(r"all[- ]row|whole|equal|weight|overall", t):
+        allm, eq = sub[col].mean(), g["mean"].mean()
+        d = allm - eq
+        cmp = ("the same to two decimals" if fmt(d) == "0.00" else
+               f"{fmt(abs(d))} {'lower' if d > 0 else 'higher'} than the all-row mean")
+        R.answer(f"The actual all-row mean {col} over all {len(sub):,} simulation rows is {fmt(allm)} {u}.")
+        R.answer(f"Equal weighting of the {len(g)} {gcol} group means (" + "; ".join(
+            f"{i}: {fmt(r['mean'])} over {int(r['count']):,} rows" for i, r in g.iterrows())
+                 + f") gives {fmt(eq)}, which is {cmp}, because the groups have unequal row counts.")
+        if re.search(r"simulation", t):
+            R.answer("Both figures are averages over simulation rows (parameter configurations), not over real buildings.")
+        return
+    R.answer(f"{where} ({len(sub):,} rows), the mean {col} is {groups}.")
+    m = k["m"]
+    if m and m.group(1) in g.index and m.group(2) in g.index:
+        a, b = m.group(1), m.group(2)
+        dv = g.loc[a, "mean"] - g.loc[b, "mean"]
+        R.answer(f"{a} minus {b} is {fmt(dv)} {u}, an absolute difference of {fmt(abs(dv))} with {a} "
+                 f"{'lower' if dv < 0 else 'higher'}.")
+    elif m:
+        R.answers.clear()  # a difference was asked but its groups were not parsed
+        return
+    if k["diffs"]:
+        R.answer(f"No, this comparison does not isolate a causal effect: the {gcol} groups are unmatched simulation rows "
+                 f"that also differ in other inputs ({k['diffs']}), so the gap mixes the {gcol} flag with those "
+                 "differences; isolating it would need otherwise-identical configurations.")
 
 
 def rating(q, R, X) -> bool:

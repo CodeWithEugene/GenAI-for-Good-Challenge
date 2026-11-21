@@ -76,7 +76,7 @@ def notes_facts(S, R, which):
     if "streets" in which:
         notp = T.count_hits(tx, r"streets?\s+\S{0,2}[nr]\S?[o0]?t\.?\s+pa")
         board = T.count_hits(tx, r"[BH]oard\s+S|[bfhs]ourd\s+S")
-        R.fact(f"Sheet 1 notes block, last line [{tag}]: 'Streets not paved. Board Sidewalks.' (OCR: 'not paved' in "
+        R.fact(f"Sheet 1 notes block, last line [{tag}]: streets not paved, board sidewalks (OCR: 'not paved' in "
                f"{notp}/{len(tx)} variants, 'Board' sidewalks in {board}/{len(tx)}). So streets are unpaved (earth) "
                f"and sidewalks are wooden boards: neither is described as paved.")
         vals = {"notp": notp, "board": board, "n": len(tx)}

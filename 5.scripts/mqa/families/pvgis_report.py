@@ -515,9 +515,20 @@ def coastal(c: Ctx):
     ext = _n(re.search(r"cover " + NUM + r" km", norm(s.text)).group(1))
     c.R.fact("Coverage statement: " + c.quote(s, f"5.3 data availability extended {ext:g} km outside the coastline"))
     c.cite(r"floating pv", r"km")
-    for d in sorted({_n(x) for x in re.findall(NUM + r"\s*km", c.q.question)}):
+    dists = sorted({_n(x) for x in re.findall(NUM + r"\s*km", c.q.question)})
+    for d in dists:
         c.R.fact(f"{d:g} km seaward: {'INSIDE' if d <= ext else 'OUTSIDE'} the stated {ext:g} km coastal extension "
                  f"({d:g} {'<=' if d <= ext else '>'} {ext:g}).")
+    if dists:
+        ins, outs = [f"{d:g} km" for d in dists if d <= ext], [f"{d:g} km" for d in dists if d > ext]
+        lead = (f"Only the {' and '.join(ins)} site falls inside the stated extension" if ins and outs else
+                "All the listed distances fall inside the stated extension" if ins else
+                "None of the listed distances falls inside the stated extension")
+        c.R.answer(f"{lead}: the report says data availability is extended to cover {ext:g} km outside the coastline (PDF page "
+                   f"{s.page}), so " + " and ".join(f"{d:g} km is {'inside' if d <= ext else 'outside'}" for d in dists) + ".")
+        if has(c.q.question, r"promise|good data|quality|accura|reliab"):
+            c.R.answer("This is only a statement about where data are available; the report gives no offshore accuracy or "
+                       "quality figures, so it does not promise good data at any site.")
     c.cite(r"validated against ground measurements",
            note=True, lead="Quality evidence in the report: ")
     c.R.note("The report states only data availability (coverage) at sea; it gives no offshore accuracy or quality figures, so "
@@ -525,11 +536,22 @@ def coastal(c: Ctx):
 
 
 def calibration(c: Ctx):
-    c.cite(r"mabe", r"less than 1%",
-           lead="Calibration result: ")
-    c.cite(r"thin film", lead="Limitation: ")
+    res = c.cite(r"mabe", r"less than \d",
+                 lead="Calibration result: ")
+    thin = c.cite(r"thin film", lead="Limitation: ")
     c.cite(r"power matrix datasets", note=True)
-    c.cite(r"under review", lead="Roll-out status: ")
+    rev = c.cite(r"under review", lead="Roll-out status: ")
+    upd = find(c.D, r"once published", r"will be updated")
+    m = re.search(r"less than (\d+(?:\.\d+)?%) (in [a-z ]+? cases)?.*?over (\d+(?:\.\d+)?%)", res.text) if res else None
+    if m and rev and upd:
+        c.R.answer(f"No. The calibration study (section {res.section}, PDF page {res.page}) found that updated coefficients give a "
+                   f"mean absolute bias error (MABE) of less than {m.group(1)}{' ' + m.group(2) if m.group(2) else ''} for modern "
+                   f"crystalline silicon modules, against over {m.group(3)} with the current coefficients; that is a module "
+                   "power-modelling result, not a guarantee for every roof" +
+                   (", and thin-film modules still need more data for a reliable model." if thin else "."))
+        c.R.answer("The updated coefficients had not yet been rolled into the online model in this report: the study was "
+                   "under journal review, and the online PV performance model will be updated only once it is published "
+                   f"(PDF page {rev.page}).")
     c.R.fact("Verdict: NOT a fair reading. The calibration figure is a mean absolute bias error of module power-output modelling for modern "
              "crystalline-silicon modules 'in almost all cases' (thin film not yet reliable), not a per-roof error guarantee; and the "
              "updated coefficients had NOT yet been put into the online PVGIS model in this report (pending publication).")

@@ -60,6 +60,12 @@ def street_share(q, S, R):
         f"{'*' if ok else ''}{s} {k}/{n} = {fmt(sh)}%" for s, k, n, sh, ok in sorted(rows, key=lambda r: (-r[2], r[0]))
         if n >= max(2, min_n / 2)) + ".")
     R.note("Street = strname (XSD 'Straße') in the street layer; counts are records returned in this extract window only.")
+    if m:
+        cond = f" and a {genus} share {cap.group(1)} {cap.group(2)}%" if cap else ""
+        win = "; ".join(f"{s} with {k} {genus} of {n} street-tree records = {fmt(sh)}%" for s, k, n, sh, _ in best)
+        R.answer(f"Among the {len(elig)} streets with at least {min_n:g} returned street-tree records{cond}, the highest "
+                 f"{genus} share is on {win}. " + (f"These {len(best)} streets are tied." if len(best) > 1 else
+                                                   "There is no tie."))
 
 
 def street_most(q, S, R):
@@ -73,6 +79,18 @@ def street_most(q, S, R):
     _coverage_notes(S, R, short=True)
     R.fact(f"This is NOT a whole-street Berlin inventory total: it counts only records returned inside the frozen "
            f"query window, so trees of the same street outside the window are not included.")
+    if len(best) == 1:
+        R.answer(f"{best[0]} has the most street-tree records in this supplied extract, with {c[0][1]} of the {len(L)} "
+                 f"returned street-tree records. No, this is not a whole-street Berlin inventory total: it counts only "
+                 f"records returned in the frozen query window{_bbox_text(S)}, which the source guide says is not "
+                 f"city-wide coverage.")
+
+
+def _bbox_text(S) -> str:
+    if not S.has("SourceGuide.txt"):
+        return ""
+    m = re.search(r"bbox\s*([\d.]+,[\d.]+,[\d.]+,[\d.]+)(?:\s+in\s+(EPSG:\d+))?", S.text("SourceGuide.txt"))
+    return f" (bbox {m.group(1)}{' in ' + m.group(2) if m.group(2) else ''})" if m else ""
 
 
 def _coverage_notes(S, R, short=False):
@@ -99,14 +117,23 @@ def coverage(q, S, R):
     R.fact("Supported coverage: street trees plus the part of park/green-space trees held in the register, for the "
            "returned window only (both layers in district " + ", ".join(sorted({r.get('bezirk') or '?' for r in
                                                                                D.all_records(S)})) + ").")
+    ab = D.csw_facts(S.path("publisher_csw.xml"))["abstract"] if S.has("publisher_csw.xml") else ""
+    if ab:
+        R.answer(f"No. The extract contains only {sum(n.values())} records ({n['anlagenbaeume']} park + "
+                 f"{n['strassenbaeume']} street) from one frozen WFS query window{_bbox_text(S)}, and the publisher "
+                 f"describes the data as covering street trees and only part of the trees in green spaces (\"{ab}\"), "
+                 f"so it cannot support a complete count of every tree in Berlin, including all parks and forests. It "
+                 f"supports only counts of the registered street trees and the registered subset of park trees within "
+                 f"that window.")
 
 
 def distinct_trees(q, S, R):
-    tot = 0
+    tot, all_same = 0, True
     for lay in D.LAYERS:
         fs = D.formats_summary(S, lay)
         ids = [v["ids"] for v in fs.values()]
         same = all(i == ids[0] for i in ids)
+        all_same = all_same and same and len(ids) == 3
         tot += len(ids[0])
         where = {"GML": ("gml", "@numberReturned and wfs:member gisid"), "GeoJSON": ("geojson", "features[].properties.gisid"),
                  "GeoPackage": ("gpkg", f"table {lay}, column gisid")}
@@ -119,6 +146,11 @@ def distinct_trees(q, S, R):
         R.fact(f"{D.LABEL[lay]} layer: " + ", ".join(locs) + f" features; gisid sets "
                f"{'identical across formats' if same else 'DIFFER between formats'} -> {len(ids[0])} distinct trees.")
     shared = {r["gisid"] for r in D.layer_records(S, "anlagenbaeume")} & {r["gisid"] for r in D.layer_records(S, "strassenbaeume")}
+    if all_same:
+        R.answer(f"You have {tot - len(shared)} distinct registered trees: {len(D.layer_records(S, 'anlagenbaeume'))} in "
+                 f"the park layer and {len(D.layer_records(S, 'strassenbaeume'))} in the street layer. The GML, GeoJSON "
+                 f"and GeoPackage files of each layer contain identical gisid sets, so they are multiple representations "
+                 f"of the same records, and adding all three downloads would wrongly give {3 * tot}.")
     R.fact(f"Distinct registered trees = {tot - len(shared)} ({len(D.layer_records(S, 'anlagenbaeume'))} park + "
            f"{len(D.layer_records(S, 'strassenbaeume'))} street; {len(shared)} gisids shared between layers). Counting "
            f"all three downloads would triple-count the same records ({3 * tot}).")
@@ -140,6 +172,10 @@ def licence(q, S, R):
     lic = next((json.loads(u) for u in (D.csw_facts(S.path("publisher_csw.xml"))["use"] if S.has("publisher_csw.xml")
                                           else []) if u.startswith("{")), None)
     if lic:
+        R.answer(f"The publisher metadata attaches the {lic.get('name')} licence to the tree-register service, with the "
+                 f"licence link {lic.get('url')}. It is declared in the publisher's catalogue use constraints"
+                 + (" and the WFS capabilities" if S.has("capabilities.xml") else "") + " as the data licence for the "
+                 "tree records, not the licence of a map background or software package.")
         R.fact(f"Licence: {lic.get('name')} (id {lic.get('id')}), link {lic.get('url')}. It is the publisher's data "
                f"licence for the tree-register data, not the licence of a map background or software package.")
     g = D.guide(S, R, r"No map tiles")
@@ -210,11 +246,13 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         (has(t, r"distinct|count the same|three times|duplicate") and has(t, r"gml|geojson|geopackage|download|format")
          and not has(t, r"\bfid\b|art_bot"), lambda: distinct_trees(q, S, R)),
     ]
-    hit = False
+    hit = 0
     for cond, fn in routes:
         if cond:
             fn()
-            hit = True
+            hit += 1
+    if hit != 1:  # a composed answer is only safe when exactly one analysis claimed the question
+        R.answers.clear()
     if gids and not any(g in " ".join(R.facts) for g in gids):
         record_lookup(S, R, gids)
     if not hit:

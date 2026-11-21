@@ -192,6 +192,15 @@ def _combined(d, q, R):
            f"crowdsourced crashes, which cover the same city and years, so the sum is not a count of distinct crashes.")
     R.note("Write the combined summary as two separate counts with their units (police reports; unique crowdsourced "
            "crashes) rather than one distinct-crash total.")
+    R.answer(f"No, putting {fmt(total, 0)} distinct crashes in the combined summary would be misleading.")
+    R.answer(f"The {p[1]} are digitised police reports of injury and fatal crashes from {p[2]} {p[3]} police stations"
+             f"{f' ({ps})' if ps else ''}, while the {m[3]} are distinct crashes identified from crowdsourced tweets "
+             f"({ts}), so the same crash can appear in both sources and the report describes no de-duplication between them.")
+    if fmt(total, 0) == m[2]:
+        R.answer(f"{fmt(total, 0)} is also the report's count of crash-report tweets, not of distinct crashes, so give the "
+                 "two counts separately with their own labels instead.")
+    else:
+        R.answer("Give the two counts separately with their own labels instead.")
     return True
 
 

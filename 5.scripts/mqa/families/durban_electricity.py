@@ -538,14 +538,26 @@ HANDLERS = [h_rule, h_revenue, h_calendar, h_records, h_blank, h_kva_growth, h_f
 
 def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     D = Ctx(q, S, R)
-    fired = [h(D) for h in HANDLERS]
+    partial = False  # a handler fired without composing its part of the answer
+
+    def run(h):
+        nonlocal partial
+        n = len(R.answers)
+        hit = h(D)
+        partial |= bool(hit) and len(R.answers) == n
+        return hit
+    fired = [run(h) for h in HANDLERS]
     ranged = fired[-1]
-    paired = False if ranged or fired[6] else h_pair(D)
+    paired = False if ranged or fired[6] else run(h_pair)
     if not (ranged or fired[7]) and (not paired or len(D.periods) == 1):
-        h_loss(D)
-    h_extreme(D)
+        run(h_loss)
+    had = bool(R.answers)
+    if h_extreme(D) and not had and not R.answers:
+        partial = True
     if not R.facts:
         overview(D)
+    if partial:
+        R.answers.clear()  # incomplete draft: let the model answer from the facts
 
 
 def overview(D):

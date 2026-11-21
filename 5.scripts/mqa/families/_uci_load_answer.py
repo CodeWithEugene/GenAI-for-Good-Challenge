@@ -152,6 +152,8 @@ def _combined(x):
     i = tot.idxmax()
     maxes = [(c, dd[c].max(), dd.at[dd[c].idxmax(), "hm"]) for c in x.cs]
     smax = sum(m for _, m, _ in maxes)
+    if smax - tot.max() < 1e-9:
+        return
     x.R.answer(f"The highest simultaneous reported total of {_join(x.cs)} on the rows labelled {d} is "
                f"{fmt(tot.max())} kW at label {dd.at[i, 'timestamp']}.")
     x.R.answer("Adding the separate maxima (" + ", ".join(f"{c} {fmt(m)} kW at {h}" for c, m, h in maxes)
@@ -313,6 +315,8 @@ def _per_date(x):
     first, last = x.df["timestamp"].iloc[0], x.df["timestamp"].iloc[-1]
     if odd.empty:
         x.R.answer(f"Yes. All {len(vc)} date labels in the file have exactly 96 rows, including the endpoints.")
+        return
+    if set(odd.index) - {first[:10], last[:10]}:
         return
     exc = _join([f"{d} has {n} row{'s' if n != 1 else ''}" for d, n in odd.items()])
     x.R.answer(f"No. {int((vc == 96).sum()):,} of the {len(vc):,} date labels have exactly 96 rows, but {exc}, because "

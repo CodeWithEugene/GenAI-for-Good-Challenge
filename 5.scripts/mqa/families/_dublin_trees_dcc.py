@@ -75,11 +75,13 @@ def streets(c) -> bool:
             c.R.answer(f"{k} has the most DCC records after trimming spaces and ignoring letter case, with a total of "
                        f"{n_(n)}.")
             others = [(s, v) for s, v in spell.items() if s != k]
+            alt = next(((s, v) for s, v in near if s.startswith(k[:len(k.split()[0]) + 4])), None)
             if others and k in c.raw.upper():
                 c.R.answer(f"Searching only the exact label {Q}{k}{Q} finds {n_(exact)}, because "
-                           + and_join(f"{n_(v)} records are spelled {Q}{s}{Q}" for s, v in others)
+                           + and_join(f"{n_(v)} {'record is' if v == 1 else 'records are'} spelled {Q}{s}{Q}"
+                                      for s, v in others)
                            + " (a letter-case difference only); under the rule, abbreviations and other spelling "
-                           "variants" + (f" such as {Q}{near[0][0]}{Q} ({n_(near[0][1])} records)" if near else "")
+                           "variants" + (f" such as {Q}{alt[0]}{Q} ({n_(alt[1])} records)" if alt else "")
                            + " are not merged.")
     for k in named:
         if not top or k != counts.most_common(1)[0][0]:

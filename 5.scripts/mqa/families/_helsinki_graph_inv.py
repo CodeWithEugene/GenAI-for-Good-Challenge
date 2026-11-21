@@ -38,6 +38,11 @@ def bld_count(C):
     C.R.fact(f"Other labels are separate: OsmBuilding = {oth.get('OsmBuilding', 0)}, OsmFeature = "
              f"{oth.get('OsmFeature', 0)} nodes (not Building records).")
     C.gnote(r"Exact label membership")
+    rep = sum(v - 1 for v in dup.values() if v > 1)
+    C.R.answer(f"The building inventory has {len(B):,} Building-labelled records, which represent {len(set(keys)):,} "
+               f"distinct original CityGML IDs when source_gml_id is used where present and id otherwise." +
+               (f" The difference is {rep:,} records whose normalised ID repeats another record's ID (for example "
+                f"synthesized ids carrying a source_gml_id)." if rep else ""))
 
 
 def bld_enrich(C):
@@ -55,6 +60,22 @@ def bld_enrich(C):
              "object can be linked from several buildings.")
     C.gnote(r"distinct endpoints")
     C.gnote(r"one-to-one")
+    labs = {"/".join(x for x in json.loads(k) if x not in ("Entity", "OsmFeature")): v for k, v in by.items()}
+    split = _join([f"{v:,} to {k}" for k, v in sorted(labs.items(), key=lambda kv: -kv[1])])
+    if has(C.q.question, r"percent|%|at least one|share|proportion"):
+        C.R.answer(f"{s:,} of the {n_b:,} CityGML Building records ({fmt(s / n_b * 100, 2)}%) have at least one OSM "
+                   f"enrichment (ENRICHED_BY) link. The join itself has {n:,} links, which is a link count, not a "
+                   f"building count, because a building can have several links.")
+    else:
+        C.R.answer(f"The {n:,} ENRICHED_BY rows are {n:,} links ({split}), and they connect {s:,} distinct CityGML "
+                   f"Building records to {e:,} distinct OSM objects.")
+        C.R.answer("The three counts differ because one building can link several OSM objects and one OSM object "
+                   "can be linked from several buildings.")
+
+
+def _join(xs):
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
 
 
 def bld_height(C):
@@ -69,6 +90,10 @@ def bld_height(C):
              f"are excluded, not counted as zero (range {min(v)} to {max(v)} m) [{t}].")
     C.gnote(r"Missing properties are not zero")
     C.gnote(r"reported heights")
+    miss = len(B) - len(v)
+    C.R.answer(f"The average recorded building height (measured_height) is {fmt(statistics.fmean(v), 2)} m across "
+               f"the {len(v):,} Building records that have a value. {miss:,} of the {len(B):,} records have no "
+               f"recorded height and were left out rather than counted as zero.")
 
 
 def dataset_bbox(C):
@@ -93,6 +118,17 @@ def dataset_bbox(C):
              f"({cin} stored centres fall inside it), so the Dataset bbox cannot frame the records; use the "
              f"envelope computed from the records instead [{t}][{t2}].")
     C.gnote(r"envelope coordinates")
+    if inside == len(B):
+        C.R.answer(f"Yes. All {len(B):,} Building envelopes lie inside the Dataset node's bounding box (x "
+                   f"{ds['bbox_min_x']} to {ds['bbox_max_x']}, y {ds['bbox_min_y']} to {ds['bbox_max_y']} in EPSG:3879).")
+        return
+    C.R.answer(f"No. The Dataset node's bounding box spans only {fmt(ds['bbox_max_x'] - ds['bbox_min_x'], 2)} m by "
+               f"{fmt(ds['bbox_max_y'] - ds['bbox_min_y'], 2)} m (x {ds['bbox_min_x']} to {ds['bbox_max_x']}, y "
+               f"{ds['bbox_min_y']} to {ds['bbox_max_y']} in EPSG:3879) and fully contains only {inside:,} of the "
+               f"{len(B):,} Building envelopes.")
+    C.R.answer(f"The records actually span x {mn[0]} to {mx[0]} and y {mn[1]} to {mx[1]} (about "
+               f"{fmt((mx[0] - mn[0]) / 1000, 1)} km by {fmt((mx[1] - mn[1]) / 1000, 1)} km), so fit the map to an "
+               f"envelope computed from the Building records instead.")
 
 
 # ---------- label inventories (OsmRoad, OsmVegetation, ...) ----------

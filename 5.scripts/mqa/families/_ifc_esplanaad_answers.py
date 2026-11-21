@@ -252,7 +252,7 @@ def phase(R, S, path):
              f"of the current layout.")
     g = _guide_sentence(S)
     if g:
-        R.answer(f"The source guide describes the IFC as a separate exported model and adds: \"{g}\"")
+        R.answer(f"The source guide also states: \"{g}\"")
     return True
 
 
