@@ -24,6 +24,20 @@ MAX_REPAIRS = 2
 CALC_TOKENS = 2_500
 ANSWER_TOKENS = 3_000
 FALLBACK_TOKENS = 1_500
+REVISE_TOKENS = 1_200
+REVISE = __import__("os").environ.get("MQA_REVISE") == "1"
+
+REVISE_SYSTEM = """You check a DRAFT answer against trusted FACTS computed from the source files.
+
+Rewrite the DRAFT so that it:
+- keeps every correct statement it already makes;
+- adds any number, count, identifier, name or date from the FACTS that directly answers a part of the QUESTION but is missing from the DRAFT (for comparisons: both values and the difference);
+- removes any statement that contradicts the FACTS or claims that given information is missing;
+- stays plain English, at most 5 sentences, with no tags.
+
+Reply in exactly this format:
+ANSWER: <revised answer>
+EVIDENCE: <tag>, <tag>"""
 
 CALC_SYSTEM = """You are a careful municipal data analyst. You receive a QUESTION, its CONTEXT (the conventions that apply) and RETRIEVED material computed from the source files by trusted tools.
 
@@ -194,6 +208,16 @@ def run(tasks: list[dict], generate) -> list[dict]:
     for t, text in zip(items, outs):
         answer, tags = parse_answer(text, t["tags"])
         res[t["id"]].update(answer=answer, evidence_tags=tags)
+    # 3b. optional revise: add figures the draft left out
+    if REVISE:
+        todo = [t for t in tasks if res[t["id"]].get("answer")]
+        items, outs = wave(todo, REVISE_SYSTEM,
+                           lambda t: user_block(t, res[t["id"]]["calc_out"]) + f"\n\nDRAFT\n{res[t['id']]['answer']}",
+                           REVISE_TOKENS, False, "revise")
+        for t, text in zip(items, outs):
+            answer, tags = parse_answer(text, t["tags"])
+            if answer:
+                res[t["id"]].update(answer=answer, evidence_tags=tags or res[t["id"]]["evidence_tags"])
     # 4. fallback: thinking ran out of budget or the reply was unusable, so answer once without thinking
     retry = [t for t in tasks if not res[t["id"]].get("answer")]
     items, outs = wave(retry, ANSWER_SYSTEM, lambda t: user_block(t, res[t["id"]]["calc_out"]), FALLBACK_TOKENS, False, "answer_nothink")
