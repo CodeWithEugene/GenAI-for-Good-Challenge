@@ -25,6 +25,9 @@ CALC_TOKENS = 2_500
 ANSWER_TOKENS = 3_000
 FALLBACK_TOKENS = 1_500
 REVISE_TOKENS = 1_200
+SAMPLES = int(__import__("os").environ.get("MQA_SAMPLES", "0"))  # extra sampled answer candidates
+SAMPLE_TOKENS = 700
+SAMPLE_TEMPERATURE = 0.7
 REVISE = __import__("os").environ.get("MQA_REVISE") == "1"
 
 REVISE_SYSTEM = """You check a DRAFT answer against trusted FACTS computed from the source files.
@@ -162,15 +165,37 @@ def parse_answer(text: str, valid_tags: list[str]) -> tuple[str, list[str]]:
     return answer, list(dict.fromkeys(tags))[:5]
 
 
+_REFUSAL = re.compile(r"cannot be (answered|calculated|determined|estimated)|not (provided|available|stated|given)|"
+                      r"impossible|insufficient|do(es)? not (include|provide|contain|give|show)|lacks? ", re.I)
+
+
+def score_answer(answer: str, task: dict, calc_out: str = "") -> float:
+    """Deterministic quality score for choosing among candidate answers (no model involved).
+
+    Rewards figures taken from the retrieved facts, penalises figures found nowhere in the inputs
+    (likely invented), unwarranted refusals and empty or stub answers.
+    """
+    if not answer:
+        return -1e9
+    source = task["retrieved"] + "\n" + task["question"] + "\n" + task["context"] + "\n" + calc_out
+    src_nums = {n.replace(",", "") for n in _numset(source)}
+    ans_nums = {n.replace(",", "") for n in _numset(answer)}
+    invented = len(ans_nums - src_nums)
+    covered = len(ans_nums & src_nums)
+    refusal = bool(_REFUSAL.search(answer)) and not _REFUSAL.search(task["retrieved"][:4000])
+    short = len(answer) < 60
+    return 2.0 * min(covered, 8) - 4.0 * invented - 6.0 * refusal - 3.0 * short + min(len(answer), 600) / 300
+
+
 def run(tasks: list[dict], generate) -> list[dict]:
     """tasks: {id, question, context, retrieved, tags}. generate(list_of_messages, max_tokens, think) ->
     list of (text, n_generated_tokens). Returns one result per task with a call and token ledger."""
     res = {t["id"]: {"id": t["id"], "calls": 0, "tokens": 0, "calc_code": "", "calc_out": "", "log": []} for t in tasks}
 
-    def wave(items, system, build_user, max_tokens, think, stage):
+    def wave(items, system, build_user, max_tokens, think, stage, **sampling):
         items = [t for t in items if res[t["id"]]["calls"] < MAX_CALLS and res[t["id"]]["tokens"] + max_tokens <= MAX_TOKENS]
         outs = generate([[{"role": "system", "content": system}, {"role": "user", "content": build_user(t)}] for t in items],
-                        max_tokens, think)
+                        max_tokens, think, **sampling)
         for t, (text, n) in zip(items, outs):
             r = res[t["id"]]
             r["calls"] += 1
@@ -208,10 +233,22 @@ def run(tasks: list[dict], generate) -> list[dict]:
             if not ok:
                 pending.append((t, code, out))
     # 3. answer
-    items, outs = wave(tasks, ANSWER_SYSTEM, lambda t: user_block(t, res[t["id"]]["calc_out"]), ANSWER_TOKENS, True, "answer")
+    build = lambda t: user_block(t, res[t["id"]]["calc_out"])  # noqa: E731
+    cands = {t["id"]: [] for t in tasks}
+    items, outs = wave(tasks, ANSWER_SYSTEM, build, ANSWER_TOKENS, True, "answer")
     for t, text in zip(items, outs):
-        answer, tags = parse_answer(text, t["tags"])
-        res[t["id"]].update(answer=answer, evidence_tags=tags)
+        cands[t["id"]].append(parse_answer(text, t["tags"]))
+    for k in range(SAMPLES):  # sampled alternatives, each one counted as a call
+        items, outs = wave(tasks, ANSWER_SYSTEM, build, SAMPLE_TOKENS, False, f"sample{k + 1}",
+                           temperature=SAMPLE_TEMPERATURE, seed=k + 1)
+        for t, text in zip(items, outs):
+            cands[t["id"]].append(parse_answer(text, t["tags"]))
+    for t in tasks:
+        cs = [c for c in cands[t["id"]] if c[0]]
+        if cs:
+            scored = [(score_answer(a, t, res[t["id"]]["calc_out"]), -i, a, g) for i, (a, g) in enumerate(cs)]
+            best = max(scored)
+            res[t["id"]].update(answer=best[2], evidence_tags=best[3], chosen=-best[1], n_candidates=len(cs))
     # 3b. optional revise: add figures the draft left out
     if REVISE:
         todo = [t for t in tasks if res[t["id"]].get("answer")]

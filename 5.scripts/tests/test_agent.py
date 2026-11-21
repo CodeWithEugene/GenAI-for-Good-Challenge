@@ -24,7 +24,7 @@ def test_parse_answer_keeps_only_known_tags_and_strips_inline_tags():
 def test_run_stays_inside_budget_and_repairs_once():
     calls = []
 
-    def generate(convs, max_tokens, think):
+    def generate(convs, max_tokens, think, **kw):
         out = []
         for c in convs:
             user = c[1]["content"]

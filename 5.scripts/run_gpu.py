@@ -36,12 +36,14 @@ def main():
               limit_mm_per_prompt={"image": 0, "video": 0})
     tok = llm.get_tokenizer()
 
-    def generate(conversations, max_tokens, think):
+    def generate(conversations, max_tokens, think, temperature=0.0, seed=0):
         if not conversations:
             return []
         think = think and not args.no_think
         if think:  # Qwen's recommended thinking-mode sampling; greedy decoding loops in thinking mode
             sp = SamplingParams(temperature=0.6, top_p=0.95, top_k=20, presence_penalty=1.5, max_tokens=max_tokens, seed=0)
+        elif temperature > 0:  # answer candidates; fixed seed keeps the run reproducible
+            sp = SamplingParams(temperature=temperature, top_p=0.9, max_tokens=max_tokens, seed=seed)
         else:
             sp = SamplingParams(temperature=0.0, max_tokens=max_tokens, seed=0)
         outs = llm.chat(conversations, sp, use_tqdm=True, chat_template_kwargs={"enable_thinking": think})
@@ -54,7 +56,7 @@ def main():
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     manifest = {
         "model": args.model, "revision": args.revision, "vllm": vllm.__version__, "torch": torch.__version__,
-        "think": not args.no_think, "revise": agent.REVISE, "seed": 0, "temperature": 0.0, "questions": len(results),
+        "think": not args.no_think, "revise": agent.REVISE, "samples": agent.SAMPLES, "seed": 0, "temperature": 0.0, "questions": len(results),
         "max_calls": max(r["calls"] for r in results), "max_tokens": max(r["tokens"] for r in results),
         "total_tokens": sum(r["tokens"] for r in results), "seconds": round(time.time() - t0, 1),
         "vocab": len(tok), "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 2**30, 2),
