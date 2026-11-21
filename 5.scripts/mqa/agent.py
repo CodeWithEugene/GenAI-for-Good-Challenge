@@ -117,7 +117,12 @@ def strip_think(text: str) -> str:
 def parse_answer(text: str, valid_tags: list[str]) -> tuple[str, list[str]]:
     text = strip_think(text)
     m = re.search(r"ANSWER:\s*(.*?)(?:\n\s*EVIDENCE:\s*(.*))?$", text, re.S)
-    answer, ev = (m.group(1), m.group(2) or "") if m else (text, "")
+    if m:
+        answer, ev = m.group(1), m.group(2) or ""
+    elif len(text) <= 1200:  # a short reply without the marker is still an answer
+        answer, ev = text, ""
+    else:  # long unmarked text is unfinished reasoning, not an answer
+        return "", []
     answer = re.sub(r"\s*\[[A-Za-z0-9_.!:-]+\]", "", answer)       # drop inline tags
     answer = re.sub(r"^#+\s*", "", answer, flags=re.M)             # no markdown headings in an answer
     answer = re.sub(r"\s+", " ", answer).strip()

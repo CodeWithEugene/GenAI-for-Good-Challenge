@@ -1,0 +1,31 @@
+# Strategy and decision log
+
+The goal is first place. On 21 November 2026 first place was 0.9696 (see `research.md`). This file records each decision, why it was made, and what was measured. Newest entries go at the bottom of the log.
+
+## Strategy
+
+1. **Compute the facts in code, let the model only write.** The score rewards exact numbers with the right unit and scope, and the reason behind a yes or no. A 2B model can paraphrase supplied facts but not reliably derive them. Each source family gets a deterministic toolkit; the model writes 1 to 4 sentences from its output.
+2. **Cover every case.** Cases weigh equally within a domain, so the five one-question rail-station cases matter as much as large families. All 30 families have their own toolkit; none relies on the generic fallback.
+3. **Carry the caveat.** Many questions test whether the answer notices what the data does not support. Toolkits quote the relevant guide or metadata sentence as a note with a locator, so the answer can state the reason and cite it.
+4. **Evidence is 20% of each correct element.** Locators name the original file and location (cell, page, record key, feature, IFC entity), not the challenge Source ID alone.
+5. **Validate offline.** With one submission a day, the leaderboard is not a development loop. Each toolkit reproduces Train reference numbers where its family has Train questions, has unit tests on the real files, and has a per-question expected-answer checklist written independently for review.
+
+## Decisions
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-11-21 | Qwen3.5-2B as the only generative model | Newest Apache 2.0 model in the 3B class (2.27B parameters); thinking mode available; runs in vLLM 0.34 |
+| 2026-11-21 | Deterministic per-family toolkits | Staff ruling of 13 November allows reusable readers, calculators and retrieval tools built after inspecting Test material; forbids hard-coded answers and ID lookups |
+| 2026-11-21 | The model writes arithmetic as code, executed in a sandbox | Small models make arithmetic slips; the sandbox prints exact results that the answer step copies |
+| 2026-11-21 | Thinking mode for the calc and answer calls, no-thinking fallback | Thinking helps multi-part answers; greedy thinking can exhaust the budget, so a short no-thinking retry guarantees an answer |
+| 2026-11-21 | Per-question ledger with hard asserts | The 15-call and 12,000-token limits are checked in code for every question |
+| 2026-11-21 | Toolkits built in parallel by subagents from one brief (`dev/BRIEF.md`) | 30 families; each subagent read its family's guides, wrote the toolkit, tests and an expected-answer checklist |
+| 2026-11-21 | All execution moved to the molab notebook | The user asked that nothing run on their Mac. Code reaches the notebook through the private repo's `wip-marimo` branch with a read-only deploy key; data through a private `marimo-data` branch, checked against the original SHA-256 |
+| 2026-11-21 | Submission file capped at 250,000 bytes | Community reports of scoring failures near 256 KiB |
+
+## Measurements
+
+| Date | Run | What | Result |
+| --- | --- | --- | --- |
+| 2026-11-21 | tests | 163 toolkit and agent tests in the notebook | 162 passed, 1 failed (tombstone key colour OCR) |
+| 2026-11-21 | retrieval | 600 Test and 9 Train questions | 600 routed to family toolkits, 0 to the generic fallback; 10 ifc_esplanaad errors fixed (openpyxl read-only mode), then 0 errors |
