@@ -1,0 +1,547 @@
+====================================================================================================
+[12a9ebdb-ea69-446c-897e-41aefba64d56] family=uci_load_diagrams (0.1s, 1775 chars)
+Q: For a tariff exercise, use MT_162 rows labelled 16 January 2012. Charge €0.12/kWh for labels before 07:00 and €0.25/kWh for all remaining labels that date. Ignore tax and fixed charges. What is the total, without moving any timestamp?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+The total charge for MT_162 on the rows labelled 2012-01-16, using the literal labels without shifting and excluding tax and fixed charges, is €2,143.24. Energy is each kW value divided by 4; the 28 labels from 00:00 to 06:45 use 1,575.29 kWh at €0.12/kWh (€189.03) and the 68 labels from 07:00 to 23:45 use 7,816.81 kWh at €0.25/kWh (€1,954.20), out of 9,392.10 kWh for the date.
+
+FACTS (computed from the sources)
+- Tariff cost for MT_162 on rows labelled 2012-01-16 (literal labels, no shifting): 28 labels 00:00-06:45 at €0.12/kWh: 1,575.29 kWh x 0.12 = €189.03; 68 labels 07:00-23:45 at €0.25/kWh: 7,816.81 kWh x 0.25 = €1,954.20; total = €2,143.24 (unrounded 2143.2370) [E1]
+- MT_162, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 37,568.40 / 4 = 9,392.10 kWh; mean reported power over all 96 values = 391.34 kW; highest reported power 622.48 kW at label 2012-01-16 09:30:00; zero values: none [E1]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E2]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_162 2012-01-16: 96 quarter-hour rows used for the tariff
+[E2] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[178eba84-14c0-4ac7-9f1b-6e38e6fb578d] family=uci_load_diagrams (0.0s, 3104 chars)
+Q: For 16 January 2012, what is the highest simultaneous reported total for MT_125, MT_162 and MT_200? Compare it with adding the three separate maxima.
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+The highest simultaneous reported total of MT_125, MT_162 and MT_200 on the rows labelled 2012-01-16 is 1,605.64 kW at label 2012-01-16 18:45:00. Adding the separate maxima (MT_125 67.95 kW at 13:45, MT_162 622.48 kW at 09:30, MT_200 992.29 kW at 12:45) gives 1,682.72 kW, which is 77.08 kW (4.80%) higher, because the clients do not peak at the same label.
+
+FACTS (computed from the sources)
+- Combined reported power of MT_125, MT_162, MT_200 on rows labelled 2012-01-16: highest simultaneous total 1,605.64 kW at label 2012-01-16 18:45:00 (MT_125 48.74, MT_162 581.12, MT_200 975.77 kW) [E1]
+- Separate maxima: MT_125 67.95 kW at 13:45; MT_162 622.48 kW at 09:30; MT_200 992.29 kW at 12:45; sum of separate maxima = 1,682.72 kW, which is 77.08 kW (4.80%) above the simultaneous peak, because the clients peak at different labels.
+- MT_125, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 3,416.54 / 4 = 854.14 kWh; mean reported power over all 96 values = 35.59 kW; highest reported power 67.95 kW at label 2012-01-16 13:45:00; zero values: none [E2]
+- MT_162, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 37,568.40 / 4 = 9,392.10 kWh; mean reported power over all 96 values = 391.34 kW; highest reported power 622.48 kW at label 2012-01-16 09:30:00; zero values: none [E3]
+- MT_200, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 74,732.38 / 4 = 18,683.09 kWh; mean reported power over all 96 values = 778.46 kW; highest reported power 992.29 kW at label 2012-01-16 12:45:00; zero values: none [E4]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E5]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, columns MT_125, MT_162, MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): combined MT_125+MT_162+MT_200 on 2012-01-16: peak 1,605.64 kW at 18:45
+[E2] EightClients_CompletePeriod.csv, column MT_125, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_125 2012-01-16: 96 rows, sum 3,416.54 kW-values, energy 854.14 kWh
+[E3] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+[E4] EightClients_CompletePeriod.csv, column MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_200 2012-01-16: 96 rows, sum 74,732.38 kW-values, energy 18,683.09 kWh
+[E5] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[1b5c617d-c179-4340-b0b6-fc2d616c3c39] family=uci_load_diagrams (0.0s, 1451 chars)
+Q: Before I load this into a dashboard, how many client series are in our teaching CSV, and how many does the original dataset describe?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+The supplied CSV contains 8 client series (MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347 and MT_370), while the original ElectricityLoadDiagrams20112014 dataset describes 370 clients.
+
+FACTS (computed from the sources)
+- The supplied CSV has 8 client series (columns MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347, MT_370) plus the timestamp column [E1].
+- The original dataset (ElectricityLoadDiagrams20112014) describes 370 clients: "This data set contains electricity consumption of 370 points/clients." [E2]. The file is an 8-client projection.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E3]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, header row (line 1): header: timestamp + 8 client columns
+[E2] PublisherMetadata.json, data.abstract and data.num_instances: This data set contains electricity consumption of 370 points/clients. num_instances = 370
+[E3] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[1e95c9f4-c419-4e37-8ad5-2169b2d6b674] family=uci_load_diagrams (0.0s, 2208 chars)
+Q: MT_370 is all zero in 2011 and 2012. Can we report that the customer was operating with no electricity demand for those two years? When is its first positive value?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The publisher states that some clients were created after 2011 and that their consumption was then considered zero, so MT_370's zeros in 2011 and 2012 mark the period before it entered the series, not a customer operating with no demand. Its first positive value is at 2013-01-01 00:15:00 (8,086.49 kW).
+
+FACTS (computed from the sources)
+- MT_370: first positive value at 2013-01-01 00:15:00 (8,086.49 kW) [E1], after 70176 leading zero rows; last positive value at 2015-01-01 00:00:00 (7,135.14 kW) [E2], which is the file's final row.
+- MT_370: 153 zero rows lie between its first and last positive values; the longest interior zero run is 114 rows (1.2 days), 2013-11-16 08:15:00 to 2013-11-17 12:30:00, after which positive values resumed.
+- MT_370 positive rows by year label: 2011: 0 of 35039, 2012: 0 of 35136.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Some clients were created after 2011. In these cases consumption were considered zero." [E3]
+- The metadata gives no client start, closure or disconnection dates; a run of zeros is not a confirmed operational status (zeros also fill periods before a client existed and the spring clock-change hour).
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E4]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_370, timestamp 2013-01-01 00:15:00 (line 70178): MT_370 first positive value
+[E2] EightClients_CompletePeriod.csv, column MT_370, timestamp 2015-01-01 00:00:00 (line 140257): MT_370 last positive value
+[E3] PublisherMetadata.json, data.additional_info.summary, line 3, sentence 2 to sentence 3: Some clients were created after 2011. In these cases consumption were considered zero.
+[E4] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[2c2bb10d-2a8e-490a-b2f0-585e9705eb39] family=uci_load_diagrams (0.0s, 2481 chars)
+Q: For MT_162 on 25 March 2012, how does the mean of all 96 reported values compare with the mean after dropping every zero? Do they measure the same thing?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+For MT_162 on the rows labelled 2012-03-25, the mean of all 96 reported values is 164.34 kW, while the mean after dropping the 8 zero values (88 values left) is 179.28 kW, 14.94 kW higher. No, they do not measure the same thing: the first is the average power over the whole date label including zero rows, the second only over intervals with non-zero readings; on this March clock-change day the zeros include the 01:00 to 02:00 hour that the publisher fills with zeros for all points.
+
+FACTS (computed from the sources)
+- MT_162, rows labelled 2012-03-25 (Sunday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 15,776.25 / 4 = 3,944.06 kWh; mean reported power over all 96 values = 164.34 kW; mean of the 88 non-zero values = 179.28 kW; highest reported power 407.21 kW at label 2012-03-25 00:15:00; zero values: 8 (01:00, 01:15, 01:30, 01:45, 02:00, 02:15, 02:30, 02:45) [E1]
+- 2012-03-25 is the spring clock-change day (last Sunday of March); it still has 96 rows.
+- MT_162 2012-03-25: mean of all 96 values 164.34 kW vs mean of 88 non-zero values 179.28 kW; dropping zeros raises the mean by 14.94 kW (9.09%).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Every year in March time change day (which has only 23 hours) the values between 1:00 am and 2:00 am are zero for all points." [E2]
+- The all-values mean includes zero rows; the non-zero mean drops them and so describes only the intervals with recorded consumption. They answer different questions and are not interchangeable.
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E3]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200): MT_162 2012-03-25: 96 rows, sum 15,776.25 kW-values, energy 3,944.06 kWh
+[E2] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 3: Every year in March time change day (which has only 23 hours) the values between 1:00 am
+[E3] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[43979b89-70e6-433d-bca3-201f6a7144c9] family=uci_load_diagrams (0.0s, 1309 chars)
+Q: When does MT_162 reach its highest reported load on 16 January 2012, and how large is it? Please give power and the file's time label.
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+MT_162 reaches its highest reported load on the rows labelled 2012-01-16 at the file label 2012-01-16 09:30:00, with 622.48 kW (average power over that quarter-hour).
+
+FACTS (computed from the sources)
+- MT_162, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 37,568.40 / 4 = 9,392.10 kWh; mean reported power over all 96 values = 391.34 kW; highest reported power 622.48 kW at label 2012-01-16 09:30:00; zero values: none [E1]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E2]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+[E2] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[4dbd5921-8a62-4012-ba55-4cf64d8acba2] family=uci_load_diagrams (0.0s, 3618 chars)
+Q: The notes claim all points are zero during the spring missing hour. At the label 2012-03-25 01:15, do MT_003 and MT_162 actually agree with that blanket statement?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No, not both. At label 2012-03-25 01:15:00, MT_003 is 1.74 kW, MT_162 is 0.00 kW: MT_162 agrees, but MT_003 does not. Across all 8 clients, 2 are non-zero at that label, so the publisher's statement that the March clock-change hour is zero for all points is not literally true in this file.
+
+FACTS (computed from the sources)
+- MT_003, rows labelled 2012-03-25 (Sunday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 182.45 / 4 = 45.61 kWh; mean reported power over all 96 values = 1.90 kW; highest reported power 4.34 kW at label 2012-03-25 20:15:00; zero values: none [E1]
+- MT_162, rows labelled 2012-03-25 (Sunday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 15,776.25 / 4 = 3,944.06 kWh; mean reported power over all 96 values = 164.34 kW; mean of the 88 non-zero values = 179.28 kW; highest reported power 407.21 kW at label 2012-03-25 00:15:00; zero values: 8 (01:00, 01:15, 01:30, 01:45, 02:00, 02:15, 02:30, 02:45) [E2]
+- At label 2012-03-25 01:15:00 (line 43110): MT_003 = 1.74 kW (NOT zero), MT_162 = 0.00 kW (zero) [E3].
+- Other clients at 2012-03-25 01:15:00: MT_057 0.00 kW, MT_125 0.00 kW, MT_200 0.00 kW, MT_279 104.17 kW, MT_347 0.00 kW, MT_370 0.00 kW; non-zero clients at this label: 2 of 8.
+- Spring clock-change dates in the file (last Sunday of March): 2011-03-27 (96 rows), 2012-03-25 (96 rows), 2013-03-31 (96 rows), 2014-03-30 (96 rows); each has one row per label, 4 rows for 01:00-01:45, no duplicated labels [E4].
+- On 2012-03-25, labels 01:00-01:45: all four values zero for MT_057, MT_125, MT_162, MT_200, MT_347, MT_370; not all zero for MT_003, MT_279.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Every year in March time change day (which has only 23 hours) the values between 1:00 am and 2:00 am are zero for all points." [E5]
+- Publisher metadata: "All time labels report to Portuguese hour. However all days present 96 measures (24*4)." [E6]
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E7]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_003, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200): MT_003 2012-03-25: 96 rows, sum 182.45 kW-values, energy 45.61 kWh
+[E2] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200): MT_162 2012-03-25: 96 rows, sum 15,776.25 kW-values, energy 3,944.06 kWh
+[E3] EightClients_CompletePeriod.csv, columns MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347, MT_370, timestamp 2012-03-25 01:15:00 (line 43110): values of all eight clients at this label
+[E4] EightClients_CompletePeriod.csv, column timestamp, date labels 2011-03-27, 2012-03-25, 2013-03-31, 2014-03-30: spring clock-change days, 96 rows each
+[E5] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 3: Every year in March time change day (which has only 23 hours) the values between 1:00 am
+[E6] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 1 to sentence 2: All time labels report to Portuguese hour. However all days present 96 measures (24*4).
+[E7] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[4e8a831e-db7e-4c5f-ba2a-38c43fff3c52] family=uci_load_diagrams (0.0s, 2792 chars)
+Q: MT_162 uses less energy on the rows labelled 18 June 2013 than on 18 June 2012. Can I cite that two-date decline as proof that an energy-efficiency retrofit worked?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. MT_162 used 7,531.02 kWh on the rows labelled 2012-06-18 (Monday) and 6,812.83 kWh on 2013-06-18 (Tuesday), a change of -9.54%, but two single dates cannot show that a retrofit worked. The file contains only quarter-hour power values, with no record of any intervention, weather, occupancy or operating changes, the weekdays differ, and daily energy varies widely (in 2012-06 it ranged from 4,080.33 to 8,715.80 kWh; in 2013-06 it ranged from 1,898.20 to 7,363.73 kWh).
+
+FACTS (computed from the sources)
+- MT_162, rows labelled 2013-06-18 (Tuesday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 27,251.33 / 4 = 6,812.83 kWh; mean reported power over all 96 values = 283.87 kW; highest reported power 524.92 kW at label 2013-06-18 21:30:00; zero values: none [E1]
+- MT_162, rows labelled 2012-06-18 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 30,124.07 / 4 = 7,531.02 kWh; mean reported power over all 96 values = 313.79 kW; highest reported power 558.85 kW at label 2012-06-18 22:15:00; zero values: none [E2]
+- MT_162 change from 2012-06-18 to 2013-06-18: 6,812.83 - 7,531.02 = -718.19 kWh = -9.54% relative to the 2012-06-18 value.
+- Context, MT_162 daily energy across 2012-06 (30 date labels): min 4,080.33, mean 7,034.77, max 8,715.80 kWh; single days vary widely.
+- Context, MT_162 daily energy across 2013-06 (30 date labels): min 1,898.20, mean 5,197.44, max 7,363.73 kWh; single days vary widely.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Two single date labels (Monday 2012-06-18 vs Tuesday 2013-06-18) cannot prove a retrofit effect: the file has no intervention, occupancy, weather or tariff fields, the weekdays differ, and day-to-day variation is large; a causal claim needs longer, comparable periods and a record of the intervention.
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E3]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2013-06-18 00:00:00 to 2013-06-18 23:45:00 (lines 86305-86400): MT_162 2013-06-18: 96 rows, sum 27,251.33 kW-values, energy 6,812.83 kWh
+[E2] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-06-18 00:00:00 to 2012-06-18 23:45:00 (lines 51265-51360): MT_162 2012-06-18: 96 rows, sum 30,124.07 kW-values, energy 7,531.02 kWh
+[E3] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[54bf8891-5067-4f8a-931c-b2e0af56d50e] family=uci_load_diagrams (0.1s, 1434 chars)
+Q: How many rows carry a 2012 timestamp? Is the larger count than a 365-day year evidence of duplicate readings?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+35,136 rows carry a 2012 timestamp, 96 for each of its 366 date labels. No, the excess over a 365-day year (365 x 96 = 35,040) is not evidence of duplicates: 2012 is a leap year, so 366 x 96 = 35,136 quarter-hours are expected, and the file has no duplicate timestamps.
+
+FACTS (computed from the sources)
+- Rows with a 2012 timestamp: 35136 [E1], over 366 date labels; 2012 is a leap year (366 days); 365 x 96 = 35,040 and 366 x 96 = 35,136.
+- Duplicate timestamps in the file: 0. Rows per year label: 2011: 35039, 2012: 35136, 2013: 35040, 2014: 35040, 2015: 1.
+
+SOURCE NOTES (definitions, scope, caveats)
+- A leap year has 366 days x 96 quarter-hours; extra rows over a 365-day year are not duplicates when every timestamp is unique.
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E2]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column timestamp, rows starting 2012-: 35136 rows with a 2012 timestamp
+[E2] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[62cce95b-4bf8-4c8d-bce4-4310a6faabd2] family=uci_load_diagrams (0.0s, 3267 chars)
+Q: Hypothetical screen: would a 1600 kW cap cover the combined reported power of MT_125, MT_162 and MT_200 at every label on 16 January 2012? If not, give the largest excess and its label.
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The combined reported power of MT_125, MT_162 and MT_200 on the rows labelled 2012-01-16 exceeds 1,600.00 kW at one label; the largest excess is 5.64 kW at label 2012-01-16 18:45:00, where the combined power is 1,605.64 kW.
+
+FACTS (computed from the sources)
+- Combined reported power of MT_125, MT_162, MT_200 on rows labelled 2012-01-16: highest simultaneous total 1,605.64 kW at label 2012-01-16 18:45:00 (MT_125 48.74, MT_162 581.12, MT_200 975.77 kW) [E1]
+- Separate maxima: MT_125 67.95 kW at 13:45; MT_162 622.48 kW at 09:30; MT_200 992.29 kW at 12:45; sum of separate maxima = 1,682.72 kW, which is 77.08 kW (4.80%) above the simultaneous peak, because the clients peak at different labels.
+- 1,600.00 kW cap: NOT covered at 1 of 96 labels on 2012-01-16 (first 18:45, last 18:45); largest excess 5.64 kW at label 2012-01-16 18:45:00 (combined 1,605.64 kW).
+- Energy removed by capping at 1,600.00 kW = sum over labels of max(0, combined - cap) / 4 = 5.64 / 4 = 1.41 kWh (no rebound).
+- MT_125, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 3,416.54 / 4 = 854.14 kWh; mean reported power over all 96 values = 35.59 kW; highest reported power 67.95 kW at label 2012-01-16 13:45:00; zero values: none [E2]
+- MT_162, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 37,568.40 / 4 = 9,392.10 kWh; mean reported power over all 96 values = 391.34 kW; highest reported power 622.48 kW at label 2012-01-16 09:30:00; zero values: none [E3]
+- MT_200, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 74,732.38 / 4 = 18,683.09 kWh; mean reported power over all 96 values = 778.46 kW; highest reported power 992.29 kW at label 2012-01-16 12:45:00; zero values: none [E4]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E5]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, columns MT_125, MT_162, MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): combined MT_125+MT_162+MT_200 on 2012-01-16: peak 1,605.64 kW at 18:45
+[E2] EightClients_CompletePeriod.csv, column MT_125, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_125 2012-01-16: 96 rows, sum 3,416.54 kW-values, energy 854.14 kWh
+[E3] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+[E4] EightClients_CompletePeriod.csv, column MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_200 2012-01-16: 96 rows, sum 74,732.38 kW-values, energy 18,683.09 kWh
+[E5] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[75a152e3-5bb3-4cb1-af98-e702161c6cfb] family=uci_load_diagrams (0.0s, 1941 chars)
+Q: Compare MT_162 energy on the rows labelled 18 June 2012 and 18 June 2013. Please give both kWh totals and the percentage change from the 2012 value.
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+MT_162 used 7,531.02 kWh on the rows labelled 2012-06-18 and 6,812.83 kWh on the rows labelled 2013-06-18 (sum of kW values / 4), a change of -718.19 kWh, or -9.54% relative to the 2012-06-18 value.
+
+FACTS (computed from the sources)
+- MT_162, rows labelled 2012-06-18 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 30,124.07 / 4 = 7,531.02 kWh; mean reported power over all 96 values = 313.79 kW; highest reported power 558.85 kW at label 2012-06-18 22:15:00; zero values: none [E1]
+- MT_162, rows labelled 2013-06-18 (Tuesday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 27,251.33 / 4 = 6,812.83 kWh; mean reported power over all 96 values = 283.87 kW; highest reported power 524.92 kW at label 2013-06-18 21:30:00; zero values: none [E2]
+- MT_162 change from 2012-06-18 to 2013-06-18: 6,812.83 - 7,531.02 = -718.19 kWh = -9.54% relative to the 2012-06-18 value.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E3]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-06-18 00:00:00 to 2012-06-18 23:45:00 (lines 51265-51360): MT_162 2012-06-18: 96 rows, sum 30,124.07 kW-values, energy 7,531.02 kWh
+[E2] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2013-06-18 00:00:00 to 2013-06-18 23:45:00 (lines 86305-86400): MT_162 2013-06-18: 96 rows, sum 27,251.33 kW-values, energy 6,812.83 kWh
+[E3] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[7d5799b2-65da-41ce-87fc-b23eebe85767] family=uci_load_diagrams (0.0s, 3393 chars)
+Q: Hypothetical calculation: cap the combined reported power of MT_125, MT_162 and MT_200 at 1250 kW at each label on 16 January 2012. Treat each reduction using the publisher's quarter-hour conversion, with no rebound later. How much energy is removed?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+Capping the combined reported power of MT_125, MT_162 and MT_200 at 1,250.00 kW on the rows labelled 2012-01-16 removes 2,888.41 kWh, with no rebound. The cap binds at 61 of 96 quarter-hour labels (08:30 to 23:30); the excess power sums to 11,553.65 kW, divided by 4 for kWh, and the largest excess is 355.64 kW at label 2012-01-16 18:45:00.
+
+FACTS (computed from the sources)
+- Combined reported power of MT_125, MT_162, MT_200 on rows labelled 2012-01-16: highest simultaneous total 1,605.64 kW at label 2012-01-16 18:45:00 (MT_125 48.74, MT_162 581.12, MT_200 975.77 kW) [E1]
+- Separate maxima: MT_125 67.95 kW at 13:45; MT_162 622.48 kW at 09:30; MT_200 992.29 kW at 12:45; sum of separate maxima = 1,682.72 kW, which is 77.08 kW (4.80%) above the simultaneous peak, because the clients peak at different labels.
+- 1,250.00 kW cap: NOT covered at 61 of 96 labels on 2012-01-16 (first 08:30, last 23:30); largest excess 355.64 kW at label 2012-01-16 18:45:00 (combined 1,605.64 kW).
+- Energy removed by capping at 1,250.00 kW = sum over labels of max(0, combined - cap) / 4 = 11,553.65 / 4 = 2,888.41 kWh (no rebound).
+- MT_125, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 3,416.54 / 4 = 854.14 kWh; mean reported power over all 96 values = 35.59 kW; highest reported power 67.95 kW at label 2012-01-16 13:45:00; zero values: none [E2]
+- MT_162, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 37,568.40 / 4 = 9,392.10 kWh; mean reported power over all 96 values = 391.34 kW; highest reported power 622.48 kW at label 2012-01-16 09:30:00; zero values: none [E3]
+- MT_200, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 74,732.38 / 4 = 18,683.09 kWh; mean reported power over all 96 values = 778.46 kW; highest reported power 992.29 kW at label 2012-01-16 12:45:00; zero values: none [E4]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E5]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, columns MT_125, MT_162, MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): combined MT_125+MT_162+MT_200 on 2012-01-16: peak 1,605.64 kW at 18:45
+[E2] EightClients_CompletePeriod.csv, column MT_125, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_125 2012-01-16: 96 rows, sum 3,416.54 kW-values, energy 854.14 kWh
+[E3] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+[E4] EightClients_CompletePeriod.csv, column MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_200 2012-01-16: 96 rows, sum 74,732.38 kW-values, energy 18,683.09 kWh
+[E5] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[828abd00-8f62-4644-9e4c-eae906cee74c] family=uci_load_diagrams (0.0s, 1349 chars)
+Q: For MT_162, how much energy is represented by the rows labelled 16 January 2012? I need kWh, not the sum of the power column.
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+The 96 rows labelled 2012-01-16 represent 9,392.10 kWh for MT_162. The power column sums to 37,568.40 kW values; because each value is kW over 15 minutes, the publisher's convention divides by 4 to get kWh.
+
+FACTS (computed from the sources)
+- MT_162, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 37,568.40 / 4 = 9,392.10 kWh; mean reported power over all 96 values = 391.34 kW; highest reported power 622.48 kW at label 2012-01-16 09:30:00; zero values: none [E1]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E2]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+[E2] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[9485d254-000a-4ec5-8325-e8f7e217cadc] family=uci_load_diagrams (0.0s, 2137 chars)
+Q: For MT_162 on 25 March 2012, how many rows are zero? Are all of them confined to time labels from 01:00 up to but not including 02:00?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+MT_162 has 8 zero rows on the rows labelled 2012-03-25 (01:00, 01:15, 01:30, 01:45, 02:00, 02:15, 02:30, 02:45). No, they are not all confined to 01:00 up to but not including 02:00: 4 fall in that window and 4 more are at 02:00, 02:15, 02:30 and 02:45.
+
+FACTS (computed from the sources)
+- MT_162, rows labelled 2012-03-25 (Sunday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 15,776.25 / 4 = 3,944.06 kWh; mean reported power over all 96 values = 164.34 kW; mean of the 88 non-zero values = 179.28 kW; highest reported power 407.21 kW at label 2012-03-25 00:15:00; zero values: 8 (01:00, 01:15, 01:30, 01:45, 02:00, 02:15, 02:30, 02:45) [E1]
+- MT_162 on 2012-03-25: 8 zero rows (01:00, 01:15, 01:30, 01:45, 02:00, 02:15, 02:30, 02:45); 4 fall in 01:00 up to (not including) 02:00, 4 fall outside (02:00, 02:15, 02:30, 02:45). Verdict: NOT all confined to the window [E1].
+- 2012-03-25 is the spring clock-change day (last Sunday of March); it still has 96 rows.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Every year in March time change day (which has only 23 hours) the values between 1:00 am and 2:00 am are zero for all points." [E2]
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E3]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200): MT_162 2012-03-25: 96 rows, sum 15,776.25 kW-values, energy 3,944.06 kWh
+[E2] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 3: Every year in March time change day (which has only 23 hours) the values between 1:00 am
+[E3] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[a56ab945-6a82-4c3a-af50-da8b31cee26a] family=uci_load_diagrams (0.0s, 2288 chars)
+Q: According to the publisher, how is the repeated autumn hour represented? Could I recover two separate observed hour profiles by duplicating the supplied rows?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+According to the publisher, the October clock-change day has 25 hours but is still stored as 96 quarter-hour rows, and the values between 1:00 and 2:00 aggregate the consumption of the two repeated hours. No, duplicating the supplied rows cannot recover two separate observed hour profiles: each of the four 01:00 to 01:45 rows already holds the combined two-hour consumption, and the split is not in the file.
+
+FACTS (computed from the sources)
+- Autumn clock-change dates in the file (last Sunday of October): 2011-10-30 (96 rows), 2012-10-28 (96 rows), 2013-10-27 (96 rows), 2014-10-26 (96 rows); each has one row per label, 4 rows for 01:00-01:45, no duplicated labels [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Every year in October time change day (which has 25 hours) the values between 1:00 am and 2:00 am aggregate the consumption of two hours." [E2]
+- Publisher metadata: "All time labels report to Portuguese hour. However all days present 96 measures (24*4)." [E3]
+- The repeated autumn hour is stored as one set of four rows whose values aggregate two hours; duplicating those rows would copy the same aggregate, not recover two observed hour profiles.
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E4]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column timestamp, date labels 2011-10-30, 2012-10-28, 2013-10-27, 2014-10-26: autumn clock-change days, 96 rows each
+[E2] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 4: Every year in October time change day (which has 25 hours) the values between 1:00 am an
+[E3] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 1 to sentence 2: All time labels report to Portuguese hour. However all days present 96 measures (24*4).
+[E4] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[ae4e61f8-cbce-49f3-a3ea-c2670203d989] family=uci_load_diagrams (0.0s, 3173 chars)
+Q: Both 25 March and 28 October 2012 have 96 rows. Does that prove both days represented 24 physical hours with a uniform one-to-one mapping from rows to elapsed quarter-hours?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. 2012-03-25 and 2012-10-28 each have 96 rows, but the publisher states that 2012-03-25 had only 23 hours, with the 1:00 to 2:00 values set to zero and 2012-10-28 had 25 hours, with the 1:00 to 2:00 values aggregating two hours, so the rows do not map one-to-one onto elapsed quarter-hours.
+
+FACTS (computed from the sources)
+- Spring clock-change dates in the file (last Sunday of March): 2011-03-27 (96 rows), 2012-03-25 (96 rows), 2013-03-31 (96 rows), 2014-03-30 (96 rows); each has one row per label, 4 rows for 01:00-01:45, no duplicated labels [E1].
+- On 2012-03-25, labels 01:00-01:45: all four values zero for MT_057, MT_125, MT_162, MT_200, MT_347, MT_370; not all zero for MT_003, MT_279.
+- Autumn clock-change dates in the file (last Sunday of October): 2011-10-30 (96 rows), 2012-10-28 (96 rows), 2013-10-27 (96 rows), 2014-10-26 (96 rows); each has one row per label, 4 rows for 01:00-01:45, no duplicated labels [E2].
+- On 2012-10-28, labels 01:00-01:45: all four values zero for MT_162, MT_347, MT_370; not all zero for MT_003, MT_057, MT_125, MT_200, MT_279.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Every year in March time change day (which has only 23 hours) the values between 1:00 am and 2:00 am are zero for all points." [E3]
+- Publisher metadata: "Every year in October time change day (which has 25 hours) the values between 1:00 am and 2:00 am aggregate the consumption of two hours." [E4]
+- Publisher metadata: "All time labels report to Portuguese hour. However all days present 96 measures (24*4)." [E5]
+- 96 rows on a clock-change day do not mean 96 elapsed quarter-hours: the spring day had 23 hours (01:00-02:00 rows are placeholders) and the autumn day 25 hours (01:00-02:00 rows hold two hours).
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E6]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column timestamp, date labels 2011-03-27, 2012-03-25, 2013-03-31, 2014-03-30: spring clock-change days, 96 rows each
+[E2] EightClients_CompletePeriod.csv, column timestamp, date labels 2011-10-30, 2012-10-28, 2013-10-27, 2014-10-26: autumn clock-change days, 96 rows each
+[E3] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 3: Every year in March time change day (which has only 23 hours) the values between 1:00 am
+[E4] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 4: Every year in October time change day (which has 25 hours) the values between 1:00 am an
+[E5] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 1 to sentence 2: All time labels report to Portuguese hour. However all days present 96 measures (24*4).
+[E6] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[bb5eeaf3-55f9-4b62-b936-75e6a5038536] family=uci_load_diagrams (0.0s, 2778 chars)
+Q: Hypothetical shortlist: for the 16 January 2012 energy baseline, MT_125 can save 8% at a cost of €4000, MT_162 can save 10% at €5000, and MT_200 can save 6% at €6000. Projects are indivisible, savings add, and the budget is €9000. Which subset maximises the stated kWh saving?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+Within the €9,000 budget, the subset that maximises the saving is MT_200 alone, saving 1,120.99 kWh for €6,000. The savings use each client's energy on the rows labelled 2012-01-16 (sum of kW values / 4): MT_125 854.14 kWh x 8% = 68.33 kWh (€4,000); MT_162 9,392.10 kWh x 10% = 939.21 kWh (€5,000); MT_200 18,683.09 kWh x 6% = 1,120.99 kWh (€6,000). The next best affordable option, MT_125 and MT_162, saves only 1,007.54 kWh for €9,000, and every combination that would save more exceeds the budget.
+
+FACTS (computed from the sources)
+- MT_125: baseline 854.14 kWh on rows labelled 2012-01-16 x 8% = saving 68.33 kWh, cost €4,000 [E1]
+- MT_162: baseline 9,392.10 kWh on rows labelled 2012-01-16 x 10% = saving 939.21 kWh, cost €5,000 [E2]
+- MT_200: baseline 18,683.09 kWh on rows labelled 2012-01-16 x 6% = saving 1,120.99 kWh, cost €6,000 [E3]
+- All subsets against the €9,000 budget: MT_200: cost €6,000, saving 1,120.99 kWh; MT_125 + MT_162: cost €9,000, saving 1,007.54 kWh; MT_162: cost €5,000, saving 939.21 kWh; MT_125: cost €4,000, saving 68.33 kWh; MT_125 + MT_162 + MT_200: cost €15,000, saving 2,128.53 kWh (over budget); MT_162 + MT_200: cost €11,000, saving 2,060.20 kWh (over budget); MT_125 + MT_200: cost €10,000, saving 1,189.32 kWh (over budget).
+- Best feasible subset: MT_200 only, saving 1,120.99 kWh for €6,000; the best other feasible subset saves 1,007.54 kWh (MT_125 + MT_162).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Savings and costs are hypothetical values from the question; savings are applied to the literal date-label energy (sum of kW values / 4) of the baseline date.
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E4]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_125, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_125 2012-01-16: energy 854.14 kWh (sum of kW values / 4)
+[E2] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_162 2012-01-16: energy 9,392.10 kWh (sum of kW values / 4)
+[E3] EightClients_CompletePeriod.csv, column MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_200 2012-01-16: energy 18,683.09 kWh (sum of kW values / 4)
+[E4] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[cc0f0c5f-c5de-4013-9484-06776912fa48] family=uci_load_diagrams (0.0s, 1607 chars)
+Q: What is the mean of the reported MT_162 power values for 16 January 2012? My colleague divided the daily kWh total by 96.
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+The mean of the 96 reported MT_162 power values on the rows labelled 2012-01-16 is 391.34 kW. Your colleague's 9,392.10 kWh / 96 = 97.83 kWh is the average energy per quarter-hour, not power; mean power is the daily energy divided by 24 hours, 9,392.10 / 24 = 391.34 kW.
+
+FACTS (computed from the sources)
+- MT_162, rows labelled 2012-01-16 (Monday; 96 rows, 00:00 to 23:45): energy = sum of kW values / 4 = 37,568.40 / 4 = 9,392.10 kWh; mean reported power over all 96 values = 391.34 kW; highest reported power 622.48 kW at label 2012-01-16 09:30:00; zero values: none [E1]
+- Daily kWh / 96 = 9,392.10 / 96 = 97.83 kWh: that is the average ENERGY per quarter-hour row, not power. Mean power = daily kWh / 24 h = 391.34 kW, equal to the mean of the reported kW values.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E2]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576): MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+[E2] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[cd9a942f-200a-401b-b758-1199c1f0159f] family=uci_load_diagrams (0.0s, 1955 chars)
+Q: The notes say 96 readings per day. Is that literally true for every date label in the supplied file, including the endpoints?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. 1,460 of the 1,462 date labels have exactly 96 rows, but 2011-01-01 has 95 rows and 2015-01-01 has 1 row, because the file starts at 2011-01-01 00:15:00 and ends at 2015-01-01 00:00:00. The clock-change days also have 96 rows, although the publisher says the March day had only 23 hours and the October day 25, so their rows are not 96 literal quarter-hour readings.
+
+FACTS (computed from the sources)
+- Rows per date label: 1460 of 1462 date labels have exactly 96 rows; exceptions: 2011-01-01 has 95 rows; 2015-01-01 has 1 row [E1].
+- Endpoints: the file starts at 2011-01-01 00:15:00 (line 2), so the first date label lacks 00:00:00; it ends with the single row 2015-01-01 00:00:00 (line 140257).
+- First timestamp 2011-01-01 00:15:00, last timestamp 2015-01-01 00:00:00 [E2]; rows labelled 2015: 1.
+- Interpretation: the series begins at 00:15, so each label marks the end of its 15-minute interval; the final 2015-01-01 00:00:00 row closes the last quarter-hour of the previous day. A 2015 year label on 1 row(s) is not a year (or even a day) of 2015 consumption.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E3]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column timestamp, rows grouped by date label: 1460 of 1462 date labels have 96 rows
+[E2] EightClients_CompletePeriod.csv, column timestamp, lines 2 and 140257: first 2011-01-01 00:15:00, last 2015-01-01 00:00:00
+[E3] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[d8839dcf-cf61-4820-9ad6-b87c0b1d816e] family=uci_load_diagrams (0.0s, 1478 chars)
+Q: The first MT_162 value looks like 158,006362672322. Is that a six-figure load, and what is the field measuring?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The CSV is semicolon-delimited and uses a decimal comma, so 158,006362672322 means 158.01 kW, MT_162's value at 2011-01-01 00:15:00, not a six-figure load. The field is the average power in kW over that 15-minute interval; the publisher converts it to energy by dividing by 4, so it represents 39.50 kWh.
+
+FACTS (computed from the sources)
+- 158,006362672322 is written with a decimal comma (the CSV delimiter is ';' [E2]): it is 158.01 kW, not a six-figure number. It is MT_162 at 2011-01-01 00:15:00 (line 2) [E3]: average power over that 15-minute interval, i.e. 158.01 / 4 = 39.50 kWh of energy.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E1]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+[E2] PublisherMetadata.json, data.variable_info: semicolon-separated; values are kW floats
+[E3] EightClients_CompletePeriod.csv, column MT_162, timestamp 2011-01-01 00:15:00 (line 2): MT_162 = 158,006362672322 (decimal comma) = 158.006363 kW
+====================================================================================================
+[f187afa6-914f-4bb7-9ec8-c59858e18ba0] family=uci_load_diagrams (0.0s, 1705 chars)
+Q: Can you tell which of these clients are municipal offices, or map them to wards from the supplied fields?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The CSV contains only a timestamp and anonymous client columns (MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347 and MT_370), and the publisher metadata lists no variables or demographics and describes the clients only as points/clients. So the clients cannot be identified as municipal offices or mapped to wards from the supplied fields; that would need an external key.
+
+FACTS (computed from the sources)
+- The CSV fields are only: timestamp, MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347, MT_370 [E1]. There is no client name, type, sector, address, coordinate or ward field.
+- Publisher metadata lists no variables ([]) and no demographics ([]); clients are only described as "points/clients" [E2]. So the file cannot identify municipal offices or map clients to wards; that would need an external key.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E3]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, header row (line 1): only timestamp and anonymous MT_ client columns
+[E2] PublisherMetadata.json, data.variables, data.demographics, data.abstract: variables [], demographics []; abstract: 370 points/clients
+[E3] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[f5de2d14-45f9-4aab-92f6-aa963cbe2c0f] family=uci_load_diagrams (0.1s, 2285 chars)
+Q: The MT_347 trace ends with zeros. What is its last positive timestamp, and can we call that the confirmed closure date?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+MT_347's last positive value is at 2014-12-18 12:45:00 (7.36 kW), followed by 1,293 zero rows (about 13.5 days) to the end of the file. No, it cannot be called a confirmed closure date: the file and metadata contain no closure or status information, and zeros are also used as fill, and MT_347 earlier had a longer run of 43,044 zero rows (2012-12-07 00:30:00 to 2014-02-28 09:15:00) after which readings resumed.
+
+FACTS (computed from the sources)
+- MT_347: first positive value at 2012-01-01 00:15:00 (7.36 kW) [E1], after 35040 leading zero rows; last positive value at 2014-12-18 12:45:00 (7.36 kW) [E2], followed by 1293 trailing zero rows (about 13.5 days) to the end of the file.
+- MT_347: 71091 zero rows lie between its first and last positive values; the longest interior zero run is 43044 rows (448.4 days), 2012-12-07 00:30:00 to 2014-02-28 09:15:00, after which positive values resumed.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Some clients were created after 2011. In these cases consumption were considered zero." [E3]
+- The metadata gives no client start, closure or disconnection dates; a run of zeros is not a confirmed operational status (zeros also fill periods before a client existed and the spring clock-change hour).
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E4]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column MT_347, timestamp 2012-01-01 00:15:00 (line 35042): MT_347 first positive value
+[E2] EightClients_CompletePeriod.csv, column MT_347, timestamp 2014-12-18 12:45:00 (line 138964): MT_347 last positive value
+[E3] PublisherMetadata.json, data.additional_info.summary, line 3, sentence 2 to sentence 3: Some clients were created after 2011. In these cases consumption were considered zero.
+[E4] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[f622b025-c963-4750-bd59-080f3e41a6bd] family=uci_load_diagrams (0.0s, 1480 chars)
+Q: There is a 2015 row in this file. Does that give us a year of 2015 consumption? Tell me the actual first and last timestamp and why the year label could mislead.
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The first timestamp is 2011-01-01 00:15:00 and the last is 2015-01-01 00:00:00, so 2015 has a single row. Because the series starts at 00:15, each label marks the end of its quarter-hour, so the 2015-01-01 00:00:00 row closes the last quarter-hour of 2014; the 2015 year label covers no 2015 consumption period.
+
+FACTS (computed from the sources)
+- First timestamp 2011-01-01 00:15:00, last timestamp 2015-01-01 00:00:00 [E1]; rows labelled 2015: 1.
+- Interpretation: the series begins at 00:15, so each label marks the end of its 15-minute interval; the final 2015-01-01 00:00:00 row closes the last quarter-hour of the previous day. A 2015 year label on 1 row(s) is not a year (or even a day) of 2015 consumption.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E2]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] EightClients_CompletePeriod.csv, column timestamp, lines 2 and 140257: first 2011-01-01 00:15:00, last 2015-01-01 00:00:00
+[E2] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+====================================================================================================
+[fdad4079-fa70-40d3-96af-74e2a70a3483] family=uci_load_diagrams (0.2s, 3116 chars)
+Q: The repository says there are no missing values. Does that mean every zero is an observed zero load?
+CONTEXT: Supplied eight-client ElectricityLoadDiagrams projection and publisher metadata. Use literal timestamp labels without time shifting; retain zeros unless another statistic is defined. Apply the publisher’s stated power/energy convention. Counts are exact; round powers, energies, percentages and costs to two decimals at the end. Question-defined tariffs and interventions are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. 'No missing values' only means there are no blank cells: the publisher fills zeros for clients created after 2011 and for the 01:00 to 02:00 hour of the March clock-change day. So many zeros are placeholders rather than observed zero load (for example the leading zero blocks of MT_003 until 2012-01-01 00:15:00, MT_057 until 2012-01-01 00:15:00, MT_125 until 2012-01-01 00:15:00, MT_347 until 2012-01-01 00:15:00 and MT_370 until 2013-01-01 00:15:00), and the file has no flag that separates them from genuine zero readings.
+
+FACTS (computed from the sources)
+- Zero values per client over 140256 rows: MT_003 35650, MT_057 35673, MT_125 35052, MT_162 45, MT_200 16, MT_279 96, MT_347 107424, MT_370 70329 [E2].
+- Leading zero blocks (client not yet created, per the publisher): MT_003 zero until 2012-01-01 00:15:00 (35040 rows); MT_057 zero until 2012-01-01 00:15:00 (35040 rows); MT_125 zero until 2012-01-01 00:15:00 (35040 rows); MT_347 zero until 2012-01-01 00:15:00 (35040 rows); MT_370 zero until 2013-01-01 00:15:00 (70176 rows).
+- Zeros after each client's first positive value (the creation rule does not cover these; the publisher explains only the spring clock-change-hour zeros among them): MT_003 610, MT_057 633, MT_125 12, MT_162 45, MT_200 16, MT_279 96, MT_347 72384, MT_370 153.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher metadata: "Data set has no missing values." [E1]
+- Zeros as fill: Publisher metadata: "Some clients were created after 2011. In these cases consumption were considered zero." [E3]
+- Zeros as fill: Publisher metadata: "Every year in March time change day (which has only 23 hours) the values between 1:00 am and 2:00 am are zero for all points." [E4]
+- So 'no missing values' means no blank cells: some zeros are placeholders (client not yet created, spring clock-change hour), not observed zero load; the file has no flag separating the two.
+- Publisher metadata: "Values are in kW of each 15 min. To convert values in kWh values must be divided by 4." [E5]
+- Each value is the client's average power in kW over a 15-minute interval, so energy in kWh = value / 4. Timestamps are used as literal labels (rows labelled D = D 00:00:00 to D 23:45:00), without shifting.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PublisherMetadata.json, data.additional_info.summary, line 1, sentence 1: Data set has no missing values.
+[E2] EightClients_CompletePeriod.csv, columns MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347, MT_370, all rows (lines 2-140257): zero counts per client column
+[E3] PublisherMetadata.json, data.additional_info.summary, line 3, sentence 2 to sentence 3: Some clients were created after 2011. In these cases consumption were considered zero.
+[E4] PublisherMetadata.json, data.additional_info.summary, line 4, sentence 3: Every year in March time change day (which has only 23 hours) the values between 1:00 am
+[E5] PublisherMetadata.json, data.additional_info.summary, line 2, sentence 1 to sentence 2: Values are in kW of each 15 min. To convert values in kWh values must be divided by 4.
+
+
+STDERR

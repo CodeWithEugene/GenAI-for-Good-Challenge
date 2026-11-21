@@ -1,0 +1,148 @@
+====================================================================================================
+[1340f4ba-e1a9-4847-97b4-ed0e52e4db50] family=records_greenery (0.0s, 2453 chars)
+Q: For a hypothetical next period, start with the published 2025 cumulative net figure, then add 12,000 plantings and 350 removals. What would the new net total be, and would it pass a 125,000 benchmark?
+CONTEXT: Published observation snapshot; its 2025 entry was updated in June 2025.
+
+ANSWER (composed by the toolkit)
+Starting from the published 2025 cumulative net of 114,201 trees, adding 12,000 plantings and subtracting 350 removals gives a new net total of 125,851 trees. That would pass the 125,000 benchmark, being 851 trees above it. The added plantings and removals are hypothetical assumptions, not published observations.
+
+FACTS (computed from the sources)
+- Hypothetical: published 2025 cumulative net 114,201 [E1] + 12,000 plantings - 350 removals = 125,851 net trees; versus the 125,000 benchmark this is above it by 851 (passes). The added figures are the question's assumptions, not observations.
+
+SOURCE NOTES (definitions, scope, caveats)
+- records.csv and records.json hold identical values for all 6 observations; the guide says they are two encodings of one dataset, not independent corroborating surveys.
+- Metadata description [E2] (French): Les données de plantation et abattage annuel correspondent au nombre d'arbres plantés et abattus chaque année. La différence entre ces deux valeurs donne le solde net annuel. Et le solde net cumulé correspond au cumulé du solde net annuel, ce qui correspond donc au nombre d'arbres plantés moins le nombre d'arbres abattus depuis 2020 dans le cadre du plan 100 000 arbres. Les données 2025 ont été mises à jour en juin 2025. Meaning: annual planting and removal are counts per year; their difference is the annual net balance; the cumulative net balance is the running sum of annual nets = trees planted minus trees removed since 2020 under the plan.
+- Catalogue last-modified timestamp 2026-05-12T11:45:02+00:00 [E3] is not the observation year.
+- SourceGuide [E4]: annual planting/removal counts are flows; the cumulative net column is a stock accumulated since 2020; the CSV stores removals with a negative sign; the 2025 data were updated in June 2025; hypothetical assumptions in questions are not observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, annee=2025, solde_net_cumule: 2025 cumulative net = 114201
+[E2] DatasetMetadata.json, dataset_item.metas.default.description: annual planted/removed; net annual = difference; cumulative = sum of net since 2020
+[E3] DatasetMetadata.json, dataset_item.metas.default.modified: catalogue modified 2026-05-12T11:45:02+00:00
+[E4] SourceGuide.txt, paragraph 1 (flows, stock, negative removals, June 2025 update): annual counts are flows; cumulative net is a stock; CSV stores removals negative
+====================================================================================================
+[16ec7355-7068-46bb-9800-d824a862313a] family=records_greenery (0.0s, 3433 chars)
+Q: Across the six published entries from 2020 to 2025, what are the total plantings, total removals and net addition? I want the briefing to distinguish gross planting from the net figure.
+CONTEXT: Published observation snapshot; its 2025 entry was updated in June 2025.
+
+ANSWER (composed by the toolkit)
+Across the 6 published entries from 2020 to 2025, total plantings (gross) were 116,823 trees and total removals were 2,622, giving a net addition of 114,201 trees. Gross planting is larger than the net figure because removals are subtracted; the net matches the published 2025 cumulative net of 114,201.
+
+FACTS (computed from the sources)
+- Across the 6 entries 2020-2025: total planted (gross) 116,823; total removed 2,622 (sum of negative stored values -2622); net addition 116,823 - 2,622 = 114,201 [E1].
+- Check: sum of annual net = 114,201; published 2025 cumulative net = 114,201 [E2] (consistent). Gross planting (116,823) is larger than the net figure because removals are subtracted.
+- 2020 entry: planted 4,005 trees; removed 545 trees (stored as -545, the minus sign only marks removals); annual net addition 3,460 (4,005 - 545); cumulative net since 2020 (solde_net_cumule) = 3,460 [E3]
+- 2025 entry: planted 44,635 trees; removed 109 trees (stored as -109, the minus sign only marks removals); annual net addition 44,526 (44,635 - 109); cumulative net since 2020 (solde_net_cumule) = 114,201 [E4]
+
+SOURCE NOTES (definitions, scope, caveats)
+- records.csv and records.json hold identical values for all 6 observations; the guide says they are two encodings of one dataset, not independent corroborating surveys.
+- Metadata description [E5] (French): Les données de plantation et abattage annuel correspondent au nombre d'arbres plantés et abattus chaque année. La différence entre ces deux valeurs donne le solde net annuel. Et le solde net cumulé correspond au cumulé du solde net annuel, ce qui correspond donc au nombre d'arbres plantés moins le nombre d'arbres abattus depuis 2020 dans le cadre du plan 100 000 arbres. Les données 2025 ont été mises à jour en juin 2025. Meaning: annual planting and removal are counts per year; their difference is the annual net balance; the cumulative net balance is the running sum of annual nets = trees planted minus trees removed since 2020 under the plan.
+- Catalogue last-modified timestamp 2026-05-12T11:45:02+00:00 [E6] is not the observation year.
+- SourceGuide [E7]: annual planting/removal counts are flows; the cumulative net column is a stock accumulated since 2020; the CSV stores removals with a negative sign; the 2025 data were updated in June 2025; hypothetical assumptions in questions are not observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, annee=2020 to 2025, columns plantes_annuel, abattus_annuel: 6 entries: planted sum 116823, removed sum -2622
+[E2] records.csv, annee=2025, solde_net_cumule: 2025 cumulative net = 114201
+[E3] records.csv, annee=2020, plantes_annuel and abattus_annuel and solde_net_annuel and solde_net_cumule: 2020: planted 4005, removed -545, net 3460, cumulative 3460
+[E4] records.csv, annee=2025, plantes_annuel and abattus_annuel and solde_net_annuel and solde_net_cumule: 2025: planted 44635, removed -109, net 44526, cumulative 114201
+[E5] DatasetMetadata.json, dataset_item.metas.default.description: annual planted/removed; net annual = difference; cumulative = sum of net since 2020
+[E6] DatasetMetadata.json, dataset_item.metas.default.modified: catalogue modified 2026-05-12T11:45:02+00:00
+[E7] SourceGuide.txt, paragraph 1 (flows, stock, negative removals, June 2025 update): annual counts are flows; cumulative net is a stock; CSV stores removals negative
+====================================================================================================
+[1f444700-349c-444f-8cc1-b5b3579dab55] family=records_greenery (0.0s, 2525 chars)
+Q: Someone has added every cumulative column entry to get the programme’s net gain since 2020. What single published figure should we use instead, and why?
+CONTEXT: Published observation snapshot; its 2025 entry was updated in June 2025.
+
+ANSWER (composed by the toolkit)
+Use the single latest cumulative entry, 114,201 trees (2025 solde_net_cumule), which is already the running net of trees planted minus trees removed since 2020. Adding every cumulative entry gives 281,360, which counts earlier years again in each later entry; the annual net entries sum to the same 114,201.
+
+FACTS (computed from the sources)
+- Use the latest published cumulative entry: 2025 solde_net_cumule = 114,201 trees (net planted minus removed since 2020) [E1]. Adding every cumulative entry gives 281,360, which double counts because each cumulative value already includes all earlier years.
+- Cross-check: sum of the annual net column 2020-2025 = 114,201.
+
+SOURCE NOTES (definitions, scope, caveats)
+- records.csv and records.json hold identical values for all 6 observations; the guide says they are two encodings of one dataset, not independent corroborating surveys.
+- Metadata description [E2] (French): Les données de plantation et abattage annuel correspondent au nombre d'arbres plantés et abattus chaque année. La différence entre ces deux valeurs donne le solde net annuel. Et le solde net cumulé correspond au cumulé du solde net annuel, ce qui correspond donc au nombre d'arbres plantés moins le nombre d'arbres abattus depuis 2020 dans le cadre du plan 100 000 arbres. Les données 2025 ont été mises à jour en juin 2025. Meaning: annual planting and removal are counts per year; their difference is the annual net balance; the cumulative net balance is the running sum of annual nets = trees planted minus trees removed since 2020 under the plan.
+- Catalogue last-modified timestamp 2026-05-12T11:45:02+00:00 [E3] is not the observation year.
+- SourceGuide [E4]: annual planting/removal counts are flows; the cumulative net column is a stock accumulated since 2020; the CSV stores removals with a negative sign; the 2025 data were updated in June 2025; hypothetical assumptions in questions are not observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, annee=2025, solde_net_cumule: 2025 cumulative net = 114201
+[E2] DatasetMetadata.json, dataset_item.metas.default.description: annual planted/removed; net annual = difference; cumulative = sum of net since 2020
+[E3] DatasetMetadata.json, dataset_item.metas.default.modified: catalogue modified 2026-05-12T11:45:02+00:00
+[E4] SourceGuide.txt, paragraph 1 (flows, stock, negative removals, June 2025 update): annual counts are flows; cumulative net is a stock; CSV stores removals negative
+====================================================================================================
+[5bb6e3a7-2393-4da6-bcb0-0f28e9015506] family=records_greenery (0.0s, 2623 chars)
+Q: How much did the published cumulative net total go up between the 2023 and 2025 entries? Could you reconcile that with the two intervening annual entries?
+CONTEXT: Published observation snapshot; its 2025 entry was updated in June 2025.
+
+ANSWER (composed by the toolkit)
+The published cumulative net total rose from 43,893 trees in the 2023 entry to 114,201 in the 2025 entry, an increase of 70,308 trees. This reconciles exactly with the intervening annual net entries, 25,782 (2024) and 44,526 (2025), which sum to 70,308.
+
+FACTS (computed from the sources)
+- Cumulative net rose from 43,893 (2023) [E1] to 114,201 (2025) [E2]: increase 70,308 trees.
+- Reconciliation: the annual net entries after 2023: 2024 annual net 25,782 [E3]; 2025 annual net 44,526 [E4]; sum = 70,308, which equals the cumulative increase.
+
+SOURCE NOTES (definitions, scope, caveats)
+- records.csv and records.json hold identical values for all 6 observations; the guide says they are two encodings of one dataset, not independent corroborating surveys.
+- Metadata description [E5] (French): Les données de plantation et abattage annuel correspondent au nombre d'arbres plantés et abattus chaque année. La différence entre ces deux valeurs donne le solde net annuel. Et le solde net cumulé correspond au cumulé du solde net annuel, ce qui correspond donc au nombre d'arbres plantés moins le nombre d'arbres abattus depuis 2020 dans le cadre du plan 100 000 arbres. Les données 2025 ont été mises à jour en juin 2025. Meaning: annual planting and removal are counts per year; their difference is the annual net balance; the cumulative net balance is the running sum of annual nets = trees planted minus trees removed since 2020 under the plan.
+- Catalogue last-modified timestamp 2026-05-12T11:45:02+00:00 [E6] is not the observation year.
+- SourceGuide [E7]: annual planting/removal counts are flows; the cumulative net column is a stock accumulated since 2020; the CSV stores removals with a negative sign; the 2025 data were updated in June 2025; hypothetical assumptions in questions are not observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, annee=2023, solde_net_cumule: 2023 cumulative net = 43893
+[E2] records.csv, annee=2025, solde_net_cumule: 2025 cumulative net = 114201
+[E3] records.csv, annee=2024, solde_net_annuel: 2024 annual net = 25782
+[E4] records.csv, annee=2025, solde_net_annuel: 2025 annual net = 44526
+[E5] DatasetMetadata.json, dataset_item.metas.default.description: annual planted/removed; net annual = difference; cumulative = sum of net since 2020
+[E6] DatasetMetadata.json, dataset_item.metas.default.modified: catalogue modified 2026-05-12T11:45:02+00:00
+[E7] SourceGuide.txt, paragraph 1 (flows, stock, negative removals, June 2025 update): annual counts are flows; cumulative net is a stock; CSV stores removals negative
+====================================================================================================
+[7502cb43-2364-4b9b-93e7-a0709d9acf8a] family=records_greenery (0.0s, 2564 chars)
+Q: Using 100,000 net additional trees as our comparison benchmark, where does the published 2025 cumulative entry stand? Give the percentage and the number of trees above or below it.
+CONTEXT: Published observation snapshot; its 2025 entry was updated in June 2025.
+
+ANSWER (composed by the toolkit)
+The published 2025 cumulative net entry is 114,201 trees, which is 114.2% of the 100,000 benchmark, 14,201 trees above it.
+
+FACTS (computed from the sources)
+- Published 2025 cumulative net (solde_net_cumule) = 114,201 trees [E1]; against the 100,000 benchmark that is 114.2% of it (exact 114.2010%), 14,201 trees above it.
+- 2025 entry: planted 44,635 trees; removed 109 trees (stored as -109, the minus sign only marks removals); annual net addition 44,526 (44,635 - 109); cumulative net since 2020 (solde_net_cumule) = 114,201 [E2]
+
+SOURCE NOTES (definitions, scope, caveats)
+- records.csv and records.json hold identical values for all 6 observations; the guide says they are two encodings of one dataset, not independent corroborating surveys.
+- Metadata description [E3] (French): Les données de plantation et abattage annuel correspondent au nombre d'arbres plantés et abattus chaque année. La différence entre ces deux valeurs donne le solde net annuel. Et le solde net cumulé correspond au cumulé du solde net annuel, ce qui correspond donc au nombre d'arbres plantés moins le nombre d'arbres abattus depuis 2020 dans le cadre du plan 100 000 arbres. Les données 2025 ont été mises à jour en juin 2025. Meaning: annual planting and removal are counts per year; their difference is the annual net balance; the cumulative net balance is the running sum of annual nets = trees planted minus trees removed since 2020 under the plan.
+- Catalogue last-modified timestamp 2026-05-12T11:45:02+00:00 [E4] is not the observation year.
+- SourceGuide [E5]: annual planting/removal counts are flows; the cumulative net column is a stock accumulated since 2020; the CSV stores removals with a negative sign; the 2025 data were updated in June 2025; hypothetical assumptions in questions are not observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, annee=2025, solde_net_cumule: 2025 cumulative net = 114201
+[E2] records.csv, annee=2025, plantes_annuel and abattus_annuel and solde_net_annuel and solde_net_cumule: 2025: planted 44635, removed -109, net 44526, cumulative 114201
+[E3] DatasetMetadata.json, dataset_item.metas.default.description: annual planted/removed; net annual = difference; cumulative = sum of net since 2020
+[E4] DatasetMetadata.json, dataset_item.metas.default.modified: catalogue modified 2026-05-12T11:45:02+00:00
+[E5] SourceGuide.txt, paragraph 1 (flows, stock, negative removals, June 2025 update): annual counts are flows; cumulative net is a stock; CSV stores removals negative
+====================================================================================================
+[9e697cb0-cace-4829-b87d-542a67a77dcf] family=records_greenery (0.0s, 2348 chars)
+Q: Quick check on the 2024 tree figures: the removals are negative in the table. How many were planted, how many were removed, and what was the net addition?
+CONTEXT: Published observation snapshot; its 2025 entry was updated in June 2025.
+
+ANSWER (composed by the toolkit)
+In the 2024 entry, 25,966 trees were planted and 184 were removed (stored as -184; the minus sign only marks removals), a net addition of 25,782 trees.
+
+FACTS (computed from the sources)
+- 2024 entry: planted 25,966 trees; removed 184 trees (stored as -184, the minus sign only marks removals); annual net addition 25,782 (25,966 - 184); cumulative net since 2020 (solde_net_cumule) = 69,675 [E1]
+
+SOURCE NOTES (definitions, scope, caveats)
+- records.csv and records.json hold identical values for all 6 observations; the guide says they are two encodings of one dataset, not independent corroborating surveys.
+- Metadata description [E2] (French): Les données de plantation et abattage annuel correspondent au nombre d'arbres plantés et abattus chaque année. La différence entre ces deux valeurs donne le solde net annuel. Et le solde net cumulé correspond au cumulé du solde net annuel, ce qui correspond donc au nombre d'arbres plantés moins le nombre d'arbres abattus depuis 2020 dans le cadre du plan 100 000 arbres. Les données 2025 ont été mises à jour en juin 2025. Meaning: annual planting and removal are counts per year; their difference is the annual net balance; the cumulative net balance is the running sum of annual nets = trees planted minus trees removed since 2020 under the plan.
+- Catalogue last-modified timestamp 2026-05-12T11:45:02+00:00 [E3] is not the observation year.
+- SourceGuide [E4]: annual planting/removal counts are flows; the cumulative net column is a stock accumulated since 2020; the CSV stores removals with a negative sign; the 2025 data were updated in June 2025; hypothetical assumptions in questions are not observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, annee=2024, plantes_annuel and abattus_annuel and solde_net_annuel and solde_net_cumule: 2024: planted 25966, removed -184, net 25782, cumulative 69675
+[E2] DatasetMetadata.json, dataset_item.metas.default.description: annual planted/removed; net annual = difference; cumulative = sum of net since 2020
+[E3] DatasetMetadata.json, dataset_item.metas.default.modified: catalogue modified 2026-05-12T11:45:02+00:00
+[E4] SourceGuide.txt, paragraph 1 (flows, stock, negative removals, June 2025 update): annual counts are flows; cumulative net is a stock; CSV stores removals negative
+
+
+STDERR

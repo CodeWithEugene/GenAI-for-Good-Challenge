@@ -1,0 +1,486 @@
+====================================================================================================
+[01711f46-41be-44b0-86a3-da28d430f6a6] family=sepa_lidar (1.9s, 1655 chars)
+Q: How much raw-height-difference area at or above 6 m is inside the Eastern blocks study, with its excluded hole respected?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+With its excluded hole respected, the Eastern blocks study has 15,779.44 m² (exact 15,779.4375 m²) of raw DSM-DTM height difference >= 6 m (252,471 centre-selected pixels of 0.0625 m², 16.85% of its 93,657.69 m² selected support).
+
+FACTS (computed from the sources)
+- Eastern blocks study: geometric area of the excluded hole (interior ring, EPSG:27700) = 2,366.19 m² [E1]; pixels centred in the hole = 37,840 = 2,365.00 m² (exact 2,365 m²).
+- >= 6 m raw-difference area: with the hole respected = 15,779.44 m² (exact 15,779.4375 m²); with the hole filled = 15,782.13 m² (exact 15,782.125 m²); filling overstates the result by 2.69 m² (exact 2.6875 m²) (43 px). The hole's geometric area and the overstatement are different numbers because only hole pixels with DSM-DTM >= 6 m add to the result [E2][E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: include a pixel when its centre is on or inside the selected polygon, excluding hole interiors. [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] StudyAreas.geojson, feature id=34b39390-5589-4174-9cd2-af6fdd4d796e (properties.name=Eastern blocks study): Eastern blocks study interior ring (hole), area 2,366.19 m²
+[E2] surface.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): raw DSM-DTM values incl. hole pixels
+[E3] terrain.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): terrain values subtracted for Eastern blocks study
+[E4] Analysis.md, paragraph 3 ('For raster analysis, read...'): include a pixel when its centre is on or inside the selected polygon, excluding hole
+====================================================================================================
+[045f80fd-c218-45b4-930a-62732069e130] family=sepa_lidar (0.2s, 2111 chars)
+Q: What percentage of Southern jetty’s selected support is >=6 m in the raw difference grid? Could we label that result “tree-canopy cover”?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+In the Southern jetty study, 11,490 selected pixels of 0.0625 m² have a raw DSM-DTM height difference >= 6 m, which is 718.13 m² (exact 718.125 m²) and 0.83% of the 86,640.50 m² selected raster support. No, it should not be labelled tree-canopy cover: a raw DSM-DTM difference at or above the threshold marks any raised surface (buildings, structures, vessels, vegetation or outliers), the packet carries no land-cover classification, and Analysis.md says not to infer a semantic label the data do not give.
+
+FACTS (computed from the sources)
+- Southern jetty study: selected raster support = 1,386,248 pixels x 0.0625 m² = 86,640.50 m² (exact 86,640.5 m²); pixels with raw DSM-DTM >= 6 m = 11,490 = 718.13 m² (exact 718.125 m²) = 0.83% of the selected support (unrounded 0.828856%) [E3][E1][E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: pixels are selected when their centre is on or inside the polygon, hole interiors excluded; support area = selected pixel count x native pixel width x height; thresholds are inclusive >=; raw differences keep negative and extreme values. [E4]
+- Not tree-canopy cover: a raw DSM-DTM value >= the threshold marks any raised surface (buildings, quay structures, vessels, vegetation or noise/outliers); the rasters carry no land-cover class, and the study area is organiser-authored hypothetical geometry. It is a raw height-difference share only.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] surface.tif, band 1, rows 2823-3817, cols 1684-3728 (pixels centred in Southern jetty study): Southern jetty study: 11,490 of 1,386,248 selected pixels >= 6 m
+[E2] terrain.tif, band 1, rows 2823-3817, cols 1684-3728 (pixels centred in Southern jetty study): terrain values subtracted for Southern jetty study
+[E3] StudyAreas.geojson, feature id=f8cafa06-dcdc-4ea9-b4dc-db251172d11d (properties.name=Southern jetty study): Southern jetty study polygon geometry, EPSG:27700
+[E4] Analysis.md, paragraph 3 ('For raster analysis, read...'): pixels are selected when their centre is on or inside the polygon, hole interiors exc
+====================================================================================================
+[0c038a49-9bfa-463e-8902-77cb2e8dadc9] family=sepa_lidar (0.1s, 1634 chars)
+Q: For North quay, what is the mean raw height difference and the mean after our admissibility filter? Calculate their difference before rounding, and report all three computational statistics to four decimals.
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+For the North quay study, the mean raw DSM-DTM height difference is 2.9065 m over 1,300,914 selected pixels, and the mean after the admissibility filter (0 to 30 m inclusive, 1,297,509 pixels) is 2.9143 m. Their difference, computed before rounding, is 0.0078 m (the admissible mean is higher than the raw mean; raw minus admissible = -0.0078 m).
+
+FACTS (computed from the sources)
+- North quay study: mean raw DSM-DTM = 2.9065 m over 1,300,914 selected pixels; mean after the admissibility filter (0 <= d <= 30 m) = 2.9143 m over 1,297,509 pixels (3,405 excluded: 3,399 negative, 6 above 30 m); raw minus admissible, computed before rounding = -0.0078 m (unrounded raw 2.90653174, admissible 2.91434761, difference -0.00781588) [E1][E2][E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: only when a question asks for the admissible statistic, retain 0 <= DSM-DTM <= 30 m inclusive, with no clipping or replacement; raw differences retain negative and extreme values. [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] StudyAreas.geojson, feature id=95c4250e-0f5e-451e-ae3b-43e00d23d466 (properties.name=North quay study): North quay study polygon geometry, EPSG:27700
+[E2] surface.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): raw DSM-DTM values
+[E3] terrain.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): terrain values subtracted for North quay study
+[E4] Analysis.md, paragraph 4 ('Raw height differences retain...'): only when a question asks for the admissible statistic, retain 0 <= DSM-DTM <= 30 m i
+====================================================================================================
+[1253846b-a687-4337-8d9d-bd84c1e9100f] family=sepa_lidar (1.1s, 1770 chars)
+Q: Under the two-area audit rule, which pair should we choose? Give the two names, total cost and distinct qualifying area covered.
+CONTEXT: Supplied original files and Analysis definitions in methods. Hypothetical budget: 23,000 units; choose exactly two distinct StudyAreas to maximise the union of pixels with raw DSM−DTM ≥ 6 m. AuditCosts.csv supplies each final cost: 5,000 + 0.08 per geometric m², rounded to cents. Costs add across overlapping areas; covered pixels count once. Any tied optimum is acceptable. Midpoint ties may use ties-to-even or half-up.
+
+ANSWER (composed by the toolkit)
+Choose North quay study and Inspection corridor: their total cost is 11,504.55 + 6,034.33 = 17,538.88 units, within the 23,000.00-unit budget, and together they cover 20,871.13 m² (exact 20,871.125 m²) of distinct raw DSM-DTM >= 6 m area, with overlapping pixels counted once.
+
+FACTS (computed from the sources)
+- Best 2-area choice within budget 23,000.00: North quay study + Inspection corridor; total cost 11,504.55 + 6,034.33 = 17,538.88 units (5,461.12 under budget); distinct qualifying (>= 6 m) area covered = 20,871.13 m² (exact 20,871.125 m²) (333,938 px, overlapping pixels counted once) [E1][E2].
+- Next-best affordable combinations: North quay study + Northern pocket study: cost 18,858.28, area 19,872.56 m²; Eastern blocks study + Inspection corridor: cost 18,526.79, area 18,337.75 m²; Eastern blocks study + Northern pocket study: cost 19,846.19, area 15,997.63 m².
+- 2 combination(s) would cover more but exceed the budget, e.g. North quay study + Eastern blocks study (cost 23,997.01, area 35,433.81 m²).
+
+SOURCE NOTES (definitions, scope, caveats)
+- AuditCosts.csv costs all equal 5,000 + 0.08 x geometric polygon area rounded to cents.
+- Analysis.md: for combined areas union the selection before counting pixels; thresholds are inclusive >=. [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] AuditCosts.csv, feature_id=95c4250e-0f5e-451e-ae3b-43e00d23d466, hypothetical_audit_cost_units: North quay study cost 11,504.55
+[E2] AuditCosts.csv, feature_id=d9e2f1c3-2f61-4fbe-9292-aea76f51db9c, hypothetical_audit_cost_units: Inspection corridor cost 6,034.33
+[E3] Analysis.md, paragraph 3 ('For raster analysis, read...'): for combined areas union the selection before counting pixels; thresholds are inclusi
+====================================================================================================
+[191501a2-bcbd-466c-809e-a67a8c352af8] family=sepa_lidar (7.2s, 1378 chars)
+Q: There are records labelled 21. How many are there, and can I confidently rename that class “trees” from this packet?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+Across the complete point file of 24,049,593 records, 727,810 records have code 21. No, you cannot confidently rename code 21 from this packet: neither Analysis.md nor the publisher metadata defines the classification codes, and Analysis.md says not to infer a semantic label for an unexplained classification code.
+
+FACTS (computed from the sources)
+- Complete survey.laz file, 24,049,593 point records: code 21: 727,810 records = 3.03% of all records (unrounded 3.0263%) [E1].
+- All classification codes present: 1: 8,878,385, 2: 9,270,522, 7: 2,941, 9: 5,169,935, 21: 727,810.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Cannot confidently rename it: the packet (Analysis.md, publisher metadata) gives no definition of these classification codes (in the ASPRS LAS 1.2 specification codes 13-31 are reserved, with no standard meaning), so a label such as 'trees' would be an inference, not a sourced label.
+- Analysis.md: do not infer a semantic label for an unexplained classification code; count actual point records. [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] survey.laz, point records, classification field (all records): 24,049,593 records; codes [1, 2, 7, 9, 21]
+[E2] Analysis.md, paragraph 4 ('Raw height differences retain...'): do not infer a semantic label for an unexplained classification code; count actual po
+====================================================================================================
+[29d0ff6c-c085-4545-a9e0-754b60b6c803] family=sepa_lidar (0.1s, 1102 chars)
+Q: How many paired valid pixels give a negative DSM-minus-DTM value, and what share of the tile’s valid pairs is that? Please do not silently turn those values into zero.
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+54,562 paired valid pixels have a negative DSM-minus-DTM value, which is 0.34% of the tile's 16,000,000 valid pairs. They are kept as negative raw differences (down to -4.67 m), not set to zero, as Analysis.md requires raw height differences to retain negative and extreme values.
+
+FACTS (computed from the sources)
+- Valid paired pixels (DSM and DTM both not nodata -9999.0) = 16,000,000; pixels with DSM-DTM < 0 m = 54,562 = 0.34% of the valid pairs (unrounded 0.3410125%); most negative value = -4.6707 m [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: raw height differences retain negative and extreme values (they are kept, not set to zero); only an admissible statistic filters to 0 <= d <= 30 m, without clipping or replacement. [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] surface.tif, band 1, full 4000x4000 grid, minus terrain.tif band 1: 54,562 of 16,000,000 pairs < 0 m
+[E2] Analysis.md, paragraph 4 ('Raw height differences retain...'): raw height differences retain negative and extreme values (they are kept, not set to
+====================================================================================================
+[2d348a43-192f-4cd9-9e84-1c18222f6157] family=sepa_lidar (0.0s, 1915 chars)
+Q: My North quay polygon area and my selected-pixel area are slightly different. What are the two areas and their difference, and is that necessarily a projection mistake?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+The North quay study polygon has a geometric area of 81,306.89 m² in EPSG:27700, while its centre-selected raster support is 1,300,914 pixels x 0.0625 m² = 81,307.13 m² (exact 81,307.125 m²), a difference of 0.23 m² (0.235 m² before rounding). No, that is not necessarily a projection mistake: both areas are in the same EPSG:27700 metre grid, and Analysis.md treats a geometric polygon area and a centre-selected raster support area as different measurements, because whole boundary pixels are kept or dropped according to their centres.
+
+FACTS (computed from the sources)
+- North quay study: geometric polygon area (EPSG:27700) = 81,306.89 m²; centre-selected raster support = 1,300,914 pixels x 0.0625 m² = 81,307.13 m² (exact 81,307.125 m²); difference (support minus polygon) = 0.23 m² (unrounded 0.235000 m²; 0.0003% of the polygon area) [E1][E2][E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Not necessarily a projection mistake: both areas are in the same EPSG:27700 metre grid. The support area counts whole 0.25 m pixels whose centres fall in the polygon, so boundary pixels are gained or lost; a small discretisation difference is expected.
+- Analysis.md: a geometric polygon area and centre-selected raster support area are different measurements. [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] StudyAreas.geojson, feature id=95c4250e-0f5e-451e-ae3b-43e00d23d466 (properties.name=North quay study): North quay study polygon geometry, EPSG:27700
+[E2] surface.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): selected pixel count
+[E3] terrain.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): terrain values subtracted for North quay study
+[E4] Analysis.md, paragraph 3 ('For raster analysis, read...'): a geometric polygon area and centre-selected raster support area are different measur
+====================================================================================================
+[3c58d4ae-a490-459d-8e0e-928d990ef5f1] family=sepa_lidar (0.2s, 2014 chars)
+Q: A colleague would simply pick North quay and Eastern blocks. Does that pair fit our audit budget, and by how much is it under or over?
+CONTEXT: Supplied original files and Analysis definitions in methods. Hypothetical budget: 23,000 units; choose exactly two distinct StudyAreas to maximise the union of pixels with raw DSM−DTM ≥ 6 m. AuditCosts.csv supplies each final cost: 5,000 + 0.08 per geometric m², rounded to cents. Costs add across overlapping areas; covered pixels count once. Any tied optimum is acceptable. Midpoint ties may use ties-to-even or half-up.
+
+ANSWER (composed by the toolkit)
+No, the pair North quay study and Eastern blocks study costs 11,504.55 + 12,492.46 = 23,997.01 units, which is 997.01 over the 23,000.00-unit audit budget.
+
+FACTS (computed from the sources)
+- Named pair North quay study + Eastern blocks study: costs 11,504.55 + 12,492.46 = 23,997.01 units; budget 23,000.00 -> does NOT fit, over by 997.01; distinct >= 6 m area covered = 35,433.81 m² (exact 35,433.8125 m²) [E1][E2].
+- Best 2-area choice within budget 23,000.00: North quay study + Inspection corridor; total cost 11,504.55 + 6,034.33 = 17,538.88 units (5,461.12 under budget); distinct qualifying (>= 6 m) area covered = 20,871.13 m² (exact 20,871.125 m²) (333,938 px, overlapping pixels counted once) [E1][E3].
+- Next-best affordable combinations: North quay study + Northern pocket study: cost 18,858.28, area 19,872.56 m²; Eastern blocks study + Inspection corridor: cost 18,526.79, area 18,337.75 m²; Eastern blocks study + Northern pocket study: cost 19,846.19, area 15,997.63 m².
+- 2 combination(s) would cover more but exceed the budget, e.g. North quay study + Eastern blocks study (cost 23,997.01, area 35,433.81 m²).
+
+SOURCE NOTES (definitions, scope, caveats)
+- AuditCosts.csv costs all equal 5,000 + 0.08 x geometric polygon area rounded to cents.
+- Analysis.md: for combined areas union the selection before counting pixels; thresholds are inclusive >=. [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] AuditCosts.csv, feature_id=95c4250e-0f5e-451e-ae3b-43e00d23d466, hypothetical_audit_cost_units: North quay study cost 11,504.55
+[E2] AuditCosts.csv, feature_id=34b39390-5589-4174-9cd2-af6fdd4d796e, hypothetical_audit_cost_units: Eastern blocks study cost 12,492.46
+[E3] AuditCosts.csv, feature_id=d9e2f1c3-2f61-4fbe-9292-aea76f51db9c, hypothetical_audit_cost_units: Inspection corridor cost 6,034.33
+[E4] Analysis.md, paragraph 3 ('For raster analysis, read...'): for combined areas union the selection before counting pixels; thresholds are inclusi
+====================================================================================================
+[53949fcf-9dc3-4002-95f9-db954b866796] family=sepa_lidar (0.6s, 2275 chars)
+Q: For Eastern blocks, give the 95th percentile of code-2 point Z and the admissible raster height difference. Are those both measures of height above ground?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+For the Eastern blocks study, the 95th percentile of Z for the 1,648,477 classification-code-2 point records is 9.86 m (9.859 m), and the admissible 95th percentile of the raster DSM-DTM height difference (0 to 30 m) is 11.56 m. No, they are not both heights above ground: point Z is the recorded elevation of each return above the vertical datum (Newlyn datum in the publisher metadata), whereas only DSM minus DTM measures surface height above the terrain, and Analysis.md asks to keep point Z and surface-minus-terrain height distinct.
+
+FACTS (computed from the sources)
+- Eastern blocks study: admissible 95th percentile of DSM-DTM (0 <= d <= 30 m, 1,496,375 pixels, NumPy linear) = 11.56 m (unrounded 11.556022); raw p95 without the filter = 11.55 m [E1][E2][E3].
+- Eastern blocks study: 95th percentile of point Z for classification code 2 = 9.86 m (unrounded 9.8590; 1,648,477 records selected on or inside the polygon). This is an elevation above the vertical datum, not a height above ground [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Not the same kind of measure: point Z is the recorded elevation of each return relative to the vertical datum (publisher metadata: Newlyn datum, OSGM15 geoid), so the p95 of code-2 point Z is an elevation, not a height above ground; only DSM minus DTM is a surface-above-terrain height. The packet does not define code 2.
+- Analysis.md: preserve source elevations and distinguish point Z from surface-minus-terrain height. [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] StudyAreas.geojson, feature id=34b39390-5589-4174-9cd2-af6fdd4d796e (properties.name=Eastern blocks study): Eastern blocks study polygon geometry, EPSG:27700
+[E2] surface.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): DSM-DTM values for p95
+[E3] terrain.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): terrain values subtracted for Eastern blocks study
+[E4] survey.laz, point records, fields Z and classification=2, inside Eastern blocks study: 1,648,477 code-2 records; p95 Z 9.859 m
+[E5] Analysis.md, paragraph 1 ('This packet uses the...'): preserve source elevations and distinguish point Z from surface-minus-terrain height.
+====================================================================================================
+[539eea94-8859-47f1-9050-8ac8958e1bd1] family=sepa_lidar (0.8s, 2183 chars)
+Q: Between Harbour-crossing and Northern pocket, which selects more code-9 point records? Give both counts; do not turn that comparison into a square-metre estimate.
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+The Harbour-crossing study selects more classification-code-9 point records: 712,739, against 282,068 for the Northern pocket study (430,671 more). These are counts of point records, not areas, so they should not be converted into square metres.
+
+FACTS (computed from the sources)
+- Harbour-crossing study: selected point records (boundary included, hole interiors excluded) = 2,486,995; code 9: 712,739 records = 28.66% of the selected records; all codes: 1: 564,389, 2: 969,628, 7: 310, 9: 712,739, 21: 239,929 [E2][E1].
+- Northern pocket study: selected point records (boundary included, hole interiors excluded) = 556,423; code 9: 282,068 records = 50.69% of the selected records; all codes: 1: 118,246, 2: 123,423, 7: 49, 9: 282,068, 21: 32,637 [E4][E3].
+- Code 9 comparison: Harbour-crossing study selects more (712,739 records) than Northern pocket study (282,068); difference = 430,671 records.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: for point selections include polygon boundaries and exclude hole interiors. Count actual point records, not unique ground locations or objects. Do not infer a semantic label for an unexplained code. [E5]
+- Point counts are numbers of point records, not areas: density varies with flight-strip overlap and returns, so a record count cannot be turned into a square-metre estimate.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] survey.laz, point records X/Y on or inside Harbour-crossing study, classification field: 2,486,995 records in Harbour-crossing study
+[E2] StudyAreas.geojson, feature id=e40bb16a-6a8a-45f2-8c7e-9d232ba64f68 (properties.name=Harbour-crossing study): Harbour-crossing study polygon geometry, EPSG:27700
+[E3] survey.laz, point records X/Y on or inside Northern pocket study, classification field: 556,423 records in Northern pocket study
+[E4] StudyAreas.geojson, feature id=d07483f9-f50c-40ba-a795-fd69b7440af6 (properties.name=Northern pocket study): Northern pocket study polygon geometry, EPSG:27700
+[E5] Analysis.md, paragraph 4 ('Raw height differences retain...'): for point selections include polygon boundaries and exclude hole interiors. Count act
+====================================================================================================
+[6705ba92-037d-46a7-9974-448a3958be9e] family=sepa_lidar (0.2s, 1008 chars)
+Q: Across the complete point file, how many records have code 2 and code 9? What percentage of all point records is code 2?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+Across the complete point file of 24,049,593 records, 9,270,522 records have code 2 and 5,169,935 records have code 9. Code 2 is 38.55% of all point records.
+
+FACTS (computed from the sources)
+- Complete survey.laz file, 24,049,593 point records: code 2: 9,270,522 records = 38.55% of all records (unrounded 38.5475%); code 9: 5,169,935 records = 21.50% of all records (unrounded 21.4970%) [E1].
+- All classification codes present: 1: 8,878,385, 2: 9,270,522, 7: 2,941, 9: 5,169,935, 21: 727,810.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: do not infer a semantic label for an unexplained classification code; count actual point records. [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] survey.laz, point records, classification field (all records): 24,049,593 records; codes [1, 2, 7, 9, 21]
+[E2] Analysis.md, paragraph 4 ('Raw height differences retain...'): do not infer a semantic label for an unexplained classification code; count actual po
+====================================================================================================
+[8dfeceb1-c59c-4825-bebd-c71d072dad8c] family=sepa_lidar (0.0s, 1171 chars)
+Q: How many point records does the LAZ header declare, and does the header itself give us an embedded coordinate reference system?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+The survey.laz header declares 24,049,593 point records (LAS 1.2, point format 1). No, the header itself gives no embedded coordinate reference system: it has no CRS record (its only variable-length record is laszip encoded/22204: http://laszip.org), and Analysis.md says EPSG:27700 is assigned from the supplied download provenance rather than read from the header.
+
+FACTS (computed from the sources)
+- survey.laz header (LAS 1.2, point format 1) declares 24,049,593 point records [E1]. Its VLRs are: laszip encoded/22204: http://laszip.org, so the header has no embedded CRS (no GeoTIFF GeoKey or WKT VLR).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: the LAZ header does not embed a CRS; for this exercise its supplied EPSG:27700 download provenance assigns the point XY to EPSG:27700 (an assignment, not a header field). [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] survey.laz, LAS header: number of point records; VLR list: 24,049,593 point records declared
+[E2] Analysis.md, paragraph 1 ('This packet uses the...'): the LAZ header does not embed a CRS; for this exercise its supplied EPSG:27700 downlo
+====================================================================================================
+[97eb78f5-c53a-46de-bea9-15f7ebcc5de1] family=sepa_lidar (0.1s, 1752 chars)
+Q: Can I add North quay and Inspection corridor to report the >=6 m area covered by either study? Give the naive sum, the correct union and the amount of double counting.
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+No, the North quay study and Inspection corridor areas cannot simply be added: the naive sum of their raw DSM-DTM >= 6 m areas is 19,654.38 m² + 3,752.50 m² = 23,406.88 m² (exact 23,406.875 m²), but the correct union, counting each overlapping pixel once, is 20,871.13 m² (exact 20,871.125 m²), so 2,535.75 m² (40,572 pixels) would be double counted.
+
+FACTS (computed from the sources)
+- North quay study >= 6 m area = 19,654.38 m² (exact 19,654.375 m²) (314,470 px); Inspection corridor >= 6 m area = 3,752.50 m² (exact 3,752.5 m²) (60,040 px) [E1][E2].
+- Naive sum = 23,406.88 m² (exact 23,406.875 m²); correct union (each pixel counted once) = 20,871.13 m² (exact 20,871.125 m²) (333,938 px); double counting = 2,535.75 m² (40,572 px) from the overlap of the studies. So the two areas cannot simply be added [E3][E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: for combined areas union the selection before counting pixels. [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] StudyAreas.geojson, feature id=95c4250e-0f5e-451e-ae3b-43e00d23d466 (properties.name=North quay study): North quay study polygon geometry, EPSG:27700
+[E2] StudyAreas.geojson, feature id=d9e2f1c3-2f61-4fbe-9292-aea76f51db9c (properties.name=Inspection corridor): Inspection corridor polygon geometry, EPSG:27700
+[E3] surface.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): raw DSM-DTM values in the union selection
+[E4] terrain.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): terrain values subtracted for North quay study
+[E5] Analysis.md, paragraph 3 ('For raster analysis, read...'): for combined areas union the selection before counting pixels.
+====================================================================================================
+[9a1a2f89-cc16-4d4b-9c7b-57bc40c3389b] family=sepa_lidar (0.0s, 2225 chars)
+Q: What >=6 m raw-difference area falls in the Inspection corridor? Is that enough to tell a bus operator that the route is obstructed?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+In the Inspection corridor, 60,040 selected pixels of 0.0625 m² have a raw DSM-DTM height difference >= 6 m, which is 3,752.50 m² (exact 3,752.5 m²) and 29.02% of the 12,929.63 m² selected raster support. No, that is not enough to tell a bus operator the route is obstructed: the DSM records the top surface, so a height difference does not show whether there is clearance underneath or whether the raised surface is in the carriageway, raw values include outliers, and the corridor is organiser-authored hypothetical geometry, not an official road alignment.
+
+FACTS (computed from the sources)
+- Inspection corridor: selected raster support = 206,874 pixels x 0.0625 m² = 12,929.63 m² (exact 12,929.625 m²); pixels with raw DSM-DTM >= 6 m = 60,040 = 3,752.50 m² (exact 3,752.5 m²) = 29.02% of the selected support (unrounded 29.022497%) [E3][E1][E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: pixels are selected when their centre is on or inside the polygon, hole interiors excluded; support area = selected pixel count x native pixel width x height; thresholds are inclusive >=; raw differences keep negative and extreme values. [E4]
+- Not enough to say the route is obstructed: the DSM is the top surface, so a >= threshold difference does not show whether there is clearance beneath (overhangs, bridges, canopy) or whether it lies in a carriageway; raw values include outliers; and the corridor is organiser-authored hypothetical geometry, not an official road alignment (StudyAreas properties.scope).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] surface.tif, band 1, rows 540-1278, cols 1321-3292 (pixels centred in Inspection corridor): Inspection corridor: 60,040 of 206,874 selected pixels >= 6 m
+[E2] terrain.tif, band 1, rows 540-1278, cols 1321-3292 (pixels centred in Inspection corridor): terrain values subtracted for Inspection corridor
+[E3] StudyAreas.geojson, feature id=d9e2f1c3-2f61-4fbe-9292-aea76f51db9c (properties.name=Inspection corridor): Inspection corridor polygon geometry, EPSG:27700
+[E4] Analysis.md, paragraph 3 ('For raster analysis, read...'): pixels are selected when their centre is on or inside the polygon, hole interiors exc
+====================================================================================================
+[ac280272-800e-4ac7-bf7c-53acac799f71] family=sepa_lidar (0.1s, 1652 chars)
+Q: The point header has a maximum Z around 662 m. Can our slide call that the height of the tallest building in the tile? Please give the actual recorded maximum as well.
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+No, the slide cannot call it the height of the tallest building: the actual recorded maximum point Z is 661.574 m (header Max Z 661.574 m), from a single classification code 7 record (the ASPRS LAS specification reserves code 7 for low point / noise), and point Z is an elevation above the vertical datum, not a height above ground. It is also far above the DSM maximum of 423.76 m, so it is an outlier record rather than a building surface.
+
+FACTS (computed from the sources)
+- Header Max Z = 661.574 m; actual largest recorded point Z = 661.574 m at E 142,699.825, N 932,172.487, classification code 7 (2,941 records carry that code); header Min Z = -108.362 m [E1].
+- For comparison: DSM maximum = 423.76 m, DTM maximum = 17.19 m, largest raw DSM-DTM in the tile = 415.25 m, far above the admissible 30 m limit [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- No: point Z is an elevation of a single return above the vertical datum (publisher metadata: Newlyn datum), not a building height above ground. The maximum belongs to a classification code 7 record that the packet does not explain (the ASPRS LAS specification reserves code 7 for low point / noise).
+- Analysis.md: preserve source elevations and distinguish point Z from surface-minus-terrain height. [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] survey.laz, LAS header Max Z; point record with largest Z: max Z 661.574 m, class 7
+[E2] surface.tif, band 1, full grid maximum: DSM max 423.76 m
+[E3] Analysis.md, paragraph 1 ('This packet uses the...'): preserve source elevations and distinguish point Z from surface-minus-terrain height.
+====================================================================================================
+[b0c7ef9d-c362-494f-80f8-f7e1a31c6e31] family=sepa_lidar (0.0s, 979 chars)
+Q: The two grids are labelled 25 cm. What is the exact ground area represented by one pixel?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+One pixel of both grids is 0.25 m x 0.25 m in EPSG:27700 (metre units), so it represents exactly 0.0625 m² of ground.
+
+FACTS (computed from the sources)
+- Both grids use pixel width 0.25 m x height 0.25 m in EPSG:27700 (metre), so one pixel represents exactly 0.0625 m² of projected grid area; the 4,000 x 4,000 grid covers 1,000,000 m² [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: the native raster grid is EPSG:27700 with 0.25 m cells; support area is calculated from pixel count and the native pixel width and height in grid units. [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] surface.tif, GeoTIFF geotransform (pixel size) and CRS: pixel 0.25 x 0.25 metre, EPSG:27700
+[E2] terrain.tif, GeoTIFF geotransform (pixel size) and CRS: same 0.25 m grid as surface.tif
+[E3] Analysis.md, paragraph 1 ('This packet uses the...'): the native raster grid is EPSG:27700 with 0.25 m cells; support area is calculated fr
+====================================================================================================
+[c55d7801-50a3-4aa7-b6ff-13dff7112ce8] family=sepa_lidar (0.3s, 2046 chars)
+Q: Which of the six study areas has the highest share of raw differences >=6 m? Give its share and qualifying area; please rank shares rather than just picking the largest area.
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+Ranked by share, the Inspection corridor has the highest share of raw DSM-DTM differences >= 6 m: 29.02% of its selected raster support, a qualifying area of 3,752.50 m² (exact 3,752.5 m²). The next highest is the North quay study at 24.17%, while the largest qualifying area belongs to the North quay study (19,654.38 m² (exact 19,654.375 m²)), so ranking by area would give a different answer.
+
+FACTS (computed from the sources)
+- Highest share of raw DSM-DTM >= 6 m: Inspection corridor with 29.02% of its selected support and a qualifying area of 3,752.50 m² (exact 3,752.5 m²) [E1][E2][E3]. The largest qualifying area is a different study (North quay study, 19,654.38 m² (exact 19,654.375 m²)), so ranking by share and by area disagree.
+- Ranking of all 6 studies by share >= 6 m:
+  1. Inspection corridor: 29.02% (60,040 of 206,874 px; >= 6 m area 3,752.50 m² (exact 3,752.5 m²); support 12,929.63 m²)
+  2. North quay study: 24.17% (314,470 of 1,300,914 px; >= 6 m area 19,654.38 m² (exact 19,654.375 m²); support 81,307.13 m²)
+  3. Eastern blocks study: 16.85% (252,471 of 1,498,523 px; >= 6 m area 15,779.44 m² (exact 15,779.4375 m²); support 93,657.69 m²)
+  4. Harbour-crossing study: 1.10% (20,835 of 1,888,713 px; >= 6 m area 1,302.19 m² (exact 1,302.1875 m²); support 118,044.56 m²)
+  5. Southern jetty study: 0.83% (11,490 of 1,386,248 px; >= 6 m area 718.13 m² (exact 718.125 m²); support 86,640.50 m²)
+  6. Northern pocket study: 0.74% (3,491 of 470,750 px; >= 6 m area 218.19 m² (exact 218.1875 m²); support 29,421.88 m²)
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] StudyAreas.geojson, feature id=d9e2f1c3-2f61-4fbe-9292-aea76f51db9c (properties.name=Inspection corridor): Inspection corridor polygon geometry, EPSG:27700
+[E2] surface.tif, band 1, rows 540-1278, cols 1321-3292 (pixels centred in Inspection corridor): qualifying pixels
+[E3] terrain.tif, band 1, rows 540-1278, cols 1321-3292 (pixels centred in Inspection corridor): terrain values subtracted for Inspection corridor
+====================================================================================================
+[c7c8644a-ae35-4816-99fd-6caeb29b1b22] family=sepa_lidar (0.3s, 1451 chars)
+Q: For the source line in our briefing, when was this survey flown? The LAZ header says 22 November 2019 — is that the flight date?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+The publisher metadata dates the survey flights to June to September 2019 (temporal coverage 2019-06-07 to 2019-09-21); the packet gives no exact flight day for this tile. No, the LAZ header date of 22 November 2019 is the file creation date, which falls after the flying window, so it records when the file was written, not when the survey was flown.
+
+FACTS (computed from the sources)
+- Publisher metadata: temporal coverage 2019-06-07 to 2019-09-21; notes: "The aerial survey was carried out by Bluesky International Ltd." [E1][E2].
+- The LAZ header date 2019-11-22 is the File Creation Day/Year field (software TerraScan), i.e. when the file was written, after the flying window; it is not a flight date [E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- The packet gives no exact flight day for this tile: only the survey window. Point gps_time values span 492,655-494,618 s, which carry no usable calendar date without a GPS week. Cite the flight by the metadata coverage dates above, not by the header file creation date 2019-11-22.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] publisher_metadata.json, result.temporal_coverage-from / temporal_coverage-to: coverage ['2019-06-07'] to ['2019-09-21']
+[E2] publisher_metadata.json, result.notes: The aerial survey was carried out by Bluesky International Ltd.
+[E3] survey.laz, LAS header File Creation Day of Year / Year: file creation date 2019-11-22
+====================================================================================================
+[da72f4f8-abdc-4e6a-9c30-c346b7f60e41] family=sepa_lidar (0.0s, 1491 chars)
+Q: For the North quay study, how much of our selected raster support has a raw height difference of at least 6 m, in square metres and as a percentage?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+In the North quay study, 314,470 selected pixels of 0.0625 m² have a raw DSM-DTM height difference >= 6 m, which is 19,654.38 m² (exact 19,654.375 m²) and 24.17% of the 81,307.13 m² selected raster support.
+
+FACTS (computed from the sources)
+- North quay study: selected raster support = 1,300,914 pixels x 0.0625 m² = 81,307.13 m² (exact 81,307.125 m²); pixels with raw DSM-DTM >= 6 m = 314,470 = 19,654.38 m² (exact 19,654.375 m²) = 24.17% of the selected support (unrounded 24.173005%) [E3][E1][E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: pixels are selected when their centre is on or inside the polygon, hole interiors excluded; support area = selected pixel count x native pixel width x height; thresholds are inclusive >=; raw differences keep negative and extreme values. [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] surface.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): North quay study: 314,470 of 1,300,914 selected pixels >= 6 m
+[E2] terrain.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): terrain values subtracted for North quay study
+[E3] StudyAreas.geojson, feature id=95c4250e-0f5e-451e-ae3b-43e00d23d466 (properties.name=North quay study): North quay study polygon geometry, EPSG:27700
+[E4] Analysis.md, paragraph 3 ('For raster analysis, read...'): pixels are selected when their centre is on or inside the polygon, hole interiors exc
+====================================================================================================
+[e386822f-1c08-4bb0-b126-f212ba20aa83] family=sepa_lidar (0.3s, 1924 chars)
+Q: Using the full one-square-kilometre tile, what point-record density do we actually get? Does that alone prove the publisher’s nominal 16 ppm specification is wrong?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+Using the full 1 km² tile, the 24,049,593 point records give a density of 24.05 point records per m² (23.03 per m² counting first returns only). No, that alone does not prove the publisher's nominal 16 ppm wrong: 16 points per m² is the capture specification for the whole survey, while this tile's record count includes multiple returns per pulse, noise records and overlapping flight strips (6 point_source_id values), so one tile's record density is not a test of that specification.
+
+FACTS (computed from the sources)
+- Point-record density over the 1,000,000 m² (1 km²) tile = 24,049,593 / 1,000,000 = 24.05 records per m² (unrounded 24.049593); first returns only = 23.03 per m²; records by return number: 23,025,208, 893,660, 113,728, 15,338, 1,659 [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Does not prove the 16 ppm specification wrong: the publisher figure is the nominal capture specification for the whole survey ("The point cloud data was captured at 16 points per square metre (ppm) and processed by Bluesky using the OSGM15 geoid model, OSTN15 horizontal transformation and Newlyn datum." [E2]). One tile's record count includes multiple returns per pulse, noise records and overlapping flight strips (6 point_source_id values in this tile), so a higher record density in one tile is expected and is not a test of the specification.
+- Analysis.md: count actual point records, not unique ground locations or objects. [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] survey.laz, LAS header number of point records and number of points by return: 24,049,593 records; 23,025,208 first returns
+[E2] publisher_metadata.json, result.notes: The point cloud data was captured at 16 points per square metre (ppm) and processed b
+[E3] Analysis.md, paragraph 4 ('Raw height differences retain...'): count actual point records, not unique ground locations or objects.
+====================================================================================================
+[ee3dff0a-88d2-4b97-9d5f-da624fd0154a] family=sepa_lidar (0.5s, 1204 chars)
+Q: Within North quay, how many actual point records are selected, and what share of them has classification code 2?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+Within the North quay study, 3,050,313 actual point records are selected (polygon boundary included), of which 1,152,209 (37.77%) have classification code 2.
+
+FACTS (computed from the sources)
+- North quay study: selected point records (boundary included, hole interiors excluded) = 3,050,313; code 2: 1,152,209 records = 37.77% of the selected records; all codes: 1: 1,840,055, 2: 1,152,209, 7: 670, 21: 57,379 [E2][E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: for point selections include polygon boundaries and exclude hole interiors. Count actual point records, not unique ground locations or objects. Do not infer a semantic label for an unexplained code. [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] survey.laz, point records X/Y on or inside North quay study, classification field: 3,050,313 records in North quay study
+[E2] StudyAreas.geojson, feature id=95c4250e-0f5e-451e-ae3b-43e00d23d466 (properties.name=North quay study): North quay study polygon geometry, EPSG:27700
+[E3] Analysis.md, paragraph 4 ('Raw height differences retain...'): for point selections include polygon boundaries and exclude hole interiors. Count act
+====================================================================================================
+[f1a37565-28bb-4012-b3e1-fdfdb369117f] family=sepa_lidar (0.0s, 3063 chars)
+Q: Between North quay and Eastern blocks, which has the higher admissible p95, and which has the larger raw >=6 m area? Please give the values rather than using one metric as a substitute for the other.
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+Eastern blocks study has the higher admissible 95th percentile of DSM-DTM (0-30 m, NumPy linear): 11.56 m, against 10.31 m for North quay study. North quay study has the larger raw DSM-DTM >= 6 m area: 19,654.38 m² (exact 19,654.375 m²), against 15,779.44 m² (exact 15,779.4375 m²) for Eastern blocks study.
+
+FACTS (computed from the sources)
+- North quay study: admissible 95th percentile of DSM-DTM (0 <= d <= 30 m, 1,297,509 pixels, NumPy linear) = 10.31 m (unrounded 10.307435); raw p95 without the filter = 10.30 m [E1][E2][E3].
+- Eastern blocks study: admissible 95th percentile of DSM-DTM (0 <= d <= 30 m, 1,496,375 pixels, NumPy linear) = 11.56 m (unrounded 11.556022); raw p95 without the filter = 11.55 m [E4][E5][E6].
+- Higher admissible p95: Eastern blocks study (11.56 m vs North quay study 10.31 m).
+- North quay study: selected raster support = 1,300,914 pixels x 0.0625 m² = 81,307.13 m² (exact 81,307.125 m²); pixels with raw DSM-DTM >= 6 m = 314,470 = 19,654.38 m² (exact 19,654.375 m²) = 24.17% of the selected support (unrounded 24.173005%) [E1][E2][E3].
+- Eastern blocks study: selected raster support = 1,498,523 pixels x 0.0625 m² = 93,657.69 m² (exact 93,657.6875 m²), hole interior excluded (1 hole); pixels with raw DSM-DTM >= 6 m = 252,471 = 15,779.44 m² (exact 15,779.4375 m²) = 16.85% of the selected support (unrounded 16.847990%) [E4][E5][E6].
+- Larger raw >= 6 m area: North quay study (19,654.38 m² (exact 19,654.375 m²) vs Eastern blocks study 15,779.44 m² (exact 15,779.4375 m²)).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: pixels are selected when their centre is on or inside the polygon, hole interiors excluded; support area = selected pixel count x native pixel width x height; thresholds are inclusive >=; raw differences keep negative and extreme values. [E7]
+- p95 height and qualifying area are different metrics: a study can have the higher admissible p95 but the smaller >= threshold area. Report both values separately.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] StudyAreas.geojson, feature id=95c4250e-0f5e-451e-ae3b-43e00d23d466 (properties.name=North quay study): North quay study polygon geometry, EPSG:27700
+[E2] surface.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): DSM-DTM values for p95
+[E3] terrain.tif, band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study): terrain values subtracted for North quay study
+[E4] StudyAreas.geojson, feature id=34b39390-5589-4174-9cd2-af6fdd4d796e (properties.name=Eastern blocks study): Eastern blocks study polygon geometry, EPSG:27700
+[E5] surface.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): DSM-DTM values for p95
+[E6] terrain.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): terrain values subtracted for Eastern blocks study
+[E7] Analysis.md, paragraph 3 ('For raster analysis, read...'): pixels are selected when their centre is on or inside the polygon, hole interiors exc
+====================================================================================================
+[f66e1f41-d46a-44e1-861e-b8002e9ebc36] family=sepa_lidar (0.0s, 1702 chars)
+Q: Eastern blocks has a very large maximum difference. What is the raw maximum, how many pixels fail our admissibility rule, and what p95 remains after that filter?
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+The raw maximum DSM-DTM difference in the Eastern blocks study is 415.25 m, and 2,148 of its 1,498,523 selected pixels fail the 0-30 m admissibility rule (2,145 below 0 m and 3 above 30 m). For the Eastern blocks study, after that filter, the admissible 95th percentile of DSM-DTM (0 to 30 m inclusive, 1,496,375 pixels, NumPy linear) is 11.56 m.
+
+FACTS (computed from the sources)
+- Eastern blocks study: raw maximum DSM-DTM = 415.25 m (unrounded 415.246787); pixels failing the admissibility rule 0 <= d <= 30 m = 2,148 of 1,498,523 (2,145 below 0 m and 3 above 30 m); raw minimum = -0.36 m [E3][E1][E2].
+- Eastern blocks study: admissible 95th percentile of DSM-DTM (0 <= d <= 30 m, 1,496,375 pixels, NumPy linear) = 11.56 m (unrounded 11.556022); raw p95 without the filter = 11.55 m [E3][E1][E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: admissible statistics retain 0 <= DSM-DTM <= 30 m inclusive, with no clipping or replacement; failing pixels are dropped, not set to a limit. [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] surface.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): raw max 415.25 m; 2,148 pixels outside 0-30 m
+[E2] terrain.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): terrain values subtracted for Eastern blocks study
+[E3] StudyAreas.geojson, feature id=34b39390-5589-4174-9cd2-af6fdd4d796e (properties.name=Eastern blocks study): Eastern blocks study polygon geometry, EPSG:27700
+[E4] Analysis.md, paragraph 4 ('Raw height differences retain...'): admissible statistics retain 0 <= DSM-DTM <= 30 m inclusive, with no clipping or repl
+====================================================================================================
+[ffb2961c-a827-4658-9eda-729a96df4e2e] family=sepa_lidar (0.0s, 1801 chars)
+Q: Someone filled the hole before processing Eastern blocks. What is the geometric area of that excluded hole, and how much would filling it overstate the >=6 m raster result? Those need not be the same number.
+CONTEXT: Supplied original files and Analysis definitions in methods. Study names identify their StudyAreas features. Keep intermediate precision; midpoint rounding may use ties-to-even or half-up. Correct exact values are acceptable.
+
+ANSWER (composed by the toolkit)
+The excluded hole in the Eastern blocks study has a geometric area of 2,366.19 m² (interior ring, EPSG:27700). Filling it would raise the raw DSM-DTM >= 6 m area from 15,779.44 m² (exact 15,779.4375 m²) to 15,782.13 m² (exact 15,782.125 m²), overstating the result by 2.69 m² (exact 2.6875 m²) (43 pixels), because only hole pixels whose height difference is >= 6 m add to it.
+
+FACTS (computed from the sources)
+- Eastern blocks study: geometric area of the excluded hole (interior ring, EPSG:27700) = 2,366.19 m² [E1]; pixels centred in the hole = 37,840 = 2,365.00 m² (exact 2,365 m²).
+- >= 6 m raw-difference area: with the hole respected = 15,779.44 m² (exact 15,779.4375 m²); with the hole filled = 15,782.13 m² (exact 15,782.125 m²); filling overstates the result by 2.69 m² (exact 2.6875 m²) (43 px). The hole's geometric area and the overstatement are different numbers because only hole pixels with DSM-DTM >= 6 m add to the result [E2][E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: include a pixel when its centre is on or inside the selected polygon, excluding hole interiors. [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] StudyAreas.geojson, feature id=34b39390-5589-4174-9cd2-af6fdd4d796e (properties.name=Eastern blocks study): Eastern blocks study interior ring (hole), area 2,366.19 m²
+[E2] surface.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): raw DSM-DTM values incl. hole pixels
+[E3] terrain.tif, band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study): terrain values subtracted for Eastern blocks study
+[E4] Analysis.md, paragraph 3 ('For raster analysis, read...'): include a pixel when its centre is on or inside the selected polygon, excluding hole
+
+
+STDERR

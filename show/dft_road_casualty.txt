@@ -1,0 +1,571 @@
+====================================================================================================
+[12ab2471-7560-47ae-a8f6-0dd4976c9e2a] family=dft_road_casualty (1.4s, 3575 chars)
+Q: Which bus route in this area should we call the most dangerous per passenger journey? Can you rank routes from these files, or tell me what is missing?
+CONTEXT: Metropolitan Police bus and coach review. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+No bus route can be ranked or called the most dangerous per passenger journey from these files: the collision, vehicle and casualty tables contain no bus-route identifier and no passenger-journey (exposure) data, and the source guide says the data is not an exposure-normalised risk ranking or a source of route identities. To rank routes you would need the route of each bus vehicle and the passenger journeys per route; the files only show that 1,343 Metropolitan Police collisions in 2025 involved 1,361 bus or coach vehicle records.
+
+FACTS (computed from the sources)
+- Routes cannot be ranked from these files: no bus-route identifier and no passenger-journey (exposure) field exists in the collision or vehicle tables (columns matching route/journey: journey_purpose_of_driver_historic, journey_purpose_of_driver; journey_purpose_of_driver is the driver's trip purpose, not a route). first_road_number is a road number, not a bus route. Missing: bus route IDs for each vehicle and passenger journeys per route (denominator) [E7].
+- Metropolitan Police (police_force 1), 2025: 1,343 distinct collisions involved at least one Bus or coach (17 or more pass seats) vehicle (vehicle_type 11 [E3]); those collisions contain 1,361 bus/coach vehicle records (18 collisions have more than one bus/coach) [E1] [E4].
+- Casualties associated with the Metropolitan Police (police_force 1) bus/coach vehicle records (casualty.vehicle_reference = bus vehicle, same collision_index): 1,169; by casualty_class: Passenger 829 (70.92%); Pedestrian 286 (24.47%); Driver or rider 54 (4.62%). Passengers (casualty_class 2) = 829 = 70.92% of the linked group [E5].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Bus/coach here = vehicle_type 11 (Bus or coach (17 or more pass seats)) only; Minibus (8 - 16 passenger seats) (vehicle_type 10, 67 records in scope) is a separate category and is not counted.
+- Analysis.md: "Match casualties to their associated vehicles with collision_index and vehicle_reference together." and "A casualty record, vehicle record and distinct collision are different units." [E6]
+- SourceGuide.md: "This is not an all-incidents census, exposure-normalised risk ranking or source of current route identities." [E8]
+- Casualty counts per collision are not a risk rate per passenger journey; ranking would need an external route-level exposure source that the supplied files do not contain.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1432 (vehicle vehicle_type): vehicle_type 11 = Bus or coach (17 or more pass seats)
+[E4] dft-road-casualty-statistics-vehicle-2025.csv, vehicle_type=11, joined to collision police_force: 1,361 bus/coach vehicle records in 1,343 collisions
+[E5] dft-road-casualty-statistics-casualty-2025.csv, casualty_class, joined on collision_index (+ vehicle_reference for linked): pedestrians: 308 in bus collisions, 286 linked to bus vehicles
+[E6] Analysis.md, paragraph 1: analysis convention
+[E7] dft-road-casualty-statistics-vehicle-2025.csv, header row (all columns): no route or passenger-journey column
+[E8] SourceGuide.md, paragraph 3: source population and limits
+====================================================================================================
+[19015b3f-d8b7-462e-b7c8-c78a8ce91cdb] family=dft_road_casualty (0.0s, 2174 chars)
+Q: The audit flagged a zero-year-old driver in collision 2025010606376, vehicle 1, casualty 1. Can you check the casualty age, the associated driver age and the casualty’s role before we change anything?
+CONTEXT: Micromobility and linked records. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+In collision 2025010606376, casualty 1 is aged 0 and their role is passenger (casualty_class 2), recorded as 'Seated passenger' in bus_or_coach_passenger, not driver. The associated vehicle 1 (Bus or coach (17 or more pass seats)) has a recorded driver age (age_of_driver) of 60, so the flagged age belongs to the casualty, not the driver, and the record should not be changed on that basis.
+
+FACTS (computed from the sources)
+- Collision 2025010606376: date 29/10/2025, time 12:32, police_force 1 (Metropolitan Police), collision_severity 3 (Slight), 2 vehicles, 1 casualties [E1].
+- Casualty 2025010606376 casualty_reference 1 (linked vehicle_reference 1): casualty_class = 2 (Passenger); age_of_casualty = 0; sex_of_casualty = 2 (Female); casualty_severity = 3 (Slight); casualty_type = 11 (Bus or coach occupant (17 or more pass seats)); bus_or_coach_passenger = 4 (Seated passenger); car_passenger = 0 (Not car passenger); pedestrian_location = 0 (Not a Pedestrian); escooter_flag = 0 (Casualty was not using an e-scooter) [E2].
+- Vehicle 2025010606376 vehicle_reference 1 (the casualty's associated vehicle): vehicle_type = 11 (Bus or coach (17 or more pass seats)); age_of_driver = 60; sex_of_driver = 1 (Male); escooter_flag = 0 (Vehicle was not an e-scooter) [E3].
+- Verdict: the casualty is not the driver (casualty_class is Passenger); age_of_casualty belongs to the casualty, while the associated vehicle's driver age (age_of_driver) is 60. The casualty age must not be read as a driver age.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Match casualties to their associated vehicles with collision_index and vehicle_reference together." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, collision_index=2025010606376: collision record
+[E2] dft-road-casualty-statistics-casualty-2025.csv, collision_index=2025010606376, casualty_reference=1: casualty_class 2, age 0
+[E3] dft-road-casualty-statistics-vehicle-2025.csv, collision_index=2025010606376, vehicle_reference=1: vehicle_type 11, age_of_driver 60
+[E4] Analysis.md, paragraph 1: analysis convention
+====================================================================================================
+[20560b39-7aed-4bee-a217-b49e57ffb3a7] family=dft_road_casualty (0.1s, 3437 chars)
+Q: For Thames Valley, compare the recorded serious-casualty count with the severity-adjusted serious total. What is the difference, and how should we describe the adjusted number?
+CONTEXT: Severity reporting in two police areas. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+For Thames Valley, the recorded serious-casualty count is 677, the severity-adjusted serious total is 734.04, and the signed change (adjusted minus recorded) is +57.04. The adjusted number should be described as a modelled estimate of serious casualties, the sum of record-level probabilities of being serious as if all police forces used injury-based reporting, not as a recorded count of serious casualties.
+
+FACTS (computed from the sources)
+- Thames Valley (3,705 casualty records, 2025): recorded serious casualties (casualty_severity 2) = 677; severity-adjusted serious total = sum of casualty_adjusted_severity_serious over the 3,647 non-fatal casualties = 734.04 (unrounded 734.03976); signed change adjusted minus recorded = +57.04 (adjustment increases the serious total) [E2].
+- Thames Valley: 1,548 of 3,705 casualty records have casualty_injury_based = 1 ('Based on Injury code reporting') = 41.78% injury-based (IBRS); 2,157 = 58.22% recorded on the non-injury-based (severity) system [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Severity adjustment guidance: "as if all forces were using injury-based reporting systems." [E3]
+- Severity adjustment guidance: "Fatal casualties and collisions are excluded as they are not given an adjustment probability." [E3]
+- Severity adjustment guidance: "Greater uncertainty applies to totals according to the proportion of casualties assessed using the non-injury based reporting system (NIBRS)." [E4]
+- Severity adjustment guidance: "Estimates where a larger proportion of cases were actually recorded on IBRS are more reliable." [E4]
+- Severity adjustment guidance: "The Department is providing record-level severity adjustment data on the road safety data.gov website alongside the 2022 annual report to facilitate severity adjustment analyses." [E5]
+- Severity adjustment guidance: "We are aiming to upgrade the adjusted figures to official statistics and would welcome any feedback from users via our short feedback survey." [E6]
+- Describe the adjusted figure as a modelled estimate (sum of record-level probabilities of being serious as if every force used injury-based reporting), not a count of recorded serious casualties.
+- Analysis.md: "When a question asks for adjusted serious totals, sum the non-fatal casualty serious-adjustment probabilities; do not round each record first or substitute collision probabilities." [E7]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, rows 1712-1714 (casualty casualty_severity): casualty_severity 1 = Fatal, 2 = Serious
+[E2] dft-road-casualty-statistics-casualty-2025.csv, police_force=43 (via collision_index): casualty_severity, casualty_adjusted_severity_serious, casualty_injury_based: Thames Valley: recorded serious 677, adjusted 734.04, fatal 58, IBRS 1548/3705
+[E3] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 3: severity guidance: definition
+[E4] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 10: severity guidance: uncertainty
+[E5] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 2: severity guidance: context
+[E6] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 16: severity guidance: status
+[E7] Analysis.md, paragraph 4: analysis convention
+====================================================================================================
+[23b0c7c2-3fd8-46a8-970e-af685f9921e2] family=dft_road_casualty (0.0s, 2623 chars)
+Q: Does severity adjustment increase the Hampshire serious-casualty total too? Give the recorded total, adjusted total and signed change.
+CONTEXT: Severity reporting in two police areas. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+No, severity adjustment decreases the Hampshire serious-casualty total. For Hampshire, the recorded serious-casualty count is 949, the severity-adjusted serious total is 905.89, and the signed change (adjusted minus recorded) is -43.11.
+
+FACTS (computed from the sources)
+- Hampshire (4,304 casualty records, 2025): recorded serious casualties (casualty_severity 2) = 949; severity-adjusted serious total = sum of casualty_adjusted_severity_serious over the 4,267 non-fatal casualties = 905.89 (unrounded 905.89454); signed change adjusted minus recorded = -43.11 (adjustment decreases the serious total) [E2].
+- Hampshire: 1,632 of 4,304 casualty records have casualty_injury_based = 1 ('Based on Injury code reporting') = 37.92% injury-based (IBRS); 2,672 = 62.08% recorded on the non-injury-based (severity) system [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Severity adjustment guidance: "as if all forces were using injury-based reporting systems." [E3]
+- Severity adjustment guidance: "Fatal casualties and collisions are excluded as they are not given an adjustment probability." [E3]
+- Severity adjustment guidance: "Greater uncertainty applies to totals according to the proportion of casualties assessed using the non-injury based reporting system (NIBRS)." [E4]
+- Severity adjustment guidance: "Estimates where a larger proportion of cases were actually recorded on IBRS are more reliable." [E4]
+- Describe the adjusted figure as a modelled estimate (sum of record-level probabilities of being serious as if every force used injury-based reporting), not a count of recorded serious casualties.
+- Analysis.md: "When a question asks for adjusted serious totals, sum the non-fatal casualty serious-adjustment probabilities; do not round each record first or substitute collision probabilities." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, rows 1712-1714 (casualty casualty_severity): casualty_severity 1 = Fatal, 2 = Serious
+[E2] dft-road-casualty-statistics-casualty-2025.csv, police_force=44 (via collision_index): casualty_severity, casualty_adjusted_severity_serious, casualty_injury_based: Hampshire: recorded serious 949, adjusted 905.89, fatal 37, IBRS 1632/4304
+[E3] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 3: severity guidance: definition
+[E4] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 10: severity guidance: uncertainty
+[E5] Analysis.md, paragraph 4: analysis convention
+====================================================================================================
+[2b40448a-dccc-422d-bf6b-6f8a04e1318a] family=dft_road_casualty (0.4s, 2880 chars)
+Q: Our bus-safety slide says 308 pedestrian casualties. Is that everyone in a collision involving a bus, or everyone linked to the bus vehicle itself? Give both counts and the difference.
+CONTEXT: Metropolitan Police bus and coach review. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+The figure 308 is the collision-level count: 308 pedestrian casualties were in Metropolitan Police collisions involving a bus or coach (casualties joined on collision_index only), while 286 pedestrian casualties are linked to the bus or coach vehicle record itself (joined on collision_index and vehicle_reference). The difference is 22 pedestrians.
+
+FACTS (computed from the sources)
+- Metropolitan Police (police_force 1), 2025: 1,343 distinct collisions involved at least one Bus or coach (17 or more pass seats) vehicle (vehicle_type 11 [E3]); those collisions contain 1,361 bus/coach vehicle records (18 collisions have more than one bus/coach) [E1] [E4].
+- Pedestrian casualties (casualty_class 3): (a) everyone in a collision involving a bus/coach (join on collision_index only) = 308 of 1,648 casualties; (b) casualties linked to the bus/coach vehicle record itself (join on collision_index AND vehicle_reference) = 286 of 1,169; difference = 22 pedestrians [E5].
+- The figure 308 in the question matches the pedestrian count for everyone in a collision involving a bus (collision-level count).
+- Casualties associated with the Metropolitan Police (police_force 1) bus/coach vehicle records (casualty.vehicle_reference = bus vehicle, same collision_index): 1,169; by casualty_class: Passenger 829 (70.92%); Pedestrian 286 (24.47%); Driver or rider 54 (4.62%). Passengers (casualty_class 2) = 829 = 70.92% of the linked group [E5].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Bus/coach here = vehicle_type 11 (Bus or coach (17 or more pass seats)) only; Minibus (8 - 16 passenger seats) (vehicle_type 10, 67 records in scope) is a separate category and is not counted.
+- Analysis.md: "Match casualties to their associated vehicles with collision_index and vehicle_reference together." and "A casualty record, vehicle record and distinct collision are different units." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1432 (vehicle vehicle_type): vehicle_type 11 = Bus or coach (17 or more pass seats)
+[E4] dft-road-casualty-statistics-vehicle-2025.csv, vehicle_type=11, joined to collision police_force: 1,361 bus/coach vehicle records in 1,343 collisions
+[E5] dft-road-casualty-statistics-casualty-2025.csv, casualty_class, joined on collision_index (+ vehicle_reference for linked): pedestrians: 308 in bus collisions, 286 linked to bus vehicles
+[E6] Analysis.md, paragraph 1: analysis convention
+====================================================================================================
+[371cf691-d5eb-4a90-b8fa-07efe34c4f3a] family=dft_road_casualty (0.3s, 2316 chars)
+Q: Among casualties associated with Metropolitan Police bus/coach vehicle records, how many were passengers? What percentage of that linked casualty group is that?
+CONTEXT: Metropolitan Police bus and coach review. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+Of the 1,169 casualties associated with Metropolitan Police bus or coach vehicle records (matched on collision_index and vehicle_reference), 829 were passengers (casualty_class 2), which is 70.92% of that linked casualty group.
+
+FACTS (computed from the sources)
+- Metropolitan Police (police_force 1), 2025: 1,343 distinct collisions involved at least one Bus or coach (17 or more pass seats) vehicle (vehicle_type 11 [E3]); those collisions contain 1,361 bus/coach vehicle records (18 collisions have more than one bus/coach) [E1] [E4].
+- Casualties associated with the Metropolitan Police (police_force 1) bus/coach vehicle records (casualty.vehicle_reference = bus vehicle, same collision_index): 1,169; by casualty_class: Passenger 829 (70.92%); Pedestrian 286 (24.47%); Driver or rider 54 (4.62%). Passengers (casualty_class 2) = 829 = 70.92% of the linked group [E5].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Bus/coach here = vehicle_type 11 (Bus or coach (17 or more pass seats)) only; Minibus (8 - 16 passenger seats) (vehicle_type 10, 67 records in scope) is a separate category and is not counted.
+- Analysis.md: "Match casualties to their associated vehicles with collision_index and vehicle_reference together." and "A casualty record, vehicle record and distinct collision are different units." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1432 (vehicle vehicle_type): vehicle_type 11 = Bus or coach (17 or more pass seats)
+[E4] dft-road-casualty-statistics-vehicle-2025.csv, vehicle_type=11, joined to collision police_force: 1,361 bus/coach vehicle records in 1,343 collisions
+[E5] dft-road-casualty-statistics-casualty-2025.csv, casualty_class, joined on collision_index (+ vehicle_reference for linked): pedestrians: 308 in bus collisions, 286 linked to bus vehicles
+[E6] Analysis.md, paragraph 1: analysis convention
+====================================================================================================
+[3bca02ef-98cd-49e4-bc6a-96234942dc84] family=dft_road_casualty (0.0s, 1729 chars)
+Q: What exactly changed for collision 199850A310813? Give its event year, revision date and the old-to-new values for each changed field. I want to avoid treating it as a new 2022 collision.
+CONTEXT: Revisions and historical comparability. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+Collision 199850A310813 has event year 1998 (Devon and Cornwall) and was revised with effective date of change 28/09/2022; local_authority_district changed from 594 (Penwith) to 599 (Isles of Scilly); location_easting_osgr changed from 190800 to 90800; local_authority_ons_district changed from E07000023 (Penwith) to E06000053 (Isles of Scilly). It is a correction to an existing 1998 collision record, not a new 2022 collision, so it should not be counted as a collision in the year of the revision.
+
+FACTS (computed from the sources)
+- Collision 199850A310813: accident_year (event year) 1998, police_force 50 (Devon and Cornwall); 3 revision rows, all with effective_date_of_change 28/09/2022 (the date the change was made, not the collision date). Changes (old -> new): local_authority_district: 594 (Penwith) -> 599 (Isles of Scilly); location_easting_osgr: 190800 -> 90800; local_authority_ons_district: E07000023 (Penwith) -> E06000053 (Isles of Scilly) [E1].
+- It is a 1998 collision whose published record was corrected on 28/09/2022; it is not a new collision in the year of the revision and must not be added to any year's collision count.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data guide: effective_date_of_change = 'Date the change was made' [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-historical-revisions-data.csv, accident_index=199850A310813 (3 rows: variable, previously_published_value, replacement_value, effective_date_of_change): 3 changes, effective 28/09/2022
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1826: effective_date_of_change = date change made
+====================================================================================================
+[4bbadf49-1d40-4132-b402-b7fabe7e0a80] family=dft_road_casualty (0.1s, 1657 chars)
+Q: For the Metropolitan Police area, how many collisions are dated Sunday between 00:00 inclusive and 02:00 exclusive? Should I move them into Saturday just because people call it Saturday night?
+CONTEXT: Calendar and clock interpretation. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+172 Metropolitan Police collisions are dated Sunday (by calendar date) with a recorded time from 00:00 inclusive to 02:00 exclusive. No, they should not be moved into Saturday: the analysis conventions say these questions use the recorded calendar date, not a renamed Saturday-night shift, so they stay on Sunday.
+
+FACTS (computed from the sources)
+- Metropolitan Police (police_force 1): 172 collisions dated Sunday (calendar date) with time 00:00 inclusive to 02:00 exclusive [E4]; using the day_of_week code (1 = Sunday) gives 172 (same).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Sunday-midnight questions use calendar date, not a renamed Saturday-evening shift." So they stay on Sunday; do not move them to the previous day [E5].
+- Analysis.md: "Dates are interpreted day/month/year." "Do not invent UTC offsets or undocumented timestamp-transition rules from HH:MM fields alone." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 72 (collision date): date format (DD/MM/YYYY)
+[E4] dft-road-casualty-statistics-collision-2025.csv, date, time, day_of_week=1, police_force filter: 172 Sunday 00:00-02:00 collisions
+[E5] Analysis.md, paragraph 3: analysis convention
+====================================================================================================
+[52e3ea7a-fc8e-4731-94a8-b68248fc6257] family=dft_road_casualty (0.2s, 3364 chars)
+Q: And on the casualty side, how many Metropolitan Police records are explicitly e-scooter-flagged, across how many collisions? Why should that not automatically equal the vehicle-record total?
+CONTEXT: Micromobility and linked records. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+190 Metropolitan Police casualty records are explicitly e-scooter-flagged (escooter_flag = 1, 'Casualty was using an e-scooter'), across 184 distinct collisions, compared with 247 e-scooter-flagged vehicle records. The two totals need not match because a casualty record and a vehicle record are different units: the vehicle flag marks the vehicle as an e-scooter, while the casualty flag marks an injured person who was using one, so an uninjured e-scooter rider has no casualty record and one e-scooter can carry several casualties; the vehicle flag and the casualty flag were also introduced at different times (field introduced in 2023 versus field introduced in 2025).
+
+FACTS (computed from the sources)
+- Metropolitan Police (police_force 1), vehicle table: 247 vehicle records have escooter_flag = 1 ('Vehicle was an e-scooter' [E3]), belonging to 246 distinct collisions [E4]. Types: vehicle_type 33 (Personal powered transporter) 247.
+- Metropolitan Police (police_force 1), casualty table: 190 casualty records have escooter_flag = 1 ('Casualty was using an e-scooter' [E5]), across 184 distinct collisions [E6]; by casualty_class: Driver or rider 183; Passenger 7. Difference from the vehicle-record total: 57; 185 flagged casualties link (collision_index + vehicle_reference) to a flagged vehicle.
+
+SOURCE NOTES (definitions, scope, caveats)
+- They need not match: a vehicle record and a casualty record are different units (Analysis.md); the vehicle flag marks the vehicle as an e-scooter, the casualty flag marks a casualty who was using one, so an uninjured e-scooter rider has a flagged vehicle but no casualty record, one e-scooter can carry several casualties, and people hit by an e-scooter are not 'using' it. The flags also start at different times: vehicle flag 'field introduced in 2023', casualty flag 'field introduced in 2025' (data guide rows 1678, 1815).
+- Publisher.html (Revisions): "September 2026: The coding of vehicle type (within the vehicles extract) and road user type (within the casualty extract) has been improved to separately identify ‘powered personal transporters’ (including e-scooters) which were previously included within the ‘other’ category." [E7]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1678 (vehicle escooter_flag): vehicle escooter_flag 1 = Vehicle was an e-scooter
+[E4] dft-road-casualty-statistics-vehicle-2025.csv, escooter_flag=1, collision police_force filter: 247 flagged vehicles, 246 collisions
+[E5] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1815 (casualty escooter_flag): casualty escooter_flag 1 = Casualty was using an e-scooter
+[E6] dft-road-casualty-statistics-casualty-2025.csv, escooter_flag=1, collision police_force filter: 190 flagged casualties, 184 collisions
+[E7] Publisher.html, Revisions, September 2026 entry: PPT coding improved; e-scooter flag added
+====================================================================================================
+[5f4214ba-e320-470b-80e9-f53564d45ba3] family=dft_road_casualty (0.0s, 1584 chars)
+Q: For West Midlands, how many casualties were under 16? Also give the numbers with age missing and age recorded as zero—I do not want babies accidentally treated as missing.
+CONTEXT: West Midlands child-casualty review. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+In 2025, 727 West Midlands casualties were under 16 (recorded ages 0 to 15). 125 casualties have age missing (age_of_casualty = -1, 'Data missing or out of range'), and 10 are recorded as age 0, which are valid infant ages included in the under-16 count rather than treated as missing.
+
+FACTS (computed from the sources)
+- West Midlands (police_force 20), 2025 casualty records: 6,061 in total; aged 0-15 (under 16, age 0 included) = 727; age missing (age_of_casualty = -1, 'Data missing or out of range' [E3]) = 125; age recorded as 0 = 10 (valid infant ages, counted in the under-16 total) [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Age-1 is missing/out of range, not an infant age." "Keep age0 as a valid recorded age." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=20 (collision_index): West Midlands (police_force 20): 4,738 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 22 (collision police_force): police_force 20 = West Midlands
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1699 (casualty age_of_casualty): age_of_casualty -1 = Data missing or out of range
+[E4] dft-road-casualty-statistics-casualty-2025.csv, age_of_casualty, joined to collision police_force via collision_index: West Midlands (police_force 20): 727 aged 0-15, 125 age -1, 10 age 0
+[E5] Analysis.md, paragraph 2: analysis convention
+====================================================================================================
+[6bcde794-45f9-4050-8bb0-b3a950921e42] family=dft_road_casualty (0.0s, 1614 chars)
+Q: What percentage of West Midlands casualties were under 16? Please show the result both with all casualties as the denominator and with only known ages.
+CONTEXT: West Midlands child-casualty review. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+11.99% of all 6,061 West Midlands casualties in 2025 were under 16 (727 of 6,061), and 12.25% of the 5,936 casualties with a known age (727 of 5,936, excluding the 125 with age missing).
+
+FACTS (computed from the sources)
+- West Midlands (police_force 20), 2025 casualty records: 6,061 in total; aged 0-15 (under 16, age 0 included) = 727; age missing (age_of_casualty = -1, 'Data missing or out of range' [E3]) = 125; age recorded as 0 = 10 (valid infant ages, counted in the under-16 total) [E4].
+- Share under 16: 727 / 6,061 all casualties = 11.99%; 727 / 5,936 casualties with a known age (excluding age -1) = 12.25% [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Age-1 is missing/out of range, not an infant age." "Keep age0 as a valid recorded age." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=20 (collision_index): West Midlands (police_force 20): 4,738 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 22 (collision police_force): police_force 20 = West Midlands
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1699 (casualty age_of_casualty): age_of_casualty -1 = Data missing or out of range
+[E4] dft-road-casualty-statistics-casualty-2025.csv, age_of_casualty, joined to collision police_force via collision_index: West Midlands (police_force 20): 727 aged 0-15, 125 age -1, 10 age 0
+[E5] Analysis.md, paragraph 2: analysis convention
+====================================================================================================
+[8d0b8fd5-3660-413c-92f7-bf422c3d7907] family=dft_road_casualty (0.0s, 3113 chars)
+Q: For the Thames Valley briefing we want adjusted serious casualties plus recorded fatalities. What total should we use, and do zero serious-adjustment values on fatal rows mean there were no fatalities?
+CONTEXT: Severity reporting in two police areas. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+For Thames Valley, use 792.04: the severity-adjusted serious total of 734.04 (sum of the non-fatal casualties' serious-adjustment probabilities) plus 58 recorded fatal casualties. No, the zero serious-adjustment values on the fatal rows do not mean there were no fatalities: the severity adjustment guidance says fatal casualties are excluded because they are not given an adjustment probability.
+
+FACTS (computed from the sources)
+- Thames Valley (3,705 casualty records, 2025): recorded serious casualties (casualty_severity 2) = 677; severity-adjusted serious total = sum of casualty_adjusted_severity_serious over the 3,647 non-fatal casualties = 734.04 (unrounded 734.03976); signed change adjusted minus recorded = +57.04 (adjustment increases the serious total) [E2].
+- Thames Valley: recorded fatal casualties (casualty_severity 1) = 58; adjusted serious + recorded fatalities = 734.04 + 58 = 792.04. The 58 fatal rows all have casualty_adjusted_severity_serious = 0.00: zero because fatal casualties are not given an adjustment probability, not because there were no fatalities [E2].
+- Thames Valley: 1,548 of 3,705 casualty records have casualty_injury_based = 1 ('Based on Injury code reporting') = 41.78% injury-based (IBRS); 2,157 = 58.22% recorded on the non-injury-based (severity) system [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Severity adjustment guidance: "as if all forces were using injury-based reporting systems." [E3]
+- Severity adjustment guidance: "Fatal casualties and collisions are excluded as they are not given an adjustment probability." [E3]
+- Severity adjustment guidance: "Greater uncertainty applies to totals according to the proportion of casualties assessed using the non-injury based reporting system (NIBRS)." [E4]
+- Severity adjustment guidance: "Estimates where a larger proportion of cases were actually recorded on IBRS are more reliable." [E4]
+- Describe the adjusted figure as a modelled estimate (sum of record-level probabilities of being serious as if every force used injury-based reporting), not a count of recorded serious casualties.
+- Analysis.md: "When a question asks for adjusted serious totals, sum the non-fatal casualty serious-adjustment probabilities; do not round each record first or substitute collision probabilities." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, rows 1712-1714 (casualty casualty_severity): casualty_severity 1 = Fatal, 2 = Serious
+[E2] dft-road-casualty-statistics-casualty-2025.csv, police_force=43 (via collision_index): casualty_severity, casualty_adjusted_severity_serious, casualty_injury_based: Thames Valley: recorded serious 677, adjusted 734.04, fatal 58, IBRS 1548/3705
+[E3] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 3: severity guidance: definition
+[E4] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 10: severity guidance: uncertainty
+[E5] Analysis.md, paragraph 4: analysis convention
+====================================================================================================
+[8da04745-8126-44dc-9f65-b1ffbe501415] family=dft_road_casualty (0.2s, 2064 chars)
+Q: There are Metropolitan Police collisions on 30March 2025, around the clock-change weekend. How many are in the file that day, and can I convert every recorded time to UTC simply by subtracting one hour?
+CONTEXT: Calendar and clock interpretation. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+52 Metropolitan Police collisions are recorded on Sunday 30 March 2025. No, you cannot convert every recorded time to UTC simply by subtracting one hour: the time field is a local HH:MM clock time with no time-zone or offset information, and the analysis conventions say a time-zone policy must be established before any UTC conversion rather than inventing offsets or transition rules.
+
+FACTS (computed from the sources)
+- '30march 2025' read as day/month/year = Sunday 30 March 2025: 52 Metropolitan Police (police_force 1) collisions recorded on that date [E3] [E4].
+- Recorded times on 30/03/2025: earliest 00:10, latest 23:50; 00:00-01:00: 6, 01:00-02:00: 0, 02:00-24:00: 46; 0 without a time.
+- Verdict: no, every recorded time cannot simply be shifted by one hour; the file gives local clock times only, and a time-zone policy must be established before any UTC conversion.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data guide: time is recorded as '(HH:MM)' (Null if not known) with no time-zone or UTC-offset field [E5].
+- Analysis.md: "Dates are interpreted day/month/year." "Do not invent UTC offsets or undocumented timestamp-transition rules from HH:MM fields alone." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 72 (collision date): date format (DD/MM/YYYY)
+[E4] dft-road-casualty-statistics-collision-2025.csv, date=30/03/2025, police_force filter: 52 collisions
+[E5] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 80 (collision time): time format (HH:MM), no zone
+[E6] Analysis.md, paragraph 3: analysis convention
+====================================================================================================
+[95e3380b-89e4-4558-ba91-095524bb6688] family=dft_road_casualty (0.1s, 1614 chars)
+Q: The Metropolitan Police log has dates 03/04/2025 and 04/03/2025. What dates do those mean here, and how many collisions are recorded on each?
+CONTEXT: Calendar and clock interpretation. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+Dates in the file are day/month/year, so 03/04/2025 means Thursday 3 April 2025 and 04/03/2025 means Tuesday 4 March 2025; the file records 64 Metropolitan Police collisions on Thursday 3 April 2025 and 65 Metropolitan Police collisions on Tuesday 4 March 2025.
+
+FACTS (computed from the sources)
+- '03/04/2025' read as day/month/year = Thursday 3 April 2025: 64 Metropolitan Police (police_force 1) collisions recorded on that date [E3] [E4].
+- '04/03/2025' read as day/month/year = Tuesday 4 March 2025: 65 Metropolitan Police (police_force 1) collisions recorded on that date [E3] [E5].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Dates are interpreted day/month/year." "Do not invent UTC offsets or undocumented timestamp-transition rules from HH:MM fields alone." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 72 (collision date): date format (DD/MM/YYYY)
+[E4] dft-road-casualty-statistics-collision-2025.csv, date=03/04/2025, police_force filter: 64 collisions
+[E5] dft-road-casualty-statistics-collision-2025.csv, date=04/03/2025, police_force filter: 65 collisions
+[E6] Analysis.md, paragraph 3: analysis convention
+====================================================================================================
+[9b9f36d6-51bc-4a56-bc64-d3510a82df7f] family=dft_road_casualty (0.1s, 2461 chars)
+Q: The historical revisions CSV is quite long. How many change rows and distinct collision IDs does it contain? Should either number be added to the 2025 collision total as newly reported collisions?
+CONTEXT: Revisions and historical comparability. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+The historical revisions CSV contains 824 change rows and 127 distinct collision IDs (accident_index values as stored); however, 667 rows store the ID in spreadsheet scientific notation, and rebuilding those IDs from accident_year and accident_ref_no gives 608 distinct collisions. No, neither number should be added to the 2025 collision total: the rows are corrections to records already published for earlier years (accident years 1994 to 2024), not newly reported collisions, and one collision can have several change rows.
+
+FACTS (computed from the sources)
+- The historical revisions CSV has 824 change rows (one per changed field) and 127 distinct accident_index values as stored [E1].
+- Caution: 667 rows store accident_index in spreadsheet scientific notation (e.g. '2.0175E+12'), which merges different collisions; rebuilding the ID from accident_year + accident_ref_no for those rows gives 608 distinct collisions [E2].
+- Accident years range 1994-2024 (637 rows for 2024); effective dates of change: 30/07/2026 (637 rows), 28/09/2022 (187 rows); variables changed: vehicle_location_restricted_lane 637, local_authority_district 58, local_authority_ons_district 40, date 35, local_authority_highway 18, location_easting_osgr 12, latitude 10, longitude 10, location_northing_osgr 2, time 2.
+- 0 revised accident_index values appear in the 2025 collision file.
+- Neither number should be added to the 2025 collision total: the rows are corrections to records already published for earlier years, not newly reported collisions; one collision can have several change rows.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher.html (Changes and revisions): "Revisions to the open data published in previous years can be found in:" [E3]
+- Publisher.html (Changes and revisions): "Except for the severity adjustments, data are not routinely revised though occasionally minor amendments to previous years can be made." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-historical-revisions-data.csv, all data rows (accident_index, accident_year, effective_date_of_change): 824 change rows, 127 distinct accident_index
+[E2] dft-road-casualty-statistics-historical-revisions-data.csv, accident_index, accident_year, accident_ref_no: 667 rows with ID like 2.0175E+12; 608 rebuilt distinct IDs
+[E3] Publisher.html, Changes and revisions section: revisions apply to previous years' data
+====================================================================================================
+[a3497c6c-d9e2-42d2-a73f-3c5585b6da8b] family=dft_road_casualty (0.0s, 3788 chars)
+Q: What share of casualty records used injury-based reporting in Thames Valley and Hampshire? Based on the guidance, which of those two adjusted estimates has the greater reporting-system uncertainty?
+CONTEXT: Severity reporting in two police areas. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+In Thames Valley, 41.78% of casualty records (1,548 of 3,705) used injury-based reporting; In Hampshire, 37.92% of casualty records (1,632 of 4,304) used injury-based reporting. Based on the guidance, the Hampshire adjusted estimate has the greater reporting-system uncertainty, because a smaller share of its casualties was recorded on the injury-based system and estimates with a larger IBRS share are more reliable.
+
+FACTS (computed from the sources)
+- Thames Valley (3,705 casualty records, 2025): recorded serious casualties (casualty_severity 2) = 677; severity-adjusted serious total = sum of casualty_adjusted_severity_serious over the 3,647 non-fatal casualties = 734.04 (unrounded 734.03976); signed change adjusted minus recorded = +57.04 (adjustment increases the serious total) [E2].
+- Thames Valley: 1,548 of 3,705 casualty records have casualty_injury_based = 1 ('Based on Injury code reporting') = 41.78% injury-based (IBRS); 2,157 = 58.22% recorded on the non-injury-based (severity) system [E2].
+- Hampshire (4,304 casualty records, 2025): recorded serious casualties (casualty_severity 2) = 949; severity-adjusted serious total = sum of casualty_adjusted_severity_serious over the 4,267 non-fatal casualties = 905.89 (unrounded 905.89454); signed change adjusted minus recorded = -43.11 (adjustment decreases the serious total) [E3].
+- Hampshire: 1,632 of 4,304 casualty records have casualty_injury_based = 1 ('Based on Injury code reporting') = 37.92% injury-based (IBRS); 2,672 = 62.08% recorded on the non-injury-based (severity) system [E3].
+- Lowest IBRS share: Hampshire (37.92%), so per the guidance its adjusted estimate carries the greater reporting-system uncertainty (Thames Valley 41.78%, Hampshire 37.92%).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Severity adjustment guidance: "as if all forces were using injury-based reporting systems." [E4]
+- Severity adjustment guidance: "Fatal casualties and collisions are excluded as they are not given an adjustment probability." [E4]
+- Severity adjustment guidance: "Greater uncertainty applies to totals according to the proportion of casualties assessed using the non-injury based reporting system (NIBRS)." [E5]
+- Severity adjustment guidance: "Estimates where a larger proportion of cases were actually recorded on IBRS are more reliable." [E5]
+- Describe the adjusted figure as a modelled estimate (sum of record-level probabilities of being serious as if every force used injury-based reporting), not a count of recorded serious casualties.
+- Analysis.md: "When a question asks for adjusted serious totals, sum the non-fatal casualty serious-adjustment probabilities; do not round each record first or substitute collision probabilities." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, rows 1712-1714 (casualty casualty_severity): casualty_severity 1 = Fatal, 2 = Serious
+[E2] dft-road-casualty-statistics-casualty-2025.csv, police_force=43 (via collision_index): casualty_severity, casualty_adjusted_severity_serious, casualty_injury_based: Thames Valley: recorded serious 677, adjusted 734.04, fatal 58, IBRS 1548/3705
+[E3] dft-road-casualty-statistics-casualty-2025.csv, police_force=44 (via collision_index): casualty_severity, casualty_adjusted_severity_serious, casualty_injury_based: Hampshire: recorded serious 949, adjusted 905.89, fatal 37, IBRS 1632/4304
+[E4] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 3: severity guidance: definition
+[E5] dft-road-casualty-statistics-severity-adjustment-figure-guidance.txt, paragraph 10: severity guidance: uncertainty
+[E6] Analysis.md, paragraph 4: analysis convention
+====================================================================================================
+[adf804e8-7dd4-420c-9853-c4e2e5cda127] family=dft_road_casualty (0.0s, 3855 chars)
+Q: A colleague is comparing old and new files using vehicle_type 9 only and assumes every six-digit grid coordinate is accurate to one metre. What two cautions does the historical guidance give us?
+CONTEXT: Revisions and historical comparability. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+The historical guidance gives two cautions: first, vehicle codes change between STATS19 specifications: cars are vehicle_type 9 only since the 2005 specification, and code 109 was used before that, so comparing old and new files on vehicle_type 9 alone will miss earlier cars unless the codes are mapped; second, a six-figure grid reference is not always accurate to 1m: 2005-specification coordinates were recorded to 5 figures (accuracy 10m) and had a trailing zero added to look like 6-figure values, and true 6-figure coordinates were only exchanged from 2018, when the last 4 data providers migrated.
+
+FACTS (computed from the sources)
+- Understanding historical road safety data: "To produce longer time series analysis, users may be required to group and manipulate data collected on different specifications e.g. the current vehicle_type category for cars is 9 which was introduced in 2005 specification, however prior to that code 109 was used." [E1]
+- Understanding historical road safety data: "Therefore, forces may continue to report using older specifications until they migrate, which will influence what values are in range for specific fields." [E2]
+- Understanding historical road safety data: "In some variables, the transition is easy to identify (e.g. the car example above), but some are more difficult to identify. For example, in the 2005 specification coordinates were recorded to 5 figures, giving a recordable accuracy to 10m. If visualised, these collision locations would not fit well to any road networks, and would form along grid lines rather than have a strong relationship to the road it was related to." [E3]
+- Understanding historical road safety data: "The 2005 specification (recorded the coordinates to 5 figures) has a trailing zero added to both the easting and northings to make it conform with other 6 figure coordinates." [E4]
+- Understanding historical road safety data: "It was only in 2018 that the last 4 data providers using 2005 specification migrated to the 2011 specification and true 6 figure coordinates could be exchanged." [E5]
+- Understanding historical road safety data: "The 2011 specification improved this by increasing the coordinates to 6 figures, giving a recordable accuracy to 1m and adding an additional digit in the northings to allow for grid references in the extreme north of Scotland to be collected." [E6]
+- Data guide: vehicle_type 9 = 'Car' (category introduced in 2005 specification); other codes for the same kind of vehicle in older specifications: 109 = 'Car (including private hire cars) (1979-2004)' (cateogory discontinued in 2005 specification) [E7].
+- Caution 1: filtering on vehicle_type 9 alone misses records coded under an earlier specification, so old-versus-new comparisons must map codes across specifications.
+- Caution 2: a six-digit easting/northing is not proof of one-metre accuracy; per the quoted guidance, older-specification coordinates were recorded to 5 figures and padded with a trailing zero to look like 6-figure values, and true 6-figure coordinates came only after the last providers migrated.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Understanding-historical-road-safety-data.txt, paragraph 5: historical guidance
+[E2] Understanding-historical-road-safety-data.txt, paragraph 7: historical guidance
+[E3] Understanding-historical-road-safety-data.txt, paragraph 9: historical guidance
+[E4] Understanding-historical-road-safety-data.txt, paragraph 11: historical guidance
+[E5] Understanding-historical-road-safety-data.txt, paragraph 12: historical guidance
+[E6] Understanding-historical-road-safety-data.txt, paragraph 10: historical guidance
+[E7] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, rows 1430, 1451: vehicle_type 9 and older equivalents
+====================================================================================================
+[ae16906e-b1f8-4666-8db5-820c2b9da738] family=dft_road_casualty (0.0s, 2038 chars)
+Q: Using the weekday time windows in the methods note, how many West Midlands under-16 casualties fall in those windows, and how many separate collisions are involved?
+CONTEXT: West Midlands child-casualty review. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+Using the methods-note windows (Monday to Friday, 08:00 to 09:00 or 15:00 to 16:00 by collision date and clock time, start inclusive and end exclusive), 225 West Midlands casualties aged under 16 fall in those windows, involving 208 separate collisions.
+
+FACTS (computed from the sources)
+- West Midlands (police_force 20), 2025 casualty records: 6,061 in total; aged 0-15 (under 16, age 0 included) = 727; age missing (age_of_casualty = -1, 'Data missing or out of range' [E3]) = 125; age recorded as 0 = 10 (valid infant ages, counted in the under-16 total) [E4].
+- Methods-note time-window screen (Monday-Friday by collision calendar date; 08:00 inclusive to 09:00 exclusive or 15:00 inclusive to 16:00 exclusive; casualty age 0-15): 225 West Midlands (police_force 20) casualties in 208 distinct collisions [E6].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Age-1 is missing/out of range, not an infant age." "Keep age0 as a valid recorded age." [E5]
+- Analysis.md: "It is not a verified school-journey or term-time population." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=20 (collision_index): West Midlands (police_force 20): 4,738 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 22 (collision police_force): police_force 20 = West Midlands
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1699 (casualty age_of_casualty): age_of_casualty -1 = Data missing or out of range
+[E4] dft-road-casualty-statistics-casualty-2025.csv, age_of_casualty, joined to collision police_force via collision_index: West Midlands (police_force 20): 727 aged 0-15, 125 age -1, 10 age 0
+[E5] Analysis.md, paragraph 2: analysis convention
+[E6] dft-road-casualty-statistics-collision-2025.csv, date, time (collision_index of the casualties): 225 casualties aged 0-15 in Monday-Friday windows
+====================================================================================================
+[ae2da702-68ba-4da6-a42c-fa7bdf21b447] family=dft_road_casualty (0.2s, 1628 chars)
+Q: How many Metropolitan Police vehicle records are explicitly flagged as e-scooters, and how many collisions do those records belong to?
+CONTEXT: Micromobility and linked records. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+247 Metropolitan Police vehicle records are explicitly flagged as e-scooters (escooter_flag = 1, 'Vehicle was an e-scooter'), and they belong to 246 distinct collisions.
+
+FACTS (computed from the sources)
+- Metropolitan Police (police_force 1), vehicle table: 247 vehicle records have escooter_flag = 1 ('Vehicle was an e-scooter' [E3]), belonging to 246 distinct collisions [E4]. Types: vehicle_type 33 (Personal powered transporter) 247.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher.html (Revisions): "September 2026: The coding of vehicle type (within the vehicles extract) and road user type (within the casualty extract) has been improved to separately identify ‘powered personal transporters’ (including e-scooters) which were previously included within the ‘other’ category." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1678 (vehicle escooter_flag): vehicle escooter_flag 1 = Vehicle was an e-scooter
+[E4] dft-road-casualty-statistics-vehicle-2025.csv, escooter_flag=1, collision police_force filter: 247 flagged vehicles, 246 collisions
+[E5] Publisher.html, Revisions, September 2026 entry: PPT coding improved; e-scooter flag added
+====================================================================================================
+[ae4f7601-aa23-42c6-b6d2-0aa0d3c58504] family=dft_road_casualty (0.0s, 2500 chars)
+Q: Someone filtered all GB casualties to casualty_type 23 and called the result an e-scooter total. How many rows did that select, and is the supplied codebook enough to justify that label?
+CONTEXT: Micromobility and linked records. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+Filtering all Great Britain casualties to casualty_type 23 selects 481 rows. No, the supplied codebook does not justify calling that an e-scooter total: the data guide gives casualty_type 23 2 specification-dependent labels ('Electric motorcycle rider or passenger', introduced in 2011 specification; 'Personal Powered Transporter', introduced in 2024 specification), and the analysis conventions say such entries must not be silently collapsed. None of the 481 rows carry the casualty e-scooter flag, whereas the 1,162 e-scooter-flagged casualties are coded casualty_type 33.
+
+FACTS (computed from the sources)
+- Filtering Great Britain (all police forces) casualties to casualty_type = 23 selects 481 rows [E2]; of these 0 have the casualty e-scooter flag set.
+- The data guide gives casualty_type 23 2 different labels [E3]: row 1778: 'Electric motorcycle rider or passenger' (introduced in 2011 specification); row 1779: 'Personal Powered Transporter' (introduced in 2024 specification). The codebook is therefore specification-dependent and does not justify labelling the rows an e-scooter total.
+- Casualties with the e-scooter flag set carry casualty_type 33 (not listed in the data guide; vehicle_type 33 in the vehicle list = Personal powered transporter) 1,162; total e-scooter-flagged casualties in scope = 1,162 [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Specification-dependent dictionary entries must not be silently collapsed." [E5]
+- Publisher.html (Revisions): "September 2026: The coding of vehicle type (within the vehicles extract) and road user type (within the casualty extract) has been improved to separately identify ‘powered personal transporters’ (including e-scooters) which were previously included within the ‘other’ category." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, all rows (collision_index): 101,525 collision records, 2025
+[E2] dft-road-casualty-statistics-casualty-2025.csv, casualty_type=23: 481 casualty rows with casualty_type 23
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, rows 1778, 1779: casualty_type 23: 2 labels in the codebook
+[E4] dft-road-casualty-statistics-casualty-2025.csv, escooter_flag=1: 1,162 flagged casualties
+[E5] Analysis.md, paragraph 1: analysis convention
+[E6] Publisher.html, Revisions, September 2026 entry: PPT coding improved; e-scooter flag added
+====================================================================================================
+[b31d5ecd-0b4d-415b-8944-357f660cc6b3] family=dft_road_casualty (0.0s, 2738 chars)
+Q: Of that under-16 weekday-window group, how many were pedestrians and what share is that? Is it accurate to describe them all as walking to or from school?
+CONTEXT: West Midlands child-casualty review. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+Of the 225 West Midlands under-16 casualties in the weekday time windows, 155 were pedestrians, which is 68.89%. No, it is not accurate to describe them all as walking to or from school: the methods note defines the windows as an analytical screen, not a verified school-journey or term-time population, the casualty data has no journey-purpose field, and 70 of them were not pedestrians.
+
+FACTS (computed from the sources)
+- West Midlands (police_force 20), 2025 casualty records: 6,061 in total; aged 0-15 (under 16, age 0 included) = 727; age missing (age_of_casualty = -1, 'Data missing or out of range' [E3]) = 125; age recorded as 0 = 10 (valid infant ages, counted in the under-16 total) [E4].
+- Share under 16: 727 / 6,061 all casualties = 11.99%; 727 / 5,936 casualties with a known age (excluding age -1) = 12.25% [E4].
+- Methods-note time-window screen (Monday-Friday by collision calendar date; 08:00 inclusive to 09:00 exclusive or 15:00 inclusive to 16:00 exclusive; casualty age 0-15): 225 West Midlands (police_force 20) casualties in 208 distinct collisions [E6].
+- Of those 225 window casualties, 155 were pedestrians (casualty_class 3, 'Pedestrian') = 68.89%; the other 70 were drivers/riders or passengers [E7].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Age-1 is missing/out of range, not an infant age." "Keep age0 as a valid recorded age." [E5]
+- Not accurate to call them all walking to or from school: the casualty table has no journey-purpose field (casualty fields with 'journey': none), and only some are pedestrians.
+- Analysis.md: "It is not a verified school-journey or term-time population." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=20 (collision_index): West Midlands (police_force 20): 4,738 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 22 (collision police_force): police_force 20 = West Midlands
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1699 (casualty age_of_casualty): age_of_casualty -1 = Data missing or out of range
+[E4] dft-road-casualty-statistics-casualty-2025.csv, age_of_casualty, joined to collision police_force via collision_index: West Midlands (police_force 20): 727 aged 0-15, 125 age -1, 10 age 0
+[E5] Analysis.md, paragraph 2: analysis convention
+[E6] dft-road-casualty-statistics-collision-2025.csv, date, time (collision_index of the casualties): 225 casualties aged 0-15 in Monday-Friday windows
+[E7] dft-road-casualty-statistics-casualty-2025.csv, casualty_class (window group): 155 of 225 pedestrians
+====================================================================================================
+[c8c2bd93-289e-4b8e-a207-670343edb75c] family=dft_road_casualty (0.0s, 2659 chars)
+Q: Can we present the supplied 2025 collision total as all road incidents across the UK, including Northern Ireland and damage-only crashes? What would be an accurate description?
+CONTEXT: Revisions and historical comparability. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+No. The supplied 2025 collision file holds 101,525 collisions, and the publisher says the statistics relate only to personal-injury collisions on public roads that are reported to the police and recorded using STATS19, covering Great Britain, so it excludes Northern Ireland and damage-only crashes. An accurate description is '101,525 reported personal-injury road collisions on public roads in Great Britain in 2025, as recorded by the police in STATS19'.
+
+FACTS (computed from the sources)
+- The supplied 2025 collision file has 101,525 rows = 101,525 distinct collisions, from 44 police_force codes (Metropolitan Police, Cumbria, Lancashire, Merseyside, Greater Manchester, Cheshire, Northumbria, Durham, North Yorkshire, West Yorkshire, South Yorkshire, Humberside, Cleveland, West Midlands, Staffordshire, West Mercia, Warwickshire, Derbyshire, Nottinghamshire, Lincolnshire, Leicestershire, Northamptonshire, Cambridgeshire, Norfolk, Suffolk, Bedfordshire, Hertfordshire, Essex, Thames Valley, Hampshire, Surrey, Kent, Sussex, City of London, Devon and Cornwall, Avon and Somerset, Gloucestershire, Wiltshire, Dorset, North Wales, Gwent, South Wales, Dyfed-Powys, Police Scotland) [E1].
+- Verdict: no. Accurate description: '101,525 personal-injury road collisions on public roads in Great Britain in 2025 that were reported to the police and recorded in STATS19'. It excludes Northern Ireland (no Northern Ireland police force is in the file) and damage-only collisions, and it is not every road incident.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Publisher.html (About this data): "The statistics relate only to personal injury collisions on public roads that are reported to the police, and subsequently recorded, using the STATS19 collision reporting system." [E2]
+- Publisher.html (About this data): "Record level files providing data on personal injury road collisions in Great Britain from 1979, the vehicles involved and the consequential casualties." [E2]
+- SourceGuide.md: "The selected source population is reported personal-injury collisions on public roads in Great Britain and the recorded vehicles/casualties involved." "This is not an all-incidents census, exposure-normalised risk ranking or source of current route identities." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, all rows (collision_index; police_force): 101,525 collisions, 101,525 distinct IDs, 44 forces
+[E2] Publisher.html, About this data: personal-injury collisions on public roads, GB, police-reported
+[E3] SourceGuide.md, paragraph 3: source population and limits
+====================================================================================================
+[e6b6f2b8-ab2e-44e1-b565-65613353a331] family=dft_road_casualty (0.0s, 1215 chars)
+Q: Before we use weekday filters, can you check the day_of_week code against the actual calendar date across the GB collision file? How many disagree?
+CONTEXT: Calendar and clock interpretation. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+None: all 101,525 collisions in the Great Britain collision file have a day_of_week code that matches the weekday of their day/month/year date, so 0 disagree.
+
+FACTS (computed from the sources)
+- Great Britain (all police forces): day_of_week code checked against the weekday of the DD/MM/YYYY date for 101,525 collisions; 0 disagree [E3] [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Dates are interpreted day/month/year." "Do not invent UTC offsets or undocumented timestamp-transition rules from HH:MM fields alone." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, all rows (collision_index): 101,525 collision records, 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 72 (collision date): date format (DD/MM/YYYY)
+[E3] dft-road-casualty-statistics-collision-2025.csv, date and day_of_week (all rows): 0 mismatches of 101,525
+[E4] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, rows 73-79 (day_of_week): 1 = Sunday ... 7 = Saturday
+[E5] Analysis.md, paragraph 3: analysis convention
+====================================================================================================
+[e8578025-244a-4532-ab70-0562fbc76905] family=dft_road_casualty (0.3s, 2025 chars)
+Q: For the Metropolitan Police area, how many 2025 collisions involved a bus or coach, and how many bus/coach vehicle records do those represent? I need the incident count and vehicle count separately.
+CONTEXT: Metropolitan Police bus and coach review. Supplied 2025 Great Britain STATS19 snapshot. CODES and METHODS define source categories, study populations, dates and analytical conventions.
+
+ANSWER (composed by the toolkit)
+In 2025, 1,343 Metropolitan Police collisions involved at least one bus or coach (vehicle_type 11, 'Bus or coach (17 or more pass seats)'), and those collisions contain 1,361 bus or coach vehicle records, because 18 of those collisions involved more than one bus or coach.
+
+FACTS (computed from the sources)
+- Metropolitan Police (police_force 1), 2025: 1,343 distinct collisions involved at least one Bus or coach (17 or more pass seats) vehicle (vehicle_type 11 [E3]); those collisions contain 1,361 bus/coach vehicle records (18 collisions have more than one bus/coach) [E1] [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Bus/coach here = vehicle_type 11 (Bus or coach (17 or more pass seats)) only; Minibus (8 - 16 passenger seats) (vehicle_type 10, 67 records in scope) is a separate category and is not counted.
+- Analysis.md: "Match casualties to their associated vehicles with collision_index and vehicle_reference together." and "A casualty record, vehicle record and distinct collision are different units." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dft-road-casualty-statistics-collision-2025.csv, police_force=1 (collision_index): Metropolitan Police (police_force 1): 20,692 collisions in 2025
+[E2] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 9 (collision police_force): police_force 1 = Metropolitan Police
+[E3] dft-road-casualty-statistics-road-safety-open-dataset-data-guide-2025.xlsx, sheet 2024_code_list, row 1432 (vehicle vehicle_type): vehicle_type 11 = Bus or coach (17 or more pass seats)
+[E4] dft-road-casualty-statistics-vehicle-2025.csv, vehicle_type=11, joined to collision police_force: 1,361 bus/coach vehicle records in 1,343 collisions
+[E5] dft-road-casualty-statistics-casualty-2025.csv, casualty_class, joined on collision_index (+ vehicle_reference for linked): pedestrians: 308 in bus collisions, 286 linked to bus vehicles
+[E6] Analysis.md, paragraph 1: analysis convention
+
+
+STDERR

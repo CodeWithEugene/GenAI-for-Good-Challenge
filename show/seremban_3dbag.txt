@@ -1,0 +1,442 @@
+====================================================================================================
+[0070918e-a309-4412-a57c-5ca340733f06] family=seremban_3dbag (1.1s, 1770 chars)
+Q: There’s an N30A reaching Terminal One at 08:54 and an N50 leaving at 09:00. Can I use that connection for this journey?
+CONTEXT: 3 November 2026, Asia/Kuala_Lumpur. At most two bus legs: TERMINAL PORT DICKSON → TERMINAL ONE/TERMINAL1 → NILAI SENTRAL. Allow at least eight minutes between arrival and onward departure within the interchange group. No additional walking links or delays. Respect scheduled boarding/alighting restrictions. Any tied earliest itinerary is acceptable.
+
+ANSWER (composed by the toolkit)
+No. The N30A (trip R1705027_T3) reaches Terminal One (T1_T1R) at 08:54 and the N50 (trip R1705007_T7) leaves Terminal One (T1_T10) at 09:00, a 6-minute gap, below the 8-minute minimum transfer. From that arrival the next valid onward bus is the 09:30 N52, which reaches Nilai Sentral at 10:15.
+
+FACTS (computed from the sources)
+- Service day Tuesday 3 November 2026; interchange group ['TERMINAL ONE', 'TERMINAL1']; minimum transfer 8 min (onward departure >= arrival + 8); all stop_times have pickup_type/drop_off_type 0, so no boarding restrictions apply.
+- Arriving leg: N30A (trip R1705027_T3) departs TERMINAL PORT DICKSON [TPD_PD] 08:00, arrives TERMINAL ONE [T1_T1R] 08:54 [E1]. Onward leg: N50 (trip R1705007_T7) departs TERMINAL ONE [T1_T10] 09:00, arrives NILAI SENTRAL [NS_NS512] 09:45 [E2].
+- Verdict: No. The gap is 6 min, below the 8-minute minimum transfer, so this connection is not valid.
+- Valid onward option from that same arrival: N30A (trip R1705027_T3) departs TERMINAL PORT DICKSON [TPD_PD] 08:00, arrives TERMINAL ONE [T1_T1R] 08:54 [E1] -> wait 36 min at the interchange -> N52 (trip R1705016_T4) departs TERMINAL ONE [T1_T1] 09:30, arrives NILAI SENTRAL [NS_57R] 10:15 [E3]; final arrival 10:15
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_b.zip, stop_times.txt, trip_id=R1705027_T3, stop_sequence 1 (TPD_PD) to 55 (T1_T1R): N30A dep 08:00 TERMINAL PORT DICKSON, arr 08:54 TERMINAL ONE
+[E2] seremban_a.zip, stop_times.txt, trip_id=R1705007_T7, stop_sequence 1 (T1_T10) to 46 (NS_NS512): N50 dep 09:00 TERMINAL ONE, arr 09:45 NILAI SENTRAL
+[E3] seremban_a.zip, stop_times.txt, trip_id=R1705016_T4, stop_sequence 1 (T1_T1) to 46 (NS_57R): N52 dep 09:30 TERMINAL ONE, arr 10:15 NILAI SENTRAL
+====================================================================================================
+[0658934a-d449-4c6f-a13a-42811b3ec7ea] family=seremban_3dbag (0.0s, 2038 chars)
+Q: Across the downloaded buildings, what roof area passes our orientation-and-tilt screen, and what hypothetical peak panel capacity does that leave us?
+CONTEXT: Each distinct Building across both pages is counted once, using its LoD 2.2 roof faces. The hypothetical screen includes recorded b3_hellingshoek 15°–50° and b3_azimut 90°–180°, both inclusive. Panel coverage is 55%, rated at 200 Wp/m² of panel. Area means coordinate-derived 3D ring surface area. Report areas and nameplate capacity in kWp to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Counting each building once, the LoD 2.2 roof faces with recorded tilt 15–50° and azimuth 90–180° (inclusive) across the 4 distinct buildings total 107.63 m² of roof area (0503100000004562 44.74 m², 0503100000004563 26.15 m², 0503100000004567 36.74 m²). Building 0503100000004562 has a face at azimuth 94.92° that is excluded because its tilt of 0.37° is outside the range. Building 0503100000004561 has a face at azimuth 133.78° that is excluded because its tilt of 50.48° is outside the range. At 55% panel coverage that is 59.20 m² of panel, which at 200 Wp/m² gives a hypothetical peak capacity of 11.84 kWp.
+
+FACTS (computed from the sources)
+- Roof area passing the screen (tilt 15-50°, azimuth 90-180°, inclusive; 4 distinct buildings each counted once, LoD 2.2 3D face area) = 107.63 m² [E1] [E2].
+- Per building: 0503100000004562: 44.74 m² (face 17 tilt 25.18°, azimuth 124.29°, 44.74 m²) | 0503100000004563: 26.15 m² (face 24 tilt 47.09°, azimuth 122.21°, 26.15 m²) | 0503100000004561: 0.00 m² (no face passes) | 0503100000004567: 36.74 m² (face 15 tilt 46.80°, azimuth 122.29°, 36.74 m²)
+- Panel area = 107.63 m² x 55% = 59.20 m²; hypothetical peak capacity = 59.20 m² x 200 Wp/m² = 11.84 kWp (unrounded 11.8392).
+
+SOURCE NOTES (definitions, scope, caveats)
+- 0503100000004562 face 16 faces azimuth 94.92° but its tilt 0.37° is outside the tilt range, so it is excluded.
+- 0503100000004561 face 12 faces azimuth 133.78° but its tilt 50.48° is outside the tilt range, so it is excluded.
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, LoD 2.2 RoofSurface faces features[0] 0503100000004562 face 17, features[1] 0503100000004563 face 24: passing faces: 4562 44.74 m², 4563 26.15 m²
+[E2] 3dbag_page_b.json, LoD 2.2 RoofSurface faces features[2] 0503100000004567 face 15: passing faces: 4567 36.74 m²
+====================================================================================================
+[080a2f5a-7089-4a17-830c-0b077d7654cb] family=seremban_3dbag (0.0s, 2356 chars)
+Q: Can we turn that panel screen into an annual electricity-generation figure for the client from this packet alone?
+CONTEXT: Each distinct Building across both pages is counted once, using its LoD 2.2 roof faces. The hypothetical screen includes recorded b3_hellingshoek 15°–50° and b3_azimut 90°–180°, both inclusive. Panel coverage is 55%, rated at 200 Wp/m² of panel. Area means coordinate-derived 3D ring surface area. Report areas and nameplate capacity in kWp to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The packet gives only roof geometry, tilt and azimuth, from which the screen yields 107.63 m² of roof and a hypothetical 11.84 kWp nameplate capacity. It contains no solar irradiance, specific yield (kWh per kWp per year), shading or system-loss data, so an annual kWh generation figure cannot be derived from it alone; kWp is a peak rating, not annual energy.
+
+FACTS (computed from the sources)
+- Roof area passing the screen (tilt 15-50°, azimuth 90-180°, inclusive; 4 distinct buildings each counted once, LoD 2.2 3D face area) = 107.63 m² [E1] [E2].
+- Per building: 0503100000004562: 44.74 m² (face 17 tilt 25.18°, azimuth 124.29°, 44.74 m²) | 0503100000004563: 26.15 m² (face 24 tilt 47.09°, azimuth 122.21°, 26.15 m²) | 0503100000004561: 0.00 m² (no face passes) | 0503100000004567: 36.74 m² (face 15 tilt 46.80°, azimuth 122.29°, 36.74 m²)
+- Panel area = 107.63 m² x 55% = 59.20 m²; hypothetical peak capacity = 59.20 m² x 200 Wp/m² = 11.84 kWp (unrounded 11.8392).
+- Verdict: No. The packet gives only geometry and roof orientation/tilt; it contains no solar irradiance, specific yield (kWh/kWp per year), shading, temperature, inverter or system-loss data, so an annual kWh figure cannot be derived from it alone. kWp is a rated peak, not energy per year.
+
+SOURCE NOTES (definitions, scope, caveats)
+- 0503100000004562 face 16 faces azimuth 94.92° but its tilt 0.37° is outside the tilt range, so it is excluded.
+- 0503100000004561 face 12 faces azimuth 133.78° but its tilt 50.48° is outside the tilt range, so it is excluded.
+- SourceGuide: "Questions use original published snapshots and explicitly hypothetical planning assumptions." [E3] (the coverage and Wp/m² screen is such an assumption).
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, LoD 2.2 RoofSurface faces features[0] 0503100000004562 face 17, features[1] 0503100000004563 face 24: passing faces: 4562 44.74 m², 4563 26.15 m²
+[E2] 3dbag_page_b.json, LoD 2.2 RoofSurface faces features[2] 0503100000004567 face 15: passing faces: 4567 36.74 m²
+[E3] SourceGuide.md, introductory paragraph: questions use explicitly hypothetical planning assumptions
+====================================================================================================
+[121f2e2d-e6b2-4545-acda-2237faf3691c] family=seremban_3dbag (0.0s, 1368 chars)
+Q: My stop count is 2,389 after concatenating the files. How many different stop IDs does that represent, and can I call it the number of physical bus stops?
+CONTEXT: Frozen BAS.MY Seremban operator-a and operator-b GTFS archives. Timetable questions use 3 November 2026, Asia/Kuala_Lumpur, unless another date is stated.
+
+ANSWER (composed by the toolkit)
+The 2,389 concatenated stops.txt rows (966 in seremban_a.zip + 1,423 in seremban_b.zip) represent 2,265 distinct stop IDs, because 124 stop IDs appear in both archives with identical attributes. No, that is not the number of physical bus stops: many IDs are directional or bay variants with the same name and coordinates (only 1,336 distinct coordinate pairs), and parent_station is empty, so the feed does not group stop IDs into physical stops.
+
+FACTS (computed from the sources)
+- Concatenated stops.txt rows = 2,389 (966 in seremban_a.zip + 1,423 in seremban_b.zip) [E1] [E2]; distinct stop_id values = 2,265, because 124 stop_ids appear in both archives (2,389 - 124 = 2,265).
+- The shared stop_ids carry identical name and coordinates in both files, so they are the same stop records listed twice, not different stops.
+- Verdict: No, 2,265 is a count of stop_id records, not physical stops. Many ids are directional or bay variants sharing one name and point (1,336 distinct coordinate pairs, 884 distinct names; e.g. 10 AVENUE SQUARE: AVES_AVESR, AVES_AVES); parent_station is empty for every row, so the feed defines no grouping into physical stops.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, stops.txt, stop_id column: 966 stop rows
+[E2] seremban_b.zip, stops.txt, stop_id column: 1,423 stop rows
+====================================================================================================
+[129b49fc-d320-4d8a-b08c-860d597cd936] family=seremban_3dbag (0.0s, 1910 chars)
+Q: Using the complete closed solids, including roof, wall and ground faces, how much smaller is the focus building’s LoD 2.2 mesh volume than its LoD 1.2 mesh volume? Give the percentage reduction relative to LoD 1.2.
+CONTEXT: Focus building: NL.IMBAG.Pand.0503100000004563. Roof area uses its LoD 2.2 roof surfaces; volume uses the complete closed solid at the requested LoD. For slightly nonplanar rings, surface area means exterior-ring vector area minus interior-ring areas. Report areas to 0.1 m², volumes to 0.1 m³ and percentages to 0.1 percentage point, rounding only at the end.
+
+ANSWER (composed by the toolkit)
+From the decoded coordinates, building 0503100000004563's complete closed LoD 1.2 solid encloses 675.0 m³ and its LoD 2.2 solid 582.1 m³. The LoD 2.2 mesh volume is therefore 92.9 m³ smaller, a 13.8% reduction relative to LoD 1.2. The building appears on more than one page with identical decoded geometry, so it is counted once.
+
+FACTS (computed from the sources)
+- Building NL.IMBAG.Pand.0503100000004563: LoD 2.2 closed solid (25 roof, wall and ground faces, one solid) enclosed volume from decoded coordinates = 582.1 m³ (unrounded 582.116) [E1]. For comparison the precomputed attribute b3_volume_lod22 = 582.218 m³.
+- Building NL.IMBAG.Pand.0503100000004563: LoD 1.2 closed solid (12 roof, wall and ground faces, one solid) enclosed volume from decoded coordinates = 675.0 m³ (unrounded 674.981) [E2]. For comparison the precomputed attribute b3_volume_lod12 = 675.087 m³.
+- LoD 2.2 volume is 92.9 m³ smaller than LoD 1.2 (675.0 - 582.1); reduction relative to LoD 1.2 = 13.8%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The building appears on 2 pages; the decoded copies are identical, so one solid is used (not summed).
+- Volume = divergence theorem over all faces of the closed solid (signed tetrahedra per face fan), using vertices decoded with each page's own metadata.transform (EPSG:7415 metres).
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, features[1] (Building NL.IMBAG.Pand.0503100000004563), 0503100000004563-0 LoD 2.2 Solid (25 faces), decoded vertices: closed-solid volume 582.1 m³
+[E2] 3dbag_page_a.json, features[1] (Building NL.IMBAG.Pand.0503100000004563), 0503100000004563-0 LoD 1.2 Solid (12 faces), decoded vertices: closed-solid volume 675.0 m³
+====================================================================================================
+[129e782e-be8c-4a6a-91e7-232f69932a7a] family=seremban_3dbag (1.0s, 1702 chars)
+Q: I can leave the Port Dickson terminal at 07:25. What is my earliest scheduled arrival at Nilai Sentral, and which buses would get me there under the briefing's transfer assumptions?
+CONTEXT: 3 November 2026, Asia/Kuala_Lumpur. At most two bus legs: TERMINAL PORT DICKSON → TERMINAL ONE/TERMINAL1 → NILAI SENTRAL. Allow at least eight minutes between arrival and onward departure within the interchange group. No additional walking links or delays. Respect scheduled boarding/alighting restrictions. Any tied earliest itinerary is acceptable.
+
+ANSWER (composed by the toolkit)
+Leaving at or after 07:25 on Tuesday 3 November 2026, the earliest scheduled arrival at Nilai Sentral is 09:45: take the 07:30 N30B from Terminal Port Dickson (TPD_PD), arriving Terminal One at 08:27, then the 09:00 N50 from Terminal One (T1_T10), arriving Nilai Sentral at 09:45. The N50 and N52 departing at 08:30 leave only 3 minutes after the 08:27 arrival, so they break the 8-minute transfer rule.
+
+FACTS (computed from the sources)
+- Service day Tuesday 3 November 2026; interchange group ['TERMINAL ONE', 'TERMINAL1']; minimum transfer 8 min (onward departure >= arrival + 8); all stop_times have pickup_type/drop_off_type 0, so no boarding restrictions apply.
+- Earliest itinerary leaving at or after 07:25: N30B (trip R1705041_T2) departs TERMINAL PORT DICKSON [TPD_PD] 07:30, arrives TERMINAL ONE [T1_T1R] 08:27 [E1] -> wait 33 min at the interchange -> N50 (trip R1705007_T7) departs TERMINAL ONE [T1_T10] 09:00, arrives NILAI SENTRAL [NS_NS512] 09:45 [E2]; final arrival 09:45
+- Not usable: N50 08:30 from TERMINAL ONE leaves only 3 min after the 08:27 arrival (< 8 min).
+- Not usable: N52 08:30 from TERMINAL ONE leaves only 3 min after the 08:27 arrival (< 8 min).
+
+SOURCE NOTES (definitions, scope, caveats)
+- First departures from the origin group at or after 07:25: 07:30, 08:00, 08:30.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_b.zip, stop_times.txt, trip_id=R1705041_T2, stop_sequence 1 (TPD_PD) to 58 (T1_T1R): N30B dep 07:30 TERMINAL PORT DICKSON, arr 08:27 TERMINAL ONE
+[E2] seremban_a.zip, stop_times.txt, trip_id=R1705007_T7, stop_sequence 1 (T1_T10) to 46 (NS_NS512): N50 dep 09:00 TERMINAL ONE, arr 09:45 NILAI SENTRAL
+====================================================================================================
+[1922f8cc-1712-4f2d-b74d-3e1d5ca54b8b] family=seremban_3dbag (0.1s, 1001 chars)
+Q: I can board at Terminal One at 08:10. Comparing direct N50 and N52 buses only, which departure should I take to reach Nilai Sentral earliest, and when would I arrive?
+CONTEXT: Frozen BAS.MY Seremban operator-a and operator-b GTFS archives. Timetable questions use 3 November 2026, Asia/Kuala_Lumpur, unless another date is stated.
+
+ANSWER (composed by the toolkit)
+Take the 08:30 departure: the N50 (from T1_T10) and the N52 (from T1_T1) both leave Terminal One at 08:30 and reach Nilai Sentral at 09:15, so they tie.
+
+FACTS (computed from the sources)
+- First N50 at or after 08:10: N50 (trip R1705007_T6) departs TERMINAL ONE [T1_T10] 08:30, arrives NILAI SENTRAL [NS_NS512] 09:15 [E1] (ride 45 min).
+- First N52 at or after 08:10: N52 (trip R1705016_T3) departs TERMINAL ONE [T1_T1] 08:30, arrives NILAI SENTRAL [NS_57R] 09:15 [E2] (ride 45 min).
+- Earliest arrival 09:15: take the 08:30 departure (N50 or N52; tied, both arrive at the same time), on Tuesday 3 November 2026.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, stop_times.txt, trip_id=R1705007_T6, stop_sequence 1 (T1_T10) to 46 (NS_NS512): N50 dep 08:30 TERMINAL ONE, arr 09:15 NILAI SENTRAL
+[E2] seremban_a.zip, stop_times.txt, trip_id=R1705016_T3, stop_sequence 1 (T1_T1) to 46 (NS_57R): N52 dep 08:30 TERMINAL ONE, arr 09:15 NILAI SENTRAL
+====================================================================================================
+[35bf771d-aa1c-4454-8370-ca4f34dd067e] family=seremban_3dbag (0.0s, 1313 chars)
+Q: I downloaded operator A. Is that enough for the complete set of routes in our supplied Seremban package? If not, how many additional route IDs does B contribute?
+CONTEXT: Frozen BAS.MY Seremban operator-a and operator-b GTFS archives. Timetable questions use 3 November 2026, Asia/Kuala_Lumpur, unless another date is stated.
+
+ANSWER (composed by the toolkit)
+No. Operator A (seremban_a.zip, MYBUS KR TRAVEL) has 11 route IDs, and operator B (seremban_b.zip, MYBUS GOPI TRAVEL) contributes 11 additional route IDs not in A (overlap 0), for 22 distinct route IDs in the package. The SourceGuide notes that Seremban uses two separate operators/endpoints.
+
+FACTS (computed from the sources)
+- seremban_a.zip (agency MYBUS KR TRAVEL): 11 route_ids: N50, N505, N508, N51, N513, N52, N54, N56, N57, N60A, N60B [E1].
+- seremban_b.zip (agency MYBUS GOPI TRAVEL): 11 route_ids: N10A, N10B, N11, N30A, N30B, N31, N32, N34, N53, N70, N71 [E2].
+- Verdict: No, operator A alone is not the complete package. seremban_b.zip adds 11 route_ids not in seremban_a.zip (overlap 0); combined total 22 distinct route_ids.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: "The national API documentation specifies that Seremban uses two separate operators/endpoints." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, routes.txt, route_id column: 11 routes: N50, N505, N508, N51, N513, N52, N54, N56, N57, N60A, N60B
+[E2] seremban_b.zip, routes.txt, route_id column: 11 routes: N10A, N10B, N11, N30A, N30B, N31, N32, N34, N53, N70, N71
+[E3] SourceGuide.md, paragraph 'Seremban': Seremban uses two separate operators/endpoints
+====================================================================================================
+[524c7138-8db1-4a99-9267-a3c34deff6c4] family=seremban_3dbag (0.0s, 708 chars)
+Q: How many airport-bound N57 departures leave Nilai Sentral from 07:00 up to, but not including, 09:00? Please give me the departure times too.
+CONTEXT: Frozen BAS.MY Seremban operator-a and operator-b GTFS archives. Timetable questions use 3 November 2026, Asia/Kuala_Lumpur, unless another date is stated.
+
+ANSWER (composed by the toolkit)
+6 N57 departures toward KLIA2 leave Nilai Sentral from 07:00 up to, but not including, 09:00 on Tuesday 3 November 2026: 07:05, 07:25, 07:45, 08:05, 08:25, 08:45.
+
+FACTS (computed from the sources)
+- 6 N57 departures from ['NILAI SENTRAL'] toward KLIA2 between 07:00 and before 09:00 on Tuesday 3 November 2026: 07:05, 07:25, 07:45, 08:05, 08:25, 08:45 [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Trips where this stop is the last stop (arrivals in the opposite direction) are excluded.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, stop_times.txt, trip_id R1705003_T8 to R1705003_T13, stop_id NS_NS departure_time: 6 departures 07:05-08:45
+====================================================================================================
+[62f14f1c-a218-4ad5-8fd2-356fc21de4e6] family=seremban_3dbag (0.0s, 1729 chars)
+Q: If I use the focus roof’s top-down area instead, how much surface would I miss in percentage terms?
+CONTEXT: Focus building: NL.IMBAG.Pand.0503100000004563. Roof area uses its LoD 2.2 roof surfaces; volume uses the complete closed solid at the requested LoD. For slightly nonplanar rings, surface area means exterior-ring vector area minus interior-ring areas. Report areas to 0.1 m², volumes to 0.1 m³ and percentages to 0.1 percentage point, rounding only at the end.
+
+ANSWER (composed by the toolkit)
+The top-down (horizontally projected) area of building 0503100000004563's LoD 2.2 roof faces is 69.1 m², against 85.1 m² of sloped 3D roof surface. Using the top-down area would miss 16.1 m², i.e. 18.9% of the roof surface.
+
+FACTS (computed from the sources)
+- Building NL.IMBAG.Pand.0503100000004563: LoD 2.2 roof surface area (3D vector area of 4 RoofSurface faces) = 85.1 m² (unrounded 85.127; face 21: 47.26 m²; face 22: 8.05 m²; face 23: 3.67 m²; face 24: 26.15 m²) [E1].
+- Published attributes: b3_opp_dak_plat 0.3 m² + b3_opp_dak_schuin 90.54 m² = 90.84 m² [E2]. They do not agree: mesh minus attributes = -5.7 m² (-6.3% of the attribute sum).
+- Top-down (horizontally projected) area of the same roof faces = 69.1 m² (unrounded 69.059). Using it would miss 16.1 m², i.e. 18.9% of the 85.1 m² sloped roof surface ((3D - projected) / 3D). LoD 0 footprint area = 69.5 m².
+
+SOURCE NOTES (definitions, scope, caveats)
+- Areas are computed from the decoded vertices (integer vertex x metadata.transform.scale + translate, EPSG:7415 metres); face area = exterior-ring vector (Newell) area minus interior rings.
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, features[1] (Building NL.IMBAG.Pand.0503100000004563), 0503100000004563-0 LoD 2.2 Solid, RoofSurface faces 21-24, decoded with metadata.transform: 3D roof area 85.1 m²
+[E2] 3dbag_page_a.json, features[1] (Building NL.IMBAG.Pand.0503100000004563), attributes b3_opp_dak_plat and b3_opp_dak_schuin: flat 0.3 m² + sloping 90.54 m² = 90.84 m²
+====================================================================================================
+[6bf68aff-e5be-4b75-8cb5-a0c24fbbcff0] family=seremban_3dbag (0.5s, 3210 chars)
+Q: Suppose only the 07:30 N50 reaches Nilai Sentral three minutes late, and I know this before choosing a bus. Can I still reach KLIA2 by 08:45, and which connection should I use?
+CONTEXT: 3 November 2026, Asia/Kuala_Lumpur. At most two bus legs: TERMINAL ONE/TERMINAL1 → NILAI SENTRAL → KLIA2. Allow at least eight minutes between interchange arrival and departure, including movement within the group. No other walking links or delays. Respect scheduled boarding/alighting restrictions. Any tied best itinerary is acceptable.
+
+ANSWER (composed by the toolkit)
+Yes, you can still reach KLIA2 by 08:45. The delayed 07:30 N50 would reach Nilai Sentral at 08:18 instead of 08:15, too late for any onward bus before the 08:45 N57 under the 8-minute transfer rule, which would only arrive at 09:05. Instead use the 07:30 N52 from Terminal One (T1_T1), arriving Nilai Sentral at 08:15, then the 08:25 N57 from Nilai Sentral (NS_NS), arriving KLIA2 at 08:45.
+
+FACTS (computed from the sources)
+- Service day Tuesday 3 November 2026; interchange group ['NILAI SENTRAL']; minimum transfer 8 min (onward departure >= arrival + 8); all stop_times have pickup_type/drop_off_type 0, so no boarding restrictions apply.
+- With the delay, the 07:30 N50: N50 (trip R1705007_T4) departs TERMINAL ONE [T1_T10] 07:30, arrives NILAI SENTRAL [NS_NS512] 08:18 (3 min late; scheduled 08:15) [E1] -> wait 27 min at the interchange -> N57 (trip R1705003_T13) departs NILAI SENTRAL [NS_NS] 08:45, arrives KLIA2 [KLIA2_KLIA2] 09:05 [E2]; final arrival 09:05 -> misses the 08:45 target.
+- Verdict: Yes, arrival by 08:45 is still possible. Latest-leaving valid connection: N52 (trip R1705016_T2) departs TERMINAL ONE [T1_T1] 07:30, arrives NILAI SENTRAL [NS_57R] 08:15 [E3] -> wait 10 min at the interchange -> N57 (trip R1705003_T12) departs NILAI SENTRAL [NS_NS] 08:25, arrives KLIA2 [KLIA2_KLIA2] 08:45 [E4]; final arrival 08:45
+- Earlier valid alternative: N50 (trip R1705007_T3) departs TERMINAL ONE [T1_T10] 07:00, arrives NILAI SENTRAL [NS_NS512] 07:45 [E5] -> wait 20 min at the interchange -> N57 (trip R1705003_T11) departs NILAI SENTRAL [NS_NS] 08:05, arrives KLIA2 [KLIA2_KLIA2] 08:25 [E6]; final arrival 08:25
+- Earlier valid alternative: N50 (trip R1705007_T2) departs TERMINAL ONE [T1_T10] 06:30, arrives NILAI SENTRAL [NS_NS512] 07:15 [E7] -> wait 10 min at the interchange -> N57 (trip R1705003_T9) departs NILAI SENTRAL [NS_NS] 07:25, arrives KLIA2 [KLIA2_KLIA2] 07:45 [E8]; final arrival 07:45
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, stop_times.txt, trip_id=R1705007_T4, stop_sequence 1 (T1_T10) to 46 (NS_NS512): N50 dep 07:30 TERMINAL ONE, arr 08:15 NILAI SENTRAL
+[E2] seremban_a.zip, stop_times.txt, trip_id=R1705003_T13, stop_sequence 1 (NS_NS) to 21 (KLIA2_KLIA2): N57 dep 08:45 NILAI SENTRAL, arr 09:05 KLIA2
+[E3] seremban_a.zip, stop_times.txt, trip_id=R1705016_T2, stop_sequence 1 (T1_T1) to 46 (NS_57R): N52 dep 07:30 TERMINAL ONE, arr 08:15 NILAI SENTRAL
+[E4] seremban_a.zip, stop_times.txt, trip_id=R1705003_T12, stop_sequence 1 (NS_NS) to 21 (KLIA2_KLIA2): N57 dep 08:25 NILAI SENTRAL, arr 08:45 KLIA2
+[E5] seremban_a.zip, stop_times.txt, trip_id=R1705007_T3, stop_sequence 1 (T1_T10) to 46 (NS_NS512): N50 dep 07:00 TERMINAL ONE, arr 07:45 NILAI SENTRAL
+[E6] seremban_a.zip, stop_times.txt, trip_id=R1705003_T11, stop_sequence 1 (NS_NS) to 21 (KLIA2_KLIA2): N57 dep 08:05 NILAI SENTRAL, arr 08:25 KLIA2
+[E7] seremban_a.zip, stop_times.txt, trip_id=R1705007_T2, stop_sequence 1 (T1_T10) to 46 (NS_NS512): N50 dep 06:30 TERMINAL ONE, arr 07:15 NILAI SENTRAL
+[E8] seremban_a.zip, stop_times.txt, trip_id=R1705003_T9, stop_sequence 1 (NS_NS) to 21 (KLIA2_KLIA2): N57 dep 07:25 NILAI SENTRAL, arr 07:45 KLIA2
+====================================================================================================
+[6c65faf4-e945-43fd-a168-074c8d017147] family=seremban_3dbag (0.0s, 3077 chars)
+Q: Can I treat these pages as the complete building inventory for the area we queried?
+CONTEXT: Two supplied 3DBAG API response pages, a capped extract. Count distinct Building identifiers. Coordinates use the source CityJSON 2.0 convention and EPSG:7415: horizontal RD New metres and NAP metre elevations.
+
+ANSWER (composed by the toolkit)
+No, these pages are not a complete building inventory for the queried area. 3dbag_page_a.json (bbox 85000,446700,85100,446800) reports numberMatched 60 but holds only 2 features and has a next-page link; 3dbag_page_b.json (bbox 85000,446800,85100,446900) reports numberMatched 58 but holds only 3 features and has a next-page link. Only 4 distinct buildings are present, and the SourceGuide states that the files are partial extracts.
+
+FACTS (computed from the sources)
+- Distinct Building identifiers across both pages = 4 (NL.IMBAG.Pand.0503100000004561, NL.IMBAG.Pand.0503100000004562, NL.IMBAG.Pand.0503100000004563, NL.IMBAG.Pand.0503100000004567), from 5 features in total.
+- 3dbag_page_a.json: features array holds 2 CityJSONFeature objects (0503100000004562, 0503100000004563); numberReturned = 3, numberMatched = 60 [E1]
+- 3dbag_page_b.json: features array holds 3 CityJSONFeature objects (0503100000004561, 0503100000004563, 0503100000004567); numberReturned = 6, numberMatched = 58 [E2]
+- Building NL.IMBAG.Pand.0503100000004563 appears on both pages (3dbag_page_a.json features[1]; 3dbag_page_b.json features[1]); counted once. The numberReturned counters sum to 9, which is neither the feature count (5) nor the distinct count (4).
+- 3dbag_page_a.json: query bbox 85000,446700,85100,446800 (RD New); it reports numberMatched = 60 matching buildings but contains only 2 features, and it has a rel=next link (https://api.3dbag.nl/collections/pand/items?bbox=85000.0,446700.0,85100.0,446800.0&offset=4&limit=3) to further pages [E4].
+- 3dbag_page_b.json: query bbox 85000,446800,85100,446900 (RD New); it reports numberMatched = 58 matching buildings but contains only 3 features, and it has a rel=next link (https://api.3dbag.nl/collections/pand/items?bbox=85000.0,446800.0,85100.0,446900.0&offset=7&limit=6) to further pages [E5].
+- Verdict: No. These pages are not a complete inventory: the API reports more matching buildings than the pages contain and/or further pages exist.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: "Each response has its own CityJSON header/transform and actual feature array; page counters are not a substitute for inspecting that array." [E3]
+- SourceGuide: "Files are partial extracts." [E3]
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, numberMatched, numberReturned and features array: numberMatched 60, numberReturned 3, 2 features
+[E2] 3dbag_page_b.json, numberMatched, numberReturned and features array: numberMatched 58, numberReturned 6, 3 features
+[E3] SourceGuide.md, paragraph '3DBAG': page counters are not a substitute for inspecting the feature array
+[E4] 3dbag_page_a.json, links (rel=self, rel=next): query bbox 85000,446700,85100,446800; next page link present
+[E5] 3dbag_page_b.json, links (rel=self, rel=next): query bbox 85000,446800,85100,446900; next page link present
+====================================================================================================
+[812a8e8e-ff16-44fe-a8a8-072933dac94e] family=seremban_3dbag (0.0s, 2212 chars)
+Q: Building 0503100000004561 has no ridge-height value. Should we record its roof height as zero or drop its roof from the model?
+CONTEXT: Two supplied 3DBAG API response pages, a capped extract. Count distinct Building identifiers. Coordinates use the source CityJSON 2.0 convention and EPSG:7415: horizontal RD New metres and NAP metre elevations.
+
+ANSWER (composed by the toolkit)
+Neither: for building 0503100000004561, b3_h_nok is null and b3_n_nok = 0, meaning no ridge line was detected, which is missing information, not a zero roof height. The building still has 2 LoD 2.2 roof faces totalling 99.0 m² and published roof heights b3_h_dak_70p = 9.51 m and b3_h_dak_max = 9.79 m NAP (ground b3_h_maaiveld = -0.23 m NAP), so keep the roof and use those heights instead of 0.
+
+FACTS (computed from the sources)
+- Building NL.IMBAG.Pand.0503100000004561 (3dbag_page_b.json): b3_h_nok = null, b3_n_nok = 0, b3_dak_type = slanted, b3_h_dak_50p = 9.474, b3_h_dak_70p = 9.511, b3_h_dak_max = 9.794, b3_h_dak_min = 8.048, b3_h_maaiveld = -0.231, b3_opp_dak_plat = 74.8, b3_opp_dak_schuin = 13.44 [E1]
+- Its LoD 2.2 solid still has 2 RoofSurface faces totalling 99.0 m² [E2], so the roof exists in the model.
+- b3_h_nok is null with b3_n_nok = 0 ridge lines: no ridge was detected, which is missing information, not a zero height. Recommended: neither record 0 nor drop the roof; keep the LoD 2.2 roof and use the roof height fields (b3_h_dak_70p = 9.51 m, b3_h_dak_max = 9.79 m NAP). Ground level b3_h_maaiveld = -0.23 m NAP, so the maximum roof is 10.02 m above ground.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Published roof areas: flat 74.8 m², sloping 13.44 m², so most of this roof is flat, consistent with zero detected ridge lines. Heights are NAP metres (EPSG:7415), so a 0 would put the roof at about ground level and dropping it would delete a roof that the LoD 2.2 mesh contains.
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_b.json, features[0] (Building NL.IMBAG.Pand.0503100000004561), attributes b3_h_nok, b3_n_nok, b3_dak_type, b3_h_dak_50p, b3_h_dak_70p, b3_h_dak_max, b3_h_dak_min, b3_h_maaiveld, b3_opp_dak_plat, b3_opp_dak_schuin: b3_h_nok = null, b3_n_nok = 0, b3_dak_type = slanted
+[E2] 3dbag_page_b.json, features[0] (Building NL.IMBAG.Pand.0503100000004561), child BuildingPart LoD 2.2 Solid, RoofSurface faces: 2 roof faces, 99.0 m² roof area
+====================================================================================================
+[99786b9c-586f-4219-b7c1-658988f021e9] family=seremban_3dbag (0.0s, 1436 chars)
+Q: Can we promise a wheelchair-accessible bus for that airport journey from these files? I can’t find an accessibility column.
+CONTEXT: Frozen BAS.MY Seremban operator-a and operator-b GTFS archives. Timetable questions use 3 November 2026, Asia/Kuala_Lumpur, unless another date is stated.
+
+ANSWER (composed by the toolkit)
+No, we cannot promise a wheelchair-accessible bus from these files: neither seremban_a.zip nor seremban_b.zip has a wheelchair_accessible column in trips.txt or wheelchair_boarding in stops.txt. Accessibility for that journey is therefore unknown, neither confirmed nor ruled out.
+
+FACTS (computed from the sources)
+- seremban_a.zip: trips.txt columns route_id, service_id, trip_id, shape_id, direction_id; stops.txt columns stop_id, stop_code, stop_name, stop_lat, stop_lon, parent_station [E1].
+- seremban_b.zip: trips.txt columns route_id, service_id, trip_id, shape_id, direction_id; stops.txt columns stop_id, stop_code, stop_name, stop_lat, stop_lon, parent_station [E2].
+- Verdict: No, we cannot promise it. Neither archive has wheelchair_accessible (trips.txt) or wheelchair_boarding (stops.txt), so accessibility is unknown from these files, neither confirmed nor ruled out.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: "These feeds are historical scheduled snapshots, not real-time predictions." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, trips.txt and stops.txt header rows: trips: route_id, service_id, trip_id, shape_id, direction_id
+[E2] seremban_b.zip, trips.txt and stops.txt header rows: trips: route_id, service_id, trip_id, shape_id, direction_id
+[E3] SourceGuide.md, paragraph 'Seremban': historical scheduled snapshots, not real-time
+====================================================================================================
+[ab52bffb-924d-4c5c-b78a-f3a4c88b2a15] family=seremban_3dbag (0.0s, 2111 chars)
+Q: How many different buildings did we actually download across these two pages? The object and page counters don’t seem to agree.
+CONTEXT: Two supplied 3DBAG API response pages, a capped extract. Count distinct Building identifiers. Coordinates use the source CityJSON 2.0 convention and EPSG:7415: horizontal RD New metres and NAP metre elevations.
+
+ANSWER (composed by the toolkit)
+We actually downloaded 4 distinct buildings across the two pages (0503100000004561, 0503100000004562, 0503100000004563 and 0503100000004567). The pages hold 5 features (2 in 3dbag_page_a.json and 3 in 3dbag_page_b.json), because building 0503100000004563 appears on both pages, while the numberReturned counters say 3 and 6 (sum 9), so the counters do not count the buildings actually present. The SourceGuide says page counters are not a substitute for inspecting the actual feature array.
+
+FACTS (computed from the sources)
+- Distinct Building identifiers across both pages = 4 (NL.IMBAG.Pand.0503100000004561, NL.IMBAG.Pand.0503100000004562, NL.IMBAG.Pand.0503100000004563, NL.IMBAG.Pand.0503100000004567), from 5 features in total.
+- 3dbag_page_a.json: features array holds 2 CityJSONFeature objects (0503100000004562, 0503100000004563); numberReturned = 3, numberMatched = 60 [E1]
+- 3dbag_page_b.json: features array holds 3 CityJSONFeature objects (0503100000004561, 0503100000004563, 0503100000004567); numberReturned = 6, numberMatched = 58 [E2]
+- Building NL.IMBAG.Pand.0503100000004563 appears on both pages (3dbag_page_a.json features[1]; 3dbag_page_b.json features[1]); counted once. The numberReturned counters sum to 9, which is neither the feature count (5) nor the distinct count (4).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: "Each response has its own CityJSON header/transform and actual feature array; page counters are not a substitute for inspecting that array." [E3]
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, numberMatched, numberReturned and features array: numberMatched 60, numberReturned 3, 2 features
+[E2] 3dbag_page_b.json, numberMatched, numberReturned and features array: numberMatched 58, numberReturned 6, 3 features
+[E3] SourceGuide.md, paragraph '3DBAG': page counters are not a substitute for inspecting the feature array
+====================================================================================================
+[adb69e30-5504-492f-a302-4a08df8a09df] family=seremban_3dbag (0.0s, 1763 chars)
+Q: For the focus property, how much roof surface is in the supplied detailed mesh? Does it agree with simply adding the published flat and sloping roof-area attributes?
+CONTEXT: Focus building: NL.IMBAG.Pand.0503100000004563. Roof area uses its LoD 2.2 roof surfaces; volume uses the complete closed solid at the requested LoD. For slightly nonplanar rings, surface area means exterior-ring vector area minus interior-ring areas. Report areas to 0.1 m², volumes to 0.1 m³ and percentages to 0.1 percentage point, rounding only at the end.
+
+ANSWER (composed by the toolkit)
+The LoD 2.2 mesh of building 0503100000004563 has 85.1 m² of roof surface across 4 RoofSurface faces. That does not agree with simply adding the published b3_opp_dak_plat 0.3 m² and b3_opp_dak_schuin 90.54 m² (= 90.84 m²): the mesh is 5.7 m² (6.3%) smaller.
+
+FACTS (computed from the sources)
+- Building NL.IMBAG.Pand.0503100000004563: LoD 2.2 roof surface area (3D vector area of 4 RoofSurface faces) = 85.1 m² (unrounded 85.127; face 21: 47.26 m²; face 22: 8.05 m²; face 23: 3.67 m²; face 24: 26.15 m²) [E1].
+- Published attributes: b3_opp_dak_plat 0.3 m² + b3_opp_dak_schuin 90.54 m² = 90.84 m² [E2]. They do not agree: mesh minus attributes = -5.7 m² (-6.3% of the attribute sum).
+- Top-down (horizontally projected) area of the same roof faces = 69.1 m² (unrounded 69.059). Using it would miss 16.1 m², i.e. 18.9% of the 85.1 m² sloped roof surface ((3D - projected) / 3D). LoD 0 footprint area = 69.5 m².
+
+SOURCE NOTES (definitions, scope, caveats)
+- Areas are computed from the decoded vertices (integer vertex x metadata.transform.scale + translate, EPSG:7415 metres); face area = exterior-ring vector (Newell) area minus interior rings.
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, features[1] (Building NL.IMBAG.Pand.0503100000004563), 0503100000004563-0 LoD 2.2 Solid, RoofSurface faces 21-24, decoded with metadata.transform: 3D roof area 85.1 m²
+[E2] 3dbag_page_a.json, features[1] (Building NL.IMBAG.Pand.0503100000004563), attributes b3_opp_dak_plat and b3_opp_dak_schuin: flat 0.3 m² + sloping 90.54 m² = 90.84 m²
+====================================================================================================
+[be6ebdd8-6ead-40ef-a2de-415c6f01b082] family=seremban_3dbag (0.0s, 1319 chars)
+Q: What will the Port Dickson–Nilai Sentral journey cost? If the feed has no fare file, does that mean it’s free?
+CONTEXT: Frozen BAS.MY Seremban operator-a and operator-b GTFS archives. Timetable questions use 3 November 2026, Asia/Kuala_Lumpur, unless another date is stated.
+
+ANSWER (composed by the toolkit)
+The cost cannot be determined from these files: neither seremban_a.zip nor seremban_b.zip contains fare_attributes.txt, fare_rules.txt or any other fare file. No, a missing fare file does not mean the journey is free; GTFS fare files are optional, so the feed is simply silent on price.
+
+FACTS (computed from the sources)
+- seremban_a.zip contains agency.txt, calendar.txt, routes.txt, shapes.txt, stop_times.txt, stops.txt, trips.txt [E1]; seremban_b.zip contains agency.txt, calendar.txt, routes.txt, shapes.txt, stop_times.txt, stops.txt, trips.txt [E2].
+- No fare_attributes.txt, fare_rules.txt or other fare file is in either archive, so the journey price cannot be stated from these files.
+- Verdict: No, a missing fare file does not mean the trip is free; GTFS fare files are optional, so the feed is simply silent on price. Check the operators' published fares.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: "These feeds are historical scheduled snapshots, not real-time predictions." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, archive member list: 7 members; fare files: none
+[E2] seremban_b.zip, archive member list: 7 members; fare files: none
+[E3] SourceGuide.md, paragraph 'Seremban': feeds are historical scheduled snapshots
+====================================================================================================
+[bf42399c-4af5-4083-ab2a-ea48d71b9925] family=seremban_3dbag (0.8s, 1978 chars)
+Q: I’m at Terminal One at 07:12 and need KLIA2 as early as possible. What journey works under our transfer rule?
+CONTEXT: 3 November 2026, Asia/Kuala_Lumpur. At most two bus legs: TERMINAL ONE/TERMINAL1 → NILAI SENTRAL → KLIA2. Allow at least eight minutes between interchange arrival and departure, including movement within the group. No other walking links or delays. Respect scheduled boarding/alighting restrictions. Any tied best itinerary is acceptable.
+
+ANSWER (composed by the toolkit)
+Leaving at or after 07:12 on Tuesday 3 November 2026, the earliest scheduled arrival at KLIA2 is 08:45: take the 07:30 N50 from Terminal One (T1_T10), arriving Nilai Sentral at 08:15, then the 08:25 N57 from Nilai Sentral (NS_NS), arriving KLIA2 at 08:45. Equally, the 07:30 N52 from Terminal One (T1_T1), arriving Nilai Sentral at 08:15, then the 08:25 N57 from Nilai Sentral (NS_NS), arriving KLIA2 at 08:45 gives the same arrival.
+
+FACTS (computed from the sources)
+- Service day Tuesday 3 November 2026; interchange group ['NILAI SENTRAL']; minimum transfer 8 min (onward departure >= arrival + 8); all stop_times have pickup_type/drop_off_type 0, so no boarding restrictions apply.
+- Earliest itinerary leaving at or after 07:12: N50 (trip R1705007_T4) departs TERMINAL ONE [T1_T10] 07:30, arrives NILAI SENTRAL [NS_NS512] 08:15 [E1] -> wait 10 min at the interchange -> N57 (trip R1705003_T12) departs NILAI SENTRAL [NS_NS] 08:25, arrives KLIA2 [KLIA2_KLIA2] 08:45 [E2]; final arrival 08:45
+- Tied alternative (same arrival) leaving at or after 07:12: N52 (trip R1705016_T2) departs TERMINAL ONE [T1_T1] 07:30, arrives NILAI SENTRAL [NS_57R] 08:15 [E3] -> wait 10 min at the interchange -> N57 (trip R1705003_T12) departs NILAI SENTRAL [NS_NS] 08:25, arrives KLIA2 [KLIA2_KLIA2] 08:45 [E2]; final arrival 08:45
+
+SOURCE NOTES (definitions, scope, caveats)
+- First departures from the origin group at or after 07:12: 07:30, 08:00, 08:30.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, stop_times.txt, trip_id=R1705007_T4, stop_sequence 1 (T1_T10) to 46 (NS_NS512): N50 dep 07:30 TERMINAL ONE, arr 08:15 NILAI SENTRAL
+[E2] seremban_a.zip, stop_times.txt, trip_id=R1705003_T12, stop_sequence 1 (NS_NS) to 21 (KLIA2_KLIA2): N57 dep 08:25 NILAI SENTRAL, arr 08:45 KLIA2
+[E3] seremban_a.zip, stop_times.txt, trip_id=R1705016_T2, stop_sequence 1 (T1_T1) to 46 (NS_57R): N52 dep 07:30 TERMINAL ONE, arr 08:15 NILAI SENTRAL
+====================================================================================================
+[c885caff-f37f-4e74-9ae8-e54d6fe7294b] family=seremban_3dbag (0.0s, 1352 chars)
+Q: Using the complete closed LoD 2.2 solid for the focus property, including roof, wall and ground faces, what enclosed volume do the decoded coordinates give? Use one LoD 2.2 solid rather than the precomputed volume field.
+CONTEXT: Focus building: NL.IMBAG.Pand.0503100000004563. Roof area uses its LoD 2.2 roof surfaces; volume uses the complete closed solid at the requested LoD. For slightly nonplanar rings, surface area means exterior-ring vector area minus interior-ring areas. Report areas to 0.1 m², volumes to 0.1 m³ and percentages to 0.1 percentage point, rounding only at the end.
+
+ANSWER (composed by the toolkit)
+One complete closed LoD 2.2 solid for building 0503100000004563 (25 roof, wall and ground faces) encloses 582.1 m³ from the decoded coordinates, compared with the precomputed b3_volume_lod22 of 582.218 m³. The building appears on more than one page with identical decoded geometry, so it is counted once.
+
+FACTS (computed from the sources)
+- Building NL.IMBAG.Pand.0503100000004563: LoD 2.2 closed solid (25 roof, wall and ground faces, one solid) enclosed volume from decoded coordinates = 582.1 m³ (unrounded 582.116) [E1]. For comparison the precomputed attribute b3_volume_lod22 = 582.218 m³.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The building appears on 2 pages; the decoded copies are identical, so one solid is used (not summed).
+- Volume = divergence theorem over all faces of the closed solid (signed tetrahedra per face fan), using vertices decoded with each page's own metadata.transform (EPSG:7415 metres).
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, features[1] (Building NL.IMBAG.Pand.0503100000004563), 0503100000004563-0 LoD 2.2 Solid (25 faces), decoded vertices: closed-solid volume 582.1 m³
+====================================================================================================
+[ecf3cf0d-7121-41b7-a3eb-dde09d78a388] family=seremban_3dbag (0.0s, 1483 chars)
+Q: All seven weekday flags are on. Does that mean I can use these exact timetables for tomorrow as well?
+CONTEXT: Frozen BAS.MY Seremban operator-a and operator-b GTFS archives. Timetable questions use 3 November 2026, Asia/Kuala_Lumpur, unless another date is stated.
+
+ANSWER (composed by the toolkit)
+No. calendar.txt in seremban_a.zip and seremban_b.zip has all seven day flags set to 1, but start_date 20261103 and end_date 20261103 limit service to Tuesday 3 November 2026. Tomorrow (Wednesday 4 November 2026) is outside that range and there is no calendar_dates.txt, so these timetables do not define any service for it; the feeds are historical scheduled snapshots.
+
+FACTS (computed from the sources)
+- seremban_a.zip calendar.txt service_id Bas.my: monday-sunday flags 1111111, start_date 20261103, end_date 20261103 [E1]; calendar_dates.txt absent.
+- seremban_b.zip calendar.txt service_id Bas.my: monday-sunday flags 1111111, start_date 20261103, end_date 20261103 [E2]; calendar_dates.txt absent.
+- Verdict: No. The weekday flags only apply inside start_date-end_date; the service is valid on Tuesday 3 November 2026 only. Tomorrow (Wednesday 4 November 2026) is outside that range, so no service is defined for it in these archives.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: "These feeds are historical scheduled snapshots, not real-time predictions." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, calendar.txt, service_id=Bas.my: days 1111111, start_date 20261103, end_date 20261103
+[E2] seremban_b.zip, calendar.txt, service_id=Bas.my: days 1111111, start_date 20261103, end_date 20261103
+[E3] SourceGuide.md, paragraph 'Seremban': historical scheduled snapshots, not real-time predictions
+====================================================================================================
+[fbb9044e-eacf-45b8-b467-931f7df885af] family=seremban_3dbag (0.1s, 1246 chars)
+Q: What are the first and last scheduled departures from Nilai Sentral to KLIA2 in this snapshot? I don’t want the buses going the other way.
+CONTEXT: Frozen BAS.MY Seremban operator-a and operator-b GTFS archives. Timetable questions use 3 November 2026, Asia/Kuala_Lumpur, unless another date is stated.
+
+ANSWER (composed by the toolkit)
+On Tuesday 3 November 2026, the first scheduled departure from Nilai Sentral to KLIA2 is the 04:45 N57 from Nilai Sentral (NS_NS), arriving KLIA2 at 05:05, and the last is the 23:25 N57 from Nilai Sentral (NS_NS), arriving KLIA2 at 23:45. There are 57 trips in that direction; buses going the other way are excluded.
+
+FACTS (computed from the sources)
+- First departure ['NILAI SENTRAL'] -> ['KLIA2']: N57 (trip R1705003_T1) departs NILAI SENTRAL [NS_NS] 04:45, arrives KLIA2 [KLIA2_KLIA2] 05:05 [E1].
+- Last departure: N57 (trip R1705003_T57) departs NILAI SENTRAL [NS_NS] 23:25, arrives KLIA2 [KLIA2_KLIA2] 23:45 [E2]. 57 trips in that direction on Tuesday 3 November 2026 (routes N57).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Opposite-direction trips (toward the origin) are excluded: only trips that call at the origin before the destination are counted.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] seremban_a.zip, stop_times.txt, trip_id=R1705003_T1, stop_sequence 1 (NS_NS) to 21 (KLIA2_KLIA2): N57 dep 04:45 NILAI SENTRAL, arr 05:05 KLIA2
+[E2] seremban_a.zip, stop_times.txt, trip_id=R1705003_T57, stop_sequence 1 (NS_NS) to 21 (KLIA2_KLIA2): N57 dep 23:25 NILAI SENTRAL, arr 23:45 KLIA2
+====================================================================================================
+[fe1de9b3-8097-41f9-9c42-d796263f620e] family=seremban_3dbag (0.0s, 1568 chars)
+Q: Our record for building 0503100000004563 has a January 2024 date. Was it built then, or what construction year should we use?
+CONTEXT: Two supplied 3DBAG API response pages, a capped extract. Count distinct Building identifiers. Coordinates use the source CityJSON 2.0 convention and EPSG:7415: horizontal RD New metres and NAP metre elevations.
+
+ANSWER (composed by the toolkit)
+No, building 0503100000004563 was not built in 2024: use its original construction year 1928 (oorspronkelijkbouwjaar). The 2024 date is tijdstipregistratie 2024-01-03T09:07:50Z, the administrative registration of record version 2, which has been valid since 2023-12-29 (begingeldigheid/documentdatum), not a construction date.
+
+FACTS (computed from the sources)
+- Building NL.IMBAG.Pand.0503100000004563 (3dbag_page_a.json): oorspronkelijkbouwjaar = 1928, begingeldigheid = 2023-12-29, documentdatum = 2023-12-29, tijdstipregistratie = 2024-01-03T09:07:50Z, voorkomenidentificatie = 2, status = Pand in gebruik [E1]
+- Use construction year 1928 (oorspronkelijkbouwjaar = original year of construction). tijdstipregistratie 2024-01-03T09:07:50Z is the moment this record version was registered; begingeldigheid/documentdatum 2023-12-29 is when this version became valid (voorkomenidentificatie 2 = occurrence number of the record). Those are administrative dates, not the build date.
+
+SOURCE NOTES (definitions, scope, caveats)
+- CRS EPSG:7415 (metadata.referenceSystem): RD New x/y metres plus NAP heights; vertices are integers decoded with each page's own metadata.transform (scale, translate).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 3dbag_page_a.json, features[1] (Building NL.IMBAG.Pand.0503100000004563), attributes oorspronkelijkbouwjaar, begingeldigheid, documentdatum, tijdstipregistratie, voorkomenidentificatie, status: oorspronkelijkbouwjaar = 1928, begingeldigheid = 2023-12-29, documentdatum = 2023-12-29
+
+
+STDERR

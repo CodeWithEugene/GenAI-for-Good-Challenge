@@ -1,0 +1,363 @@
+====================================================================================================
+[0d64fd67-bf44-49c9-848c-d40a7b176930] family=pvgis_report (2.5s, 3970 chars)
+Q: I read the missing-data discussion and worry that we are calling the radiation series complete. Using the approximate worst-case SID counts quoted there, what missing-data percentages do you get for SARAH-3 and SARAH-2? Would a clean ERA5LandPlus check justify saying that neither SARAH series contains gaps?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Using the approximate worst-case SID counts in the missing-data discussion (PDF page 14), SARAH-3 is missing about 1300 of 166536 hourly timestamps over its 19-year range, or 0.78%, and SARAH-2 is missing about 8670 of 140232 hourly timestamps over its 16-year range, or 6.18%. No, a clean ERA5LandPlus check would not justify saying that neither SARAH series contains gaps: the report found no NaN values in ERA5LandPlus but did find NaN values in the original files of both SARAH versions, inherited from the raw SARAH data, so neither series is gap-free, even though the report judges the gaps not critical.
+
+FACTS (computed from the sources)
+- SARAH-3: "For SARAH-3, the higher number of SID NaN values is close to 1300 hourly timestamps out of almost 166536 included in the 19 years temporal range, which amounts to 0.78%." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E1] -> 1300 / 166536 x 100 = 0.78% missing (report states 0.78%; 19-year range; worst-case regions only, counts are approximate: 'close to'/'almost').
+- SARAH-2: "For SARAH-2 the higher number of SID NaN values is close to 8670 out of 140232 for 16 years, which corresponds to 6.18% of the points in the time series in the worst cases." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E2] -> 8670 / 140232 x 100 = 6.18% missing (report states 6.18%; 16-year range; worst-case regions only, counts are approximate: 'close to'/'almost').
+- ERA5LandPlus check: "In short, no NaN values were found in the developed ERA5LandPlus dataset, but some were found in the original files of both SARAH versions." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E3]
+- "The SARAH-2 and SARAH-3 datasets utilized by PVGIS contain not available numbers (NaN), which are inherited from the raw SARAH datasets." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E4]
+- Verdict: NO. A clean ERA5LandPlus check says nothing about SARAH; the report explicitly found NaN gaps in both SARAH-2 and SARAH-3, so the radiation series cannot be called complete (gaps are small, judged not critical).
+
+SOURCE NOTES (definitions, scope, caveats)
+- "Considering the available hourly values, the presence of NaN values is not critical." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E5]
+- "It should be noted that in PVGIS, only the hourly timestamps are utilized and for this reason the NaN values are less, compared to the NaN in the raw dataset." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E6]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'For SARAH-3, the higher number of SID ...': SARAH-3 worst-case SID NaN ~1300 of ~166536 hourly stamps
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'For SARAH-2 the higher number of SID ...': SARAH-2 worst-case SID NaN ~8670 of ~140232 hourly stamps
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'In short, no NaN values were found ...': In short, no NaN values were found in the developed ERA5LandPlus dataset, but some...
+[E4] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'The SARAH-2 and SARAH-3 datasets utilized by ...': ...contain not available numbers (NaN), which are inherited from the raw SARAH datase...
+[E5] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'Considering the available hourly values, the presence ...': Considering the available hourly values, the presence of NaN values is not critical.
+[E6] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'It should be noted that in PVGIS, ...': ...be noted that in PVGIS, only the hourly timestamps are utilized and for this reaso...
+====================================================================================================
+[23c0498d-d5fd-438d-a182-75910d3f0cc9] family=pvgis_report (0.0s, 1818 chars)
+Q: I am dating a solar-data briefing. When did PVGIS 5.3 come out, and what is the latest data year included in that release?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+PVGIS 5.3 was released on 22 September 2024 (PDF page 13), and the latest data year included in that release is 2023, because its solar radiation and meteorological datasets were extended up to the year 2023 (PDF page 13).
+
+FACTS (computed from the sources)
+- Release date: "PVGIS 5.3 was released on 22 September 2024 [2]." (PDF p. 13, section 3.3 PVGIS 5.3 Release) [E1]
+- Latest data year: "— Update and extension of the temporal coverage of the solar radiation and meteorological datasets, up to the year 2023." (PDF p. 13, section 3.3 PVGIS 5.3 Release) [E2]
+- Answer: released 22 September 2024; the latest data year included is 2023 (the release date and the data year differ).
+
+SOURCE NOTES (definitions, scope, caveats)
+- "This included the extension of the temporal coverage of current PVGIS solar radiation and meteorological datasets up to the year 2023 (the coverage is now 2005 to 2023)." (PDF p. 23, section 6 Summary and Conclusions) [E3]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 13 (printed p. 11), section 3.3 PVGIS 5.3 Release, sentence 'PVGIS 5.3 was released on 22 September ...': PVGIS 5.3 was released on 22 September 2024 [2].
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 13 (printed p. 11), section 3.3 PVGIS 5.3 Release, sentence '— Update and extension of the temporal ...': ...ate and extension of the temporal coverage of the solar radiation and meteorologica...
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 23 (printed p. 21), section 6 Summary and Conclusions, sentence 'This included the extension of the temporal ...': ...on and meteorological datasets up to the year 2023 (the coverage is now 2005 to 202...
+====================================================================================================
+[241eb132-9788-4a3c-b0a4-0e608bed67b1] family=pvgis_report (0.0s, 2233 chars)
+Q: For a regional-outreach note, the European share goes from 69% to 54%. Could you express that both in percentage points and as a relative percentage change? Keep this about the report's traffic measure, not the share of European citizens using solar.
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+In section 3.1 Internet Access (PDF page 12), the share of PVGIS visitor traffic from Europe goes from 69% last year to 54% now, a change of -15.00 percentage points, or a relative change of (54 - 69) / 69 = -21.74%. This is the report's traffic measure, the share of PVGIS website visitors by IP origin (Figure 6, PDF page 12), not the share of European citizens using solar.
+
+FACTS (computed from the sources)
+- Europe share: "A large amount still originate from IPs in Europe (but this is now down to 54%, compared to 69% last year and 75% the year before)." (PDF p. 12, section 3.1 Internet Access) [E1]
+- Europe: 69% (last year) -> 54% (now). Change in percentage points = 54 - 69 = -15.00 percentage points. Relative change = (54 - 69) / 69 x 100 = -21.74%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- What is measured: the share of PVGIS website traffic by IP origin, "Figure 6 Geographic breakdown of sources of visitors to the PVGIS website in 2024" (PDF p. 12, section 3.1 Internet Access) [E2]
+- Visitor definition: "2 Unique visitors refer to all views occurring from the same IP address per day, including spiders." (PDF p. 11, section 3.1 Internet Access) [E3]
+- Scope: these are shares of PVGIS web visitors/queries by IP location, not the share of European citizens (or population) using solar or PVGIS; a falling share can also reflect growth elsewhere rather than fewer European users.
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 12 (printed p. 10), section 3.1 Internet Access, sentence 'A large amount still originate from IPs ...': Europe share now 54%, last year 69%
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 12 (printed p. 10), section 3.1 Internet Access, sentence 'Figure 6 Geographic breakdown of sources of ...': Figure 6 Geographic breakdown of sources of visitors to the PVGIS website in 2024
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence '2 Unique visitors refer to all views ...': 2 Unique visitors refer to all views occurring from the same IP address per day, in...
+====================================================================================================
+[350ff8f9-fcf5-442f-aed9-6e1bc555ec80] family=pvgis_report (0.0s, 3269 chars)
+Q: A supplier quotes this report to promise less than 1% error for every roof we assess. Is that a fair reading of the calibration study, and had the updated coefficients already been rolled into the online model in the report snapshot?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The calibration study (section 4.2 PV performance modelling, PDF page 18) found that updated coefficients give a mean absolute bias error (MABE) of less than 1% in almost all cases for modern crystalline silicon (cSi) modules, against over 3.5% with the current coefficients; that is a module power-modelling result, not a guarantee for every roof, and thin-film modules still need more data for a reliable model. The updated coefficients had not yet been rolled into the online model in this report: the study was under journal review, and the online PV performance model will be updated only once it is published (PDF page 18).
+
+FACTS (computed from the sources)
+- Calibration result: "The results show that the PVGIS power performance model with updated coefficients can provide a good description of the power output of the modern crystalline silicon (cSi) modules, with a Mean Absolute Bias Error (MABE) of less than 1% in almost all cases, against an MABE of over 3.5% with the current coefficients." (PDF p. 18, section 4.2 PV performance modelling) [E1]
+- Limitation: "For the thin film technologies, the updated coefficients allow for a more accurate description of current data sets, but more data for modules from recent production series is needed for a reliable model." (PDF p. 18, section 4.2 PV performance modelling) [E2]
+- Roll-out status: "The study was submitted to scientific journal and is under review." (PDF p. 18, section 4.2 PV performance modelling) [E4]
+- Verdict: NOT a fair reading. The calibration figure is a mean absolute bias error of module power-output modelling for modern crystalline-silicon modules 'in almost all cases' (thin film not yet reliable), not a per-roof error guarantee; and the updated coefficients had NOT yet been put into the online PVGIS model in this report (pending publication).
+
+SOURCE NOTES (definitions, scope, caveats)
+- "A study was conducted on the re-calibration of the model for modern module technologies, using power matrix datasets produced by the European Solar test Installation (ESTI)." (PDF p. 18, section 4.2 PV performance modelling) [E3]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 18 (printed p. 16), section 4.2 PV performance modelling, sentence 'The results show that the PVGIS power ...': ...ean Absolute Bias Error (MABE) of less than 1% in almost all cases, against an MABE...
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 18 (printed p. 16), section 4.2 PV performance modelling, sentence 'For the thin film technologies, the updated ...': For the thin film technologies, the updated coefficients allow for a more accurate...
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 18 (printed p. 16), section 4.2 PV performance modelling, sentence 'A study was conducted on the re-calibration ...': ...dule technologies, using power matrix datasets produced by the European Solar test...
+[E4] PVGIS_Status_Report_2024.pdf, PDF page 18 (printed p. 16), section 4.2 PV performance modelling, sentence 'The study was submitted to scientific journal ...': The study was submitted to scientific journal and is under review.
+====================================================================================================
+[380ee610-ae9b-49f3-85ad-a47ccfc21860] family=pvgis_report (0.0s, 2526 chars)
+Q: May I write that section 3.1 proves 7.4 million different people used the service that year? There is a footnote I may be missing.
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Section 3.1 Internet Access (PDF page 11) reports 7.4 million unique visitors for 2024, but footnote 2 defines unique visitors as all views occurring from the same IP address per day, including spiders, and the report itself calls this definition debatable, so the figure counts IP-address views per day, including automated spiders, not different people. Section 6 Summary and Conclusions also gives a different figure, 6 million unique visitors (PDF page 23).
+
+FACTS (computed from the sources)
+- Reported figure: "In 2024, PVGIS has had 819 million hits (total requests) and 7.4 million unique visitors2." (PDF p. 11, section 3.1 Internet Access) [E1]
+- Footnote: "2 Unique visitors refer to all views occurring from the same IP address per day, including spiders." (PDF p. 11, section 3.1 Internet Access) [E2]
+- Footnote continues: "Although this definition might be debatable, it is interesting to see its trend over the years." (PDF p. 11, section 3.1 Internet Access) [E3]
+- Verdict: NO. The 7.4 million counts IP-address/day views including spiders (bots), not distinct people: one person on several days or devices counts several times, shared IPs merge people, and crawlers are included.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The report is also internally inconsistent: "It again registered strong internet traffic, with 963 million hits (total requests) and 6 million unique visitors up to December 2024." (PDF p. 23, section 6 Summary and Conclusions) [E4]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence 'In 2024, PVGIS has had 819 million ...': 7.4 million unique visitors in 2024
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence '2 Unique visitors refer to all views ...': 2 Unique visitors refer to all views occurring from the same IP address per day, in...
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence 'Although this definition might be debatable, it ...': Although this definition might be debatable, it is interesting to see its trend ove...
+[E4] PVGIS_Status_Report_2024.pdf, PDF page 23 (printed p. 21), section 6 Summary and Conclusions, sentence 'It again registered strong internet traffic, with ...': Conclusions give a different unique-visitor count
+====================================================================================================
+[44e888ea-b127-45f0-809c-af4a7f9ef4e1] family=pvgis_report (0.0s, 1947 chars)
+Q: For this slide only, use the numbers in section 3.1 and leave the conflicting conclusions aside. From 2023 to 2024, what were the percentage changes in requests and unique visitors? Did they move in the same direction?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Using section 3.1 Internet Access (PDF page 11), requests (hits) went from 1,000 million (1 billion) in 2023 to 819 million in 2024, a change of -18.10%, while unique visitors went from 6 million to 7.4 million, a change of +23.33%. They did not move in the same direction: requests fell while unique visitors rose.
+
+FACTS (computed from the sources)
+- Section figures: "In 2024, PVGIS has had 819 million hits (total requests) and 7.4 million unique visitors2." (PDF p. 11, section 3.1 Internet Access) [E1] and "The number of hits went down from 1 billion and up from 6 million in number of visitors in 2023." (PDF p. 11, section 3.1 Internet Access) [E2]
+- Requests (hits): 1,000 million in 2023 -> 819 million = (819 - 1,000) / 1,000 x 100 = -18.10% (decrease). Unique visitors: 6 million -> 7.4 million = (7.4 - 6) / 6 x 100 = 23.33% (increase).
+- Direction: NOT the same direction - requests fell while unique visitors rose.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Definition (footnote): "2 Unique visitors refer to all views occurring from the same IP address per day, including spiders." (PDF p. 11, section 3.1 Internet Access) [E3]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence 'In 2024, PVGIS has had 819 million ...': 819 million hits, 7.4 million unique visitors
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence 'The number of hits went down from ...': previous year (2023): hits 1,000 million, visitors 6 million
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence '2 Unique visitors refer to all views ...': 2 Unique visitors refer to all views occurring from the same IP address per day, in...
+====================================================================================================
+[4a234914-4be4-4e6b-b32d-800b117c82e1] family=pvgis_report (0.0s, 2266 chars)
+Q: Roughly what share of the 2024 assistance emails is explicitly in the API row? Use the reported total as the denominator. Can we take that as the share of all service users who needed API help?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+In Table 1 (PDF page 13), the API row has 33 of the 194 emails reported for 2024, about 17.01% of the reported total. No: it is a share of emails sent to the PVGIS functional mailbox, not of all service users, most of whom never email, and the report says only a fraction of the 2024 emails were sorted by subject and 19 emails still sit in 'Inbox (pending allocation)'.
+
+FACTS (computed from the sources)
+- Table 1, 2024: API row = 33 emails; Total row = 194 emails [E1]. Share = 33 / 194 x 100 = 17.01% of the reported email total.
+- Same column, Inbox (pending allocation) = 19 emails not yet allocated to a subject [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Caveat: "Table 1 gives a subject breakdown, although for 2024 only a fraction of the emails were sorted by subject." (PDF p. 13, section 3.2 User Queries) [E3]
+- Denominator scope: "In 2024 the JRC-PVGIS@ec.europa.eu functional mailbox received 194 email requests for assistance and/or information." (PDF p. 13, section 3.2 User Queries) [E4]
+- The share is of mailbox emails (requests sent to the functional mailbox), not of all PVGIS users: the service had millions of unique visitors, most of whom never email, and sorting by subject was incomplete. It cannot be read as the share of all users needing help on that topic.
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 13 (printed p. 11), Table 1, row API and row Total, column 2024: API = 33, Total = 194 emails in 2024
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 13 (printed p. 11), Table 1, row Inbox (pending allocation), column 2024: Inbox (pending allocation) = 19
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 13 (printed p. 11), section 3.2 User Queries, sentence 'Table 1 gives a subject breakdown, although ...': ...ect breakdown, although for 2024 only a fraction of the emails were sorted by subje...
+[E4] PVGIS_Status_Report_2024.pdf, PDF page 13 (printed p. 11), section 3.2 User Queries, sentence 'In 2024 the JRC-PVGIS@ec.europa.eu functional mailbox received ...': ...e JRC-PVGIS@ec.europa.eu functional mailbox received 194 email requests for assista...
+====================================================================================================
+[6dce37d5-973b-45be-be55-2d7c79508b27] family=pvgis_report (0.0s, 2090 chars)
+Q: The monthly average is 11.4 TB but the annual figure is 137 TB. Is that necessarily a contradiction? Show the arithmetic, and say whether the graph is a sound basis for claiming that monthly demand grew over time.
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Not necessarily: 11.4 TB x 12 months = 136.8 TB, which rounds to 137 TB, and 137 TB / 12 = 11.42 TB, which displays as 11.4 TB, so the 0.2 TB gap is just rounding of the displayed monthly average (PDF page 12). The graph is not a sound basis for claiming that monthly demand grew, because the report says the way the data volume is measured has varied over the period and the graph only gives a broad idea rather than supporting conclusions about variations over time (PDF page 12).
+
+FACTS (computed from the sources)
+- Reported: "In 2024, 11.4 TB of data were provided on average monthly by PVGIS, and a total of 137 TB for the whole year." (PDF p. 12, section 3.1 Internet Access) [E1]
+- Arithmetic: 11.4 TB x 12 = 136.8 TB, which rounds to 137 TB; and 137 TB / 12 = 11.42 TB, which displays as 11.4 TB. The 0.2 TB gap is rounding of the displayed monthly average, so the two figures are NOT necessarily a contradiction.
+- Graph caveat: "Please note that the way this is measured has varied along the period considered, and so the graph is only shown to give a broad idea of the data volume generated rather than to draw conclusions of variations over time." (PDF p. 12, section 3.1 Internet Access) [E2]
+- Verdict on growth: the graph (Figure 5) is NOT a sound basis for claiming monthly demand grew over time, because the report says the measurement method changed over the period and the graph is not meant for conclusions on variation over time.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 12 (printed p. 10), section 3.1 Internet Access, sentence 'In 2024, 11.4 TB of data were ...': 11.4 TB average monthly, 137 TB total for the year
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 12 (printed p. 10), section 3.1 Internet Access, sentence 'Please note that the way this is ...': Please note that the way this is measured has varied along the period considered, a...
+====================================================================================================
+[701a5247-54c4-49ad-9203-373c79467ea9] family=pvgis_report (0.0s, 2201 chars)
+Q: Someone says the newer release gives us a finer solar-radiation grid. Does Table 2 support that? Please distinguish the satellite and reanalysis grids rather than giving me one resolution for both.
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Table 2 (PDF page 15) marks the spatial resolution of both solar-radiation datasets as unchanged from PVGIS 5.2.1 to PVGIS 5.3: the satellite grid (CMSAF SARAH-2 to CMSAF SARAH-3) stays at 5 km, and the reanalysis grid (ECMWF ERA5) stays at 31 km, both with 1 h temporal resolution. What changed is the time frame (now 2005-2023) and the sea coverage (now 25 km coastal zone), so the newer release does not give a finer solar-radiation grid. The 9 km figure in Table 2 belongs to ERA5-Land & ERA5 for temperature and wind variables, not to solar radiation.
+
+FACTS (computed from the sources)
+- Table 2, Solar radiation (satellite): PVGIS 5.2.1 CMSAF SARAH-2 spatial resolution 5 km, temporal 1 h; PVGIS 5.3 (since Sept. 2024) CMSAF SARAH-3 spatial resolution 5 km (unchanged), temporal 1 h (unchanged); sea not covered -> 25 km coastal zone [E1].
+- Table 2, Solar radiation (reanalysis): PVGIS 5.2.1 ECMWF ERA5 spatial resolution 31 km, temporal 1 h; PVGIS 5.3 (since Sept. 2024) ECMWF ERA5 spatial resolution 31 km (unchanged), temporal 1 h (unchanged); sea not covered -> 25 km coastal zone [E2].
+- Verdict: Table 2 does NOT support a finer solar-radiation grid: the satellite and the reanalysis radiation spatial resolutions are each marked unchanged (each keeps its own, different grid); what changed is the time frame and the sea coverage.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Not radiation: Table 2 row 'T2m, wind speed, wind direction, RH, SLP' (Land: ERA5-Land & ERA5) has spatial resolution 9 km; do not mix it with the radiation grids [E3].
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 15 (printed p. 13), Table 2, row Solar radiation (satellite): CMSAF SARAH-2 5 km -> CMSAF SARAH-3 5 km (unchanged)
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 15 (printed p. 13), Table 2, row Solar radiation (reanalysis): ECMWF ERA5 31 km -> ECMWF ERA5 31 km (unchanged)
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 15 (printed p. 13), Table 2, row T2m, wind speed, wind direction, RH, SLP: Land: ERA5-Land & ERA5 9 km
+====================================================================================================
+[8b1ec48a-4683-4133-a2f2-8bf94bae743f] family=pvgis_report (0.0s, 3049 chars)
+Q: For a municipal roof, can I assume the default horizon calculation already accounts for the buildings next door? What does this report say I still need to supply?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The default horizon calculation uses the SRMT-3 DEM elevation data at 90 m x 90 m resolution and only accounts for shadows from nearby hills or mountains (section 4.3 Horizon shading profiles, PDF page 18). To include the buildings next door, you must insert the corresponding horizon data manually for each case you want to evaluate; adding buildings to the default horizon profiles is still a development project (PDF page 5).
+
+FACTS (computed from the sources)
+- Default horizon: "Currently, PVGIS uses the Digital Elevation Model (DEM) database “SRMT-3 DEM” with a spatial resolution of 90 m x 90 m." (PDF p. 18, section 4.3 Horizon shading profiles) [E1]
+- What the user must supply: "Based in this data it calculates the effect of shadows from nearby hills or mountains (horizon shading profiles); if the user needs to take into consideration surrounding buildings, he/she needs to insert manually the corresponding data per each case that he/she wants to evaluate." (PDF p. 18, section 4.3 Horizon shading profiles) [E2]
+- Verdict: NO. The default horizon is terrain-only (from the elevation model); neighbouring buildings are not included and must be supplied manually as a user-defined horizon for each case.
+
+SOURCE NOTES (definitions, scope, caveats)
+- "This approach considers the impact of both terrain and built structures on shading profiles, with a focus on optimizing the accuracy of solar photovoltaic (PV) electricity production estimations." (PDF p. 18, section 4.3 Horizon shading profiles) [E3]
+- "Development projects in progress include a) the completion of PVGIS 6.0, designated to facilitate maintenance and allow for open source version of PVGIS in the future; b) the incorporation of buildings and other objects in the default horizon profiles and c) downscaling of the temperature values based on the terrain altitude." (PDF p. 5, section Abstract) [E4]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 18 (printed p. 16), section 4.3 Horizon shading profiles, sentence 'Currently, PVGIS uses the Digital Elevation Model ...': ...Digital Elevation Model (DEM) database “SRMT-3 DEM” with a spatial resolution of 90...
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 18 (printed p. 16), section 4.3 Horizon shading profiles, sentence 'Based in this data it calculates the ...': ...take into consideration surrounding buildings, he/she needs to insert manually the...
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 18 (printed p. 16), section 4.3 Horizon shading profiles, sentence 'This approach considers the impact of both ...': ...pact of both terrain and built structures on shading profiles, with a focus on opti...
+[E4] PVGIS_Status_Report_2024.pdf, PDF page 5 (printed p. 3), section Abstract, sentence 'Development projects in progress include a) the ...': ...IS in the future; b) the incorporation of buildings and other objects in the defaul...
+====================================================================================================
+[a93c1a07-9f7d-4c61-b4e3-1c68420b953e] family=pvgis_report (0.0s, 2416 chars)
+Q: Can our handover note say that NSRDB remains one of the supplied PVGIS 5.3 radiation datasets?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The report says "Likewise the JRC-ERA-Interim and NSRDB datasets have been taken offline." (PDF page 9) and "The out-dated NSRDB dataset previously available for large parts of America has now been removed." (PDF page 14), and Table 2 (PDF page 15) lists 'NREL NSRDB removed' in the PVGIS 5.3 column. NSRDB is therefore not one of the supplied datasets; the report only says that "addition of a newer version of NSRDB could be considered in the future" (PDF page 14).
+
+FACTS (computed from the sources)
+- "Likewise the JRC-ERA-Interim and NSRDB datasets have been taken offline." (PDF p. 9, section 2.2 Software) [E1]
+- "The out-dated NSRDB dataset previously available for large parts of America has now been removed." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E2]
+- "Addition of a newer version of NSRDB could be considered in the future." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E3]
+- Table 2, Solar radiation (satellite): PVGIS 5.2.1 had NREL NSRDB (2005-2015); the PVGIS 5.3 (since Sept. 2024) column says 'NREL NSRDB removed' [E4].
+- Verdict: NO - the report says NSRDB has been removed / taken offline, so it is not one of the datasets supplied with the new release.
+
+SOURCE NOTES (definitions, scope, caveats)
+- "Addition of a newer version of NSRDB could be considered in the future." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E3]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 9 (printed p. 7), section 2.2 Software, sentence 'Likewise the JRC-ERA-Interim and NSRDB datasets have ...': NSRDB: Likewise the JRC-ERA-Interim and NSRDB datasets have been taken offlin
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'The out-dated NSRDB dataset previously available for ...': NSRDB: The out-dated NSRDB dataset previously available for large parts of Am
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'Addition of a newer version of NSRDB ...': NSRDB: Addition of a newer version of NSRDB could be considered in the future
+[E4] PVGIS_Status_Report_2024.pdf, PDF page 15 (printed p. 13), Table 2, row Solar radiation (satellite): PVGIS 5.2.1: NREL NSRDB 2005-2015; PVGIS 5.3 (since Sept. 2024): NREL NSRDB removed
+====================================================================================================
+[c14dc2ce-17ad-44b0-94ef-83719e204a98] family=pvgis_report (0.0s, 1975 chars)
+Q: For the SARAH and ERA5 solar-radiation data in Table 2, how many calendar years are included in the old and new ranges, counting both end years? How much longer is the new range, as a percentage of the old one?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+In Table 2 (PDF page 15), the old SARAH and ERA5 solar-radiation range 2005-2020 covers 16 calendar years and the new range 2005-2023 covers 19 calendar years, counting both end years. The new range is 3 years longer, so it is 3 / 16 = 18.75% longer than the old range.
+
+FACTS (computed from the sources)
+- Table 2, Solar radiation (satellite): old CMSAF SARAH-2 2005-2020 = 2020 - 2005 + 1 = 16 calendar years; new CMSAF SARAH-3 2005-2023 = 2023 - 2005 + 1 = 19 calendar years [E1]. New range is 3 years longer = 3 / 16 x 100 = 18.75% longer than the old range.
+- Table 2, Solar radiation (reanalysis): old ECMWF ERA5 2005-2020 = 2020 - 2005 + 1 = 16 calendar years; new ECMWF ERA5 2005-2023 = 2023 - 2005 + 1 = 19 calendar years [E2]. New range is 3 years longer = 3 / 16 x 100 = 18.75% longer than the old range.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Table 2, Solar radiation (satellite): NREL NSRDB (2005-2015) -> new column: NREL NSRDB removed; excluded from the comparison.
+- Cross-check, the report's own year counts: "For SARAH-3, the higher number of SID NaN values is close to 1300 hourly timestamps out of almost 166536 included in the 19 years temporal range, which amounts to 0.78%." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E3]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 15 (printed p. 13), Table 2, row Solar radiation (satellite): CMSAF SARAH-2 2005-2020 -> CMSAF SARAH-3 2005-2023
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 15 (printed p. 13), Table 2, row Solar radiation (reanalysis): ECMWF ERA5 2005-2020 -> ECMWF ERA5 2005-2023
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'For SARAH-3, the higher number of SID ...': ...out of almost 166536 included in the 19 years temporal range, which amounts to 0.7...
+====================================================================================================
+[d400e19a-95e2-4bb3-9b56-f1ab53b17d94] family=pvgis_report (0.0s, 2329 chars)
+Q: We are sketching two hypothetical floating-solar sites, 10 km and 30 km seaward of the coastline. Based only on the coastal extension stated here, which distance falls inside it? Please do not turn a coverage statement into a promise of good data at either site.
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Only the 10 km site falls inside the stated extension: the report says data availability is extended to cover 25 km outside the coastline (PDF page 13), so 10 km is inside and 30 km is outside. This is only a statement about where data are available; the report gives no offshore accuracy or quality figures, so it does not promise good data at any site.
+
+FACTS (computed from the sources)
+- Coverage statement: "— Data availability is extended to cover 25 km outside the coastline and inside the water areas." (PDF p. 13, section 3.3 PVGIS 5.3 Release) [E1]
+- "To stay relevant with the proposals to deploy floating PV technology offshore in the future, PVGIS 5.3 data availability has been extended to cover 25 km of coastal waters, which also solves some problems of data availability within the coastlines." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E2]
+- 10 km seaward: INSIDE the stated 25 km coastal extension (10 <= 25).
+- 30 km seaward: OUTSIDE the stated 25 km coastal extension (30 > 25).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Quality evidence in the report: "The generated datasets for PVGIS 5.3 were validated against ground measurements and compared with previous PVGIS versions." (PDF p. 14, section 3.3 PVGIS 5.3 Release) [E3]
+- The report states only data availability (coverage) at sea; it gives no offshore accuracy or quality figures, so being inside the 25 km zone means data exist there, not that they are good for a given site.
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 13 (printed p. 11), section 3.3 PVGIS 5.3 Release, sentence '— Data availability is extended to cover ...': 5.3 data availability extended 25 km outside the coastline
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'To stay relevant with the proposals to ...': ...the proposals to deploy floating PV technology offshore in the future, PVGIS 5.3 d...
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'The generated datasets for PVGIS 5.3 were ...': ...asets for PVGIS 5.3 were validated against ground measurements and compared with pr...
+====================================================================================================
+[eccb78f2-a4c8-4dba-b1bb-2f7c9c84fe83] family=pvgis_report (0.0s, 2670 chars)
+Q: I have two different 2024 traffic totals in my notes. Can you check the Internet Access section against the conclusions, give both pairs of figures, and tell me whether this PDF settles which pair is correct?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Section 3.1 Internet Access (PDF page 11) reports 819 million hits and 7.4 million unique visitors for 2024, while section 6 Summary and Conclusions (PDF page 23) reports 963 million hits and 6 million unique visitors up to December 2024. This PDF does not settle which pair is correct, because it never reconciles the two; the abstract's 'more than 7.4 million users and over 800 million hits' (PDF page 5) is closer to section 3.1 and the conclusions' 6 million visitors equals the 2023 figure, but neither point confirms either pair.
+
+FACTS (computed from the sources)
+- Pair 1, 3.1 Internet Access: 819 million hits and 7.4 million unique visitors: "In 2024, PVGIS has had 819 million hits (total requests) and 7.4 million unique visitors2." (PDF p. 11, section 3.1 Internet Access) [E1]
+- Pair 2, 6 Summary and Conclusions: 963 million hits and 6 million unique visitors: "It again registered strong internet traffic, with 963 million hits (total requests) and 6 million unique visitors up to December 2024." (PDF p. 23, section 6 Summary and Conclusions) [E2]
+- The two pairs differ by 144 million hits and -1.4 million unique visitors. The PDF gives no reconciliation or erratum, so it does NOT settle which pair is correct; report both and flag the inconsistency.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Observation: the conclusions' 6 million visitors equals the 2023 visitor figure given in 3.1 Internet Access [E3].
+- Abstract wording: "In 2024 the use of PVGIS continued at the record levels seen in the previous years, with more than 7.4 million users and over 800 million hits." (PDF p. 5, section Abstract) [E4]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence 'In 2024, PVGIS has had 819 million ...': 819 million hits and 7.4 million unique visitors in 2024
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 23 (printed p. 21), section 6 Summary and Conclusions, sentence 'It again registered strong internet traffic, with ...': 963 million hits and 6 million unique visitors
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 11 (printed p. 9), section 3.1 Internet Access, sentence 'The number of hits went down from ...': The number of hits went down from 1 billion and up from 6 million in number of visi...
+[E4] PVGIS_Status_Report_2024.pdf, PDF page 5 (printed p. 3), section Abstract, sentence 'In 2024 the use of PVGIS continued ...': ...een in the previous years, with more than 7.4 million users and over 800 million hi...
+====================================================================================================
+[f10ceec8-2d9d-4c8d-84d6-2a6d7d9da65b] family=pvgis_report (0.0s, 1932 chars)
+Q: The migration note says moving to 5.3 means nobody can use 5.2.1 any more. Is that what the report says? What about 5.1?
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. For PVGIS 5.2.1 the report says "However users can continue to use PVGIS 5.2." (PDF page 9) and "Currently, both PVGIS 5.2.1 and 5.3 (default) are available online, and PVGIS 5.1 is decommissioned." (PDF page 13), so it remains available. For PVGIS 5.1 the report says "Following the introduction of version 5.3 in 2024, access to PVGIS 5.1 was removed both from the GUI and the API." (PDF page 9), so it is the version that can no longer be used.
+
+FACTS (computed from the sources)
+- "However users can continue to use PVGIS 5.2." (PDF p. 9, section 2.2 Software) [E1]
+- "Currently, both PVGIS 5.2.1 and 5.3 (default) are available online, and PVGIS 5.1 is decommissioned." (PDF p. 13, section 3.3 PVGIS 5.3 Release) [E2]
+- PVGIS 5.2.1: still available (However users can continue to use PVGIS 5.2.) according to the report.
+- "Following the introduction of version 5.3 in 2024, access to PVGIS 5.1 was removed both from the GUI and the API." (PDF p. 9, section 2.2 Software) [E3]
+- PVGIS 5.1: removed / decommissioned according to the report.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 9 (printed p. 7), section 2.2 Software, sentence 'However users can continue to use PVGIS ...': However users can continue to use PVGIS 5.2.
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 13 (printed p. 11), section 3.3 PVGIS 5.3 Release, sentence 'Currently, both PVGIS 5.2.1 and 5.3 (default) ...': Currently, both PVGIS 5.2.1 and 5.3 (default) are available online, and PVGIS 5.1 i...
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 9 (printed p. 7), section 2.2 Software, sentence 'Following the introduction of version 5.3 in ...': ...of version 5.3 in 2024, access to PVGIS 5.1 was removed both from the GUI and the A...
+====================================================================================================
+[fd1d8d3c-851e-4ed2-8450-144f1d0ccf25] family=pvgis_report (0.0s, 2518 chars)
+Q: Can I cite the PVGIS 6 section as proof that the new public service had already launched? I see a date and a working API, but I am not sure they mean the same thing.
+CONTEXT: Supplied JRC PVGIS Status Report 2024, published in 2025. Cite physical PDF pages; printed labels are two lower. Use displayed values and round derived percentages to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The date in the PVGIS 6 section is when the ICTB approved the modernisation project (July 2024), and mid-2025 is only the goal for releasing PVGIS 6 (PDF page 20). The working API is a web-API running on a development server (PDF page 23), which shows progress, not a launched public service.
+
+FACTS (computed from the sources)
+- Planned release: "This is now being implemented, with the goal to release the new version (PVGIS 6 in mid-2025)." (PDF p. 20, section 5 Modernising the PVGIS Code and Launching PVGIS 6) [E1]
+- Project date: "In July 2024 the ICTB approved the project to completely modernise the PVGIS code." (PDF p. 20, section 5 Modernising the PVGIS Code and Launching PVGIS 6) [E2]
+- Working API: "The main functionalities for calculating energy production are now available via a web-API running on a development server." (PDF p. 23, section 6 Summary and Conclusions) [E3]
+- Verdict: NO. The dated event is the project approval and the release is only a goal; the working web-API runs on a development server, not as a launched public service.
+
+SOURCE NOTES (definitions, scope, caveats)
+- "One of the important remaining issues is to finalise the structure of the input data, which is essential for the application’s efficiency." (PDF p. 21, section 5.7 Next Steps and Outlook) [E4]
+- Locators give the physical PDF page and the printed page label (2 lower in this report).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] PVGIS_Status_Report_2024.pdf, PDF page 20 (printed p. 18), section 5 Modernising the PVGIS Code and Launching PVGIS 6, sentence 'This is now being implemented, with the ...': ...now being implemented, with the goal to release the new version (PVGIS 6 in mid-202...
+[E2] PVGIS_Status_Report_2024.pdf, PDF page 20 (printed p. 18), section 5 Modernising the PVGIS Code and Launching PVGIS 6, sentence 'In July 2024 the ICTB approved the ...': In July 2024 the ICTB approved the project to completely modernise the PVGIS code.
+[E3] PVGIS_Status_Report_2024.pdf, PDF page 23 (printed p. 21), section 6 Summary and Conclusions, sentence 'The main functionalities for calculating energy production ...': ...ing energy production are now available via a web-API running on a development serv...
+[E4] PVGIS_Status_Report_2024.pdf, PDF page 21 (printed p. 19), section 5.7 Next Steps and Outlook, sentence 'One of the important remaining issues is ...': One of the important remaining issues is to finalise the structure of the input dat...
+
+
+STDERR

@@ -1,0 +1,502 @@
+====================================================================================================
+[0c1794db-da2d-4452-b3a2-4e832094ddad] family=ubem_stock (1.5s, 2244 chars)
+Q: I was going to join the simulations by Total_Building_Area as if it were a building ID. How many different values does that column have, and is it a suitable unique key?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+Total_Building_Area has 4 different values across the 812,636 data rows of the CSV (85.91, 91.66, 107.69, 130.81). No, it is not a suitable unique key: every value repeats (between 196,668 and 216,988 rows per value), and each value occurs with exactly one Building_Type (85.91 = Bungalow, 91.66 = Terraced, 107.69 = Semi Detached, 130.81 = Detached), so a join on it would match each value to many simulation rows. The CSV has no building identifier at all; the SourceNote describes physics-based simulations, not a municipal address census.
+
+FACTS (computed from the sources)
+- Total_Building_Area has 4 distinct values across 812,636 data rows [E1]; 4 of those values repeat. Rows per value: 85.91: 216,988; 107.69: 201,892; 130.81: 197,088; 91.66: 196,668.
+- Verdict: Total_Building_Area is NOT a unique key (values repeat, so a join on it would match many rows to each value).
+- Each Total_Building_Area value occurs with exactly one Building_Type: 85.91 = Bungalow; 91.66 = Terraced; 107.69 = Semi Detached; 130.81 = Detached, so it behaves like a Building_Type attribute, not a building identifier.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadMe Total_Building_Area: Input, unit 'kWh/year': The total area of the building, which is used for calculating energy use per unit area. [E3]
+- SourceNote: "The study describes physics-based simulations using jEPlus/EnergyPlus and construction templates, not a municipal address census." [E2] Each CSV row is one simulated parameter configuration (design inputs plus simulated outputs); the CSV has no building identifier, address, survey or metered field.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, column Total_Building_Area (column U), lines 2-812,637: 4 distinct values across 812,636 rows
+[E2] SourceNote.txt, sentence 'The study describes physics-based simulations using jEPlus/E...': The study describes physics-based simulations using jEPlus/EnergyPlus and constructio
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells A22 and E22: Total_Building_Area: The total area of the building, which is used for calculati
+====================================================================================================
+[0e5910dd-11ac-4688-b476-8f80d528a572] family=ubem_stock (0.0s, 1810 chars)
+Q: What unit does the workbook actually give Total_Building_Area? Can we use that unit as a floor-area measure without asking any further questions?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+The workbook gives Total_Building_Area the unit 'kWh/year' (ReadMe row 22). No, that unit cannot be used as a floor-area measure without further questions: 'kWh/year' is an energy-per-year unit, which contradicts the field's own description ('The total area of the building, which is used for calculating energy use per unit area') and the 'kWh/(m2*year)' unit of Energy_Use_Intensity, so treating the values (85.91, 91.66, 107.69, 130.81) as m² is an assumption that must be confirmed or stated explicitly.
+
+FACTS (computed from the sources)
+- ReadMe row 22: Total_Building_Area (Input, label 'Total Building Area') unit = 'kWh/year' [E2]; description: 'The total area of the building, which is used for calculating energy use per unit area.' [E3]. CSV values: 85.91, 91.66, 107.69, 130.81 [E1].
+- 'kWh/year' is an energy-per-year unit, not an area unit, so it contradicts the field name and its own description (area used for energy per unit area); Energy_Use_Intensity is documented as 'kWh/(m2*year)', which implies m². The documented unit cannot be used as a floor-area unit; treating the values as m² is an assumption to confirm with the publisher (or state explicitly), not something the dictionary supports.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, column Total_Building_Area (U), all data rows: 4 distinct values: 85.91, 91.66, 107.69, 130.81
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A22 and D22: Total_Building_Area unit 'kWh/year', Input
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells E22: Total_Building_Area: The total area of the building, which is used for calculating en
+====================================================================================================
+[125fe809-2cb5-4372-9894-0e6558d72e10] family=ubem_stock (0.0s, 1164 chars)
+Q: Use the lighting density in the first data record for a hypothetical 160.5 m² room operated for 2670 hours per year at full lighting power. What installed lighting power and annual energy does that give?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+Using the Lighting_Density of 7 W/m² from the first data record (CSV line 2), a hypothetical 160.5 m² space has an installed lighting power of 1,123.50 W (1.12 kW). Operated for 2,670 hours per year at full lighting power, that gives 2,999,745.00 Wh, or 2,999.75 kWh per year.
+
+FACTS (computed from the sources)
+- CSV line 2 Lighting_Density = 7 W/m² [E1; unit E2]. Installed lighting power = 7 W/m² × 160.5 m² = 1,123.50 W = 1.12 kW.
+- Annual lighting energy at full power = 1,123.50 W × 2670 h = 2,999,745.00 Wh = 2,999.75 kWh/year (unrounded 2999.745 kWh).
+
+SOURCE NOTES (definitions, scope, caveats)
+- The area, hours, days and physical constants are the question's hypothetical planning inputs; only the per-area design rate comes from the CSV record. The simulated building's own area is not used.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, line 2, column Lighting_Density: Lighting_Density = 7 W/m²
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A15 and D15: Lighting_Density unit W/m²
+====================================================================================================
+[1724856f-448d-4a42-a653-a023f544c3cb] family=ubem_stock (0.0s, 2412 chars)
+Q: CSV lines 3 and 4 are both Detached with the same area-field value. What is the percentage EUI change from line 4 to line 3? Can I attribute that entire change just to their different HVAC parameter?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+Energy_Use_Intensity is 616.90 kWh/(m2*year) on CSV line 4 and 41.45 on CSV line 3, so the change from line 4 to line 3 is -93.28% (a 93.28% decrease). No, the entire change cannot be attributed to the different HVAC_Efficiency (0.7 on line 4 vs 3.9 on line 3): 16 of the 22 ReadMe input parameters differ between the two simulation rows, including Floor_Insulation_U-Value (0.42 vs 0.15), Door_Insulation_U-Value (1.5 vs 0.81), Roof_Insulation_U-Value (1.42 vs 0.07), Window_Insulation_U-Value (2.4 vs 1.2), Wall_Insulation_U-Value (0.7 vs 0.35), so the effect of any single parameter is not isolated.
+
+FACTS (computed from the sources)
+- Energy_Use_Intensity: line 4 = 616.8982299518385 (616.90), line 3 = 41.45145946263812 (41.45) [E1]. Change from line 4 to line 3 = (41.45 − 616.90) / 616.90: -93.28% (from full precision; absolute change -575.45 kWh/(m2*year)).
+- Inputs that differ between line 4 and line 3 (16 of 22 ReadMe 'Input' columns) [E2]: Floor_Insulation_U-Value 0.42 vs 0.15; Door_Insulation_U-Value 1.5 vs 0.81; Roof_Insulation_U-Value 1.42 vs 0.07; Window_Insulation_U-Value 2.4 vs 1.2; Wall_Insulation_U-Value 0.7 vs 0.35; Building_Energy_Rating G vs A2; HVAC_Efficiency 0.7 vs 3.9; Domestic_Hot_Water_Usage 2.5 vs 0.5; Building_Orientation 135 vs 0; Lighting_Density 5 vs 1; Equipment_Density 21 vs 6; Heating_Setpoint_Temperature 22 vs 18; Heating_Setback_Temperature 11 vs 12; Air_Change_Rate 4.35 vs 0.7; Window_to_Wall_Ratio 50 vs 30; Heating_Primary_Conversion_Factor 1.1 vs 1.83.
+- Inputs that are the same: Weather_File=2030, Building_Type=Detached, Renewable_Energy_Usage=Yes, Occupancy_Level=6, Total_Building_Area=130.81, Electricity_Primary_Conversion_Factor=1.83.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Because 16 inputs change at once between the two simulation rows, the difference cannot be attributed to any single parameter (such as HVAC_Efficiency); isolating one parameter needs rows that differ only in that parameter.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, lines 4 and 3, column Energy_Use_Intensity: Energy_Use_Intensity: line 4 = 616.8982299518385, line 3 = 41.45145946263812
+[E2] urban_building_stock_datasets_21022024.csv, lines 4 and 3, input columns: 16 of 22 ReadMe inputs differ
+====================================================================================================
+[1f683eb8-febb-44a9-a268-f5b235e82075] family=ubem_stock (0.1s, 1885 chars)
+Q: I averaged the two weather-group mean EUIs to describe the whole CSV. What is the actual all-row mean, and what does equal weighting of those two group means give instead? Please keep this about simulation rows.
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+The actual all-row mean Energy_Use_Intensity over all 812,636 simulation rows is 215.53 kWh/(m2*year). Equal weighting of the 2 Weather_File group means (2030: 213.11 over 403,966 rows; Historical: 217.91 over 408,670 rows) gives 215.51, which is 0.01 lower than the all-row mean, because the groups have unequal row counts. Both figures are averages over simulation rows (parameter configurations), not over real buildings.
+
+FACTS (computed from the sources)
+- Mean Energy_Use_Intensity by Weather_File (all rows, 812,636 rows, kWh/(m2*year)): 2030 = 213.11 (n = 403,966, unrounded 213.1120101730399); Historical = 217.91 (n = 408,670, unrounded 217.9126230227182) [E1].
+- All-row mean Energy_Use_Intensity (812,636 rows, each row weighted equally) = 215.53 (unrounded 215.52621093854626). Equal weighting of the 2 group means = (213.11 + 217.91) / 2 = 215.51. Difference all-row minus equal-weight = 0.01; they differ because the groups have different row counts (2030: 403,966, Historical: 408,670).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceNote: "The study describes physics-based simulations using jEPlus/EnergyPlus and construction templates, not a municipal address census." [E2] Each CSV row is one simulated parameter configuration (design inputs plus simulated outputs); the CSV has no building identifier, address, survey or metered field.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, columns Weather_File, Energy_Use_Intensity, lines 2-812,637: 2030: n=403,966, mean 213.11; Historical: n=408,670, mean 217.91
+[E2] SourceNote.txt, sentence 'The study describes physics-based simulations using jEPlus/E...': The study describes physics-based simulations using jEPlus/EnergyPlus and constructio
+====================================================================================================
+[26d00e48-fad6-4314-8386-2196ae87aafa] family=ubem_stock (0.0s, 1840 chars)
+Q: For a formula check on CSV line 2, explicitly assume its area value means square metres. Calculate (Total_Heating_Energy/HVAC_Efficiency × Heating_Primary_Conversion_Factor + Total_Electricity_Energy × Electricity_Primary_Conversion_Factor)/Total_Building_Area. Does it match the reported Energy_Use_Intensity to two decimals?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical. For this formula exercise, Heating_Energy is an annual component in kWh/year and numeric Total_Building_Area is interpreted as m². These are explicit scenario assumptions.
+
+ANSWER (composed by the toolkit)
+Yes. Assuming the Total_Building_Area value 107.69 is in square metres, the formula on CSV line 2 gives (13009.29/0.8 × 1.1 + 6813.844 × 1.83)/107.69 = 281.89 kWh/(m2*year), which matches the reported Energy_Use_Intensity of 281.89 (281.8934745101681) to two decimals.
+
+FACTS (computed from the sources)
+- CSV line 2 inputs [E1]: HVAC_Efficiency = 0.8; Total_Building_Area = 107.69; Total_Heating_Energy = 13009.29; Total_Electricity_Energy = 6813.844; Electricity_Primary_Conversion_Factor = 1.83; Heating_Primary_Conversion_Factor = 1.1.
+- (Total_Heating_Energy/HVAC_Efficiency × Heating_Primary_Conversion_Factor + Total_Electricity_Energy × Electricity_Primary_Conversion_Factor)/Total_Building_Area = 281.8934745101681 → 281.89 (HALF_UP, 2 decimals).
+- Reported Energy_Use_Intensity on line 2 = 281.8934745101681 → 281.89 [E2]. Match to two decimals (281.89 vs 281.89; full-precision difference 0).
+
+SOURCE NOTES (definitions, scope, caveats)
+- The formula and the reading of the area value as m² are the question's explicit scenario assumptions; the ReadMe itself labels Total_Building_Area with unit 'kWh/year'.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, line 2, columns HVAC_Efficiency, Total_Building_Area, Total_Heating_Energy, Total_Electricity_Energy, Electricity_Primary_Conversion_Factor, Heating_Primary_Conversion_Factor: values HVAC_Efficiency=0.8, Total_Building_Area=107.69, Total_Heating_Energy=13009.29, Total_Electricity_Energy=6813.844, Electricity_Primary_Conversion_Factor=1.83, Heating_Primary_Conversion_Factor=1.1
+[E2] urban_building_stock_datasets_21022024.csv, line 2, column Energy_Use_Intensity: Energy_Use_Intensity = 281.8934745101681
+====================================================================================================
+[300bf545-6758-49eb-a8b1-d8d97a2552ca] family=ubem_stock (0.0s, 1581 chars)
+Q: Take the first record's hot-water rate, a hypothetical 160.5 m² building and 365 days. Assume water density 1 kg/L, heat capacity 4.186 kJ/(kg·K), a 35 K temperature rise and a constant boiler efficiency 0.8. Ignore losses beyond that efficiency. Give annual useful water-heating energy and annual input energy in kWh.
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+Applying the Domestic_Hot_Water_Usage of 0.5 liter/m²/day from the first data record (CSV line 2) to a hypothetical 160.5 m² building gives 80.25 litres per day and, over 365 days, 29,291.25 litres per year. With a water density of 1 kg/L, a heat capacity of 4.186 kJ/(kg·K) and a 35 K temperature rise, the annual useful water-heating energy is 1,192.07 kWh. Dividing by the constant boiler efficiency of 0.8, the annual input energy is 1,490.09 kWh.
+
+FACTS (computed from the sources)
+- CSV line 2 Domestic_Hot_Water_Usage = 0.5 liter/m²/day [E1; unit E2]. Daily volume = 0.5 × 160.5 m² = 80.25 litres/day.
+- Annual volume = 80.25 L/day × 365 days = 29,291.25 litres/year.
+- Annual useful water-heating energy = 29,291.25 L × 1 kg/L × 4.186 kJ/(kg·K) × 35 K = 4,291,461.04 kJ; ÷ 3,600 kJ/kWh = 1,192.07 kWh/year (unrounded 1192.0725104166665).
+- Annual input (delivered) energy = 1,192.07 kWh ÷ efficiency 0.8 = 1,490.09 kWh/year (computed from unrounded useful energy).
+
+SOURCE NOTES (definitions, scope, caveats)
+- The area, hours, days and physical constants are the question's hypothetical planning inputs; only the per-area design rate comes from the CSV record. The simulated building's own area is not used.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, line 2, column Domestic_Hot_Water_Usage: Domestic_Hot_Water_Usage = 0.5
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A13 and D13: unit liter/m²/day
+====================================================================================================
+[332b362d-7b4c-4fdc-aa49-3c4874d1e331] family=ubem_stock (0.0s, 1841 chars)
+Q: Our import expects Heating_Usage because that is in the workbook, but the CSV lookup fails. What are the actual mismatching headers?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+The mismatching headers are the workbook's Heating_Usage (ReadMe row 23), which does not exist in the CSV; the CSV instead has Heating_Energy (column Z), which has no ReadMe row. The column order also differs (position 22 is Heating_Usage in the workbook but Total_Heating_Energy in the CSV; position 26 is Total_Heating_Energy in the workbook but Heating_Energy in the CSV), so columns should be matched by name, not by position.
+
+FACTS (computed from the sources)
+- Workbook ReadMe lists 31 names; CSV header has 31 columns. In the workbook but not the CSV: Heating_Usage (row 23) [E2]. In the CSV but not the workbook: Heating_Energy (column Z) [E1].
+- Workbook Heating_Usage is described as 'Total energy used for heating the building over a year.' (kWh/year); the CSV column in its role is Heating_Energy, so a lookup on 'Heating_Usage' fails.
+- Order also differs: position 22: workbook Heating_Usage, CSV Total_Heating_Energy; position 26: workbook Total_Heating_Energy, CSV Heating_Energy. Match columns by name, not by position.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadMe column C repeats the label 'Building Type' for Building_Type (C4) and Renewable_Energy_Usage (C5); preserve as published.
+- SourceNote: "Preserve name/unit/range discrepancies; do not silently repair source values." [E3]
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, header line 1: 31 columns; Heating_Energy present
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, column A (A2:A32): 31 names; Heating_Usage (A23)
+[E3] SourceNote.txt, sentence 'Preserve name/unit/range discrepancies; do not silently repa...': Preserve name/unit/range discrepancies; do not silently repair source values.
+====================================================================================================
+[3534cde7-793b-4c07-acdb-959b4c42ee0f] family=ubem_stock (0.2s, 1711 chars)
+Q: Someone wants to add an upper HVAC bound of 4 from the workbook as a cleanup rule. How many currently shortlisted rows would that exclude, and how many would remain? Is it just a harmless formatting change?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical. Shortlist: Historical weather, Terraced type, renewable usage Yes, HVAC_Efficiency ≥ 3.5, Wall_Insulation_U-Value ≤ 0.35. Rank by full-precision Energy_Use_Intensity ascending, then CSV line number.
+
+ANSWER (composed by the toolkit)
+An upper HVAC_Efficiency bound of 4 would exclude 11,081 of the 20,342 currently shortlisted rows (those with HVAC_Efficiency 4.1 to 4.5) and leave 9,261. No, it is not a harmless formatting change: it is a substantive filter that removes source rows and changes counts and rankings, including the current lowest-EUI row on CSV line 6944, and the SourceNote says not to silently repair source values.
+
+FACTS (computed from the sources)
+- Shortlist (Wall_Insulation_U-Value <= 0.35, HVAC_Efficiency >= 3.5, Weather_File == Historical, Building_Type == Terraced, Renewable_Energy_Usage == Yes): 20,342 simulation rows (parameter configurations, not unique real buildings) [E1].
+- An upper HVAC_Efficiency bound of 4 would exclude 11,081 shortlisted rows (HVAC_Efficiency values 4.1: 2,000, 4.2: 2,548, 4.3: 2,031, 4.4: 2,545, 4.5: 1,957) and leave 9,261 [E2].
+- It would also remove the current lowest-EUI row (line 6944).
+
+SOURCE NOTES (definitions, scope, caveats)
+- That is a substantive data filter, not a formatting change: it removes rows and changes counts and rankings (the ReadMe range is a documented range the CSV already exceeds; the SourceNote says not to silently repair source values).
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, filter Wall_Insulation_U-Value <= 0.35, HVAC_Efficiency >= 3.5, Weather_File == Historical, Building_Type == Terraced, Renewable_Energy_Usage == Yes: 20,342 rows meet the shortlist
+[E2] urban_building_stock_datasets_21022024.csv, shortlist rows, column HVAC_Efficiency: 11,081 shortlisted rows > 4
+====================================================================================================
+[3f57d36f-903d-4830-905e-d2e8a38bfb7d] family=ubem_stock (0.0s, 1352 chars)
+Q: Is Occupancy_Level a number of people or people per square metre according to the workbook? I do not want to multiply a headcount by area by mistake.
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+According to the workbook, Occupancy_Level is a number of people, not people per square metre: its unit is 'Person' and it is described as 'The number of people regularly occupying the building, affecting energy usage' (ReadMe row 16). It is a headcount (CSV values 1, 2, 3, 4, 5, 6), so it should not be multiplied by floor area.
+
+FACTS (computed from the sources)
+- ReadMe row 16: Occupancy_Level (Input, label 'Occupancy') unit = 'Person' [E2]; description: 'The number of people regularly occupying the building, affecting energy usage.' [E3]. CSV values: 1, 2, 3, 4, 5, 6 [E1].
+- The dictionary defines Occupancy_Level as a headcount ('Person', number of people), not people per m², so multiplying it by floor area would be wrong; divide by area only if a density is needed.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, column Occupancy_Level (O), all data rows: 6 distinct values: 1, 2, 3, 4, 5, 6
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A16 and D16: Occupancy_Level unit 'Person', Input
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells E16: Occupancy_Level: The number of people regularly occupying the building, affecting ene
+====================================================================================================
+[4f8a6762-e487-4eff-a17e-1439774d3641] family=ubem_stock (0.4s, 1654 chars)
+Q: The dataset page mentions more than a million records. How many data rows are actually in this supplied version 3 CSV? Should I describe that as the number of real homes surveyed?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+The supplied version 3 CSV has 812,636 data rows (812,637 lines including the header on line 1), which is fewer than one million. No, they should not be described as real homes surveyed: each row is a simulated parameter configuration, and the SourceNote says "The study describes physics-based simulations using jEPlus/EnergyPlus and construction templates, not a municipal address census".
+
+FACTS (computed from the sources)
+- The supplied v3 CSV has 812,637 lines: line 1 is the header and lines 2-812,637 are 812,636 data rows (pandas reads 812,636 records) [E1].
+- 812,636 is fewer than one million; the shortfall from 1,000,000 is 187,364 rows. A 'more than a million records' description does not fit this file.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceNote: "The study describes physics-based simulations using jEPlus/EnergyPlus and construction templates, not a municipal address census." [E2] Each CSV row is one simulated parameter configuration (design inputs plus simulated outputs); the CSV has no building identifier, address, survey or metered field.
+- So the rows should be described as simulation records/configurations, not as real homes surveyed.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, header line 1 to last line 812,637: 812,637 lines = header + 812,636 data rows
+[E2] SourceNote.txt, sentence 'The study describes physics-based simulations using jEPlus/E...': The study describes physics-based simulations using jEPlus/EnergyPlus and constructio
+====================================================================================================
+[50c85974-22e1-408e-8d20-0000b21a8a1f] family=ubem_stock (0.0s, 1533 chars)
+Q: A chart labels Photovoltaic_Power in kW just because of the column name. Does the supplied dictionary support that label?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The supplied dictionary gives Photovoltaic_Power the unit 'kWh/year' and describes it as 'Energy generated annually by photovoltaic systems installed in the building' (ReadMe row 28), which is an annual energy quantity, whereas kW is a unit of power, so the column name alone does not justify a kW label; the dictionary supports kWh/year.
+
+FACTS (computed from the sources)
+- ReadMe row 28: Photovoltaic_Power (Output, label 'Photovoltaic Power Generation') unit = 'kWh/year' [E2]; description: 'Energy generated annually by photovoltaic systems installed in the building.' [E3]. CSV values: np.float64(0.0) to 1233.25 [E1].
+- The dictionary gives Photovoltaic_Power in 'kWh/year', an annual ENERGY quantity ('Energy generated annually by photovoltaic systems installed in the building.'), whereas kW is a unit of POWER (rate). The column name says 'Power' but the dictionary does not support a kW label; the correct label is kWh/year.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, column Photovoltaic_Power (AA), all data rows: 65 distinct values: np.float64(0.0) to 1233.25
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A28 and D28: Photovoltaic_Power unit 'kWh/year', Output
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells E28: Photovoltaic_Power: Energy generated annually by photovoltaic systems installed in th
+====================================================================================================
+[5fece190-b44d-415c-9c65-c9e5fdfa723d] family=ubem_stock (0.1s, 959 chars)
+Q: How many simulation rows meet this shortlist? Count configurations, not unique real buildings.
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical. Shortlist: Historical weather, Terraced type, renewable usage Yes, HVAC_Efficiency ≥ 3.5, Wall_Insulation_U-Value ≤ 0.35. Rank by full-precision Energy_Use_Intensity ascending, then CSV line number.
+
+ANSWER (composed by the toolkit)
+20,342 simulation rows meet the shortlist (Wall_Insulation_U-Value ≤ 0.35, HVAC_Efficiency ≥ 3.5, Weather_File = Historical, Building_Type = Terraced, Renewable_Energy_Usage = Yes); these are parameter configurations, not unique real buildings.
+
+FACTS (computed from the sources)
+- Shortlist (Wall_Insulation_U-Value <= 0.35, HVAC_Efficiency >= 3.5, Weather_File == Historical, Building_Type == Terraced, Renewable_Energy_Usage == Yes): 20,342 simulation rows (parameter configurations, not unique real buildings) [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, filter Wall_Insulation_U-Value <= 0.35, HVAC_Efficiency >= 3.5, Weather_File == Historical, Building_Type == Terraced, Renewable_Energy_Usage == Yes: 20,342 rows meet the shortlist
+====================================================================================================
+[675135cc-0a6d-49b4-8774-c33cdc0cc064] family=ubem_stock (0.5s, 2527 chars)
+Q: How many rows have a Simple_Building_Energy_Rating that disagrees with the first letter of Building_Energy_Rating? Does agreement prove that these are official certificates for real addresses?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+0 of the 812,636 rows have a Simple_Building_Energy_Rating that disagrees with the first letter of Building_Energy_Rating, so all rows agree. No, agreement does not prove these are official certificates for real addresses: it only shows that two fields of the simulation table are internally consistent (the ReadMe lists Building_Energy_Rating as an Input), the CSV has no address or certificate field, and the SourceNote describes physics-based simulations, not a municipal address census.
+
+FACTS (computed from the sources)
+- Rows where Simple_Building_Energy_Rating differs from the first letter of Building_Energy_Rating: 0 of 812,636 [E1]; agreeing rows: 812,636.
+- Mapping observed: A1→A, A2→A, A3→A, B1→B, B2→B, B3→B, C1→C, C2→C, C3→C, D1→D, D2→D, E1→E, E2→E, F→F, G→G.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadMe Simple_Building_Energy_Rating: Output, 'This indicates the overall energy efficiency rating of a building A,B,C simple format, typically assigned based on specific energy consumption criteria.' [E2]
+- ReadMe Building_Energy_Rating: Input, 'A categorical assessment of the building's energy performance e.g A1,A2,F,G etc.' [E3]
+- Agreement only shows the two rating fields are internally consistent within the simulation table; the CSV has no address, certificate number or assessor field, so it cannot prove these are official certificates for real addresses.
+- SourceNote: "The study describes physics-based simulations using jEPlus/EnergyPlus and construction templates, not a municipal address census." [E4] Each CSV row is one simulated parameter configuration (design inputs plus simulated outputs); the CSV has no building identifier, address, survey or metered field.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, columns Simple_Building_Energy_Rating (A) and Building_Energy_Rating (J), all data rows: 0 rows where the simple rating differs from the first letter
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells B2 and E2: Simple_Building_Energy_Rating: Output; This indicates the overall energy effic
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells B11 and E11: Building_Energy_Rating: Input; A categorical assessment of the building's ene
+[E4] SourceNote.txt, sentence 'The study describes physics-based simulations using jEPlus/E...': The study describes physics-based simulations using jEPlus/EnergyPlus and constructio
+====================================================================================================
+[6bacba06-7493-4abb-820a-e94f7a3b28a2] family=ubem_stock (0.1s, 2993 chars)
+Q: For CSV line 3, does lighting plus equipment minus photovoltaic generation reproduce Total_Electricity_Energy? Give the calculated amount and the gap from the reported total. Can we assign that gap to a particular missing component?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical. For these component checks, Heating_Energy is treated as an annual heating component in kWh/year, as an explicit scenario assumption.
+
+ANSWER (composed by the toolkit)
+No. For CSV line 3, Interior_Lighting_Energy 319.98 + Interior_Equipment_Energy 2,335.50 − Photovoltaic_Power 1,233.25 = 1,422.23 kWh/year, which is 61.65 kWh/year below the reported Total_Electricity_Energy of 1,483.88 (1483.884). The gap cannot be assigned to a particular missing component: the ReadMe documents only lighting, equipment and photovoltaic generation as electricity-related outputs and defines no other electrical end use, so the supplied sources do not say what the difference is.
+
+FACTS (computed from the sources)
+- CSV line 3: Interior_Lighting_Energy 319.98 + Interior_Equipment_Energy 2335.5 − Photovoltaic_Power 1233.25 = 1,422.23 (unrounded 1422.23) [E1].
+- Reported Total_Electricity_Energy = 1483.884. Calculated minus reported = -61.65; reported minus calculated = 61.65 (does not reproduce the total).
+- Same check on all 812,636 data rows: |calculated − reported| ≤ 0.01 in 322,927 rows; largest absolute gap 61.67.
+- In all 489,709 rows where the check fails, the gap equals 5.00% of Photovoltaic_Power (ratio -0.0500 to -0.0500); all rows with Photovoltaic_Power = 0 match. This is an observed proportional pattern only: neither the ReadMe nor the SourceNote documents such a factor.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadMe Interior_Lighting_Energy (kWh/year): Annual energy usage for interior lighting. [E2]
+- ReadMe Interior_Equipment_Energy (kWh/year): Annual energy consumed by equipment inside the building. [E3]
+- ReadMe Photovoltaic_Power (kWh/year): Energy generated annually by photovoltaic systems installed in the building. [E4]
+- ReadMe Total_Electricity_Energy (kWh/year): The total electrical energy consumed by the building annually. [E5]
+- The ReadMe lists only lighting, equipment and photovoltaic generation as electricity-related outputs; it defines no further electrical end use (fans, pumps, heat-pump or auxiliary electricity), so the gap cannot be assigned to a specific missing component from the supplied sources.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, line 3, columns Interior_Lighting_Energy, Interior_Equipment_Energy, Photovoltaic_Power, Total_Electricity_Energy: Interior_Lighting_Energy=319.98, Interior_Equipment_Energy=2335.5, Photovoltaic_Power=1233.25, Total_Electricity_Energy=1483.884
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A25 and E25: Interior_Lighting_Energy: Annual energy usage for interior lighting.
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells A26 and E26: Interior_Equipment_Energy: Annual energy consumed by equipment inside the buildi
+[E4] ReadMe_21022024.xlsx, sheet ReadMe, cells A28 and E28: Photovoltaic_Power: Energy generated annually by photovoltaic systems installed
+[E5] ReadMe_21022024.xlsx, sheet ReadMe, cells A29 and E29: Total_Electricity_Energy: The total electrical energy consumed by the building a
+====================================================================================================
+[7320ef84-d64d-4174-aff6-c85f158d5ea0] family=ubem_stock (0.0s, 1039 chars)
+Q: For another hypothetical 160.5 m² building, apply the first record's Domestic_Hot_Water_Usage for 365 days. How many litres per day and per year does that imply?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+Applying the Domestic_Hot_Water_Usage of 0.5 liter/m²/day from the first data record (CSV line 2) to a hypothetical 160.5 m² building gives 80.25 litres per day and, over 365 days, 29,291.25 litres per year.
+
+FACTS (computed from the sources)
+- CSV line 2 Domestic_Hot_Water_Usage = 0.5 liter/m²/day [E1; unit E2]. Daily volume = 0.5 × 160.5 m² = 80.25 litres/day.
+- Annual volume = 80.25 L/day × 365 days = 29,291.25 litres/year.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The area, hours, days and physical constants are the question's hypothetical planning inputs; only the per-area design rate comes from the CSV record. The simulated building's own area is not used.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, line 2, column Domestic_Hot_Water_Usage: Domestic_Hot_Water_Usage = 0.5
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A13 and D13: unit liter/m²/day
+====================================================================================================
+[884b9cbd-a0aa-4273-800b-620f2895cbd8] family=ubem_stock (0.0s, 1713 chars)
+Q: For the first data record, add Heating_Energy and Water_Systems_Energy. What do you get, and how far is it from the reported Total_Heating_Energy?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical. For these component checks, Heating_Energy is treated as an annual heating component in kWh/year, as an explicit scenario assumption.
+
+ANSWER (composed by the toolkit)
+For the first data record (CSV line 2), Heating_Energy 9,548.84 + Water_Systems_Energy 3,460.44 = 13,009.28 kWh/year, which is 0.01 kWh/year below the reported Total_Heating_Energy of 13,009.29.
+
+FACTS (computed from the sources)
+- CSV line 2: Heating_Energy 9548.84 + Water_Systems_Energy 3460.44 = 13,009.28 (unrounded 13009.28) [E1].
+- Reported Total_Heating_Energy = 13009.29. Calculated minus reported = -0.01; reported minus calculated = 0.01 (reproduces the total within 0.01).
+- Same check on all 812,636 data rows: |calculated − reported| ≤ 0.01 in 812,636 rows; largest absolute gap 0.01.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadMe Water_Systems_Energy (kWh/year): Energy consumption related to water systems, including heating, over a year. [E2]
+- ReadMe Total_Heating_Energy (kWh/year): The total annual energy usage for heating incudle heating and water. [E3]
+- Heating_Energy has no ReadMe row; the workbook row with the matching role is named Heating_Usage ('Heating_Usage: Total energy used for heating the building over a year.').
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, line 2, columns Heating_Energy, Water_Systems_Energy, Total_Heating_Energy: Heating_Energy=9548.84, Water_Systems_Energy=3460.44, Total_Heating_Energy=13009.29
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A24 and E24: Water_Systems_Energy: Energy consumption related to water systems, including hea
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells A27 and E27: Total_Heating_Energy: The total annual energy usage for heating incudle heating
+====================================================================================================
+[8ae7968d-cec5-477f-87c0-df83c84cfe2b] family=ubem_stock (0.2s, 2083 chars)
+Q: We can review 36 shortlisted configurations. If the spreadsheet rounds EUI to two decimals before sorting and uses CSV line as the tie-break, does it select the same 36th record as full-precision sorting? Identify the two competing CSV lines and explain the difference.
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical. Shortlist: Historical weather, Terraced type, renewable usage Yes, HVAC_Efficiency ≥ 3.5, Wall_Insulation_U-Value ≤ 0.35. Rank by full-precision Energy_Use_Intensity ascending, then CSV line number.
+
+ANSWER (composed by the toolkit)
+No, the rounded sort does not select the same 36th record: full-precision sorting puts CSV line 459140 (Energy_Use_Intensity 13.672237716462025) at position 36, while the rounded sort picks CSV line 351531 (13.674370350901556). Both values round to 13.67, so rounding creates a tie and the line-number tie-break picks the lower line 351531, whereas full precision ranks line 459140 first because 13.672237716462025 is smaller than 13.674370350901556.
+
+FACTS (computed from the sources)
+- Shortlist (Wall_Insulation_U-Value <= 0.35, HVAC_Efficiency >= 3.5, Weather_File == Historical, Building_Type == Terraced, Renewable_Energy_Usage == Yes): 20,342 simulation rows (parameter configurations, not unique real buildings) [E1].
+- Position 36: full-precision sort selects CSV line 459140 (Energy_Use_Intensity 13.672237716462025); rounded-then-line sort selects CSV line 351531 (13.674370350901556, rounded 13.67). Different records.
+- Both round to 13.67, so rounding creates a tie; the line-number tie-break then picks the lower line 351531, while full precision ranks line 459140 first because 13.672237716462025 < 13.674370350901556.
+- Full-precision ranks 34-38: #34 line 482386 13.53559786166267; #35 line 341279 13.636028306190864; #36 line 459140 13.672237716462025; #37 line 351531 13.674370350901556; #38 line 7894 13.714618154047567.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, filter Wall_Insulation_U-Value <= 0.35, HVAC_Efficiency >= 3.5, Weather_File == Historical, Building_Type == Terraced, Renewable_Energy_Usage == Yes: 20,342 rows meet the shortlist
+[E2] urban_building_stock_datasets_21022024.csv, line 351531, column Energy_Use_Intensity: Energy_Use_Intensity = 13.674370350901556 (rounds to 13.67)
+[E3] urban_building_stock_datasets_21022024.csv, line 459140, column Energy_Use_Intensity: Energy_Use_Intensity = 13.672237716462025 (rounds to 13.67)
+====================================================================================================
+[c718ec3d-c8eb-4404-86c9-769685523323] family=ubem_stock (0.0s, 1396 chars)
+Q: For a hypothetical 41.2 m² wall, apply the Window_to_Wall_Ratio values from CSV lines 3 and 4. Give the glazed area for each and the increase from line 3 to line 4.
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+For a hypothetical 41.2 m² wall, the Window_to_Wall_Ratio of 30% on CSV line 3 gives a glazed area of 12.36 m², and the Window_to_Wall_Ratio of 50% on CSV line 4 gives a glazed area of 20.60 m². The increase from line 3 to line 4 is 8.24 m².
+
+FACTS (computed from the sources)
+- CSV line 3: Window_to_Wall_Ratio = 30 % [E1] → glazed area = 41.2 m² × 30/100 = 12.36 m².
+- CSV line 4: Window_to_Wall_Ratio = 50 % [E2] → glazed area = 41.2 m² × 50/100 = 20.60 m².
+- Increase from line 3 to line 4 = 20.60 − 12.36 = 8.24 m² (66.67% relative).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadMe gives Window_to_Wall_Ratio in % (percentage of wall area made up of windows) [E3], so the CSV value is divided by 100.
+- The area, hours, days and physical constants are the question's hypothetical planning inputs; only the per-area design rate comes from the CSV record. The simulated building's own area is not used.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, line 3, column Window_to_Wall_Ratio: Window_to_Wall_Ratio = 30 (%)
+[E2] urban_building_stock_datasets_21022024.csv, line 4, column Window_to_Wall_Ratio: Window_to_Wall_Ratio = 50 (%)
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells A21 and D21: Window_to_Wall_Ratio unit %
+====================================================================================================
+[cd0ab38e-7bf4-4b2b-87c2-1e4c4392ed4f] family=ubem_stock (0.2s, 2873 chars)
+Q: Within Historical weather only, what are the mean EUI values for Renewable_Energy_Usage=No and Yes? Give Yes minus No as an absolute EUI difference. Does that comparison isolate the causal effect of installing renewables?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+Within Historical weather (408,670 rows), the mean Energy_Use_Intensity is 266.23 kWh/(m2*year) for Renewable_Energy_Usage=No (160,446 rows), and 186.68 kWh/(m2*year) for Renewable_Energy_Usage=Yes (248,224 rows). Yes minus No is -79.55 kWh/(m2*year), an absolute difference of 79.55 with Yes lower. No, this comparison does not isolate a causal effect: the Renewable_Energy_Usage groups are unmatched simulation rows that also differ in other inputs (mean Building_Orientation 157.52 (No) vs 101.72 (Yes); mean Roof_Insulation_U-Value 1.08 (No) vs 0.73 (Yes); mean Wall_Insulation_U-Value 1.24 (No) vs 0.89 (Yes)), so the gap mixes the Renewable_Energy_Usage flag with those differences; isolating it would need otherwise-identical configurations.
+
+FACTS (computed from the sources)
+- Mean Energy_Use_Intensity by Renewable_Energy_Usage (Weather_File = Historical, 408,670 rows, kWh/(m2*year)): No = 266.23 (n = 160,446, unrounded 266.2338114570676); Yes = 186.68 (n = 248,224, unrounded 186.678973578919) [E1].
+- Yes minus No = 186.68 − 266.23 = -79.55 kWh/(m2*year) (from unrounded means); absolute difference 79.55, Yes lower.
+- Other inputs differ between the Renewable_Energy_Usage groups: mean Building_Orientation No 157.52 vs Yes 101.72; mean Roof_Insulation_U-Value No 1.08 vs Yes 0.73; mean Wall_Insulation_U-Value No 1.24 vs Yes 0.89; mean Domestic_Hot_Water_Usage No 1.96 vs Yes 1.44; mean Air_Change_Rate No 1.82 vs Yes 1.35.
+- Share of rows with Photovoltaic_Power > 0: No 0.00%; Yes 100.00% (renewable usage here means simulated PV generation).
+
+SOURCE NOTES (definitions, scope, caveats)
+- The Renewable_Energy_Usage groups are not matched on the other simulation inputs, so the difference in group means mixes the effect of the grouping with differences in those inputs; it is a descriptive comparison of simulation rows, not an isolated causal effect of Renewable_Energy_Usage. A causal estimate needs otherwise-identical configurations (paired rows differing only in that input).
+- SourceNote: "The study describes physics-based simulations using jEPlus/EnergyPlus and construction templates, not a municipal address census." [E2] Each CSV row is one simulated parameter configuration (design inputs plus simulated outputs); the CSV has no building identifier, address, survey or metered field.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, columns Renewable_Energy_Usage, Energy_Use_Intensity, filter Weather_File = Historical, lines 2-812,637: No: n=160,446, mean 266.23; Yes: n=248,224, mean 186.68
+[E2] SourceNote.txt, sentence 'The study describes physics-based simulations using jEPlus/E...': The study describes physics-based simulations using jEPlus/EnergyPlus and constructio
+====================================================================================================
+[e09a874e-c818-4cb0-943d-6c846c52a218] family=ubem_stock (0.0s, 1881 chars)
+Q: Could you separate the Historical and 2030 weather cases for me? Give their row counts, and clarify whether 2030 means we already have meter readings from that year.
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+The CSV has 408,670 Historical weather rows and 403,966 2030 weather rows (812,636 rows in total). No, 2030 does not mean there are meter readings from that year: Weather_File is a simulation input described as 'Contains climate data used for simulating the building's performance in specific weather conditions', so 2030 identifies the weather file the simulations were run with, and the sources contain no metered data.
+
+FACTS (computed from the sources)
+- Rows by Weather_File: Historical = 408,670; 2030 = 403,966; together 812,636 = all data rows [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadMe Weather_File is an Input (Categorical): 'Contains climate data used for simulating the building's performance in specific weather conditions.' [E2]. '2030' names the weather file a simulation was run with (a future-climate scenario label), not a year of measurements: no meter readings exist in these sources, for 2030 or any year.
+- SourceNote: "The study describes physics-based simulations using jEPlus/EnergyPlus and construction templates, not a municipal address census." [E3] Each CSV row is one simulated parameter configuration (design inputs plus simulated outputs); the CSV has no building identifier, address, survey or metered field.
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, column Weather_File (B), lines 2-812,637: Historical: 408,670 rows; 2030: 403,966 rows
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells B3 and E3: Weather_File: Contains climate data used for simulating the building's performan
+[E3] SourceNote.txt, sentence 'The study describes physics-based simulations using jEPlus/E...': The study describes physics-based simulations using jEPlus/EnergyPlus and constructio
+====================================================================================================
+[ee1d88fb-cfcd-4e76-b9c5-5d5468a4b000] family=ubem_stock (0.0s, 1368 chars)
+Q: The workbook gives 0.45 to 4 as the HVAC parameter range. What minimum and maximum are actually in the CSV, and how many rows fall below or above that documented range?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical.
+
+ANSWER (composed by the toolkit)
+The CSV's actual HVAC_Efficiency minimum is 0.3 and maximum is 4.5, against the documented range of 0.45 to 4. 30,960 rows fall below 0.45 (values 0.3 to 0.4) and 162,061 rows fall above 4 (values 4.1 to 4.5), so 193,021 of the 812,636 rows lie outside the documented range.
+
+FACTS (computed from the sources)
+- Documented HVAC_Efficiency range: 0.45 to 4 [E1]. Actual CSV minimum = 0.3, maximum = 4.5 [E2].
+- Rows below 0.45: 30,960; rows above 4: 162,061; outside in total: 193,021 of 812,636 rows; inside (inclusive bounds): 619,615.
+- Values below the range: 0.3: 12,561 rows; 0.4: 18,399 rows.
+- Values above the range: 4.1: 19,783 rows; 4.2: 51,487 rows; 4.3: 19,721 rows; 4.4: 51,341 rows; 4.5: 19,729 rows.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The ReadMe puts '0.45 to 4' in the Unit column (D12) for HVAC_Efficiency ('HVAC Efficiency/COP'), so no physical unit is stated; the CSV values are kept as published (not clipped).
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ReadMe_21022024.xlsx, sheet ReadMe, cells A12 and D12: HVAC_Efficiency range given as '0.45 to 4' in the Unit column
+[E2] urban_building_stock_datasets_21022024.csv, column HVAC_Efficiency (K), lines 2-812,637: min 0.3, max 4.5; 30,960 < 0.45, 162,061 > 4
+====================================================================================================
+[f3229933-8a3b-4f24-9d3c-5c1bbcac4cdc] family=ubem_stock (0.0s, 2525 chars)
+Q: Should I add Total_Heating_Energy, Heating_Energy and Water_Systems_Energy together to get annual heat demand?
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical. For these component checks, Heating_Energy is treated as an annual heating component in kWh/year, as an explicit scenario assumption.
+
+ANSWER (composed by the toolkit)
+No. Total_Heating_Energy already includes Heating_Energy and Water_Systems_Energy: the ReadMe defines it as 'The total annual energy usage for heating incudle heating and water', and Heating_Energy plus Water_Systems_Energy reproduces it within 0.01 in all 812,636 data rows. Adding Total_Heating_Energy to them as well would count those components twice (on CSV line 2, 13,009.29 + 13,009.28 = 26,018.57 kWh/year, about 2.00 times the reported total), so use Total_Heating_Energy alone (kWh/year) or the components alone, never both.
+
+FACTS (computed from the sources)
+- CSV line 2: Heating_Energy 9548.84 + Water_Systems_Energy 3460.44 = 13,009.28 (unrounded 13009.28) [E1].
+- Reported Total_Heating_Energy = 13009.29. Calculated minus reported = -0.01; reported minus calculated = 0.01 (reproduces the total within 0.01).
+- Same check on all 812,636 data rows: |calculated − reported| ≤ 0.01 in 812,636 rows; largest absolute gap 0.01.
+- Adding Total_Heating_Energy as well on line 2: 13009.29 + 13,009.28 = 26,018.57, about 2.00 × the reported Total_Heating_Energy; the components would be counted twice.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadMe Water_Systems_Energy (kWh/year): Energy consumption related to water systems, including heating, over a year. [E2]
+- ReadMe Total_Heating_Energy (kWh/year): The total annual energy usage for heating incudle heating and water. [E3]
+- Do not add them: Total_Heating_Energy already includes the components (ReadMe: 'The total annual energy usage for heating incudle heating and water.'), and the data confirm it (812,636 of 812,636 rows match within 0.01). Use Total_Heating_Energy alone (kWh/year) or the components alone, never both.
+- Heating_Energy has no ReadMe row; the workbook row with the matching role is named Heating_Usage ('Heating_Usage: Total energy used for heating the building over a year.').
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, line 2, columns Heating_Energy, Water_Systems_Energy, Total_Heating_Energy: Heating_Energy=9548.84, Water_Systems_Energy=3460.44, Total_Heating_Energy=13009.29
+[E2] ReadMe_21022024.xlsx, sheet ReadMe, cells A24 and E24: Water_Systems_Energy: Energy consumption related to water systems, including hea
+[E3] ReadMe_21022024.xlsx, sheet ReadMe, cells A27 and E27: Total_Heating_Energy: The total annual energy usage for heating incudle heating
+====================================================================================================
+[ff5faa73-fa03-42b8-bab8-a3e7ed94cdc8] family=ubem_stock (0.1s, 1291 chars)
+Q: Which shortlisted simulation should we inspect first if we want the lowest EUI? Give its CSV line and reported EUI.
+CONTEXT: Urban Building Energy Stock v3 CSV and ReadMe. Use all supplied records unless filtered; CSV line 1 is the header. Retain source labels and units. Counts are exact; round other results to two decimals, HALF_UP, only at the end. Question-defined planning inputs are hypothetical. Shortlist: Historical weather, Terraced type, renewable usage Yes, HVAC_Efficiency ≥ 3.5, Wall_Insulation_U-Value ≤ 0.35. Rank by full-precision Energy_Use_Intensity ascending, then CSV line number.
+
+ANSWER (composed by the toolkit)
+Inspect CSV line 6944 first: it has the lowest full-precision Energy_Use_Intensity of the 20,342 shortlisted simulation rows, with a reported Energy_Use_Intensity of 11.154206487744563 (11.15 kWh/(m2*year) rounded to two decimals).
+
+FACTS (computed from the sources)
+- Shortlist (Wall_Insulation_U-Value <= 0.35, HVAC_Efficiency >= 3.5, Weather_File == Historical, Building_Type == Terraced, Renewable_Energy_Usage == Yes): 20,342 simulation rows (parameter configurations, not unique real buildings) [E1].
+- Lowest full-precision Energy_Use_Intensity: CSV line 6944, reported Energy_Use_Intensity = 11.154206487744563 (11.15 kWh/(m2*year)) [E2]. Next: line 776974 = 11.172563277329258; line 204156 = 12.035145845317675.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Rounding: two decimals, HALF_UP, applied only to final results (counts exact).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] urban_building_stock_datasets_21022024.csv, filter Wall_Insulation_U-Value <= 0.35, HVAC_Efficiency >= 3.5, Weather_File == Historical, Building_Type == Terraced, Renewable_Energy_Usage == Yes: 20,342 rows meet the shortlist
+[E2] urban_building_stock_datasets_21022024.csv, line 6944, column Energy_Use_Intensity: Energy_Use_Intensity = 11.154206487744563
+
+
+STDERR

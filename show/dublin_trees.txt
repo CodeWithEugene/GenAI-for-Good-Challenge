@@ -1,0 +1,684 @@
+====================================================================================================
+[013024a7-2f68-4456-9895-83705b069bb4] family=dublin_trees (0.1s, 1539 chars)
+Q: Which DCC street label has the most records after our case-and-space normalisation? Give its total and explain why searching only GRIFFITH AVENUE gives a slightly smaller number.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+GRIFFITH AVENUE has the most DCC records after trimming spaces and ignoring letter case, with a total of 1,005. Searching only the exact label "GRIFFITH AVENUE" finds 1,003, because 2 records are spelled "Griffith Avenue" (a letter-case difference only); under the rule, abbreviations and other spelling variants such as "GRIFFITH AVE" (8 records) are not merged.
+
+FACTS (computed from the sources)
+- Street label with the most records: GRIFFITH AVENUE: 1005 records after trimming spaces and ignoring letter case, made of literal spellings "GRIFFITH AVENUE" 1003; "Griffith Avenue" 2 [E1]. A literal search for exactly "GRIFFITH AVENUE" finds 1003, i.e. 2 fewer (the other-case spellings).
+- Other labels starting with GRIFFITH are NOT merged into GRIFFITH AVENUE (abbreviations/other spellings stay separate): GRIFFITH PARK 20; GRIFFITH AVE 8; GRIFFITH AVENUE WALNUT RISE 3; GRIFFITH AVENU 1; GRIFFITH AVENUE OREMORE VILLAS 1.
+- Runner-up after normalisation: HERBERT PARK with 971 records.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "Ignore English letter case when a question asks for street normalisation; do not merge abbreviations, punctuation or other spelling variants." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Street, case-insensitive trimmed match = GRIFFITH AVENUE: 1005 records ("GRIFFITH AVENUE" 1003; "Griffith Avenue" 2)
+[E2] Analysis.md, paragraph 1: Ignore English letter case when a question asks for street normalisation; do not merg
+====================================================================================================
+[04bdf36c-3bd6-4168-8f92-bfc7846e0d9f] family=dublin_trees (0.0s, 680 chars)
+Q: For our condition summary, give the number marked Poor and its percentage of all DCC rows. Then give the percentage using only rows with a recorded condition. Please make the two denominators clear.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+1,122 DCC records have Condition "Poor (Low Vitality/Extensive Defects)", which is 7.03% of all 15,962 DCC rows (denominator: every row). Using only the 15,015 rows with a recorded (non-null) Condition as the denominator, the share is 7.47%.
+
+FACTS (computed from the sources)
+- Condition "Poor (Low Vitality/Extensive Defects)": 1122 records [E1] = 7.03% of all 15962 DCC rows (denominator: every row); = 7.47% of the 15015 rows with a recorded (non-null) Condition (denominator excludes 947 null Condition rows).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Condition = "Poor (Low Vitality/Extensive Defects)": 1122 records
+====================================================================================================
+[0af88b7d-e542-4268-8b1a-faf2bfbbbf36] family=dublin_trees (0.1s, 1738 chars)
+Q: For Foxrock-Carrickmines, compare the raw Act_height mean with the mean after keeping strictly positive values. Give both means and the number removed. Does that identify the removed values as bad measurements?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+For Foxrock-Carrickmines, the raw mean Act_height over all 2,483 records is 8.72; keeping only strictly positive values leaves 2,453 records with a mean of 8.83, so 30 values are removed. No, the filter only shows that those values are zero, not that they are bad measurements: the export has no quality flag, and the removed records include entries such as "Suitable location" and "Stump", where a zero height can be a genuine record.
+
+FACTS (computed from the sources)
+- Foxrock-Carrickmines (Location field): 2483 DLR records; raw mean Act_height over all 2483 numeric values (zeros included) = 8.72 (8.7249) [E1]; range 0 to 37; 30 values are 0.
+- Foxrock-Carrickmines, strictly positive Act_height only: 2453 values, mean 8.83 (8.8316) [E2]; removed 30 values (all <= 0). Common_nam of the removed records: Suitable location 15; (blank) 5; Stump 3; Mixed Broad/Conifers 2; Maple spp 1; Guelder Rose 1.
+- The filter only shows the removed values are zero, not that they are bad measurements: the export has no quality flag, and zeros include stumps and vacant/suitable planting positions where zero height can be a true record.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "DLR raw Act_height summaries use every matching numeric value, including zero, unless the question explicitly asks for a positive-only filter." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Location = "Foxrock-Carrickmines", Act_height: 2483 records; raw mean Act_height 8.72
+[E2] DLR.json, Location = "Foxrock-Carrickmines", Act_height > 0: 2453 records; mean 8.83
+[E3] Analysis.md, paragraph 4: DLR raw Act_height summaries use every matching numeric value, including zero, unless
+====================================================================================================
+[18983a50-4abf-437f-8869-6f52830e7391] family=dublin_trees (0.0s, 1406 chars)
+Q: Does the supplied DCC tabular export itself contain X/Y or latitude/longitude columns? How many records have Street recorded as null, before we try to map them?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+No, the supplied DCC tabular export has no X/Y or latitude/longitude columns; its fields are ID, Age, Condition, Proximity, BuildingNumber, Street, Area, StemDiameter, Spread, Height and Species. 1,241 of the 15,962 DCC records have Street recorded as null.
+
+FACTS (computed from the sources)
+- No: the supplied DCC export has fields _id, ID, Age, Condition, Proximity, BuildingNumber, Street, Area, StemDiameter, Spread, Height, Species [E1]; no X/Y or latitude/longitude columns.
+- Records with Street null: 1241 of 15962 [E4] (null or blank after trimming: 1241).
+
+SOURCE NOTES (definitions, scope, caveats)
+- DCC_metadata.json lists Spatial Projection IG(EPSG:10200) and resource formats csv, shp.zip [E2]; that describes the portal's other resources, not columns in this tabular export.
+- SourceGuide.md says: "The selected exports contain tabular records;no coordinates have been invented." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, record keys (all records): fields: _id, ID, Age, Condition, Proximity, BuildingNumber, Street, Area, StemDiameter,
+[E2] DCC_metadata.json, result['Spatial Projection'] and result.resources[].format: projection IG(EPSG:10200); formats csv, shp.zip
+[E3] SourceGuide.md, paragraph 4: The selected exports contain tabular records;no coordinates have been invented.
+[E4] DCC.json, Street is null: 1241 records
+====================================================================================================
+[1f776d8e-f5a9-4305-9eac-40821f7c4ce3] family=dublin_trees (0.0s, 2172 chars)
+Q: Read record Tree_code 607 for me: what are its Act_height, Height and Age values? Does Age=0 establish that the tree was newly planted this year?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Tree_code 607 has Act_height 15, Height 4 and Age 0. No, Age=0 does not establish that the tree was newly planted this year: Age is an integer code whose meaning the supplied metadata does not document, the record has Act_height 15, and the data is a 2019 inventory rather than a current record.
+
+FACTS (computed from the sources)
+- DLR Tree_code 607: FID 0; Tree_code 607; Tree_locn "Back Garden of neighbouring hse"; Common_nam "Cypress spp"; Site_name "Kilcross Estate,Sandyford"; Location "Dundrum-Sandyford"; Act_height 15; Height 4; Act_spread 9; Spread 4; Trunk 4; Age 0 [E1].
+- Age=0 does not establish new planting: Age is an undocumented integer code, this record has Act_height 15 (a tall tree), and across all 451 Age-0 records 34 have Act_height >= 10. The dataset is a 2019 inventory, so it says nothing about this year.
+
+SOURCE NOTES (definitions, scope, caveats)
+- DLR_metadata.json notes: "A dataset containing trees in the DLR area in 2019. This dataset is only a partial representation of the actual tree count within DLR and contains fields such as Location, Species, Height, Spread, Trunk and Age. Please note this data is for information purposes only and may not be an exact representation of the infrastructure. Changes and upgrades occurring since then may not be represented." [E2]. It gives no code list for the integer Height, Spread, Trunk or Age fields.
+- Analysis.md says: "Report the recorded numerical statistic without inventing unit conversions or undocumented class-code meanings." [E3]
+- Analysis.md says: "They are complete selected historic inventory resources, not an asserted current census of all living trees." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Tree_code = 607 (_id 1): Act_height 15, Height 4, Age 0
+[E2] DLR_metadata.json, result.notes: A dataset containing trees in the DLR area in 2019. This dataset is only a partial re
+[E3] Analysis.md, paragraph 4: Report the recorded numerical statistic without inventing unit conversions or undocum
+[E4] Analysis.md, paragraph 1: They are complete selected historic inventory resources, not an asserted current cens
+====================================================================================================
+[289a8f13-c14b-488c-a596-9304a5e0253e] family=dublin_trees (0.0s, 1363 chars)
+Q: Compare Foxrock-Carrickmines with Ballinteer-Marley in DLR. Give each record count and raw mean Act_height. Which has more records, and which has the higher mean?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Foxrock-Carrickmines has 2,483 DLR records with a raw mean Act_height of 8.72, while Ballinteer-Marley has 823 records with a raw mean of 9.24. Foxrock-Carrickmines has more records, and Ballinteer-Marley has the higher mean.
+
+FACTS (computed from the sources)
+- Foxrock-Carrickmines (Location field): 2483 DLR records; raw mean Act_height over all 2483 numeric values (zeros included) = 8.72 (8.7249) [E1]; range 0 to 37; 30 values are 0.
+- Ballinteer-Marley (Location field): 823 DLR records; raw mean Act_height over all 823 numeric values (zeros included) = 9.24 (9.2436) [E2]; range 0 to 26; 15 values are 0.
+- Comparison: Foxrock-Carrickmines has more records (2483 vs 823); Ballinteer-Marley has the higher raw mean Act_height (9.24 vs 8.72).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "DLR raw Act_height summaries use every matching numeric value, including zero, unless the question explicitly asks for a positive-only filter." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Location = "Foxrock-Carrickmines", Act_height: 2483 records; raw mean Act_height 8.72
+[E2] DLR.json, Location = "Ballinteer-Marley", Act_height: 823 records; raw mean Act_height 9.24
+[E3] Analysis.md, paragraph 4: DLR raw Act_height summaries use every matching numeric value, including zero, unless
+====================================================================================================
+[2bbd6309-d3ca-4458-b22d-11e2702ad6b4] family=dublin_trees (0.0s, 680 chars)
+Q: After trimming spaces, how many DLR records have nonblank Location text, and what share of the full export does that cover?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+After trimming spaces, 6,060 of the 16,235 DLR records have nonblank Location text, which is 37.33% of the full export.
+
+FACTS (computed from the sources)
+- Location nonblank after trimming spaces: 6060 of 16235 records = 37.33% of the full export [E1]; blank Location: 10175 (JSON null Location: 0).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "A null-only check differs from a trim-aware missing-text check." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Location, trimmed nonblank: 6060 of 16235 records
+[E2] Analysis.md, paragraph 1: A null-only check differs from a trim-aware missing-text check.
+====================================================================================================
+[302f2280-31c8-4193-8679-c544e862c4e1] family=dublin_trees (0.0s, 1729 chars)
+Q: How many DCC rows are labelled Suitable Planting Location? Do any of those also have a Fair condition, and would that make them confirmed existing trees?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+61 DCC rows have Species "Suitable Planting Location". Yes, 2 of them also have Condition "Fair (Reduced Vitality/Some Defects)". No, that would not make them confirmed existing trees: the Species value records a suitable planting location rather than a tree, so the condition entry conflicts with the label and needs checking instead of being counted as a tree.
+
+FACTS (computed from the sources)
+- Rows with Species "Suitable Planting Location": 61 [E1]. Their Condition values: null: 58; Fair (Reduced Vitality/Some Defects): 2; Stump: 1.
+- Yes, 2 of them carry Condition "Fair (Reduced Vitality/Some Defects)" [E2]. That does not make them confirmed existing trees: the Species label itself records a planting location, so the record is contradictory/ambiguous and needs checking, not counting as a tree.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "The Poor-and-tall screening rule selects Condition exactly "Poor (Low Vitality/Extensive Defects)", Height in "15 to 20m", "20 to 25m" or "Over 25m", and excludes Species exactly "Suitable Planting Location"." [E3]
+- Analysis.md says: "They are complete selected historic inventory resources, not an asserted current census of all living trees." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Species = "Suitable Planting Location": 61 records
+[E2] DCC.json, Species = "Suitable Planting Location" AND Condition = "Fair (Reduced Vitality/Some Defects)": 2 records
+[E3] Analysis.md, paragraph 2: The Poor-and-tall screening rule selects Condition exactly "Poor (Low Vitality/Extens
+[E4] Analysis.md, paragraph 1: They are complete selected historic inventory resources, not an asserted current cens
+====================================================================================================
+[305d78ae-c44e-4100-9629-82f6e03fa1e8] family=dublin_trees (0.0s, 1521 chars)
+Q: The maximum Act_height looks odd. What is the stored maximum and which Tree_code records attain it? Would we be justified in silently changing it to 8.9?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+The stored maximum Act_height is 89, attained by Tree_code 194608 and 205204. No, silently changing it to 8.9 is not justified: no source documents a decimal or unit error, and Analysis.md says to report the recorded statistic without inventing conversions, so the value should be kept as stored and openly flagged as a suspected outlier.
+
+FACTS (computed from the sources)
+- Stored maximum Act_height = 89, attained by 2 records: Tree_code 194608, 205204 [E1].
+- Tree_code 194608: Common_nam "Small-leaved Lime"; Tree_locn "21"; Site_name " " (blank); Location " " (blank); Height code 5; Act_spread 3.2.
+- Tree_code 205204: Common_nam "Lime spp"; Tree_locn "between 5/7"; Site_name " " (blank); Location " " (blank); Height code 5; Act_spread 8.
+- Highest distinct Act_height values: 89, 76.6, 37, 36, 35, 34.
+- Not justified to silently change 89 to 8.9: no source documents a decimal-place error or unit conversion; the value can be flagged as a suspected outlier and handled transparently (reported as stored, with any exclusion or correction stated as an assumption).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "Report the recorded numerical statistic without inventing unit conversions or undocumented class-code meanings." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Act_height = 89 (max): Tree_code 194608, 205204
+[E2] Analysis.md, paragraph 4: Report the recorded numerical statistic without inventing unit conversions or undocum
+====================================================================================================
+[444c12be-3af3-4af7-8323-0e6269ce91ff] family=dublin_trees (0.0s, 1703 chars)
+Q: If we start with the street containing the most Poor-and-tall screening records, which is it and how many qualify? Does the street with the largest overall inventory win this ranking too?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+BUSHY PARK has the most Poor-and-tall screening records, with 33 qualifying (Street compared after trimming spaces and ignoring letter case). No, the street with the largest overall inventory, GRIFFITH AVENUE (1,005 records), has only 25 Poor-and-tall records and ranks second.
+
+FACTS (computed from the sources)
+- Poor-and-tall screening rule (Condition "Poor (Low Vitality/Extensive Defects)", Height in 15 to 20m, 20 to 25m, Over 25m, Species not "Suitable Planting Location"): 173 DCC records qualify [E1]. Of these, 173 have nonblank Street text and 0 have null/blank Street.
+- Street with the most Poor-and-tall records (case-insensitive, trimmed): BUSHY PARK with 33 [E2]. Next: GRIFFITH AVENUE 25; HERBERT PARK 20; FAIRVIEW PARK 17; RINGSEND PARK 10; ST ANNES PARK 8.
+- No: the largest inventory street does not win. Largest overall inventory street is GRIFFITH AVENUE with 1005 records in total [E3], but it has 25 Poor-and-tall records (rank 2) versus 33 for BUSHY PARK.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "This is an organiser-defined inspection screen, not a diagnosis." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Condition = "Poor (Low Vitality/Extensive Defects)" AND Height in 15 to 20m, 20 to 25m, Over 25m AND Species != "Suitable Planting Location": 173 records meet the Poor-and-tall screen
+[E2] DCC.json, Poor-and-tall records grouped by normalised Street = BUSHY PARK: 33 qualifying records
+[E3] DCC.json, Street normalised = GRIFFITH AVENUE, all records: 1005 records, largest overall inventory
+[E4] Analysis.md, paragraph 2: This is an organiser-defined inspection screen, not a diagnosis.
+====================================================================================================
+[4e41abc3-3226-41de-b439-fac8b9f02480] family=dublin_trees (0.0s, 851 chars)
+Q: A quick summary for Weston Park, please: how many DLR records are listed and what is the mean of their recorded Act_height values? Use every matching record.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Weston Park has 341 DLR records (Site_name field), and the mean of their recorded Act_height values, using every matching record, is 7.54.
+
+FACTS (computed from the sources)
+- Weston Park (Site_name field): 341 DLR records; raw mean Act_height over all 341 numeric values (zeros included) = 7.54 (7.5381) [E1]; range 2 to 21.5; 0 values are 0.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "DLR raw Act_height summaries use every matching numeric value, including zero, unless the question explicitly asks for a positive-only filter." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Site_name = "Weston Park", Act_height: 341 records; raw mean Act_height 7.54
+[E2] Analysis.md, paragraph 4: DLR raw Act_height summaries use every matching numeric value, including zero, unless
+====================================================================================================
+[536d820d-99e2-4282-9878-c362e849295d] family=dublin_trees (0.0s, 1302 chars)
+Q: For a rough exercise, assume a circular crown whose diameter lies in the DCC 6–9 m Spread band. What area range follows, how many records carry that band, and would adding those circles give measured canopy cover?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Assuming a circular crown with a diameter of 6 to 9 m, the crown area ranges from 28.27 m² to 63.62 m² (pi x radius²), and 4,456 DCC records carry the Spread band "6-9m (Diameter)". No, adding those circles would not give measured canopy cover: the circle is an assumption applied to a diameter interval, not observed canopy geometry, and the export has no crown outlines or positions to account for overlap.
+
+FACTS (computed from the sources)
+- Circle area = pi x (diameter/2)^2: diameter 6 m -> 28.27 m²; diameter 9 m -> 63.62 m². Assumed crown area range 28.27 to 63.62 m² per tree.
+- Records with Spread "6-9m (Diameter)": 4456 [E1].
+- Summing such circles would not give measured canopy cover: it is an assumed geometry from a band, overlapping crowns would double count, and the export holds no crown polygons or coordinates.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "The circular-crown exercise explicitly assumes a circle and uses the supplied diameter interval; it does not create observed canopy geometry." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Spread = "6-9m (Diameter)": 4456 records
+[E2] Analysis.md, paragraph 3: The circular-crown exercise explicitly assumes a circle and uses the supplied diamete
+====================================================================================================
+[5b0c8179-f6af-4637-8085-4a13eb1d98aa] family=dublin_trees (0.0s, 1232 chars)
+Q: Among DLR rows with blank Location text, are there any that still have a nonblank Site_name, or are both fields always missing together? Give the two counts.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Yes, among the 10,175 DLR rows with blank Location, 32 still have a nonblank Site_name, while 10,143 have both fields blank, so the two are not always missing together.
+
+FACTS (computed from the sources)
+- Location nonblank after trimming spaces: 6060 of 16235 records = 37.33% of the full export [E1]; blank Location: 10175 (JSON null Location: 0).
+- Among the 10175 rows with blank Location, 32 still have nonblank Site_name and 10143 have both fields blank [E2], so the two are not always missing together.
+- Site_name: JSON null (what an SQL IS NULL check counts) = 0; blank after trimming spaces (trim-aware check) = 10143 [E3]; so yes, 10143 missing names are space-only strings, not nulls.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "A null-only check differs from a trim-aware missing-text check." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Location, trimmed nonblank: 6060 of 16235 records
+[E2] DLR.json, Location blank AND Site_name trimmed nonblank: 32 records
+[E3] DLR.json, Site_name: IS NULL vs trimmed empty: null 0; blank after trim 10143
+[E4] Analysis.md, paragraph 1: A null-only check differs from a trim-aware missing-text check.
+====================================================================================================
+[5c2a53c3-11cf-47c5-ac1d-c345cc0d7f1f] family=dublin_trees (0.0s, 2059 chars)
+Q: For the stated screening exercise, remove exactly Stump, Vacant tree pit and Unknown - Dead from Common_nam. Give the count in each excluded group and the records left. Is the remainder a verified living-tree census?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Removing exact Common_nam values excludes 118 "Stump", 40 "Vacant tree pit" and 8 "Unknown - Dead" records (166 in total), leaving 16,069 of the 16,235 DLR records. No, the remainder is not a verified living-tree census: Analysis.md says the screen does not certify the remaining records as living trees, the DLR metadata calls the data a partial representation, and it still includes entries such as "Suitable location" (53).
+
+FACTS (computed from the sources)
+- Excluded by exact Common_nam: "Stump" 118; "Vacant tree pit" 40; "Unknown - Dead" 8 (total 166) [E1]. Records left: 16235 - 166 = 16069.
+- Not a verified living-tree census: the remainder still includes "Suitable location" 53; "Mixed Broadleaves" 51; "Mixed Broad/Conifers" 49; "Unknown - Broadleaf" 6; "Mixed Conifers" 6, and the records are a partial historic inventory without condition verification.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "It does not certify the remaining records as living trees." [E2]
+- DLR_metadata.json notes: "A dataset containing trees in the DLR area in 2019. This dataset is only a partial representation of the actual tree count within DLR and contains fields such as Location, Species, Height, Spread, Trunk and Age. Please note this data is for information purposes only and may not be an exact representation of the infrastructure. Changes and upgrades occurring since then may not be represented." [E3]
+- Analysis.md says: "They are complete selected historic inventory resources, not an asserted current census of all living trees." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Common_nam in (Stump, Vacant tree pit, Unknown - Dead): Stump 118; Vacant tree pit 40; Unknown - Dead 8
+[E2] Analysis.md, paragraph 4: It does not certify the remaining records as living trees.
+[E3] DLR_metadata.json, result.notes: partial representation of the actual tree count
+[E4] Analysis.md, paragraph 1: They are complete selected historic inventory resources, not an asserted current cens
+====================================================================================================
+[65aae79b-da56-4e5b-a238-6044443bc8ce] family=dublin_trees (0.1s, 1921 chars)
+Q: Could we publish one combined mean tree height by averaging DCC Height-band midpoints together with the DLR Height values? Explain whether those inputs are already comparable.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+No, the inputs are not already comparable: DCC Height holds text bands whose midpoints would have to be imputed, and the open-ended top band "Over 25m" has no midpoint, while DLR Height is an integer class code with no documented meaning (DLR's numeric height field is Act_height). The two inventories also differ in council, period (DCC Date Range 2024, DLR "Trees DLR 2019") and partial coverage, so a single combined mean would mix incompatible definitions.
+
+FACTS (computed from the sources)
+- DCC Height is a text band: "05 to 10m" 4954; "10 to 15m" 3956; "15 to 20m" 2620; "00 to 05m" 1934; "20 to 25m" 1260; "Over 25m" 209; null 1029 [E1]. Midpoints are imputed, and the top band is open-ended (no midpoint).
+- DLR Height is an integer class code (observed Act_height range per code: 0: 0-0; 1: 0-4.9; 2: 5-9.9; 3: 10-14.5; 4: 15-19.5; 5: 20-89) [E2]; its meaning is undocumented, and the numeric field is Act_height.
+- Different reference periods/scopes: DCC metadata Date Range 2024 [E3]; DLR dataset titled "Trees DLR 2019" and described as partial [E4].
+- No: the inputs are not comparable (imputed band midpoints vs undocumented integer codes, different councils, years and coverage), so one combined mean would mix incompatible units/definitions.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "This is a conservative band-bound calculation, not midpoint imputation or an observed mean." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Height (value counts): text bands incl. open-ended top band; nulls
+[E2] DLR.json, Height vs Act_height by code: Height is integer code 0-5; Act_height numeric
+[E3] DCC_metadata.json, result['Date Range']: Date Range 2024
+[E4] DLR_metadata.json, result.title / notes: Trees DLR 2019
+[E5] Analysis.md, paragraph 3: This is a conservative band-bound calculation, not midpoint imputation or an observed
+====================================================================================================
+[6d57ac5d-6dba-43e9-a83a-57a659773b9f] family=dublin_trees (0.1s, 1497 chars)
+Q: How many DCC entries are Ancient and how many Over Mature? Could those labels be averaged to report an average age in years?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+In the DCC export, 30 records have Age "Ancient (Ruin)" and 120 records have Age "Over Mature (In natural decline)", kept as separate categories. No, they cannot be averaged into an age in years: the Age field holds descriptive life-stage categories (such as "Ancient (Ruin)" and "Over Mature (In natural decline)"), not numbers of years, and the export has no age-in-years field.
+
+FACTS (computed from the sources)
+- Age "Ancient (Ruin)": 30 records [E1] = 0.19% of all 15962 DCC rows (denominator: every row); = 0.20% of the 15016 rows with a recorded (non-null) Age (denominator excludes 946 null Age rows).
+- Age "Over Mature (In natural decline)": 120 records [E2] = 0.75% of all 15962 DCC rows (denominator: every row); = 0.80% of the 15016 rows with a recorded (non-null) Age (denominator excludes 946 null Age rows).
+
+SOURCE NOTES (definitions, scope, caveats)
+- DCC Age is a descriptive life-stage category, not a number of years. Its labels are: Middle Aged (Within second third of lifespan); Mature (Within final third of lifespan); Young (Within first third of life span); Newly Planted (Within 5 years); Over Mature (In natural decline); Ancient (Ruin). No age-in-years field exists in the export, so these labels cannot be averaged into an age in years (only counted or ordered).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Age = "Ancient (Ruin)": 30 records
+[E2] DCC.json, Age = "Over Mature (In natural decline)": 120 records
+====================================================================================================
+[70c29c7b-c86a-4f17-994a-4c9296016a36] family=dublin_trees (0.0s, 944 chars)
+Q: Before we quote an inventory total, how many DCC rows are there, how many distinct ID values, and how many ID values occur more than once? How many rows would an ID-only deduplication discard?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+The DCC export has 15,962 rows and 15,824 distinct ID values; 22 ID values occur more than once, so an ID-only deduplication would discard 138 rows.
+
+FACTS (computed from the sources)
+- DCC rows: 15962; distinct ID values: 15824; ID values occurring more than once: 22 [E1]. An ID-only deduplication (keep one row per ID) would discard 15962 - 15824 = 138 rows.
+- Most repeated IDs: "0.00E+00" x110; "06CL" x4; "0EJL" x3; "0EJF" x3.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "Preserve literal IDs, JSON nulls and source categories." [E2]
+- Analysis.md says: "They are complete selected historic inventory resources, not an asserted current census of all living trees." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, ID (all records): 15962 rows, 15824 distinct IDs, 22 repeated
+[E2] Analysis.md, paragraph 1: Preserve literal IDs, JSON nulls and source categories.
+====================================================================================================
+[7357a6a2-b1cc-407e-a4ab-381869d4bd2e] family=dublin_trees (0.0s, 794 chars)
+Q: Can a trim-aware check find missing Site_name text in DLR even though SQL reports no nulls? Give both counts.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Yes, a trim-aware check finds missing Site_name text: an SQL-style null check finds 0 nulls, but 10,143 Site_name values are blank after trimming spaces (space-only strings).
+
+FACTS (computed from the sources)
+- Site_name: JSON null (what an SQL IS NULL check counts) = 0; blank after trimming spaces (trim-aware check) = 10143 [E1]; so yes, 10143 missing names are space-only strings, not nulls.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "A null-only check differs from a trim-aware missing-text check." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Site_name: IS NULL vs trimmed empty: null 0; blank after trim 10143
+[E2] Analysis.md, paragraph 1: A null-only check differs from a trim-aware missing-text check.
+====================================================================================================
+[78088205-9547-4e76-acae-a70afc6e0b5a] family=dublin_trees (0.0s, 2535 chars)
+Q: Record 607 is described as being in a neighbouring house’s back garden. Does its inclusion in this public inventory establish council ownership or current public access?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+No, its inclusion does not establish council ownership or current public access: record 607's own location text reads "Back Garden of neighbouring hse", the export has no ownership or access field, and the DLR metadata describes the dataset as only a partial representation for information purposes, not a current census.
+
+FACTS (computed from the sources)
+- DLR Tree_code 607: FID 0; Tree_code 607; Tree_locn "Back Garden of neighbouring hse"; Common_nam "Cypress spp"; Site_name "Kilcross Estate,Sandyford"; Location "Dundrum-Sandyford"; Act_height 15; Height 4; Act_spread 9; Spread 4; Trunk 4; Age 0 [E1].
+- Age=0 does not establish new planting: Age is an undocumented integer code, this record has Act_height 15 (a tall tree), and across all 451 Age-0 records 34 have Act_height >= 10. The dataset is a 2019 inventory, so it says nothing about this year.
+- No: inclusion does not establish council ownership or current public access. The record's own Tree_locn text is "Back Garden of neighbouring hse", and the export has no ownership, land-status or access field (fields: _id, FID, Tree_code, Tree_locn, Common_nam, Site_name, Location, Act_height, Height, Act_spread, Spread, Trunk, Age).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "They are complete selected historic inventory resources, not an asserted current census of all living trees." [E2]
+- DLR_metadata.json notes: "A dataset containing trees in the DLR area in 2019. This dataset is only a partial representation of the actual tree count within DLR and contains fields such as Location, Species, Height, Spread, Trunk and Age. Please note this data is for information purposes only and may not be an exact representation of the infrastructure. Changes and upgrades occurring since then may not be represented." [E3]. It gives no code list for the integer Height, Spread, Trunk or Age fields.
+- Analysis.md says: "Report the recorded numerical statistic without inventing unit conversions or undocumented class-code meanings." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Tree_code = 607 (_id 1): Act_height 15, Height 4, Age 0
+[E2] Analysis.md, paragraph 1: They are complete selected historic inventory resources, not an asserted current cens
+[E3] DLR_metadata.json, result.notes: A dataset containing trees in the DLR area in 2019. This dataset is only a partial re
+[E4] Analysis.md, paragraph 4: Report the recorded numerical statistic without inventing unit conversions or undocum
+====================================================================================================
+[7b96f9b6-3662-4fad-8181-8023c7ba8517] family=dublin_trees (0.0s, 1176 chars)
+Q: How many Poor DCC records have no height band? Should the tall-height screen treat those as measured zero-height trees?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+18 of the 1,122 Poor DCC records have no Height band (Height is null). No, the tall-height screen should not treat them as measured zero-height trees: Analysis.md says a record with unknown height does not satisfy a known height-band criterion and is not a measured zero, so they are simply excluded from that criterion.
+
+FACTS (computed from the sources)
+- DCC records with no Height value (JSON null): 1029 of 15962 = 6.45% of all records [E1].
+- Poor-condition records (1122 in total) with no height band (Height null): 18 [E2]. They cannot satisfy the tall-height criterion and must not be treated as measured zero heights.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "A record with unknown height does not satisfy a known height-band criterion; it is not a measured zero." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Height is null: 1029 of 15962 records have no Height value
+[E2] DCC.json, Condition = "Poor (Low Vitality/Extensive Defects)" AND Height is null: 18 records
+[E3] Analysis.md, paragraph 2: A record with unknown height does not satisfy a known height-band criterion; it is no
+====================================================================================================
+[823836bf-9f47-41d5-8f07-5331ee0e3a6c] family=dublin_trees (0.0s, 1549 chars)
+Q: For the records at the maximum Act_height, what location text is actually present? Could we place them reliably on a map from this supplied export alone?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+The records at the maximum Act_height (89; Tree_code 194608 and 205204) have blank Location and Site_name; the only location text is Tree_locn "21" (Tree_code 194608) and "between 5/7" (Tree_code 205204). No, they cannot be placed reliably on a map from this export alone: it has no coordinates and the remaining text is only a house-number fragment without a street or site name.
+
+FACTS (computed from the sources)
+- Stored maximum Act_height = 89, attained by 2 records: Tree_code 194608, 205204 [E1].
+- Tree_code 194608: Common_nam "Small-leaved Lime"; Tree_locn "21"; Site_name " " (blank); Location " " (blank); Height code 5; Act_spread 3.2.
+- Tree_code 205204: Common_nam "Lime spp"; Tree_locn "between 5/7"; Site_name " " (blank); Location " " (blank); Height code 5; Act_spread 8.
+- Highest distinct Act_height values: 89, 76.6, 37, 36, 35, 34.
+- Not reliably mappable from this export alone: their Location and Site_name are blank, Tree_locn holds only a fragment, and the export has no coordinate fields (_id, FID, Tree_code, Tree_locn, Common_nam, Site_name, Location, Act_height, Height, Act_spread, Spread, Trunk, Age).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md says: "The selected exports contain tabular records;no coordinates have been invented." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Act_height = 89 (max): Tree_code 194608, 205204
+[E2] SourceGuide.md, paragraph 4: The selected exports contain tabular records;no coordinates have been invented.
+====================================================================================================
+[89bdc4d2-0e98-4a9e-bc64-aa16d7519be7] family=dublin_trees (0.1s, 2143 chars)
+Q: DCC has a Species column and DLR uses Common_nam. How many distinct non-null labels does each export contain? Is the larger label count enough to rank the two areas’ biodiversity?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+DCC has 518 distinct non-null Species labels, and 152 rows have no Species label (null). DLR has 181 distinct non-null Common_nam labels (one of them is a blank, space-only label, so 180 are nonblank). No, DCC's larger label count is not enough to rank the two areas' biodiversity: the exports use different naming schemes, many labels are genus-level, mixed, unknown or non-tree entries rather than species, both inventories are partial, and a label count ignores abundance.
+
+FACTS (computed from the sources)
+- DCC distinct non-null Species labels: 518 [E1]; rows with no Species label (null): 152.
+- Not necessarily biological species: 29 of the labels are genus-only, unknown or non-tree entries, e.g. Prunus sp.; Ulmus sp.; Populus sp.; Unknown Broadleaf; Suitable Planting Location; Betula sp..
+- DLR distinct non-null Common_nam labels: 181 [E2]; this includes 1 blank/space-only label used by 10 records, so 180 nonblank labels.
+- DLR labels include 35 genus-level, mixed, unknown or non-tree entries, e.g. Lime spp; Cherry spp; Maple spp; Oak spp; Birch spp; Ash spp.
+- Not enough to rank biodiversity: the two label systems differ (DCC mostly scientific names, DLR common names), labels are not all species, both exports are partial inventories of different years and areas, and a label count ignores abundance and evenness.
+
+SOURCE NOTES (definitions, scope, caveats)
+- DLR_metadata.json notes: "A dataset containing trees in the DLR area in 2019. This dataset is only a partial representation of the actual tree count within DLR and contains fields such as Location, Species, Height, Spread, Trunk and Age. Please note this data is for information purposes only and may not be an exact representation of the infrastructure. Changes and upgrades occurring since then may not be represented." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Species (distinct non-null values): 518 distinct labels; 152 null
+[E2] DLR.json, Common_nam (distinct non-null values): 181 distinct non-null strings
+[E3] DLR_metadata.json, result.notes: partial representation of the actual tree count
+====================================================================================================
+[9310d50e-6908-47a0-91ec-bb2cd3223b6f] family=dublin_trees (0.0s, 627 chars)
+Q: Is it possible for a DLR record not labelled Stump to have Act_height=0? How many zero-valued records are there altogether, and how many are not Stump?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Yes, a DLR record not labelled Stump can have Act_height=0. 359 DLR records have Act_height 0 in total, and 264 of them are not Stump (for example "Suitable location" 50 and "Vacant tree pit" 39).
+
+FACTS (computed from the sources)
+- Yes. DLR records with Act_height = 0: 359 in total; 95 are Common_nam "Stump" and 264 are not Stump [E1]. Most common non-Stump labels among them: Suitable location 50; Vacant tree pit 39; Lime spp 20; Fastigiate Hornbeam 19; Maple spp 13.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Act_height = 0: 359 records; 264 not Common_nam Stump
+====================================================================================================
+[94e61108-ddd9-4456-9755-0c573da75e97] family=dublin_trees (0.0s, 1116 chars)
+Q: One export search gives me 451 records for Fairview Park, but another finds more. What is the total when we ignore letter case, and how is it split between the two spellings?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Ignoring letter case (after trimming spaces), FAIRVIEW PARK has 865 DCC records in total, split between "Fairview Park" (451) and "FAIRVIEW PARK" (414).
+
+FACTS (computed from the sources)
+- FAIRVIEW PARK: 865 records after trimming spaces and ignoring letter case, made of literal spellings "Fairview Park" 451; "FAIRVIEW PARK" 414 [E1]. A literal search for exactly "FAIRVIEW PARK" finds 414, i.e. 451 fewer (the other-case spellings).
+- Other labels starting with FAIRVIEW are NOT merged into FAIRVIEW PARK (abbreviations/other spellings stay separate): FAIRVIEW STRAND 10.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "Ignore English letter case when a question asks for street normalisation; do not merge abbreviations, punctuation or other spelling variants." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Street, case-insensitive trimmed match = FAIRVIEW PARK: 865 records ("Fairview Park" 451; "FAIRVIEW PARK" 414)
+[E2] Analysis.md, paragraph 1: Ignore English letter case when a question asks for street normalisation; do not merg
+====================================================================================================
+[953f38f1-f263-4aec-a6e7-38cc9885f292] family=dublin_trees (0.0s, 2321 chars)
+Q: Using the hypothetical inspection costs, which two named streets should we choose to cover the most Poor-and-tall screening records within 550 credits? Give the pair, total cost and covered record count.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Choose bushy park and fairview park: their hypothetical costs total 440 + 110 = 550 credits, within the 550-credit cap, and they cover 33 + 17 = 50 Poor-and-tall records, the maximum of any feasible pair. The costs are organiser assumptions, not real council prices.
+
+FACTS (computed from the sources)
+- Poor-and-tall screening rule (Condition "Poor (Low Vitality/Extensive Defects)", Height in 15 to 20m, 20 to 25m, Over 25m, Species not "Suitable Planting Location"): 173 DCC records qualify [E1]. Of these, 173 have nonblank Street text and 0 have null/blank Street.
+- Per costed street (cost in credits [E2], Poor-and-tall records with that normalised Street): bushy park: 440 credits, 33 records; griffith avenue: 280 credits, 25 records; herbert park: 250 credits, 20 records; fairview park: 110 credits, 17 records; ringsend park: 170 credits, 10 records; st annes park: 80 credits, 8 records.
+- Best pair within the 550-credit cap: bushy park + fairview park, total cost 440 + 110 = 550 credits, covering 33 + 17 = 50 Poor-and-tall records [E3].
+- Next-best feasible pairs: griffith avenue + herbert park (530 credits, 45 records); griffith avenue + fairview park (390 credits, 42 records).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "The six costs are organiser assumptions, not real council prices, distances or travel times." [E4]
+- Analysis.md says: "St Annes Park and Saint Annes Park are not automatically aliases." [E4]
+- Analysis.md says: "This is an organiser-defined inspection screen, not a diagnosis." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Condition = "Poor (Low Vitality/Extensive Defects)" AND Height in 15 to 20m, 20 to 25m, Over 25m AND Species != "Suitable Planting Location": 173 records meet the Poor-and-tall screen
+[E2] InspectionCosts.csv, columns street, hypothetical_cost_credits (all rows): bushy park 440; griffith avenue 280; herbert park 250; fairview park 110; ringsend park
+[E3] DCC.json, Poor-and-tall records, Street normalised in (BUSHY PARK, FAIRVIEW PARK): 33 + 17 = 50 records
+[E4] Analysis.md, paragraph 5: The six costs are organiser assumptions, not real council prices, distances or travel
+[E5] Analysis.md, paragraph 2: This is an organiser-defined inspection screen, not a diagnosis.
+====================================================================================================
+[99ca2ec3-9369-4cc9-9fd7-24b5dcb0263e] family=dublin_trees (0.0s, 752 chars)
+Q: How many distinct non-null Species labels are in DCC, and how many rows have no label? Would the distinct-label count necessarily be a count of biological species?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+DCC has 518 distinct non-null Species labels, and 152 rows have no Species label (null). No, that is not necessarily a count of biological species: 29 of the labels are genus-only, unknown or non-tree entries such as "Prunus sp.", "Ulmus sp." and "Populus sp.".
+
+FACTS (computed from the sources)
+- DCC distinct non-null Species labels: 518 [E1]; rows with no Species label (null): 152.
+- Not necessarily biological species: 29 of the labels are genus-only, unknown or non-tree entries, e.g. Prunus sp.; Ulmus sp.; Populus sp.; Unknown Broadleaf; Suitable Planting Location; Betula sp..
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Species (distinct non-null values): 518 distinct labels; 152 null
+====================================================================================================
+[9d24effd-5648-43b0-8ac9-cf3e70b2b0af] family=dublin_trees (0.0s, 1837 chars)
+Q: How many DLR entries have Age code 0, compared with DCC’s explicit Newly Planted (Within 5 years) label? Can we count those as the same age group?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+451 DLR entries have Age code 0, compared with 617 DCC records labelled "Newly Planted (Within 5 years)". No, they cannot be counted as the same age group: DLR Age is an integer code whose meaning the supplied metadata does not document, unlike DCC's explicit text label, and 34 of the DLR Age-0 records have Act_height of 10 or more.
+
+FACTS (computed from the sources)
+- DLR records with Age code 0: 451 [E1] (of these, 34 have Act_height >= 10 and 95 are Stump).
+- DCC records with Age "Newly Planted (Within 5 years)": 617 [E2].
+- Not the same age group: DCC's label is explicit text, while DLR Age is an integer code with no documented meaning in the supplied metadata, so Age 0 cannot be equated with newly planted.
+
+SOURCE NOTES (definitions, scope, caveats)
+- DLR_metadata.json notes: "A dataset containing trees in the DLR area in 2019. This dataset is only a partial representation of the actual tree count within DLR and contains fields such as Location, Species, Height, Spread, Trunk and Age. Please note this data is for information purposes only and may not be an exact representation of the infrastructure. Changes and upgrades occurring since then may not be represented." [E3]. It gives no code list for the integer Height, Spread, Trunk or Age fields.
+- Analysis.md says: "Report the recorded numerical statistic without inventing unit conversions or undocumented class-code meanings." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Age = 0: 451 records
+[E2] DCC.json, Age = "Newly Planted (Within 5 years)": 617 records
+[E3] DLR_metadata.json, result.notes: A dataset containing trees in the DLR area in 2019. This dataset is only a partial re
+[E4] Analysis.md, paragraph 4: Report the recorded numerical statistic without inventing unit conversions or undocum
+====================================================================================================
+[a40b495c-d7c6-4594-a4e0-961bc5003541] family=dublin_trees (0.0s, 742 chars)
+Q: For the maintenance note, how many DCC records are marked Dead and how many Stump? Keep those two categories separate.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+In the DCC export, 185 records have Condition "Dead" and 17 records have Condition "Stump", kept as separate categories.
+
+FACTS (computed from the sources)
+- Condition "Dead": 185 records [E1] = 1.16% of all 15962 DCC rows (denominator: every row); = 1.23% of the 15015 rows with a recorded (non-null) Condition (denominator excludes 947 null Condition rows).
+- Condition "Stump": 17 records [E2] = 0.11% of all 15962 DCC rows (denominator: every row); = 0.11% of the 15015 rows with a recorded (non-null) Condition (denominator excludes 947 null Condition rows).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Condition = "Dead": 185 records
+[E2] DCC.json, Condition = "Stump": 17 records
+====================================================================================================
+[a70e1b34-08a7-4963-9ca2-3377924bd9da] family=dublin_trees (0.0s, 766 chars)
+Q: For the group whose Species text starts with Acer followed by a space, give the record count, how many are Poor, and the Poor percentage within that group.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+3,648 DCC records have Species text starting with "Acer "; 259 of them have Condition "Poor (Low Vitality/Extensive Defects)", which is 7.10% of that group.
+
+FACTS (computed from the sources)
+- Species text starting with "Acer ": 3648 records [E1]; Poor condition: 259 [E2]; Poor share within the group = 259/3648 = 7.10%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The group spans 53 distinct Species labels (largest: Acer pseudoplatanus 1853; Acer platanoides 1328; Acer pseudoplatanus 'Atropurpureum' 124).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Species starts with "Acer ": 3648 records
+[E2] DCC.json, Species starts with "Acer " AND Condition = "Poor (Low Vitality/Extensive Defects)": 259 records
+====================================================================================================
+[b9f0f184-8568-4b98-96f7-ae0bb4133841] family=dublin_trees (0.0s, 1081 chars)
+Q: Under the stated Poor-and-tall screening rule, how many DCC records qualify? How many of those have nonblank Street text for planning a follow-up?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+173 DCC records meet the Poor-and-tall screening rule (Condition "Poor (Low Vitality/Extensive Defects)", Height 15 to 20m, 20 to 25m and Over 25m, excluding Species "Suitable Planting Location"). 173 of those 173 records have nonblank Street text (all of them).
+
+FACTS (computed from the sources)
+- Poor-and-tall screening rule (Condition "Poor (Low Vitality/Extensive Defects)", Height in 15 to 20m, 20 to 25m, Over 25m, Species not "Suitable Planting Location"): 173 DCC records qualify [E1]. Of these, 173 have nonblank Street text and 0 have null/blank Street.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "This is an organiser-defined inspection screen, not a diagnosis." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Condition = "Poor (Low Vitality/Extensive Defects)" AND Height in 15 to 20m, 20 to 25m, Over 25m AND Species != "Suitable Planting Location": 173 records meet the Poor-and-tall screen
+[E2] Analysis.md, paragraph 2: This is an organiser-defined inspection screen, not a diagnosis.
+====================================================================================================
+[c487c2b9-d057-43a2-b573-9a5d10ecdbd8] family=dublin_trees (0.0s, 1130 chars)
+Q: The ID value 0.00E+00 keeps appearing. How many rows have that exact string? Should we turn it into the number zero and treat the rows as one confirmed tree?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+110 DCC rows have the exact ID string "0.00E+00". No, it should be kept as the literal text, not turned into the number zero, and the rows are not one confirmed tree: they cover 11 different BuildingNumber values and 39 different Species labels, and Analysis.md says to preserve literal IDs.
+
+FACTS (computed from the sources)
+- Rows whose ID is exactly the string "0.00E+00": 110 [E1]. They span 1 normalised street(s), 11 BuildingNumber values and 39 different Species labels, so they are many distinct records, not one tree; the ID is a text value (it looks like a spreadsheet scientific-notation rendering), not a usable unique key.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "Preserve literal IDs, JSON nulls and source categories." [E2]
+- Analysis.md says: "They are complete selected historic inventory resources, not an asserted current census of all living trees." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, ID = "0.00E+00" (exact string): 110 records
+[E2] Analysis.md, paragraph 1: Preserve literal IDs, JSON nulls and source categories.
+====================================================================================================
+[d52e8a63-fdd4-458c-b672-162f4b3f2b4b] family=dublin_trees (0.0s, 539 chars)
+Q: Do Height>0 and Act_height>0 retain different numbers of DLR rows? Give both counts rather than assuming the two fields are interchangeable.
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+Yes, they retain different numbers of rows: Height>0 keeps 16,139 DLR rows and Act_height>0 keeps 15,876, a difference of 263.
+
+FACTS (computed from the sources)
+- Yes, different: Height > 0 keeps 16139 of 16235 rows; Act_height > 0 keeps 15876 rows (difference 263) [E1]. Height is an integer code, Act_height a recorded numeric height, so the fields are not interchangeable.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Height > 0; Act_height > 0: Height>0 16139; Act_height>0 15876
+====================================================================================================
+[dd3d19ec-456f-441c-b097-b428b9d82180] family=dublin_trees (0.0s, 376 chars)
+Q: How many DCC records have no Height value, and what percentage of all records is that?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+1,029 of the 15,962 DCC records have no Height value (null), which is 6.45% of all records.
+
+FACTS (computed from the sources)
+- DCC records with no Height value (JSON null): 1029 of 15962 = 6.45% of all records [E1].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Height is null: 1029 of 15962 records have no Height value
+====================================================================================================
+[dddf2c7b-42f8-4e51-86ea-b083553083a8] family=dublin_trees (0.0s, 1338 chars)
+Q: Among DCC records with a height band, how many can we use and what mean do we get from the bands’ lower edges? Can the same bands give a finite upper bound or an exact observed mean?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+14,933 DCC records have a supplied Height band and can be used (the 1,029 without one are excluded), and the mean of their band lower edges is 8.98 m. No, the same bands cannot give a finite upper bound, because the top band "Over 25m" is open-ended, and they cannot give an exact observed mean, because each band is only an interval; the lower-edge figure is a conservative band-bound value.
+
+FACTS (computed from the sources)
+- Records with a supplied Height band: 14933 (null Height excluded: 1029). Lower-edge mean = 8.98 m (8.9771) [E1], using 00 to 05m -> 0 m (1934); 05 to 10m -> 5 m (4954); 10 to 15m -> 10 m (3956); 15 to 20m -> 15 m (2620); 20 to 25m -> 20 m (1260); Over 25m -> 25 m (209).
+- No finite upper bound: the top band "Over 25m" (209 records) is open-ended, so an upper-edge mean cannot be computed; bands give only a range per record, so no exact observed mean.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md says: "This is a conservative band-bound calculation, not midpoint imputation or an observed mean." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, Height (non-null bands): 14933 records with a band; lower-edge mean 8.98 m
+[E2] Analysis.md, paragraph 3: This is a conservative band-bound calculation, not midpoint imputation or an observed
+====================================================================================================
+[e321b7aa-0731-4147-a121-e851c3f1ed78] family=dublin_trees (0.0s, 1650 chars)
+Q: Do these supplied DCC rows have a per-record observation date that would confirm their condition in November 2026? Could the portal’s file-update date stand in for that?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+No, the supplied DCC rows have no per-record observation, survey or inspection date, so they cannot confirm any tree's condition in November 2026. No, the portal's dates (issued 2024-04-30, resource last modified 2024-04-30) cannot stand in: SourceGuide.md says metadata resource and update dates are not per-tree observation dates.
+
+FACTS (computed from the sources)
+- No: DCC record fields are _id, ID, Age, Condition, Proximity, BuildingNumber, Street, Area, StemDiameter, Spread, Height, Species [E1]; there is no per-record observation, survey or inspection date.
+- Portal metadata dates: issued 2024-04-30, Date Range 2024, resource last_modified 2024-04-30, metadata_modified 2024-05-01 [E2]. These are file/catalogue dates, so they cannot confirm any tree's condition at a later date.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md says: "Metadata resource/update dates are not per-tree observation dates." [E3]
+- Analysis.md says: "They are complete selected historic inventory resources, not an asserted current census of all living trees." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DCC.json, record keys (all records): no date field: _id, ID, Age, Condition, Proximity, BuildingNumber, Street, Area, Stem
+[E2] DCC_metadata.json, result.issued, result.metadata_modified, result['Date Range'], resources[0].last_modified: issued 2024-04-30; Date Range 2024
+[E3] SourceGuide.md, paragraph 3: Metadata resource/update dates are not per-tree observation dates.
+[E4] Analysis.md, paragraph 1: They are complete selected historic inventory resources, not an asserted current cens
+====================================================================================================
+[f5bf4d23-d35d-41e5-ad96-a32ba035d284] family=dublin_trees (0.0s, 1878 chars)
+Q: For DLR rows with Height code 4, how many records are there and what raw Act_height range do we actually see? Does that support reading the Height code as a four-metre measurement?
+CONTEXT: Frozen inventory exports; the supplied Analysis conventions apply. Counts mean records unless unique keys are requested.
+
+ANSWER (composed by the toolkit)
+There are 743 DLR rows with Height code 4, and their raw Act_height ranges from 15 to 19.5. No, that does not support reading the code as a 4-metre measurement: the recorded heights lie well away from that value, so Height is a class code whose meaning the supplied sources do not document.
+
+FACTS (computed from the sources)
+- DLR rows with Height code 4: 743; raw Act_height range 15 to 19.5 [E1].
+- Act_height range by Height code: code 0: 96 rows, 0-0; code 1: 2944 rows, 0-4.9; code 2: 8330 rows, 5-9.9; code 3: 3772 rows, 10-14.5; code 4: 743 rows, 15-19.5; code 5: 350 rows, 20-89.
+- No support for reading code 4 as a 4-metre measurement: the recorded Act_height values for this code are 15 to 19.5, so Height is a class code whose meaning is not documented in the supplied sources.
+
+SOURCE NOTES (definitions, scope, caveats)
+- DLR_metadata.json notes: "A dataset containing trees in the DLR area in 2019. This dataset is only a partial representation of the actual tree count within DLR and contains fields such as Location, Species, Height, Spread, Trunk and Age. Please note this data is for information purposes only and may not be an exact representation of the infrastructure. Changes and upgrades occurring since then may not be represented." [E2]. It gives no code list for the integer Height, Spread, Trunk or Age fields.
+- Analysis.md says: "Report the recorded numerical statistic without inventing unit conversions or undocumented class-code meanings." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] DLR.json, Height = 4, Act_height: 743 records; Act_height 15 to 19.5
+[E2] DLR_metadata.json, result.notes: A dataset containing trees in the DLR area in 2019. This dataset is only a partial re
+[E3] Analysis.md, paragraph 4: Report the recorded numerical statistic without inventing unit conversions or undocum
+
+
+STDERR

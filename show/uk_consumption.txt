@@ -1,0 +1,265 @@
+====================================================================================================
+[08a9074e-4b17-4919-a1a7-c10ee49fc3dd] family=uk_consumption (0.4s, 2252 chars)
+Q: Could I get the exact median for detached houses and purpose-built flats together by weighting the two published medians by their dwelling counts? Or do we need something more?
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+No. Weighting the published 2024 England and Wales gas medians ('Detached' 13,771.1 kWh for 3,252,382 dwellings and 'Purpose built flat' 5,703.8 kWh for 2,002,639 dwellings) by dwelling counts gives 10,696.7 kWh, but that is a weighted average of medians, not the median of the 5,255,021 combined dwellings. The exact combined median needs the underlying dwelling-level consumption distribution, which these headline tables do not publish; they only show that it lies between 5,703.8 kWh and 13,771.1 kWh. By contrast, the combined mean can be computed exactly from the counts and means: 11,978.6 kWh.
+
+FACTS (computed from the sources)
+- England and Wales 2024 gas sample: Detached: 3,252,382 dwellings, mean 15,295.8 kWh, median 13,771.1 kWh; Purpose built flat: 2,002,639 dwellings, mean 6,591.3 kWh, median 5,703.8 kWh [E1].
+- Verdict: No. Weighting the published medians by dwelling counts gives 10,696.7 kWh, but that is only a weighted average of medians, not the median of the 5,255,021 combined dwellings. The exact combined median needs the underlying distribution (dwelling-level consumption, or a fine frequency distribution), which these headline tables do not publish.
+- What the tables do support: the combined median must lie between the two group medians (5,703.8 kWh to 13,771.1 kWh); and the exact combined MEAN is the count-weighted mean of the means = 11,978.6 kWh.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Cover sheet A32 lists a separate NEED product: 'Property level domestic consumption data' (not supplied here).
+- SourceGuide [E2]: Means, medians, sample counts and population totals are different quantities.
+- SourceGuide [E3]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_5, cells B27, O27, AB27, I27, V27, AI27: 2024 gas counts, means, medians: Detached, Purpose built flat
+[E2] SourceGuide.txt, line 5: Means, medians, sample counts and population totals are different quantities.
+[E3] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[185c14fc-4d8b-452b-a630-dce2fe7729a7] family=uk_consumption (0.0s, 1549 chars)
+Q: For the report’s 2024 gas sample in England and Wales, what would you call the typical use: what are the mean and median, and how much higher is the mean as a percentage of the median?
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+Typical use is best described by the median: in the 2024 England and Wales gas sample ('All dwellings', 18,942,019 dwellings) the median is 10,012.3 kWh and the mean is 11,191.4 kWh. The mean is 1,179.1 kWh higher, i.e. 11.78% above the median, because a minority of high users pulls the mean up (a right-skewed distribution).
+
+FACTS (computed from the sources)
+- England and Wales 2024 gas sample, All dwellings (18,942,019 dwellings): mean = 11,191.4 kWh, median = 10,012.3 kWh; the mean is 1,179.1 kWh higher, i.e. 11.78% above the median (mean/median = 1.1178) [E1].
+- Interpretation: a mean above the median shows a right-skewed distribution (a minority of high users pull the mean up), so the median is the better description of 'typical' use; the mean is the figure to multiply by dwelling counts for totals.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide [E2]: Means, medians, sample counts and population totals are different quantities.
+- SourceGuide [E3]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_5, cells Y27, AL27, L27: 2024 All dwellings gas: mean 11,191.4, median 10,012.3 kWh
+[E2] SourceGuide.txt, line 5: Means, medians, sample counts and population totals are different quantities.
+[E3] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[1d6a4082-81b1-4681-a180-6c133921a3b3] family=uk_consumption (0.0s, 1098 chars)
+Q: How much more gas did the detached-house group use on average than purpose-built flats in the 2024 England-and-Wales sample? Give me the difference in kWh and detached divided by flat as a ratio.
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+In the 2024 England and Wales gas sample, the mean for 'Detached' was 15,295.8 kWh against 6,591.3 kWh for 'Purpose built flat', so 'Detached' used 8,704.6 kWh more on average. 'Detached' divided by 'Purpose built flat' gives a ratio of 2.32.
+
+FACTS (computed from the sources)
+- England and Wales 2024 gas sample means: Detached = 15,295.8 kWh (displayed 15,296), Purpose built flat = 6,591.3 kWh (displayed 6,591) [E1]. Difference Detached minus Purpose built flat = 8,704.6 kWh; ratio Detached/Purpose built flat = 2.32 (unrounded 2.3206); Detached is 132.06% higher.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide [E2]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_5, cells O27, V27: 2024 mean gas: Detached 15,295.8, Purpose built flat 6,591.3 kWh
+[E2] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[3127a6d0-73b5-4748-a1fe-54fabd44bba2] family=uk_consumption (0.0s, 2483 chars)
+Q: Roughly how much gas consumption in TWh is represented by the matched 2024 sample? Use its dwelling count and mean, and keep the estimate scoped to that sample.
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+The matched 2024 England and Wales gas sample of 18,942,019 dwellings with a mean of 11,191.4 kWh represents about 211.99 TWh (211,987,445,379 kWh). This estimate covers only that matched, filtered sample, not total domestic gas consumption in England and Wales.
+
+FACTS (computed from the sources)
+- England and Wales 2024 gas sample (All dwellings): 18,942,019 dwellings x mean 11,191.4 kWh = 211,987,445,379 kWh = 211,987.45 GWh = 211.99 TWh [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- The England and Wales workbook is used; Scotland is a separate geographic workbook and is not added in.
+- Scope: this is consumption represented by the matched, filtered sample only, not total domestic consumption of the country; the sample is a count of matched dwellings, not a population total.
+- England and Wales methodology [E2]: The HM Revenue & Customs (HMRC) Council Tax Database (formerly the Valuation Office Agency which became part of HMRC in April 2026) is used as the population of all domestic properties in England and Wales. Meter level gas/ electricity consumption as well as other data on property/ household characteristics is matched to these properties. Only properties to which gas/ electricity meters were successfully matched are included in this analysis.
+- England and Wales methodology [E3]: For gas, only properties with an annual gas consumption in the range of 100 kWh to 50,000 kWh are included for the given year. For electricity the permitted range is 100 kWh to 25,000 kWh. Additionally, households with consumption values imputed from previous years have been excluded. Properties with missing information for certain key attributes are also excluded.
+- SourceGuide [E4]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_5, cells L27, Y27: 2024 All dwellings: 18,942,019 dwellings, mean 11,191.4 kWh gas
+[E2] Consumption_headline_EW_2024.xlsx, sheet Cover sheet, cell A20: The HM Revenue & Customs (HMRC) Council Tax Database (formerly the Valuation Office Agen
+[E3] Consumption_headline_EW_2024.xlsx, sheet Cover sheet, cell A21: For gas, only properties with an annual gas consumption in the range of 100 kWh to 50,00
+[E4] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[45ef6630-1e6f-44e5-ac09-e047fff788e0] family=uk_consumption (0.0s, 1432 chars)
+Q: For a hypothetical retrofit estimate, take 80 detached homes and 120 purpose-built flats, each using its published 2024 England-and-Wales gas-group mean. If use fell by 12%, what would we save in MWh and at £0.07 per kWh? Ignore the other charges.
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+Using the published 2024 England and Wales gas means, 80 'Detached' homes at 15,295.8 kWh and 120 'Purpose built flat' homes at 6,591.3 kWh use 2,014,616.7 kWh (2,014.62 MWh) in total. A 12% reduction would save 241.75 MWh (241,754.0 kWh), worth £16,922.78 at £0.07 per kWh, excluding other charges.
+
+FACTS (computed from the sources)
+- Published England and Wales 2024 gas means [E1]: Detached 15,295.8 kWh (displayed 15,296) x 80 homes = 1,223,665.1 kWh; Purpose built flat 6,591.3 kWh (displayed 6,591) x 120 homes = 790,951.6 kWh. Baseline total = 2,014,616.7 kWh = 2,014.62 MWh.
+- A 12% reduction saves 241,754.0 kWh = 241.75 MWh; at £0.07 per kWh that is £16,922.78 (energy charge only).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Hypothetical estimate: applying published group means to a set of homes assumes each home uses the group mean; the means are sample statistics for the gas year, and standing charges and other costs are excluded.
+- SourceGuide [E2]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_5, cells O27, V27: 2024 gas means: Detached 15,295.8, Purpose built flat 6,591.3
+[E2] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[5a6fdc12-8fa7-4a11-bd5d-f69cbeadfbb0] family=uk_consumption (0.0s, 1598 chars)
+Q: Before I call these ‘calendar-year 2024’ figures, what dates do the gas and electricity series actually cover?
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+They are not calendar-year 2024 figures: the gas year 2024 covers mid-May 2024 to mid-May 2025, and the electricity year 2024 covers February 2024 to January 2025.
+
+FACTS (computed from the sources)
+- The gas years from 2018 onwards are mid-May to mid-May. For example, the gas year 2024 refers to the period mid-May 2024 to mid-May 2025. [E1]
+- The electricity years used cover the period February to January. For example, the electricity year 2024 refers to the period February 2024 to January 2025. [E2]
+- So neither series is a calendar year: the gas year runs mid-May to mid-May and the electricity year February to January.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Earlier gas years (Cover sheet, from A5): - Prior to 2014: same October – September period as 2014 and 2015 - 2014: October 2013 – September 2014 - 2015: October 2014 – September 2015 - 2016: mid-July 2016 – mid-July 2017 - 2017: mid-June 2017 – mid-June 2018
+- SourceGuide [E3]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Cover sheet, cell A4: The gas years from 2018 onwards are mid-May to mid-May. For example, the gas year 2024 r
+[E2] Consumption_headline_EW_2024.xlsx, sheet Cover sheet, cell A11: The electricity years used cover the period February to January. For example, the electr
+[E3] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[95a0bbc8-35d7-48f3-91d7-66bf3044bd78] family=uk_consumption (0.0s, 2220 chars)
+Q: Do we have a separate 2024 gas mean for homes between 201 and 250 m²? I can see an ‘Over 200’ column, but I’m not sure it answers the same question.
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+No: the 2024 England and Wales gas floor-area table has no separate value for '201 - 250 m²'; the cells show [no data]. Note 1 of the workbook explains: Properties with a floor area over 200 square metres were split into '201 to 250' and 'Over 250'. Due to small sample sizes these two categories have been combined from 2011. The 'Over 200 m²' mean of 23,589.8 kWh (487,937 dwellings) covers every dwelling above 200 m² with no upper limit, so it does not answer the narrower '201 - 250 m²' question.
+
+FACTS (computed from the sources)
+- England and Wales, 2024, Table_1 (Table 1: Gas consumption by floor area (square metres)): Over 200 dwellings in sample: 487,937 (cell F27); Over 200 mean gas consumption: 23,589.8 kWh (stored 23589.75289845687; displayed 23,590; cell Q27); Over 200 median gas consumption: 22,449.1 kWh (stored 22449.10983336252; displayed 22,449; cell AB27); 201 - 250 count: [no data] (cell G27); 201 - 250 mean: [no data] (cell R27); 201 - 250 median: [no data] (cell AC27) [E1]
+- 'Over 200' covers every dwelling above 200 m² (no upper limit), so it is not a mean for a narrower band inside it.
+- No separate 2024 value for '201 - 250': the cell shows [no data].
+
+SOURCE NOTES (definitions, scope, caveats)
+- England and Wales Table_1 cites Note 1 [E2]: Properties with a floor area over 200 square metres were split into '201 to 250' and 'Over 250'. Due to small sample sizes these two categories have been combined from 2011.
+- Table_1 Coverage: 2005 to 2010 cover England only, 2011 to 2024 cover England and Wales.
+- SourceGuide [E3]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_1, cells F27, Q27, AB27, G27, R27, AC27: 2024 Over 200 count 487,937, mean 23,589.8, median 22,449.1; 201 - 250 count [no data], mean
+[E2] Consumption_headline_EW_2024.xlsx, sheet Notes, cell B4: Note 1: Properties with a floor area over 200 square metres were split into '2
+[E3] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[9ee9edec-5d11-4273-be24-1beda194895a] family=uk_consumption (0.0s, 2902 chars)
+Q: The electricity sample is bigger than the gas sample. By how many dwellings in 2024? Would that difference tell us how many homes have no gas?
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+The 2024 England and Wales electricity sample has 23,484,625 dwellings and the gas sample 18,942,019, so the electricity sample is 4,542,606 dwellings larger. No, that difference does not tell us how many homes have no gas: both are matched and filtered samples rather than counts of all homes, and each fuel has its own meter matching, permitted consumption range (100 kWh to 50,000 kWh for gas, 100 kWh to 25,000 kWh for electricity) and exclusions of imputed or incomplete records.
+
+FACTS (computed from the sources)
+- England and Wales 2024: electricity sample 23,484,625 dwellings [E2] minus gas sample 18,942,019 [E1] = 4,542,606 dwellings (23.98% more).
+- Verdict: No, the difference is not the number of homes without gas. Both are matched and filtered samples, not population counts; each fuel has its own matching success, consumption range filter and exclusions.
+
+SOURCE NOTES (definitions, scope, caveats)
+- England and Wales methodology [E3]: The HM Revenue & Customs (HMRC) Council Tax Database (formerly the Valuation Office Agency which became part of HMRC in April 2026) is used as the population of all domestic properties in England and Wales. Meter level gas/ electricity consumption as well as other data on property/ household characteristics is matched to these properties. Only properties to which gas/ electricity meters were successfully matched are included in this analysis.
+- England and Wales methodology [E4]: For gas, only properties with an annual gas consumption in the range of 100 kWh to 50,000 kWh are included for the given year. For electricity the permitted range is 100 kWh to 25,000 kWh. Additionally, households with consumption values imputed from previous years have been excluded. Properties with missing information for certain key attributes are also excluded.
+- SourceGuide [E5]: Means, medians, sample counts and population totals are different quantities.
+- SourceGuide [E6]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_5, cell L27: 2024 gas sample, all dwellings: 18,942,019
+[E2] Consumption_headline_EW_2024.xlsx, sheet Table_6, cell L27: 2024 electricity sample, all dwellings: 23,484,625
+[E3] Consumption_headline_EW_2024.xlsx, sheet Cover sheet, cell A20: The HM Revenue & Customs (HMRC) Council Tax Database (formerly the Valuation Office Agen
+[E4] Consumption_headline_EW_2024.xlsx, sheet Cover sheet, cell A21: For gas, only properties with an annual gas consumption in the range of 100 kWh to 50,00
+[E5] SourceGuide.txt, line 5: Means, medians, sample counts and population totals are different quantities.
+[E6] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[b8a01e53-6f3e-44ad-a93b-2a4d2cc118ac] family=uk_consumption (0.2s, 2438 chars)
+Q: For detached homes, how do the 2024 gas-sample means compare between Scotland and England and Wales? I need both figures and Scotland’s percentage difference against England and Wales.
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+For the 'Detached' group in the 2024 gas samples, the mean is 16,615.5 kWh in Scotland and 15,295.8 kWh in England and Wales. Scotland is therefore 8.63% higher than England and Wales (1,319.6 kWh), with England and Wales as the baseline.
+
+FACTS (computed from the sources)
+- England and Wales 2024 gas sample, 'Detached' mean = 15,295.8 kWh (displayed 15,296; 3,252,382 dwellings; Table_5 cell O27) [E1].
+- Scotland 2024 gas sample, 'Detached' mean = 16,615.5 kWh (displayed 16,615; 367,390 dwellings; Table_3 cell K21) [E2].
+- Scotland minus England and Wales = 1,319.6 kWh; Scotland is 8.63% higher than England and Wales (baseline England and Wales).
+
+SOURCE NOTES (definitions, scope, caveats)
+- England and Wales property-type columns (Table_5): Detached, Semi detached, End terrace, Mid terrace, Bungalow, All houses, Converted flat, Purpose built flat, All flats, All dwellings.
+- Scotland property-type columns (Table_3): Detached, Semi detached, Terraced, All Houses, All Flats, All dwellings.
+- Comparability: the two workbooks are separate geographic publications with different property-type categories (listed above) and different population bases (Cover sheet, Methodology): category boundaries are not identical.
+- England and Wales methodology (Cover sheet A20): The HM Revenue & Customs (HMRC) Council Tax Database (formerly the Valuation Office Agency which became part of HMRC in April 2026) is used as the population of all domestic properties in England and Wales. Meter level gas/ electricity consumption as well as o
+- Scotland methodology (Cover sheet A20): Ordnance Survey (OS) data is used as the population of all domestic properties in Scotland. Meter level gas/ electricity consumption as well as other data on property/ household characteristics is matched to these properties. Only properties to which gas/ elec
+- SourceGuide [E3]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_5, cells O27, B27: England and Wales 2024 Detached mean gas 15,295.8 kWh
+[E2] Consumption_headline_Scotland_2024.xlsx, sheet Table_3, cells K21, B21: Scotland 2024 Detached mean gas 16,615.5 kWh
+[E3] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[bc6e84f3-a200-4941-ac1c-dbe9ed99f502] family=uk_consumption (0.0s, 2013 chars)
+Q: My sample total looks too large after adding all the property-type columns. What is the actual 2024 gas-sample total, and how do the ‘All houses’ and ‘All flats’ subtotals fit into it?
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+The actual 2024 England and Wales gas-sample total is 18,942,019 dwellings, the 'All dwellings' column. 'All houses' (16,492,207) is the sum of 'Detached', 'Semi detached', 'End terrace', 'Mid terrace' and 'Bungalow'; 'All flats' (2,449,812) is the sum of 'Converted flat' and 'Purpose built flat'. Together they make 18,942,019, which equals the total (the 'Unknown' column shows [no data]); adding every column including the subtotals counts those dwellings twice and gives 37,884,038 instead of 18,942,019.
+
+FACTS (computed from the sources)
+- England and Wales 2024 gas sample total (All dwellings, Table_5 L27) = 18,942,019 dwellings [E1].
+- 'All houses' = 16,492,207 = sum of Detached 3,252,382 + Semi detached 5,510,457 + End terrace 1,939,554 + Mid terrace 3,945,659 + Bungalow 1,844,155 = 16,492,207 (matches).
+- 'All flats' = 2,449,812 = sum of Converted flat 447,173 + Purpose built flat 2,002,639 = 2,449,812 (matches).
+- All houses + All flats = 18,942,019; other columns: Unknown = [no data]; All dwellings = 18,942,019 (equal).
+- Adding every property-type column including the subtotals gives 37,884,038, which double-counts: the subtotal columns are already sums of the detailed columns (overstated by 18,942,019).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide [E2]: Retain sample definitions, consumption-year notes, nested subtotals, suppression markers and category boundaries.
+- SourceGuide [E3]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_5, cells B27, L27: 2024 gas sample counts by property type; all dwellings 18,942,019
+[E2] SourceGuide.txt, line 4: Retain sample definitions, consumption-year notes, nested subtotals, suppression markers
+[E3] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[d649ff0a-ec75-45ff-9289-47d00b2f7c4c] family=uk_consumption (0.0s, 2514 chars)
+Q: Can I display the 2019 and 2024 gas figures with the same long decimal precision? What rounding rule does the publication give, and when did it change?
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+No: the publication says consumption values up to 2019 are rounded to the nearest 100 kWh and are provided unrounded from 2020 onwards (sample sizes up to 2019 are rounded to the nearest 10), so the rule changed with the 2020 figures. The 2019 values therefore carry no real decimal precision (the England and Wales all-dwellings mean gas for 2019 is stored as 13,300 kWh), whereas 2024 values are stored unrounded (e.g. 11191.38595410471 kWh, displayed as 11,191), so showing both years with the same long decimals would imply false precision.
+
+FACTS (computed from the sources)
+- England and Wales rule: Consumption values are provided in kWh. Consumption values up to 2019 are rounded to the nearest 100 kWh and are provided unrounded from 2020 onwards. [E1] (rounded through 2019; unrounded from 2020)
+- England and Wales rule: Sample sizes up to 2019 have been rounded to the nearest 10 and are provided unrounded from 2020 onwards. [E2] (rounded through 2019; unrounded from 2020)
+- England and Wales 2019 All dwellings mean gas: stored 13300, displayed 13,300 [E3].
+- England and Wales 2024 All dwellings mean gas: stored 11191.38595410471, displayed 11,191 [E4].
+- Verdict: showing both years with the same long decimals would imply false precision for the rounded years; the rounded-year values are only accurate to the rounding unit stated in the rule above.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The Scotland workbook states its own rule (Cover sheet A25): Consumption values are provided in kWh. Consumption values up to 2017 are rounded to the nearest 100 kWh and are provided unrounded from 2018 onwards.
+- SourceGuide [E5]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Cover sheet, cell A25: Consumption values are provided in kWh. Consumption values up to 2019 are rounded to the
+[E2] Consumption_headline_EW_2024.xlsx, sheet Cover sheet, cell A26: Sample sizes up to 2019 have been rounded to the nearest 10 and are provided unrounded f
+[E3] Consumption_headline_EW_2024.xlsx, sheet Table_5, cell Y22: 2019 all-dwellings mean gas stored 13300
+[E4] Consumption_headline_EW_2024.xlsx, sheet Table_5, cell Y27: 2024 all-dwellings mean gas stored 11191.38595410471
+[E5] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+====================================================================================================
+[ff20fcab-3ff6-460c-a58d-88f853131a59] family=uk_consumption (0.0s, 1689 chars)
+Q: I need one mean gas-use figure for the homes up to 100 m² in the 2024 sample. Can you combine the two lower size bands using their dwelling counts, and give me the resulting mean and how many homes it represents?
+CONTEXT: NEED 2026 report, consumption year 2024, matched and filtered source sample. Round energy means in kWh to one decimal, other derived figures to two decimals, and counts to integers. Equivalent units are acceptable; retain intermediate precision.
+
+ANSWER (composed by the toolkit)
+Combining '50 or less m²' (1,709,135 dwellings, mean 6,235.3 kWh) and '51 - 100 m²' (9,816,053 dwellings, mean 9,634.2 kWh) by their dwelling counts gives a mean of 9,130.2 kWh for the 2024 England and Wales gas sample. That combined mean represents 11,525,188 homes.
+
+FACTS (computed from the sources)
+- England and Wales 2024 gas sample, count-weighted combined mean of 50 or less + 51 - 100: 50 or less: 1,709,135 dwellings x 6,235.3 kWh = 10,656,971,904 kWh; 51 - 100: 9,816,053 dwellings x 9,634.2 kWh = 94,569,758,672 kWh [E1]. Combined: 105,226,730,577 kWh / 11,525,188 dwellings = 9,130.2 kWh (unrounded 9130.1531); it represents 11,525,188 dwellings.
+
+SOURCE NOTES (definitions, scope, caveats)
+- A dwelling-count-weighted average of group means is the exact mean of the combined group; the same weighting does not give a combined median.
+- England and Wales Table_1 cites Note 1 [E2]: Properties with a floor area over 200 square metres were split into '201 to 250' and 'Over 250'. Due to small sample sizes these two categories have been combined from 2011.
+- SourceGuide [E3]: ODS and XLSX are alternative publisher representations of the corresponding tables. Do not add them as independent observations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Consumption_headline_EW_2024.xlsx, sheet Table_1, cells B27, M27, C27, N27: 2024 gas counts and means for 50 or less, 51 - 100
+[E2] Consumption_headline_EW_2024.xlsx, sheet Notes, cell B4: Note 1: Properties with a floor area over 200 square metres were split into '2
+[E3] SourceGuide.txt, line 2: ODS and XLSX are alternative publisher representations of the corresponding tables.
+
+
+STDERR

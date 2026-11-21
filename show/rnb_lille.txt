@@ -1,0 +1,587 @@
+====================================================================================================
+[033363ff-9b6a-4855-86e9-d9ba08844a22] family=rnb_lille (0.0s, 941 chars)
+Q: If I independently flatten both addresses and ext_ids for X1MQXNXA5C4P and join those lists on its RNB ID, how many output rows do I get? How many buildings do those rows represent?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+Flattening X1MQXNXA5C4P's 3 address links and 2 ext_ids and joining them on its RNB ID gives 3 x 2 = 6 output rows. Those rows represent 1 building (X1MQXNXA5C4P); the join repeats each address once per external ID, so the row count is not a building count.
+
+FACTS (computed from the sources)
+- X1MQXNXA5C4P has 3 address links and 2 ext_ids [E1]. Flattening each list to one row per item and joining on rnb_id gives 3 x 2 = 6 output rows, all for 1 building (X1MQXNXA5C4P) - the join repeats each address once per external ID, so row count is not a building count.
+- X1MQXNXA5C4P addresses: 59350_1659_00110_a (bdnb); 59350_1659_00110_a1 (BAN); 59350_1659_00110_a2 (BAN). ext_ids: bdnb-bc-J9UP-ZYVG-824M (bdnb); BATIMENT0000000290493888 (bdtopo).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, [rnb_id=X1MQXNXA5C4P].addresses and [rnb_id=X1MQXNXA5C4P].ext_ids: 3 addresses, 2 ext_ids
+====================================================================================================
+[05464cf6-dd3d-4f07-a50c-963b641b3f25] family=rnb_lille (0.0s, 1577 chars)
+Q: Can we identify the owner of S9A8TZSDNXME from the parcel links in this package?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: the 14 parcel links for S9A8TZSDNXME are geometric cadastral intersections, and SourceGuide.txt states they are not ownership or fiscal assignments; the package has no owner field, so the owner cannot be identified.
+
+FACTS (computed from the sources)
+- S9A8TZSDNXME: 14 parcel links (plots) returned [E1]. Largest share of the building geometry: parcel 59350298AD0274, bdg_cover_ratio 0.9208863839138648 = 92.09% of the building.
+- S9A8TZSDNXME plots by bdg_cover_ratio: 59350298AD0274 92.09%; 59350298AD0287 0.88%; 59350298AD0280 0.80%; 59350298AD0279 0.80%; 59350298AD0283 0.79%; 59350298AD0286 0.78%; 59350298AD0284 0.74%; 59350298AD0285 0.73%; 59350298AD0282 0.73%; 59350298AD0281 0.70%; 59350298AD0278 0.49%; 59350298AD0275 0.23%; 59350298AD0276 0.22%; 59350298AD1057 0.03%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "bdg_cover_ratio is the share of the building covered by that parcel, not the share of parcel area built on." [E2]
+- SourceGuide.txt says: "These are not ownership or fiscal assignments; alignment can produce small intersections." [E2]
+- No owner field exists in Records.json, BuildingDetails.json or Buildings.geojson; parcel links are geometric intersections, so the owner cannot be identified from this package.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] BuildingDetails.json, [rnb_id=S9A8TZSDNXME].plots: 14 plots; largest 59350298AD0274 ratio 0.9209
+[E2] SourceGuide.txt, paragraph 3: bdg_cover_ratio is the share of the building covered by that parcel, not the share of pa
+====================================================================================================
+[0bdc7a8d-544d-4251-9b80-a37f83565790] family=rnb_lille (0.0s, 1549 chars)
+Q: For CG81TDJ17AXG, how many address links come from BAN and how many from bdnb? Also count the links with no ban_id.
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+CG81TDJ17AXG has 8 address links: 5 from BAN and 3 from bdnb. 3 of its address links have no ban_id (59350_3411_00001, 59350_3411_00002 and 59350_3411_00004).
+
+FACTS (computed from the sources)
+- CG81TDJ17AXG has 8 address links: 5 from source BAN, 3 from source bdnb; 3 have no ban_id (null) [E1]: 59350_3411_00001, 59350_3411_00002, 59350_3411_00004.
+- CG81TDJ17AXG address list: 59350_2774_00126 = 126 Rue de Douai (BAN, ban_id face8459-98ff-4b3a-9352-9c22f6ecc1c6); 59350_3411_00001 = 1 allee de la filature (bdnb, ban_id none); 59350_3411_00002 = 2 allee de la filature (bdnb, ban_id none); 59350_3411_00004 = 4 allee de la filature (bdnb, ban_id none); 59350_3411_00006 = 6 Allée de la Filature (BAN, ban_id cdc6ce83-7439-4339-877a-0c16ae23bfb0); 59350_3411_00008 = 8 Allée de la Filature (BAN, ban_id 4bf149a6-70fc-4fa2-b261-8adf9a6e9442); 59350_3411_00016 = 16 Allée de la Filature (BAN, ban_id 2460f734-45af-431d-96af-fc2eb455bea5); 59350_2774_00124 = 124 Rue de Douai (BAN, ban_id 1268b80d-8195-444e-a9c8-cf0d4d2fcf2e).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "addresses contains known links, with id, optional ban_id, source, street fields, postal code and commune INSEE code." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, [rnb_id=CG81TDJ17AXG].addresses[].source and .ban_id: 8 address links, sources {'BAN': 5, 'bdnb': 3}
+[E2] SourceGuide.txt, paragraph 3: addresses contains known links, with id, optional ban_id, source, street fields, postal
+====================================================================================================
+[108e75f2-6d91-40ab-9d74-e8f62b4e9b12] family=rnb_lille (0.0s, 1141 chars)
+Q: Are 281 and 281 BIS Rue du Faubourg des Postes linked to the same RNB building? Give me the building and the two address IDs.
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+Yes: 281 Rue du Faubourg des Postes (address ID 59350_3312_00281) and 281 BIS Rue du Faubourg des Postes (address ID 59350_3312_00281_bis) are both linked to the same RNB building, 46JPDFD7KW3E.
+
+FACTS (computed from the sources)
+- Address '281 Rue du Faubourg des Postes' = address ID 59350_3312_00281 (ban_id 4192ead1-dc71-4e65-a945-65a784652ae8, source BAN) is linked to 1 building(s): 46JPDFD7KW3E [E1].
+- Address '281 BIS Rue du Faubourg des Postes' = address ID 59350_3312_00281_bis (ban_id b35e9263-93bb-46d2-bd60-7b6a15687695, source BAN) is linked to 1 building(s): 46JPDFD7KW3E [E2].
+- Yes: all 2 matched addresses (59350_3312_00281, 59350_3312_00281_bis) are linked to the same RNB building 46JPDFD7KW3E; they are distinct address IDs.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, addresses[id=59350_3312_00281] in [rnb_id=46JPDFD7KW3E]: 59350_3312_00281 (281 Rue du Faubourg des Postes) linked to 46JPDFD7KW3E
+[E2] Records.json, addresses[id=59350_3312_00281_bis] in [rnb_id=46JPDFD7KW3E]: 59350_3312_00281_bis (281 BIS Rue du Faubourg des Postes) linked to 46JPDFD7KW3E
+====================================================================================================
+[12899bc7-a928-41e5-8743-cd0985234912] family=rnb_lille (0.0s, 821 chars)
+Q: We can survey exactly two supplied buildings with known polygon footprints, with their combined area capped at 6,000 m². Which pair gives the greatest combined area, and what is that area?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+The pair with the greatest combined area within the 6,000 m² cap is CG81TDJ17AXG (4,002.49 m²) and 46JPDFD7KW3E (987.18 m²), together 4,989.67 m² of EPSG:2154 polygon footprint.
+
+FACTS (computed from the sources)
+- Best pair under the 6,000 m² cap (pairs of the 98 polygon buildings, combined area <= cap): CG81TDJ17AXG (4,002.49 m²) + 46JPDFD7KW3E (987.18 m²) = 4,989.67 m² [E1][E2].
+- Runner-up pair: CG81TDJ17AXG + PW3J1R53KSF1 = 4,943.72 m². Point-only buildings are excluded (no area).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Buildings.geojson, feature id=CG81TDJ17AXG, geometry (MultiPolygon): CG81TDJ17AXG footprint in EPSG:2154 = 4,002.49 m²
+[E2] Buildings.geojson, feature id=46JPDFD7KW3E, geometry (MultiPolygon): 46JPDFD7KW3E footprint in EPSG:2154 = 987.18 m²
+====================================================================================================
+[17ec9b34-128e-422e-a46b-d7b2ec6dad1e] family=rnb_lille (0.0s, 1826 chars)
+Q: Which buildings still need an outline before we can measure their footprints? I mean the records whose shape is only a point.
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+2 of the 100 records have a shape that is only a Point and still need an outline before their footprints can be measured: AFNXDGS3A76N and RPJ52H7SWNR2.
+
+FACTS (computed from the sources)
+- The extract has 100 building records in Records.json with 100 distinct RNB IDs; no RNB ID repeats [E1].
+- BuildingDetails.json has 100 objects; Buildings.geojson has 100 objects with the same set of RNB IDs (one record per building in each file).
+- Shape types: 98 of 100 buildings have a Polygon/MultiPolygon shape = 98.00% can enter a polygon-footprint total; 2 would be left out = 2.00% [E2].
+- AFNXDGS3A76N: shape is only a Point (lon 3.040040723524431, lat 50.625247073064195), same as its point marker; it has no outline, so its footprint cannot be measured and needs an outline [E3].
+- RPJ52H7SWNR2: shape is only a Point (lon 3.085396254598776, lat 50.65663724917639), same as its point marker; it has no outline, so its footprint cannot be measured and needs an outline [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "Field meanings, paraphrased from the official API documentation linked in Collection.json: point locates a building in WGS84; shape is its representative geometry and can be a Point, Polygon or MultiPolygon." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all 100 objects, field rnb_id: 100 building objects, 100 distinct rnb_id
+[E2] Buildings.geojson, geometry.type of every feature: 98 polygon shapes, 2 Point shapes
+[E3] Buildings.geojson, feature id=AFNXDGS3A76N, geometry: AFNXDGS3A76N shape is a Point
+[E4] Buildings.geojson, feature id=RPJ52H7SWNR2, geometry: RPJ52H7SWNR2 shape is a Point
+[E5] SourceGuide.txt, paragraph 3: Field meanings, paraphrased from the official API documentation linked in Collection.jso
+====================================================================================================
+[1b8082c9-8205-47c8-b0b7-ddc9151a6852] family=rnb_lille (0.0s, 1309 chars)
+Q: Could we use is_active as if it meant “currently occupied”? What do that field and status actually tell us in these records?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: SourceGuide.txt says is_active concerns the RNB identifier and status describes the building's physical state, and the package adds no occupancy data, so is_active cannot be read as currently occupied. In these 100 records, is_active is true for all 100 and status is 'constructed' for all 100.
+
+FACTS (computed from the sources)
+- In the 100 records: is_active values {True: 100}; status values {'constructed': 100} [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "is_active concerns the RNB identifier; status describes physical state." [E2]
+- SourceGuide.txt says: "No height, measured roof surface, occupancy or metered energy consumption is added." [E3]
+- So is_active cannot be read as 'currently occupied': it concerns whether the RNB identifier is active, status is the physical state (e.g. constructed), and the package contains no occupancy data.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all objects, fields is_active and status: is_active {True: 100}; status {'constructed': 100}
+[E2] SourceGuide.txt, paragraph 3: is_active concerns the RNB identifier; status describes physical state.
+[E3] SourceGuide.txt, paragraph 4: No height, measured roof surface, occupancy or metered energy consumption is added.
+====================================================================================================
+[1c7bc3e3-d5a5-49dd-9a44-cca55bdcf537] family=rnb_lille (0.0s, 1266 chars)
+Q: Which supplied building has the largest measurable footprint, and how large is it in square metres?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+CG81TDJ17AXG has the largest measurable footprint, 4,002.49 m² (planar area of its supplied polygon in EPSG:2154, holes excluded).
+
+FACTS (computed from the sources)
+- Largest measurable footprint: CG81TDJ17AXG = 4,002.49 m² (unrounded 4002.4850) [E1]; next F4MYKX9KMHRT 2,637.97 m²; 46JPDFD7KW3E 987.18 m².
+- Measurable (polygon) footprints: 98 of 100 buildings; 2 Point-only shapes have no area and are excluded, not counted as zero [E2].
+- Total measurable footprint (holes excluded) = 17,085.10 m² (unrounded 17085.1010) = 1.70851 ha.
+- Mean footprint over the 98 polygon buildings = 17,085.10 / 98 = 174.34 m² (denominator 98; dividing by all 100 would give 170.85 m², which wrongly treats missing outlines as zero).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Interior holes are excluded from areas: 2NFE43TWFY9K has 1 hole(s) of 37.49 m².
+- Areas: source WGS84 shapes projected unchanged to EPSG:2154 (Lambert-93, metres), planar area.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Buildings.geojson, feature id=CG81TDJ17AXG, geometry (MultiPolygon): CG81TDJ17AXG footprint in EPSG:2154 = 4,002.49 m²
+[E2] Buildings.geojson, geometry of all Polygon/MultiPolygon features: 98 polygon footprints, total 17,085.10 m²
+====================================================================================================
+[289b4695-f1ec-41fd-85a7-6d55aa8fa619] family=rnb_lille (0.0s, 701 chars)
+Q: Which supplied buildings have a BDNB external reference but no BD Topo external reference? List the RNB IDs and give the count.
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+10 supplied buildings have a BDNB external reference but no BD Topo reference: 9P9Q7A1KN78Z, SBSZGGYHDNFJ, AFNXDGS3A76N, CZ5GSPZNRB2T, WNP8P15PAA4H, V4EHWNB6TMTE, 6EPSJNF96AH7, 5VZKNY7G7FFG, GF5NDPT3BSQ3 and RPJ52H7SWNR2.
+
+FACTS (computed from the sources)
+- Buildings with a bdnb external reference but no bdtopo reference: 10 [E1]: 9P9Q7A1KN78Z, SBSZGGYHDNFJ, AFNXDGS3A76N, CZ5GSPZNRB2T, WNP8P15PAA4H, V4EHWNB6TMTE, 6EPSJNF96AH7, 5VZKNY7G7FFG, GF5NDPT3BSQ3, RPJ52H7SWNR2.
+- For comparison, 90 of 100 buildings have both.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all objects, ext_ids[].source: 10 buildings with bdnb but no bdtopo ext_id
+====================================================================================================
+[2ce7e6d7-3a30-4861-9815-656821dacf41] family=rnb_lille (0.0s, 1332 chars)
+Q: For S9A8TZSDNXME, how many parcel links were returned? Which parcel covers the largest share of its building geometry, and what percentage is that?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+14 parcel links were returned for S9A8TZSDNXME; parcel 59350298AD0274 covers the largest share of its building geometry, 92.09% (bdg_cover_ratio 0.9209).
+
+FACTS (computed from the sources)
+- S9A8TZSDNXME: 14 parcel links (plots) returned [E1]. Largest share of the building geometry: parcel 59350298AD0274, bdg_cover_ratio 0.9208863839138648 = 92.09% of the building.
+- S9A8TZSDNXME plots by bdg_cover_ratio: 59350298AD0274 92.09%; 59350298AD0287 0.88%; 59350298AD0280 0.80%; 59350298AD0279 0.80%; 59350298AD0283 0.79%; 59350298AD0286 0.78%; 59350298AD0284 0.74%; 59350298AD0285 0.73%; 59350298AD0282 0.73%; 59350298AD0281 0.70%; 59350298AD0278 0.49%; 59350298AD0275 0.23%; 59350298AD0276 0.22%; 59350298AD1057 0.03%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "bdg_cover_ratio is the share of the building covered by that parcel, not the share of parcel area built on." [E2]
+- SourceGuide.txt says: "These are not ownership or fiscal assignments; alignment can produce small intersections." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] BuildingDetails.json, [rnb_id=S9A8TZSDNXME].plots: 14 plots; largest 59350298AD0274 ratio 0.9209
+[E2] SourceGuide.txt, paragraph 3: bdg_cover_ratio is the share of the building covered by that parcel, not the share of pa
+====================================================================================================
+[30262197-7679-4899-8ed2-2d3dc3ec6fd0] family=rnb_lille (0.0s, 1463 chars)
+Q: Someone used the February 2024 created_at value on CG81TDJ17AXG’s BD Topo link as its construction date. What does that timestamp actually date?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+The created_at value 2024-02-08T09:57:45.847973+00:00 on CG81TDJ17AXG's BD Topo link (BATIMENT0000000289807053) dates when that external-ID link was created; SourceGuide.txt describes it as the timestamp when each link was created. It is not the building's construction date, and the records contain no construction-date field.
+
+FACTS (computed from the sources)
+- CG81TDJ17AXG external reference: source bdnb, id bdnb-bc-24H3-19UD-18RU, source_version 2023_01, created_at 2024-02-06T14:22:50.243728+00:00 [E1].
+- CG81TDJ17AXG external reference: source bdtopo, id BATIMENT0000000289807053, source_version bdtopo_2023_09, created_at 2024-02-08T09:57:45.847973+00:00 [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "ext_ids provides external reference identifiers, their source/version and the timestamp when each link was created." [E3]
+- So created_at dates when the external-ID link was created in RNB, not when the building was constructed; the records hold no construction-date field.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, [rnb_id=CG81TDJ17AXG].ext_ids[id=bdnb-bc-24H3-19UD-18RU]: bdnb bdnb-bc-24H3-19UD-18RU, 2023_01
+[E2] Records.json, [rnb_id=CG81TDJ17AXG].ext_ids[id=BATIMENT0000000289807053]: bdtopo BATIMENT0000000289807053, bdtopo_2023_09
+[E3] SourceGuide.txt, paragraph 3: ext_ids provides external reference identifiers, their source/version and the timestamp
+====================================================================================================
+[30da4003-e8d1-4a2e-80b1-f8321ca8d61e] family=rnb_lille (0.0s, 671 chars)
+Q: Our hypothetical inspection zone is 400 metres from CG81TDJ17AXG’s marker, measured as straight lines in EPSG:2154. Which other supplied markers fall inside or on that limit?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+3 other supplied markers fall inside or on the 400 m limit from CG81TDJ17AXG's marker (straight lines in EPSG:2154): 1ZCBVGT8J9B2 (244.70 m), 9P9Q7A1KN78Z (321.98 m) and F4MYKX9KMHRT (360.38 m).
+
+FACTS (computed from the sources)
+- Markers within 400 m (inclusive) of CG81TDJ17AXG's marker, straight-line EPSG:2154: 3 other buildings [E1]: 1ZCBVGT8J9B2 244.70 m; 9P9Q7A1KN78Z 321.98 m; F4MYKX9KMHRT 360.38 m.
+- Nearest marker outside the limit: 42NA8YXEWBSH at 585.25 m.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, point of all objects; origin [rnb_id=CG81TDJ17AXG].point: 3 markers within 400 m of CG81TDJ17AXG
+====================================================================================================
+[380d7c9a-6313-4924-9a31-3accae777a09] family=rnb_lille (0.0s, 1357 chars)
+Q: I am putting S9A8TZSDNXME on a web map. What are its marker longitude and latitude in the supplied WGS84 record, and which field should I use for the building outline?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+In Records.json, S9A8TZSDNXME's marker (the point field, WGS84) is at longitude 3.106101287774778 and latitude 50.628715222462205. For the building outline use the shape field (the feature geometry in Buildings.geojson), which for S9A8TZSDNXME is a MultiPolygon; the point field is only the marker.
+
+FACTS (computed from the sources)
+- S9A8TZSDNXME marker (field point, WGS84, GeoJSON order [longitude, latitude]): longitude 3.106101287774778, latitude 50.628715222462205 [E1].
+- For the outline use the shape field (in Buildings.geojson it is the feature geometry); for S9A8TZSDNXME it is a MultiPolygon [E2]. The point field is only a marker location, not the outline.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "Field meanings, paraphrased from the official API documentation linked in Collection.json: point locates a building in WGS84; shape is its representative geometry and can be a Point, Polygon or MultiPolygon." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, [rnb_id=S9A8TZSDNXME].point.coordinates: point [3.106101287774778, 50.628715222462205] (lon, lat WGS84)
+[E2] Records.json, [rnb_id=S9A8TZSDNXME].shape: shape type MultiPolygon
+[E3] SourceGuide.txt, paragraph 3: Field meanings, paraphrased from the official API documentation linked in Collection.jso
+====================================================================================================
+[3e02362a-1e94-48ae-84a4-c308c3f7a6c2] family=rnb_lille (0.0s, 776 chars)
+Q: I need to match CG81TDJ17AXG to the supplied BD Topo reference. What external ID and source version are recorded?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+CG81TDJ17AXG's BD Topo external reference is BATIMENT0000000289807053, with source_version bdtopo_2023_09.
+
+FACTS (computed from the sources)
+- CG81TDJ17AXG external reference: source bdnb, id bdnb-bc-24H3-19UD-18RU, source_version 2023_01, created_at 2024-02-06T14:22:50.243728+00:00 [E1].
+- CG81TDJ17AXG external reference: source bdtopo, id BATIMENT0000000289807053, source_version bdtopo_2023_09, created_at 2024-02-08T09:57:45.847973+00:00 [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, [rnb_id=CG81TDJ17AXG].ext_ids[id=bdnb-bc-24H3-19UD-18RU]: bdnb bdnb-bc-24H3-19UD-18RU, 2023_01
+[E2] Records.json, [rnb_id=CG81TDJ17AXG].ext_ids[id=BATIMENT0000000289807053]: bdtopo BATIMENT0000000289807053, bdtopo_2023_09
+====================================================================================================
+[4278567c-fe61-4757-a2f1-b3c29654fb35] family=rnb_lille (0.0s, 1849 chars)
+Q: Before I import this extract, how many building records are there, and do any RNB IDs repeat?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+The extract has 100 building records in Records.json, with 100 distinct RNB IDs, so no RNB ID repeats. BuildingDetails.json and Buildings.geojson hold the same set of RNB IDs.
+
+FACTS (computed from the sources)
+- The extract has 100 building records in Records.json with 100 distinct RNB IDs; no RNB ID repeats [E1].
+- BuildingDetails.json has 100 objects; Buildings.geojson has 100 objects with the same set of RNB IDs (one record per building in each file).
+- Shape types: 98 of 100 buildings have a Polygon/MultiPolygon shape = 98.00% can enter a polygon-footprint total; 2 would be left out = 2.00% [E2].
+- AFNXDGS3A76N: shape is only a Point (lon 3.040040723524431, lat 50.625247073064195), same as its point marker; it has no outline, so its footprint cannot be measured and needs an outline [E3].
+- RPJ52H7SWNR2: shape is only a Point (lon 3.085396254598776, lat 50.65663724917639), same as its point marker; it has no outline, so its footprint cannot be measured and needs an outline [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "Field meanings, paraphrased from the official API documentation linked in Collection.json: point locates a building in WGS84; shape is its representative geometry and can be a Point, Polygon or MultiPolygon." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all 100 objects, field rnb_id: 100 building objects, 100 distinct rnb_id
+[E2] Buildings.geojson, geometry.type of every feature: 98 polygon shapes, 2 Point shapes
+[E3] Buildings.geojson, feature id=AFNXDGS3A76N, geometry: AFNXDGS3A76N shape is a Point
+[E4] Buildings.geojson, feature id=RPJ52H7SWNR2, geometry: RPJ52H7SWNR2 shape is a Point
+[E5] SourceGuide.txt, paragraph 3: Field meanings, paraphrased from the official API documentation linked in Collection.jso
+====================================================================================================
+[47cc824c-55f1-4fae-b4a0-214a1035315b] family=rnb_lille (0.0s, 1319 chars)
+Q: What is the average footprint among buildings with a polygon? Please give the denominator as well as the mean, so we do not silently count missing outlines as zero.
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+The mean footprint over the 98 buildings with a polygon is 17,085.10 m² / 98 = 174.34 m²; the denominator is 98, and the 2 Point-only records are excluded rather than counted as zero.
+
+FACTS (computed from the sources)
+- Largest measurable footprint: CG81TDJ17AXG = 4,002.49 m² (unrounded 4002.4850) [E1]; next F4MYKX9KMHRT 2,637.97 m²; 46JPDFD7KW3E 987.18 m².
+- Measurable (polygon) footprints: 98 of 100 buildings; 2 Point-only shapes have no area and are excluded, not counted as zero [E2].
+- Total measurable footprint (holes excluded) = 17,085.10 m² (unrounded 17085.1010) = 1.70851 ha.
+- Mean footprint over the 98 polygon buildings = 17,085.10 / 98 = 174.34 m² (denominator 98; dividing by all 100 would give 170.85 m², which wrongly treats missing outlines as zero).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Interior holes are excluded from areas: 2NFE43TWFY9K has 1 hole(s) of 37.49 m².
+- Areas: source WGS84 shapes projected unchanged to EPSG:2154 (Lambert-93, metres), planar area.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Buildings.geojson, feature id=CG81TDJ17AXG, geometry (MultiPolygon): CG81TDJ17AXG footprint in EPSG:2154 = 4,002.49 m²
+[E2] Buildings.geojson, geometry of all Polygon/MultiPolygon features: 98 polygon footprints, total 17,085.10 m²
+====================================================================================================
+[5d428a4f-e736-430a-8969-024ecdfd7ce9] family=rnb_lille (0.0s, 1899 chars)
+Q: What percentage of the supplied buildings can we include in a polygon-footprint total, and how many would be left out?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+98 of the 100 supplied buildings (98.00%) have a Polygon or MultiPolygon shape and can be included in a polygon-footprint total; 2 (2.00%) would be left out because their shape is only a Point (AFNXDGS3A76N and RPJ52H7SWNR2).
+
+FACTS (computed from the sources)
+- The extract has 100 building records in Records.json with 100 distinct RNB IDs; no RNB ID repeats [E1].
+- BuildingDetails.json has 100 objects; Buildings.geojson has 100 objects with the same set of RNB IDs (one record per building in each file).
+- Shape types: 98 of 100 buildings have a Polygon/MultiPolygon shape = 98.00% can enter a polygon-footprint total; 2 would be left out = 2.00% [E2].
+- AFNXDGS3A76N: shape is only a Point (lon 3.040040723524431, lat 50.625247073064195), same as its point marker; it has no outline, so its footprint cannot be measured and needs an outline [E3].
+- RPJ52H7SWNR2: shape is only a Point (lon 3.085396254598776, lat 50.65663724917639), same as its point marker; it has no outline, so its footprint cannot be measured and needs an outline [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "Field meanings, paraphrased from the official API documentation linked in Collection.json: point locates a building in WGS84; shape is its representative geometry and can be a Point, Polygon or MultiPolygon." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all 100 objects, field rnb_id: 100 building objects, 100 distinct rnb_id
+[E2] Buildings.geojson, geometry.type of every feature: 98 polygon shapes, 2 Point shapes
+[E3] Buildings.geojson, feature id=AFNXDGS3A76N, geometry: AFNXDGS3A76N shape is a Point
+[E4] Buildings.geojson, feature id=RPJ52H7SWNR2, geometry: RPJ52H7SWNR2 shape is a Point
+[E5] SourceGuide.txt, paragraph 3: Field meanings, paraphrased from the official API documentation linked in Collection.jso
+====================================================================================================
+[6590af32-fc29-4938-af66-f2357003950b] family=rnb_lille (0.0s, 626 chars)
+Q: The outline for 2NFE43TWFY9K has an internal hole. By how many square metres would its footprint be overstated if we filled that hole?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+Filling the interior hole of 2NFE43TWFY9K would overstate its footprint by 37.49 m²: 362.88 m² with the hole filled versus 325.40 m² with the hole excluded (EPSG:2154).
+
+FACTS (computed from the sources)
+- 2NFE43TWFY9K: footprint with hole excluded = 325.40 m² (unrounded 325.4000); outline with hole filled = 362.88 m²; filling the 1 interior hole(s) would overstate the footprint by 37.49 m² (unrounded 37.4850) [E1].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Buildings.geojson, feature id=2NFE43TWFY9K, geometry (MultiPolygon): 2NFE43TWFY9K footprint in EPSG:2154 = 325.40 m²
+====================================================================================================
+[76b2cf40-48e9-43a5-96e8-b289e6e33f61] family=rnb_lille (0.0s, 1474 chars)
+Q: Can I label the dashboard “all buildings in Lille” using this download? What does the collection record actually support?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: Collection.json records city_complete = false and random_sample = false (continuation_available = true), and its selection method is "Consecutive native API cursor prefix:20pages of5objects; acquisition deliberately stopped before completing the city.". It supports only a label such as "the first 100 RNB buildings returned for Lille (INSEE 59350), acquired 2026-11-04", not "all buildings in Lille" and not a representative sample of the city.
+
+FACTS (computed from the sources)
+- No: Collection.json records city_complete = False, random_sample = False, continuation_available = True [E1].
+- Selection method: "Consecutive native API cursor prefix:20pages of5objects; acquisition deliberately stopped before completing the city." [E2]. The extract holds 100 buildings filtered on INSEE code 59350 (Lille), acquired 2026-11-04.
+
+SOURCE NOTES (definitions, scope, caveats)
+- So the download supports a label such as 'first 100 RNB records returned by the API for Lille (INSEE 59350), acquired 2026-11-04; not complete, not a random sample'; it does not support 'all buildings in Lille' and is not statistically representative of the city.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Collection.json, city_complete, random_sample, continuation_available: city_complete=False, random_sample=False
+[E2] Collection.json, selection_method: Consecutive native API cursor prefix:20pages of5objects; acquisition deliberately stoppe
+====================================================================================================
+[770b31bf-26e9-4f8b-8b77-bf5b3b5044a0] family=rnb_lille (0.0s, 955 chars)
+Q: Suppose we visit every supplied building with more than one address link. Charge €120 per building plus €40 for each of its supplied address links. How many building visits and what total budget would that mean?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+17 supplied buildings have more than 1 address link, so there would be 17 building visits. At €120.00 per building plus €40.00 for each of their 41 address links, the budget is 17 x €120.00 + 41 x €40.00 = €2,040.00 + €1,640.00 = €3,680.00.
+
+FACTS (computed from the sources)
+- Buildings with address links > 1: 17 visits [E1]: X1MQXNXA5C4P (3); 7BDFQSA7XZYS (2); 9P9Q7A1KN78Z (2); XNX35396FMZA (2); CG81TDJ17AXG (8); 557DCEJDB943 (2); VE19PE36GQDJ (2); 5Z99NJTZSE9M (2); MQ5FHRFGN55V (2); NS1W1EE69YQG (2); SC8844GA4GMK (2); 46JPDFD7KW3E (2); 2NFE43TWFY9K (2); HNTRC379ANXQ (2); Q6DHEVK4AS3R (2); 5XRABD673Y48 (2); 42NA8YXEWBSH (2).
+- Budget = 17 buildings x €120.00 + 41 address links x €40.00 = €2,040.00 + €1,640.00 = €3,680.00 (hypothetical rates from the question).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all objects, addresses[]: 17 buildings with address links > 1, 41 address links
+====================================================================================================
+[8037ac50-eaff-491a-836e-afcfa37e7507] family=rnb_lille (0.0s, 1560 chars)
+Q: I need separate cleanup queues: buildings with no address at all, and buildings that have an address but are missing at least one ban_id. How many go in each?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+19 buildings go in the no-address queue (empty addresses list), and 17 buildings go in the missing-ban_id queue (they have at least one address, but at least one address link has no ban_id); the two queues do not overlap.
+
+FACTS (computed from the sources)
+- Queue 1, buildings with no address at all (empty addresses list): 19 [E1]: DQXXVM9PP5G3, E8N4TG631QE6, FQZ3HRGKZND7, AFNXDGS3A76N, CZ5GSPZNRB2T, TS8QTZGKHP9X, QCPFGW5CNSX7, X6R2WSWJP51R, 1C721TD2AZTK, PNYCM67W94X4, M5PRHNS87AWR, 6MNHXCTH5QBR, AJ1G4E3B3JEN, WYM6P4HCB1NW, FND9XP4MW8JN, RPJ52H7SWNR2, C6BCAWD88EZ4, K73VJ27HQ2VQ, 3JNY47JWBR6E.
+- Queue 2, buildings that have at least one address but at least one address link without ban_id: 17 [E2]: X1MQXNXA5C4P, 9P9Q7A1KN78Z, SBSZGGYHDNFJ, XNX35396FMZA, CG81TDJ17AXG, 557DCEJDB943, EV9VSKX2Q5DY, VE19PE36GQDJ, 6EPSJNF96AH7, 4JJJE4R5VYXV, SC8844GA4GMK, D9VQHJMW4D9E, WGSSPR68EVKY, B6W4464DS55B, Q6DHEVK4AS3R, 42NA8YXEWBSH, PW3J1R53KSF1. The queues do not overlap.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "addresses contains known links, with id, optional ban_id, source, street fields, postal code and commune INSEE code." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all objects, addresses = []: 19 buildings with an empty addresses list
+[E2] Records.json, all objects, addresses[].ban_id = null: 17 addressed buildings missing a ban_id
+[E3] SourceGuide.txt, paragraph 3: addresses contains known links, with id, optional ban_id, source, street fields, postal
+====================================================================================================
+[8532ae9f-788c-4392-8df5-bfaaaf09d393] family=rnb_lille (0.0s, 1226 chars)
+Q: For an illustrative PV screen on CG81TDJ17AXG, treat 60% of its projected footprint as usable, install 0.20 kWp per usable square metre and assume 900 kWh per kWp each year. What capacity and annual generation does that rule give?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+Using CG81TDJ17AXG's projected EPSG:2154 footprint of 4,002.49 m², 60% usable gives 2,401.49 m², so the capacity is 2,401.49 m² x 0.2 kWp/m² = 480.30 kWp and the annual generation is 480.30 kWp x 900 kWh/kWp = 432,268.38 kWh per year. This is only the question's illustrative rule on the 2D footprint; the package contains no measured roof surface.
+
+FACTS (computed from the sources)
+- CG81TDJ17AXG: projected footprint 4,002.49 m² (unrounded 4002.4850) [E1]; usable = 60% x footprint = 2,401.49 m²; capacity = 2,401.49 m² x 0.2 kWp/m² = 480.30 kWp; annual generation = capacity x 900 kWh/kWp = 432,268.38 kWh per year (~432.27 MWh/yr).
+
+SOURCE NOTES (definitions, scope, caveats)
+- This is the question's hypothetical rule applied to the 2D projected footprint, not a measured roof.
+- SourceGuide.txt says: "No height, measured roof surface, occupancy or metered energy consumption is added." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Buildings.geojson, feature id=CG81TDJ17AXG, geometry (MultiPolygon): CG81TDJ17AXG footprint in EPSG:2154 = 4,002.49 m²
+[E2] SourceGuide.txt, paragraph 4: No height, measured roof surface, occupancy or metered energy consumption is added.
+====================================================================================================
+[aece4244-b798-4f63-8d1c-d7b0a12681f9] family=rnb_lille (0.0s, 1036 chars)
+Q: For a shortlist, keep supplied buildings with footprint area over 500 m², at least two address links and at least two parcel links. Which RNB IDs satisfy all three conditions?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+3 supplied buildings satisfy all 3 conditions (at least 2 address links, at least 2 parcel links and footprint area more than 500 m²): X1MQXNXA5C4P (585.45 m², 3 address links, 2 parcel links), CG81TDJ17AXG (4,002.49 m², 8 address links, 4 parcel links) and 46JPDFD7KW3E (987.18 m², 2 address links, 2 parcel links).
+
+FACTS (computed from the sources)
+- Buildings meeting all conditions (address links >= 2; parcel links >= 2; footprint area (m²) > 500): 3 [E1]: X1MQXNXA5C4P (area 585.45 m², 3 addresses, 2 parcels); CG81TDJ17AXG (area 4,002.49 m², 8 addresses, 4 parcels); 46JPDFD7KW3E (area 987.18 m², 2 addresses, 2 parcels).
+- Condition 'address >= 2' alone is met by 17 buildings.
+- Condition 'parcel >= 2' alone is met by 88 buildings.
+- Condition 'area > 500' alone is met by 7 buildings.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] BuildingDetails.json, all objects, addresses[], plots[] and shape: 3 buildings meet: address links >= 2; parcel links >= 2; footprint area (m²) > 500
+====================================================================================================
+[afeeafa0-72b7-491e-85df-697c8eac97c7] family=rnb_lille (0.0s, 736 chars)
+Q: Starting at the marker for CG81TDJ17AXG, which other supplied building marker is closest? Give the RNB ID and straight-line EPSG:2154 distance, not a walking distance.
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+The closest other supplied marker to CG81TDJ17AXG is 1ZCBVGT8J9B2, 244.70 m away as a straight line between the point markers in EPSG:2154, not a walking distance.
+
+FACTS (computed from the sources)
+- Closest other marker to CG81TDJ17AXG: 1ZCBVGT8J9B2 at 244.70 m straight-line in EPSG:2154 (unrounded 244.6954) [E1]; next: 9P9Q7A1KN78Z 321.98 m; F4MYKX9KMHRT 360.38 m.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Marker distances are straight lines between the point fields projected to EPSG:2154, not walking or road distances.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, [rnb_id=CG81TDJ17AXG].point and [rnb_id=1ZCBVGT8J9B2].point: nearest marker 1ZCBVGT8J9B2 at 244.70 m
+====================================================================================================
+[be1abd2b-7e8a-4f34-8381-76c377303cd5] family=rnb_lille (0.0s, 907 chars)
+Q: Compare CG81TDJ17AXG with F4MYKX9KMHRT: what is the marker-to-marker distance, and what is the shortest gap between their supplied building geometries? Both in EPSG:2154, please.
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+The markers of CG81TDJ17AXG and F4MYKX9KMHRT are 360.38 m apart (straight line in EPSG:2154). Their supplied geometries do not overlap (overlap 0.00 m²); the shortest gap between them is 242.06 m.
+
+FACTS (computed from the sources)
+- Marker-to-marker distance CG81TDJ17AXG to F4MYKX9KMHRT (EPSG:2154 straight line) = 360.38 m (unrounded 360.3770) [E1].
+- Shortest gap between the supplied geometries (MultiPolygon vs MultiPolygon) = 242.06 m (unrounded 242.0551); overlap area = 0.00 m² (0.00% of CG81TDJ17AXG's 4,002.49 m², 0.00% of F4MYKX9KMHRT's 2,637.97 m²) - the footprints do not overlap. [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, [rnb_id=CG81TDJ17AXG].point and [rnb_id=F4MYKX9KMHRT].point: marker distance 360.38 m
+[E2] Buildings.geojson, feature id=CG81TDJ17AXG and id=F4MYKX9KMHRT, geometry: geometry gap 242.06 m, overlap 0.00 m²
+====================================================================================================
+[bfdf71bf-e4e9-48f4-bc0d-b2baa5e75dd7] family=rnb_lille (0.0s, 2176 chars)
+Q: Two requests mention 59 Rue de la Drève. Which RNB building IDs are linked to that address here, and is the shared address enough to merge them into one building?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+Address 59 Rue de la Drève (address ID 59350_9427_00059) is linked to 2 RNB buildings here: 9WPKDNWAN51G and SDDFJ7GK1S2X. No, the shared address is not enough to merge them: each RNB ID is a separate building record with its own shape, and SourceGuide.txt describes addresses only as known links, so one address can serve several buildings. The markers of 9WPKDNWAN51G and SDDFJ7GK1S2X are 23.79 m apart (straight line in EPSG:2154). Their supplied geometries do not overlap (overlap 0.00 m²); the shortest gap between them is 16.64 m.
+
+FACTS (computed from the sources)
+- Address '59 Rue de la Drève' = address ID 59350_9427_00059 (ban_id 98b1ac67-88ab-466f-8a23-c4ef6e896f8f, source BAN) is linked to 2 building(s): 9WPKDNWAN51G, SDDFJ7GK1S2X [E1].
+- Marker-to-marker distance 9WPKDNWAN51G to SDDFJ7GK1S2X (EPSG:2154 straight line) = 23.79 m (unrounded 23.7890) [E3].
+- Shortest gap between the supplied geometries (MultiPolygon vs MultiPolygon) = 16.64 m (unrounded 16.6436); overlap area = 0.00 m² (0.00% of 9WPKDNWAN51G's 29.36 m², 0.00% of SDDFJ7GK1S2X's 64.25 m²) - the footprints do not overlap. [E4]
+
+SOURCE NOTES (definitions, scope, caveats)
+- A shared address link does not make two RNB IDs one building: each rnb_id is a separate building record with its own shape; addresses are only known links and one address can serve several buildings. Merging would need geometric/identity evidence, not a shared address.
+- SourceGuide.txt says: "addresses contains known links, with id, optional ban_id, source, street fields, postal code and commune INSEE code." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, addresses[id=59350_9427_00059] in [rnb_id=9WPKDNWAN51G], [rnb_id=SDDFJ7GK1S2X]: 59350_9427_00059 (59 Rue de la Drève) linked to 9WPKDNWAN51G, SDDFJ7GK1S2X
+[E2] SourceGuide.txt, paragraph 3: addresses contains known links, with id, optional ban_id, source, street fields, postal
+[E3] Records.json, [rnb_id=9WPKDNWAN51G].point and [rnb_id=SDDFJ7GK1S2X].point: marker distance 23.79 m
+[E4] Buildings.geojson, feature id=9WPKDNWAN51G and id=SDDFJ7GK1S2X, geometry: geometry gap 16.64 m, overlap 0.00 m²
+====================================================================================================
+[cefa5fad-9554-4632-8649-9349c1359585] family=rnb_lille (0.0s, 1957 chars)
+Q: For the two buildings linked to 59 Rue de la Drève, how far apart are their markers, and how much do their supplied footprints overlap? Use EPSG:2154 for both checks.
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+Address 59 Rue de la Drève (address ID 59350_9427_00059) is linked to 2 RNB buildings here: 9WPKDNWAN51G and SDDFJ7GK1S2X. The markers of 9WPKDNWAN51G and SDDFJ7GK1S2X are 23.79 m apart (straight line in EPSG:2154). Their supplied geometries do not overlap (overlap 0.00 m²); the shortest gap between them is 16.64 m.
+
+FACTS (computed from the sources)
+- Address '59 Rue de la Drève' = address ID 59350_9427_00059 (ban_id 98b1ac67-88ab-466f-8a23-c4ef6e896f8f, source BAN) is linked to 2 building(s): 9WPKDNWAN51G, SDDFJ7GK1S2X [E1].
+- Marker-to-marker distance 9WPKDNWAN51G to SDDFJ7GK1S2X (EPSG:2154 straight line) = 23.79 m (unrounded 23.7890) [E3].
+- Shortest gap between the supplied geometries (MultiPolygon vs MultiPolygon) = 16.64 m (unrounded 16.6436); overlap area = 0.00 m² (0.00% of 9WPKDNWAN51G's 29.36 m², 0.00% of SDDFJ7GK1S2X's 64.25 m²) - the footprints do not overlap. [E4]
+
+SOURCE NOTES (definitions, scope, caveats)
+- A shared address link does not make two RNB IDs one building: each rnb_id is a separate building record with its own shape; addresses are only known links and one address can serve several buildings. Merging would need geometric/identity evidence, not a shared address.
+- SourceGuide.txt says: "addresses contains known links, with id, optional ban_id, source, street fields, postal code and commune INSEE code." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, addresses[id=59350_9427_00059] in [rnb_id=9WPKDNWAN51G], [rnb_id=SDDFJ7GK1S2X]: 59350_9427_00059 (59 Rue de la Drève) linked to 9WPKDNWAN51G, SDDFJ7GK1S2X
+[E2] SourceGuide.txt, paragraph 3: addresses contains known links, with id, optional ban_id, source, street fields, postal
+[E3] Records.json, [rnb_id=9WPKDNWAN51G].point and [rnb_id=SDDFJ7GK1S2X].point: marker distance 23.79 m
+[E4] Buildings.geojson, feature id=9WPKDNWAN51G and id=SDDFJ7GK1S2X, geometry: geometry gap 16.64 m, overlap 0.00 m²
+====================================================================================================
+[e3e2463b-4ce6-4e60-9577-922d07329f5a] family=rnb_lille (0.0s, 1312 chars)
+Q: Add up the footprint areas we can actually measure from this extract. What is the total in hectares, keeping any holes excluded?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+The 98 measurable polygon footprints add up to 17,085.10 m² = 1.70851 ha in EPSG:2154, with interior holes excluded; the 2 Point-only records have no area and are not included.
+
+FACTS (computed from the sources)
+- Largest measurable footprint: CG81TDJ17AXG = 4,002.49 m² (unrounded 4002.4850) [E1]; next F4MYKX9KMHRT 2,637.97 m²; 46JPDFD7KW3E 987.18 m².
+- Measurable (polygon) footprints: 98 of 100 buildings; 2 Point-only shapes have no area and are excluded, not counted as zero [E2].
+- Total measurable footprint (holes excluded) = 17,085.10 m² (unrounded 17085.1010) = 1.70851 ha.
+- Mean footprint over the 98 polygon buildings = 17,085.10 / 98 = 174.34 m² (denominator 98; dividing by all 100 would give 170.85 m², which wrongly treats missing outlines as zero).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Interior holes are excluded from areas: 2NFE43TWFY9K has 1 hole(s) of 37.49 m².
+- Areas: source WGS84 shapes projected unchanged to EPSG:2154 (Lambert-93, metres), planar area.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Buildings.geojson, feature id=CG81TDJ17AXG, geometry (MultiPolygon): CG81TDJ17AXG footprint in EPSG:2154 = 4,002.49 m²
+[E2] Buildings.geojson, geometry of all Polygon/MultiPolygon features: 98 polygon footprints, total 17,085.10 m²
+====================================================================================================
+[e65bfa59-eb8c-4f35-9f86-dabdbe1c5e08] family=rnb_lille (0.0s, 1633 chars)
+Q: Roughly what percentage of CG81TDJ17AXG lies on parcel 59350000MP0409? Does that number also tell us what percentage of the parcel is built on?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+About 97.72% of CG81TDJ17AXG lies on parcel 59350000MP0409 (bdg_cover_ratio 0.9772). No, it does not tell us how much of the parcel is built on: SourceGuide.txt defines bdg_cover_ratio as the share of the building covered by that parcel, not the share of parcel area built on, and the package gives no parcel areas.
+
+FACTS (computed from the sources)
+- CG81TDJ17AXG: 4 parcel links (plots) returned [E1]. Largest share of the building geometry: parcel 59350000MP0409, bdg_cover_ratio 0.9771725492677168 = 97.72% of the building.
+- CG81TDJ17AXG plots by bdg_cover_ratio: 59350000MP0409 97.72%; 59350000MP0359 1.44%; 59350000MP0360 0.52%; 59350000MP0361 0.15%.
+- Parcel 59350000MP0409: bdg_cover_ratio 0.9771725492677168 = about 97.72% of CG81TDJ17AXG's building geometry lies on it [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "bdg_cover_ratio is the share of the building covered by that parcel, not the share of parcel area built on." [E3]
+- SourceGuide.txt says: "These are not ownership or fiscal assignments; alignment can produce small intersections." [E3]
+- The package gives no parcel areas or geometries, so it cannot tell what share of a parcel is built on.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] BuildingDetails.json, [rnb_id=CG81TDJ17AXG].plots: 4 plots; largest 59350000MP0409 ratio 0.9772
+[E2] BuildingDetails.json, [rnb_id=CG81TDJ17AXG].plots[id=59350000MP0409].bdg_cover_ratio: bdg_cover_ratio = 0.9771725492677168
+[E3] SourceGuide.txt, paragraph 3: bdg_cover_ratio is the share of the building covered by that parcel, not the share of pa
+====================================================================================================
+[f6c2f79b-cab0-4b48-b1f4-885331caf0c6] family=rnb_lille (0.0s, 1500 chars)
+Q: For a bookkeeping estimate on CG81TDJ17AXG, assume the returned parcel pieces do not overlap and use their ratios as given. What coverage percentage do they sum to, and how much of the projected footprint is left outside them in square metres?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+Treating the 4 returned parcel pieces of CG81TDJ17AXG as non-overlapping, their bdg_cover_ratio values sum to 99.83% coverage, which leaves 6.93 m² of its 4,002.49 m² projected EPSG:2154 footprint outside them.
+
+FACTS (computed from the sources)
+- CG81TDJ17AXG: 4 parcel links (plots) returned [E1]. Largest share of the building geometry: parcel 59350000MP0409, bdg_cover_ratio 0.9771725492677168 = 97.72% of the building.
+- CG81TDJ17AXG plots by bdg_cover_ratio: 59350000MP0409 97.72%; 59350000MP0359 1.44%; 59350000MP0360 0.52%; 59350000MP0361 0.15%.
+- Bookkeeping (pieces assumed non-overlapping, ratios as given): sum of the 4 ratios = 0.998268 = 99.83% coverage; projected footprint 4,002.49 m² (EPSG:2154) x (1 - 0.998268) = 6.93 m² left outside the returned parcels [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt says: "bdg_cover_ratio is the share of the building covered by that parcel, not the share of parcel area built on." [E3]
+- SourceGuide.txt says: "These are not ownership or fiscal assignments; alignment can produce small intersections." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] BuildingDetails.json, [rnb_id=CG81TDJ17AXG].plots: 4 plots; largest 59350000MP0409 ratio 0.9772
+[E2] Buildings.geojson, feature id=CG81TDJ17AXG, geometry: CG81TDJ17AXG footprint 4,002.49 m² in EPSG:2154
+[E3] SourceGuide.txt, paragraph 3: bdg_cover_ratio is the share of the building covered by that parcel, not the share of pa
+====================================================================================================
+[f9e5f375-f345-43f4-b72e-9c70d9980903] family=rnb_lille (0.0s, 733 chars)
+Q: We will post one letter per distinct address ID in the supplied extract, at €2.40 per letter. What is the postage bill, and how much does deduplicating address IDs save compared with one letter per address row?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+There are 104 distinct address IDs among the 105 supplied address rows, so the postage bill is 104 x €2.40 = €249.60. One letter per address row would cost 105 x €2.40 = €252.00, so deduplicating saves €2.40 (repeated address ID: 59350_9427_00059).
+
+FACTS (computed from the sources)
+- Address rows in the extract: 105; distinct address IDs: 104 [E1]; repeated ID(s): 59350_9427_00059.
+- Postage, one letter per distinct address ID: 104 x €2.40 = €249.60. One letter per address row would cost 105 x €2.40 = €252.00; deduplicating saves €2.40 (1 letter(s)).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all objects, addresses[].id: 105 address rows, 104 distinct address ids
+====================================================================================================
+[fc83f7cb-562a-4927-a1aa-dc6aafc52016] family=rnb_lille (0.0s, 782 chars)
+Q: Which nonblank postal codes appear in the supplied address links, and what commune INSEE code is recorded for those addresses?
+CONTEXT: Supplied RNB Lille cohort and matching details. Planar geometry uses EPSG:2154 metres and unchanged source geometry. Counts and IDs are exact; round derived figures to two decimals, except hectares to five decimals. Question-defined budgets and screening factors are hypothetical.
+
+ANSWER (composed by the toolkit)
+The nonblank postal codes in the supplied address links are 59000, 59160, 59260 and 59800 (1 address row has a blank postal code). All 105 address links record commune INSEE code 59350.
+
+FACTS (computed from the sources)
+- Nonblank postal codes in the 105 address links: 59000 (55 rows), 59160 (8 rows), 59260 (6 rows), 59800 (35 rows) [E1]; 1 blank postal code(s): IMB/59350/C/5214.
+- Commune INSEE code recorded for these addresses: 59350 (105 rows) [E2] - several postal codes but one INSEE commune code.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Records.json, all objects, addresses[].city_zipcode: nonblank postal codes 59000, 59160, 59260, 59800
+[E2] Records.json, all objects, addresses[].city_insee_code: city_insee_code 59350
+
+
+STDERR

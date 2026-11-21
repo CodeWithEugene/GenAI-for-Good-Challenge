@@ -1,0 +1,663 @@
+====================================================================================================
+[0296d851-01f1-4ee4-8355-c54a9239419a] family=zurich_trees (4.4s, 1980 chars)
+Q: Lots of inventory rows have an empty uuid_tlm3d. Are those invalid trees that we should remove from the inventory?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. They are not invalid trees: 77,229 of the 150,129 inventory rows have an empty uuid_tlm3d, and every one of them is a BK_ record taken from the city tree register (Baumkataster), while all 72,900 TLM3D_ rows have a uuid. uuid_tlm3d only links a record to its swisstopo swissTLM3D source object, so an empty value is a native null meaning the record did not come from swissTLM3D, not an invalid tree, and these rows must stay in the inventory (the reading guide says to use native nulls without filling them).
+
+FACTS (computed from the sources)
+- Inventory: 77,229 of 150,129 rows have an empty (null) uuid_tlm3d. By ID namespace: BK_: 77,229 null, 0 filled; TLM3D_: 0 null, 72,900 filled [E1].
+- Verdict: not invalid trees. Every empty uuid_tlm3d belongs to a BK_ record (taken from the city tree register, Baumkataster); uuid_tlm3d is only filled for TLM3D_ records that come from the swisstopo landscape model. The null simply means 'no swissTLM3D source object', so the rows must stay in the inventory.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The inventory combines the GSZ tree register (Baumkataster) with swisstopo TLM3D points (inventory-metadata.json, notes: "Stadtweites Bauminventar basierend auf dem Baumkataster von GSZ und dem Landschaftsmodell von swisstopo (TLM3D)") [E2]
+- Keep native nulls; do not fill or treat them as errors (ReadingGuide.txt: "Use native nulls without filling them.") [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] inventory.geojson, properties.uuid_tlm3d is null, grouped by baumnummer prefix: 77,229 null uuid_tlm3d, all with BK_ IDs
+[E2] inventory-metadata.json, result.notes, sentence 'Stadtweites Bauminventar basierend auf dem Baumkataster ...': The inventory combines the GSZ tree register (Baumkataster) with swisstopo TLM3D points
+[E3] ReadingGuide.txt, paragraph 1, sentence 'Use native nulls without filling them. ...': Keep native nulls; do not fill or treat them as errors
+====================================================================================================
+[05ac854c-6230-4fba-a949-52a328d4e3d6] family=zurich_trees (0.2s, 3373 chars)
+Q: The two point files have quite different totals. What are they, and can I describe the difference as trees planted since the older dataset?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+register.geojson has 81,142 records and inventory.geojson has 150,129, a difference of 68,987 records. No. The difference cannot be described as trees planted since the older dataset: the bigger inventory is itself the older, derived product (datenstand 2021-07-06 to 2022-12-15, built on the Baumkataster Datenstand 2021), and its surplus comes from adding 72,900 TLM3D_ points from swisstopo's landscape model to 77,229 BK_ register records. The gap therefore reflects different scope and inputs, and the counts are records, not physical trees.
+
+FACTS (computed from the sources)
+- Totals: register.geojson 81,142 records [E1]; inventory.geojson 150,129 records [E2]; difference 68,987 records.
+- Inventory composition by ID namespace: BK_: 77,229; TLM3D_: 72,900 [E3]. The extra records are mainly TLM3D_ points from the swisstopo landscape model, not new plantings.
+- Verdict: No. The bigger file (inventory) is the older, derived one, so the gap cannot be trees planted since it; it reflects different scope and inputs (register BK_ records plus TLM3D_ points), and the record counts are not physical-tree counts.
+- The inventory is a derived, older snapshot: its datenstand values run from 2021-07-06 08:50 to 2022-12-15 15:57 [E4]; catalogue dateLastUpdated 15.12.2022, update interval jaehrlich; inputs: Baumkataster (GSZ tree register) Datenstand 2021, swissTLM3D landscape model (swisstopo) Datenstand 2021, LiDAR tree heights (Kanton Zürich) Datenstand 2018.
+- The register is the current source: catalogue dateLastUpdated 30.08.2026, update interval woechentlich (weekly), timeRange 'Laufende Nachführung' (continuous maintenance) [E5].
+- Planting years 2022 or later (from the inventory's latest datenstand year onward): register 9,065 records [E6], inventory 1,341; latest pflanzjahr register 2026, inventory 2022. For recent planting start with the register; size does not make the inventory newer.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Inventory goal: not to replace the register but a further-developed dataset based on it (inventory-metadata.json, notes: "Das Ziel ist nicht die Ablösung oder Überarbeitung des bestehenden Baumkasters, sondern ein weiterentwickelter Datensatz unter anderem basierend auf dem Baumkataster.") [E7]
+- Count records, not inferred physical trees (ReadingGuide.txt: "Count records, not inferred physical trees.") [E8]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, FeatureCollection features (count): 81,142 register records
+[E2] inventory.geojson, FeatureCollection features (count): 150,129 inventory records
+[E3] inventory.geojson, properties.baumnummer prefixes BK_ and TLM3D_: BK_ 77,229, TLM3D_ 72,900
+[E4] inventory.geojson, properties.datenstand (min and max): datenstand 2021-07-06 08:50 to 2022-12-15 15:57
+[E5] register-metadata.json, result.dateLastUpdated / updateInterval / timeRange: register updated 30.08.2026, woechentlich
+[E6] register.geojson, properties.pflanzjahr >= 2022: 9,065 register records planted 2022 or later
+[E7] inventory-metadata.json, result.notes, sentence 'Das Ziel ist nicht die Ablösung ...': Inventory goal: not to replace the register but a further-developed dataset based on it
+[E8] ReadingGuide.txt, paragraph 1, sentence 'Count records, not inferred physical trees. ...': Count records, not inferred physical trees
+====================================================================================================
+[0b24a2ac-60dd-4a17-bbf0-da7128b24bb3] family=zurich_trees (0.0s, 2761 chars)
+Q: Our supplied 3D file seems to contain only Stamm. How many of its features have that value, and does this show that the full service has no crown models?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+All 200 of the 200 features in the supplied 3D file tree-parts-view.geojson have baumteil = 'Stamm'. No. That does not show the full service has no crown models: the supplied file is a bounded native subset that must not be extrapolated to the full service, the 3D metadata says each tree model is split into trunk (Stamm) and crown (Krone), and the service's hits count is 300,258 features, exactly two per inventory point (150,129).
+
+FACTS (computed from the sources)
+- Supplied 3D view tree-parts-view.geojson: 200 features; baumteil values: 'Stamm': 200; 200 distinct baumnummer [E1].
+- Full 3D service (bauminventar_3d) hits count: numberOfFeatures = 300,258 (timeStamp 2026-11-04T08:03:13) [E2]; inventory points: 150,129 [E3]; ratio 300,258 / 150,129 = 2.00 (exactly two features per inventory record).
+- Verdict: not twice as many trees. Each inventory tree is modelled as two 3D parts (Stamm = trunk and Krone = crown), so the 3D feature count is double the tree count; count records, not trees.
+- The supplied view holds only 'Stamm' because it is a bounded native request of 200 features, not the full service; the absence of crown parts in this subset does not show that the full service has no crown (Krone) models.
+
+SOURCE NOTES (definitions, scope, caveats)
+- 3D processing splits a standard tree geometry into trunk (Stamm) and crown (Krone) (inventory-metadata.json, sszBemerkungen: "Diese Geometrie wird in den Stamm und die Krone aufgeteilt.") [E4]
+- Supplied CAD and 3D views are bounded subsets; do not extrapolate a view to its full service (ReadingGuide.txt: "Do not extrapolate a supplied view to its full service.") [E5]
+- tree-parts-count.xml is a publisher hits response, not a computed tree census (ReadingGuide.txt: "tree-parts-count.xml is an unchanged publisher hits response, not a computed tree census.") [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tree-parts-view.geojson, properties.baumteil (value counts): Stamm 200
+[E2] tree-parts-count.xml, wfs:FeatureCollection@numberOfFeatures: service hits count numberOfFeatures=300258 (bauminventar_3d)
+[E3] inventory.geojson, FeatureCollection features (count): 150,129 inventory records
+[E4] inventory-metadata.json, result.sszBemerkungen, sentence 'Diese Geometrie wird in den Stamm ...': 3D processing splits a standard tree geometry into trunk (Stamm) and crown (Krone)
+[E5] ReadingGuide.txt, paragraph 1, sentence 'Do not extrapolate a supplied view ...': Supplied CAD and 3D views are bounded subsets; do not extrapolate a view to its full ser
+[E6] ReadingGuide.txt, paragraph 2, sentence 'tree-parts-count.xml is an unchanged publisher hits ...': tree-parts-count.xml is a publisher hits response, not a computed tree census
+====================================================================================================
+[10441392-e0d0-4f31-8387-759905d7eb5f] family=zurich_trees (0.0s, 881 chars)
+Q: Among register entries whose strasse is exactly Uni Irchel, Winterthurerstr. 190, which native genus is most common, and how many entries have it?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Among the 2,045 register records whose strasse is exactly 'Uni Irchel, Winterthurerstr. 190', the most common genus (baumgattunglat) is Quercus with 323 records, ahead of Acer with 299.
+
+FACTS (computed from the sources)
+- Register records with strasse exactly 'Uni Irchel, Winterthurerstr. 190': 2,045; with no planting year (pflanzjahr null): 13; with a known planting year: 2,032 [E1].
+- Most common genus (native baumgattunglat value): Quercus with 323 records [E2]. Next: Acer 299; Betula 292; Salix 195; Pinus 136.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.strasse='Uni Irchel, Winterthurerstr. 190': 2,045 records; 13 with null pflanzjahr
+[E2] register.geojson, properties.strasse='Uni Irchel, Winterthurerstr. 190', properties.baumgattunglat (value counts): most common genus Quercus: 323 records
+====================================================================================================
+[19c14448-43f4-4a17-9571-c544b1cdb88b] family=zurich_trees (0.2s, 1899 chars)
+Q: The inventory has x and y values in the millions, while its GeoJSON coordinates are around 8.5 and 47.3. Can I mix those numbers directly in the same 75 m distance calculation?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The inventory's x and y are Swiss LV95 (EPSG:2056) coordinates in metres, while the GeoJSON coordinates are WGS84 longitude/latitude in degrees (EPSG:4326), so the two cannot be mixed in one distance calculation. Transform the longitude/latitude geometry to EPSG:2056 with x/y order as the reading guide specifies (this reproduces x and y to within 0.06 m) and then compute Euclidean metres for the 75 m test.
+
+FACTS (computed from the sources)
+- Example TLM3D_EB-127133: GeoJSON coordinates (lon, lat) = (8.548822, 47.413622) in degrees (EPSG:4326); properties x = 2683783.95, y = 1252015.69 [E1].
+- Transforming every inventory geometry from EPSG:4326 to EPSG:2056 (x/y order) reproduces properties x and y to within 0.044 m (x) and 0.062 m (y), so x/y are Swiss LV95 (EPSG:2056) metres while the geometry is longitude/latitude degrees.
+- Verdict: No. Degrees and metres cannot be mixed in one distance; transform the lon/lat geometry to EPSG:2056 first (or use x/y for every point) and then compute Euclidean metres for the distance test.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Transform native lon/lat from EPSG:4326 to EPSG:2056 with x/y order and use Euclidean metres (ReadingGuide.txt: "For hypothetical planar distance/area questions, transform native GeoJSON longitude/latitude from EPSG:4326 to EPSG:2056 with x/y order; use Euclidean metres, include the radius boundary and retain original coordinates until the final result.") [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] inventory.geojson, feature bauminventar.1: geometry.coordinates and properties.x / properties.y: lon/lat 8.548822, 47.413622 vs x/y 2683783.95, 1252015.69
+[E2] ReadingGuide.txt, paragraph 1, sentence 'For hypothetical planar distance/area questions, transform ...': Transform native lon/lat from EPSG:4326 to EPSG:2056 with x/y order and use Euclidean me
+====================================================================================================
+[1d1103b2-a67f-4a14-b22f-993a3dad5ea9] family=zurich_trees (0.1s, 2218 chars)
+Q: Suppose we review every register location within 75 m of WD-10651, including the anchor. How many records are in that circle under our stated metric?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+12 register records lie within 75 m of WD-10651, anchor included, using Euclidean distance in EPSG:2056 with the boundary included (the farthest selected record is 70.99 m away and the nearest record outside the circle 117.77 m).
+
+FACTS (computed from the sources)
+- Anchor WD-10651: lon/lat (8.516043, 47.346903) -> EPSG:2056 E 2,681,412.197, N 1,244,563.906 [E1].
+- Register records within 75.00 m (Euclidean, EPSG:2056, boundary included) of WD-10651, anchor included: 12 [E2]. Farthest selected record 70.99 m; nearest record outside the circle 117.77 m.
+- Selected records: WD-10651 (0.00 m, pflanzjahr 1990); WD-10650 (4.93 m, pflanzjahr 1970); WD-10649 (20.05 m, pflanzjahr 1990); WD-10648 (25.03 m, pflanzjahr 1980); WD-10647 (33.90 m, pflanzjahr 1990); WD-10646 (37.88 m, pflanzjahr 2000); WD-10653 (44.10 m, pflanzjahr 1990); WD-10654 (53.56 m, pflanzjahr 2005); WD-10645 (58.18 m, pflanzjahr 1980); WD-11616 (66.02 m, pflanzjahr 2004); WD-10652 (66.12 m, pflanzjahr 1980); WD-11614 (70.99 m, pflanzjahr 2004).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Euclidean metres in EPSG:2056, radius boundary included (ReadingGuide.txt: "For hypothetical planar distance/area questions, transform native GeoJSON longitude/latitude from EPSG:4326 to EPSG:2056 with x/y order; use Euclidean metres, include the radius boundary and retain original coordinates until the final result.") [E3]
+- Hypothetical computations do not certify current ground conditions (ReadingGuide.txt: "Hypothetical computations do not certify current ground conditions.") [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.baumnummer=WD-10651 (feature baumkataster_baumstandorte.28267): anchor lon/lat 8.516043, 47.346903
+[E2] register.geojson, all features within 75 m of WD-10651 (EPSG:2056): 12 records within 75 m incl. anchor
+[E3] ReadingGuide.txt, paragraph 1, sentence 'For hypothetical planar distance/area questions, transform ...': Euclidean metres in EPSG:2056, radius boundary included
+[E4] ReadingGuide.txt, paragraph 1, sentence 'Hypothetical computations do not certify current ...': Hypothetical computations do not certify current ground conditions
+====================================================================================================
+[3347be93-12d5-44fa-9a3c-e5ed45d80f83] family=zurich_trees (0.3s, 1763 chars)
+Q: For a string audit, remove exactly the leading BK_ from inventory IDs and compare those keys with register baumnummer values. How many keys occur only in the register and only in the inventory BK_ group? Could I label them as planted and felled trees?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+After removing only the leading 'BK_' from the inventory IDs, 10,234 keys occur only in the register and 6,321 only in the inventory BK_ group (70,908 occur in both). No. They cannot be labelled planted and felled trees: 2,779 of the 10,234 register-only keys have a planting year before 2022 or none, and an inventory-only key may have been removed, renumbered or recoded, since the sources record no felling event. They are unmatched string keys, and the reading guide says to count records, not inferred physical trees.
+
+FACTS (computed from the sources)
+- String audit (exact match after removing only the leading 'BK_'): inventory BK_ keys 77,229 [E1], register baumnummer values 81,142 [E2]. Keys in both: 70,908; only in the register: 10,234; only in the inventory BK_ group: 6,321.
+- Of the 10,234 register-only keys, 7,455 have pflanzjahr 2022 or later, but 2,779 are older or have no year; so 'planted' would be wrong for many. Inventory-only keys are simply absent from today's register string list: removal, renumbering or recoding are all possible, and the sources record no felling event. Verdict: they cannot be labelled planted and felled trees; they are unmatched keys.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Count records, not inferred physical trees (ReadingGuide.txt: "Count records, not inferred physical trees.") [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] inventory.geojson, properties.baumnummer starting 'BK_' (prefix removed): 77,229 distinct BK_ keys
+[E2] register.geojson, properties.baumnummer: 81,142 distinct register baumnummer values
+[E3] ReadingGuide.txt, paragraph 1, sentence 'Count records, not inferred physical trees. ...': Count records, not inferred physical trees
+====================================================================================================
+[35914c48-64ca-42e0-bf62-33ba1f71c6eb] family=zurich_trees (0.4s, 1188 chars)
+Q: A colleague joined the crown drawing to the register using objectid. Check objectid 1 in each: is that a valid match, and what key should we inspect instead?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. objectid 1 is not a valid join: it is nn-1851 (Walnuss-Obstgehölz, Sorte unbekannt) in the register but SE-5521 in the crown drawing, and SE-5521 is register objectid 33334. objectid is just each layer's own feature sequence, so inspect the shared tree number baumnummer instead (200 of the 200 crown-drawing baumnummer values occur in the register).
+
+FACTS (computed from the sources)
+- objectid 1: register baumnummer nn-1851 (Walnuss-Obstgehölz, Sorte unbekannt) [E1]; crown drawing baumnummer SE-5521 (objid 100001) [E2].
+- The crown drawing's tree SE-5521 is register objectid 33334 (Feld-Ulme) [E3].
+- Verdict: not a valid match. objectid is a per-layer feature sequence (register 1 to 81,142, crown drawing 1 to 200), not a shared tree key. Inspect baumnummer instead: 200 of 200 crown-drawing baumnummer values occur in the register.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.objectid=1: objectid 1 is baumnummer nn-1851
+[E2] crown-drawing-view.geojson, properties.objectid=1: objectid 1 is baumnummer SE-5521
+[E3] register.geojson, properties.baumnummer=SE-5521: register objectid 33334 for SE-5521
+====================================================================================================
+[4561842e-c691-4087-ac83-b548f8da3c28] family=zurich_trees (0.5s, 1953 chars)
+Q: How many inventory IDs come from each of its BK_ and TLM3D_ namespaces? Are they interchangeable labels for the same input source?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+The inventory has 77,229 IDs in the BK_ namespace and 72,900 in the TLM3D_ namespace (TLM3D_EB 66,888 and TLM3D_GF 6,012), 150,129 in total. No. They are not interchangeable labels for one source: BK_ records come from the Grün Stadt Zürich tree register (Baumkataster) and TLM3D_ records from swisstopo's swissTLM3D landscape model, with completely separate genauigkeit codings, and the metadata gives the register information more weight because of its capture accuracy.
+
+FACTS (computed from the sources)
+- Inventory IDs by namespace: BK_: 77,229; TLM3D_: 72,900 (total 150,129) [E1].
+- TLM3D_ sub-prefixes: TLM3D_EB: 66,888; TLM3D_GF: 6,012. genauigkeit values per namespace: BK_: Bildschirmeingabe 41,830, Digitalisierung oder ELTA2 705, Eingemessen 30,404, Eingemessen (Nachpflanzung) 11, Luftbild 128, Unbekannte Qualität 4,151 | TLM3D_: TLM3D - Einzelbäume 66,888, TLM3D - Gehölzflächen 6,012 [E2].
+- Verdict: not interchangeable. BK_ marks records taken from the GSZ Baumkataster (tree register), TLM3D_ marks points from swisstopo's swissTLM3D landscape model (Einzelbäume / Gehölzflächen); they are different input sources with different capture methods and accuracy.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Register information is given more weight because of its capture accuracy (inventory-metadata.json, sszBemerkungen: "Auf Grund der Erfassungsgenauigkeit wird den Informationen aus dem Baumkaster eine grössere Bedeutung zugeschrieben.") [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] inventory.geojson, properties.baumnummer prefix (BK_ / TLM3D_): BK_ 77,229, TLM3D_ 72,900
+[E2] inventory.geojson, properties.genauigkeit by baumnummer prefix: TLM3D_ rows carry 'TLM3D - ...' genauigkeit values
+[E3] inventory-metadata.json, result.sszBemerkungen, sentence 'Auf Grund der Erfassungsgenauigkeit wird den ...': Register information is given more weight because of its capture accuracy
+====================================================================================================
+[4aae90b2-3a8c-46ef-aea4-fdb4f98f2e16] family=zurich_trees (0.0s, 3663 chars)
+Q: Is this register meant to cover every tree in Zürich, including all private gardens and woodland?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The register (Baumkataster) is meant to record the city's street-space trees that Grün Stadt Zürich manages or maintains, supplemented by the fruit-tree inventory, trees of selected public green spaces and private trees; complete coverage of green-space trees is only being implemented step by step. It is therefore a management register of 81,142 records, not a census of every tree: private gardens are covered only selectively (it is limited to city-maintained trees), and woodland is not covered, since even the derived inventory covers the city area excluding forest (Wald).
+
+FACTS (computed from the sources)
+- Register: 81,142 records; status breakdown Grünanlage: 47,954; Strassenbaum: 23,257; Obst: 7,608; Kanton: 2,312; Strassenbaum (A): 7; Wohnsiedlungen: 3; Schulen: 1 [E6].
+- Verdict: No. The register is a management register of city-maintained trees (street trees, fruit trees, selected public green spaces, some private trees); it is not a census of every tree, private gardens are covered only selectively and woodland/forest is not included.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Register scope: all city trees in street space managed or maintained by Grün Stadt Zürich (register-metadata.json, notes: "Im Baumkataster werden alle städtischen Bäume im Strassenraum erfasst, welche von Grün Stadt Zürich verwaltet oder gepflegt werden.") [E1]
+- Supplemented by the fruit-tree inventory, trees of selected public green spaces and private trees (register-metadata.json, notes: "Ergänzt wird das Baumkataster durch das Obstbauminventar sowie Bäume ausgewählter öffentlicher Grünanlagen und private Bäume.") [E2]
+- Complete coverage of trees in green spaces is planned but only being implemented step by step (register-metadata.json, sszBemerkungen: "Eine flächendeckende Erfassung der Bäume in Grünanlagen ist zwar angedacht, wird aber schrittweise umgesetzt.") [E3]
+- The register is limited to city-maintained trees; there is no information on trees on private land (inventory-metadata.json, notes: "Jedoch dient er als Kontroll- und Pflegeapplikation und ist limitiert auf die städtisch unterhaltenen Bäume.") [E4]
+- Even the city-wide inventory covers the city area excluding forest (Wald) (inventory-metadata.json, notes: "Deshalb soll zur Förderung interdisziplinären und abwechslungsreichen Arbeiten ein aus dem Baumkataster, Lidardaten und Landschaftsmodell kombinierter Open Data Datensatz zum Baumbestand auf der Stadtfläche (excl. Wald) von Zürich erarbeitet werden.") [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register-metadata.json, result.notes, sentence 'Im Baumkataster werden alle städtischen Bäume ...': Register scope: all city trees in street space managed or maintained by Grün Stadt Züric
+[E2] register-metadata.json, result.notes, sentence 'Ergänzt wird das Baumkataster durch das ...': Supplemented by the fruit-tree inventory, trees of selected public green spaces and priv
+[E3] register-metadata.json, result.sszBemerkungen, sentence 'Eine flächendeckende Erfassung der Bäume in ...': Complete coverage of trees in green spaces is planned but only being implemented step by
+[E4] inventory-metadata.json, result.notes, sentence 'Jedoch dient er als Kontroll- und ...': The register is limited to city-maintained trees; there is no information on trees on pr
+[E5] inventory-metadata.json, result.notes, sentence 'Deshalb soll zur Förderung interdisziplinären und ...': Even the city-wide inventory covers the city area excluding forest (Wald)
+[E6] register.geojson, properties.status (value counts): Grünanlage 47954, Strassenbaum 23257, Obst 7608, Kanton 2312
+====================================================================================================
+[52e3a554-e897-4d68-872f-0dd978231482] family=zurich_trees (0.0s, 2199 chars)
+Q: Can I use the width of a 3D crown model as a measured canopy width for a clearance decision?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The 3D crown width is not a measured canopy width: the 3D processing scales standard trunk and crown parts to the tree's total-height attribute (Hoehe) and derives a matching width from that, and the metadata says this width did not come from measurements. It must not be used for a clearance decision, which needs a field measurement; even the height input is LiDAR with Datenstand 2018.
+
+FACTS (computed from the sources)
+- Verdict: No. The 3D crown width is generated by scaling a standard tree model to the height attribute; it is not a measured canopy width, so it must not be used for a clearance decision (the height input itself is LiDAR with Datenstand 2018). A clearance decision needs a field measurement.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Standard trunk and crown parts are scaled to the total-height attribute Hoehe (inventory-metadata.json, sszBemerkungen: "Basierend auf dem Attribut "Hoehe", welches die Gesamthöhe des Baumes beschreibt, werden die Standard-Baumteile auf die richtige Höhe und daraus ableitend auf eine passende Breite skaliert.") [E1]
+- The 3D object matches the height attribute and has a fitting width, which did not come from measurements (inventory-metadata.json, sszBemerkungen: "So stimmt das 3D-Objekt in der Höhe mit dem Attribut überein und hat eine passende Breite, welche aber nicht durch Messungen entstanden ist.") [E2]
+- Model/drawing results are not verified present-day physical measurements (ReadingGuide.txt: "Model/drawing results are not verified present-day physical measurements.") [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] inventory-metadata.json, result.sszBemerkungen, sentence 'Basierend auf dem Attribut "Hoehe", welches ...': Standard trunk and crown parts are scaled to the total-height attribute Hoehe
+[E2] inventory-metadata.json, result.sszBemerkungen, sentence 'So stimmt das 3D-Objekt in der ...': The 3D object matches the height attribute and has a fitting width, which did not come f
+[E3] ReadingGuide.txt, paragraph 2, sentence 'Model/drawing results are not verified present-day ...': Model/drawing results are not verified present-day physical measurements
+====================================================================================================
+[538aff5b-c39d-4c0a-923b-04ef1a564ba3] family=zurich_trees (0.0s, 2326 chars)
+Q: In that 75 m circle around WD-10651, how many entries have a planting year of 2000 or later, and what percentage of all selected entries is that?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Of the 12 register records within 75 m of WD-10651 (anchor included), 4 have a planting year of 2000 or later, which is 33.33% of all selected entries.
+
+FACTS (computed from the sources)
+- Anchor WD-10651: lon/lat (8.516043, 47.346903) -> EPSG:2056 E 2,681,412.197, N 1,244,563.906 [E1].
+- Register records within 75.00 m (Euclidean, EPSG:2056, boundary included) of WD-10651, anchor included: 12 [E2]. Farthest selected record 70.99 m; nearest record outside the circle 117.77 m.
+- Selected records: WD-10651 (0.00 m, pflanzjahr 1990); WD-10650 (4.93 m, pflanzjahr 1970); WD-10649 (20.05 m, pflanzjahr 1990); WD-10648 (25.03 m, pflanzjahr 1980); WD-10647 (33.90 m, pflanzjahr 1990); WD-10646 (37.88 m, pflanzjahr 2000); WD-10653 (44.10 m, pflanzjahr 1990); WD-10654 (53.56 m, pflanzjahr 2005); WD-10645 (58.18 m, pflanzjahr 1980); WD-11616 (66.02 m, pflanzjahr 2004); WD-10652 (66.12 m, pflanzjahr 1980); WD-11614 (70.99 m, pflanzjahr 2004).
+- Within the circle, planting year 2000 or later: 4 of 12 selected records = 33.33% (denominator = all selected records, anchor included; records with null pflanzjahr in the circle: 0).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Euclidean metres in EPSG:2056, radius boundary included (ReadingGuide.txt: "For hypothetical planar distance/area questions, transform native GeoJSON longitude/latitude from EPSG:4326 to EPSG:2056 with x/y order; use Euclidean metres, include the radius boundary and retain original coordinates until the final result.") [E3]
+- Hypothetical computations do not certify current ground conditions (ReadingGuide.txt: "Hypothetical computations do not certify current ground conditions.") [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.baumnummer=WD-10651 (feature baumkataster_baumstandorte.28267): anchor lon/lat 8.516043, 47.346903
+[E2] register.geojson, all features within 75 m of WD-10651 (EPSG:2056): 12 records within 75 m incl. anchor
+[E3] ReadingGuide.txt, paragraph 1, sentence 'For hypothetical planar distance/area questions, transform ...': Euclidean metres in EPSG:2056, radius boundary included
+[E4] ReadingGuide.txt, paragraph 1, sentence 'Hypothetical computations do not certify current ...': Hypothetical computations do not certify current ground conditions
+====================================================================================================
+[5a7896d5-f097-438b-b9ee-7f8fb2775283] family=zurich_trees (0.0s, 2562 chars)
+Q: I downloaded these today. Does that make the inventory’s positions and heights observations from 2026? Which input years should I mention?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Downloading the frozen files today does not turn the inventory's positions and heights into 2026 observations: the inventory's datenstand values run from 2021-07-06 to 2022-12-15, and its catalogue was last updated 15.12.2022. The input years to mention are Baumkataster (GSZ tree register) Datenstand 2021, swissTLM3D landscape model (swisstopo) Datenstand 2021 and LiDAR tree heights (Kanton Zürich) Datenstand 2018: positions come from the tree register and swissTLM3D, and heights from the LiDAR data.
+
+FACTS (computed from the sources)
+- Inventory datenstand (processing timestamp) runs from 2021-07-06 08:50 to 2022-12-15 15:57; by year: 2021: 120, 2022: 150,009 [E1]. No record is dated in the download year.
+- Input years to mention: Baumkataster (GSZ tree register): Datenstand 2021; swissTLM3D landscape model (swisstopo): Datenstand 2021; LiDAR tree heights (Kanton Zürich): Datenstand 2018; inventory catalogue dateLastUpdated 15.12.2022.
+- Verdict: No. Downloading a frozen file today does not make its positions or heights 2026 observations; they reflect the input datasets' own Datenstand years (positions from the register and swissTLM3D, heights from LiDAR). The catalogue metadata_modified 2026-11-04 is a catalogue edit, not an observation date.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data basis (Datengrundlage) of positions and heights (inventory-metadata.json, sszBemerkungen: "- Baumkataster von Grün Stadt Zürich; Datenstand 2021") [E2]
+- Tree heights come from cantonal LiDAR data (inventory-metadata.json, sszBemerkungen: "- LIDAR-Daten vom Kanton Zürich (https://www.geolion.zh.ch/geodatensatz/show?gdsid=24); Datenstand 2018") [E3]
+- Model/drawing results are not verified present-day physical measurements (ReadingGuide.txt: "Model/drawing results are not verified present-day physical measurements.") [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] inventory.geojson, properties.datenstand: datenstand 2021-07-06 08:50 to 2022-12-15 15:57
+[E2] inventory-metadata.json, result.sszBemerkungen, sentence '- Baumkataster von Grün Stadt Zürich; ...': Data basis (Datengrundlage) of positions and heights
+[E3] inventory-metadata.json, result.sszBemerkungen, sentence '- LIDAR-Daten vom Kanton Zürich (https://www.geolion.zh.ch/geodatensatz/show?gdsid=24); ...': Tree heights come from cantonal LiDAR data
+[E4] ReadingGuide.txt, paragraph 2, sentence 'Model/drawing results are not verified present-day ...': Model/drawing results are not verified present-day physical measurements
+====================================================================================================
+[5fe569fc-5b53-4f0f-a1e3-0f608a945aea] family=zurich_trees (0.0s, 1472 chars)
+Q: If the brief says to exclude rows labelled ausserhalb Stadtgebiet, how many register records remain, and how many did we exclude? Does this substitute for a boundary overlay?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Excluding the 1,568 register records whose quartier is 'ausserhalb Stadtgebiet' leaves 79,574 of the 81,142 records. No. This does not substitute for a boundary overlay: it is only an attribute filter on how the register codes the quartier field, the supplied files contain no city-boundary polygon to test the points against, and the register catalogue's spatial scope is 'Stadt Zürich und angrenzende Gemeinden' (the city and neighbouring municipalities).
+
+FACTS (computed from the sources)
+- Register: 81,142 records in total; quartier = 'ausserhalb Stadtgebiet': 1,568 records excluded; 79,574 records remain [E1].
+- Not a substitute for a boundary overlay: this is an attribute filter on the quartier label. None of the supplied files contains a city-boundary polygon, so no point-in-polygon test against the municipal boundary was done; the label reflects how the register codes the record, not a geometric check.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Register catalogue spatial scope: 'Stadt Zürich und angrenzende Gemeinden' (city of Zürich and neighbouring municipalities), so the register deliberately holds some records outside the city [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.quartier='ausserhalb Stadtgebiet': 1,568 records labelled ausserhalb Stadtgebiet
+[E2] register-metadata.json, result.spatialRelationship: spatial scope: Stadt Zürich und angrenzende Gemeinden
+====================================================================================================
+[69b883f7-9a9a-41ce-a1d3-b7ba86f6619f] family=zurich_trees (0.0s, 1473 chars)
+Q: Before unioning the supplied crown drawing, validate its 2D polygons in our projected system. Which tree’s geometry fails, and should we quietly drop that row to return an area?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Validating the 200 crown-drawing polygons in EPSG:2056, only tree WD-13735 (objectid 69) fails, with a ring self-intersection. No. Do not quietly drop it: the reading guide says not to repair invalid geometries or silently drop them, so report the defect and either stop or state explicitly that this row is excluded from any area.
+
+FACTS (computed from the sources)
+- Validity check of 200 crown-drawing polygons after transforming EPSG:4326 -> EPSG:2056 (geometry otherwise unchanged): 1 invalid.
+- Invalid: baumnummer WD-13735 (objectid 69, objid 171668): Ring Self-intersection[2680698.55499141 1247600.92006605] [E1].
+- Verdict: do not quietly drop it. Report the invalid row and either stop or give the area with the defect stated explicitly (e.g. 'area of the valid polygons, one invalid polygon excluded and named'); dropping it silently would under-report the union.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Do not repair invalid geometries or silently drop them (ReadingGuide.txt: "Do not repair invalid geometries or silently drop them.") [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] crown-drawing-view.geojson, feature baumkataster_kronendurchmesser.69 (baumnummer=WD-13735, objectid=69): invalid polygon: Ring Self-intersection[2680698.55499141 1247600.92006605]
+[E2] ReadingGuide.txt, paragraph 1, sentence 'Do not repair invalid geometries or ...': Do not repair invalid geometries or silently drop them
+====================================================================================================
+[6a3f0926-6fb3-4d59-98be-db5c8bad264e] family=zurich_trees (0.0s, 2185 chars)
+Q: For BK_WD-10651, what vertical extent does the supplied Stamm geometry have? How does that compare with the whole-tree height attribute?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+The supplied Stamm geometry of BK_WD-10651 runs from Z = 426.9168 to Z = 431.4168, a vertical extent of max(Z) - min(Z) = 4.50 m. The whole-tree height attribute hoehe_baum_total is 20.00 m, so the Stamm part spans 15.50 m less (22.50% of the tree height): it is only one scaled part of the 3D model, so its extent is not the tree height.
+
+FACTS (computed from the sources)
+- BK_WD-10651 Stamm geometry: min Z = 426.9168, max Z = 431.4168; height span max(Z)-min(Z) = 4.50 m [E1]. Whole-tree height attribute hoehe_baum_total = 20.00 m, so the Stamm span is 15.50 m shorter and equals 22.50% of the whole-tree height.
+- Inventory record BK_WD-10651: hoehe = 20.00 m [E2] (same attribute).
+- The trunk part is only the lower part of the scaled model; its vertical extent is not the tree height, and the absolute Z values are model elevations, not a vertical-datum interpretation of the tree.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Height extents are max(Z)-min(Z) within the named 3D part, not automatically whole-tree height (ReadingGuide.txt: "Height extents are max(Z) minus min(Z) within the specified native 3D part; they are not automatically whole-tree height or a vertical-datum interpretation.") [E3]
+- Standard parts are scaled to the total-height attribute Hoehe (inventory-metadata.json, sszBemerkungen: "Basierend auf dem Attribut "Hoehe", welches die Gesamthöhe des Baumes beschreibt, werden die Standard-Baumteile auf die richtige Höhe und daraus ableitend auf eine passende Breite skaliert.") [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tree-parts-view.geojson, feature bauminventar_3d.2 (baumnummer=BK_WD-10651, baumteil=Stamm): Z 426.917 to 431.417; span 4.50 m; hoehe_baum_total 20.0
+[E2] inventory.geojson, properties.baumnummer=BK_WD-10651: hoehe 20.0 m
+[E3] ReadingGuide.txt, paragraph 1, sentence 'Height extents are max(Z) minus min(Z) ...': Height extents are max(Z)-min(Z) within the named 3D part, not automatically whole-tree
+[E4] inventory-metadata.json, result.sszBemerkungen, sentence 'Basierend auf dem Attribut "Hoehe", welches ...': Standard parts are scaled to the total-height attribute Hoehe
+====================================================================================================
+[842e0d30-d1b2-46f9-ac00-73268ad39981] family=zurich_trees (0.1s, 1019 chars)
+Q: For a string-matching audit, strip only the leading BK_ from inventory IDs and compare them with register baumnummer values. How many keys occur in both?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+After removing only the leading 'BK_' from the inventory IDs, 70,908 keys occur in both the inventory BK_ group (77,229 keys) and the register baumnummer values (81,142 keys).
+
+FACTS (computed from the sources)
+- String audit (exact match after removing only the leading 'BK_'): inventory BK_ keys 77,229 [E1], register baumnummer values 81,142 [E2]. Keys in both: 70,908; only in the register: 10,234; only in the inventory BK_ group: 6,321.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Count records, not inferred physical trees (ReadingGuide.txt: "Count records, not inferred physical trees.") [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] inventory.geojson, properties.baumnummer starting 'BK_' (prefix removed): 77,229 distinct BK_ keys
+[E2] register.geojson, properties.baumnummer: 81,142 distinct register baumnummer values
+[E3] ReadingGuide.txt, paragraph 1, sentence 'Count records, not inferred physical trees. ...': Count records, not inferred physical trees
+====================================================================================================
+[a2173b58-9992-4aeb-ac54-c0550ac0a2fe] family=zurich_trees (0.0s, 1603 chars)
+Q: Compare the supplied crown footprints for SE-5521, WO-5718 and WD-6294. Which has the largest planar area, and what is it?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+WD-6294 has the largest supplied crown footprint, with a planar area of 139.83 m² in EPSG:2056 (SE-5521 41.64 m², WO-5718 73.93 m²).
+
+FACTS (computed from the sources)
+- SE-5521 crown footprint: planar area in EPSG:2056 = 41.64 m² (unrounded 41.64196196991706) [E1].
+- WO-5718 crown footprint: planar area in EPSG:2056 = 73.93 m² (unrounded 73.93310698058423) [E2].
+- WD-6294 crown footprint: planar area in EPSG:2056 = 139.83 m² (unrounded 139.83174094012142) [E3].
+- Largest: WD-6294 with 139.83 m².
+- Differences from the largest (unrounded): WD-6294 - SE-5521 = 98.19 m²; WD-6294 - WO-5718 = 65.90 m².
+
+SOURCE NOTES (definitions, scope, caveats)
+- Crown-diameter drawing for CAD export; register crown diameters are incomplete and only estimated (register-metadata.json, sszBemerkungen: "Die Kronendurchmesser im Baumkataster sind unvollständig, werden unregelmässig nachgeführt und sind nur geschätzt.") [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] crown-drawing-view.geojson, feature baumkataster_kronendurchmesser.1 (baumnummer=SE-5521): planar area 41.64 m² in EPSG:2056
+[E2] crown-drawing-view.geojson, feature baumkataster_kronendurchmesser.2 (baumnummer=WO-5718): planar area 73.93 m² in EPSG:2056
+[E3] crown-drawing-view.geojson, feature baumkataster_kronendurchmesser.3 (baumnummer=WD-6294): planar area 139.83 m² in EPSG:2056
+[E4] register-metadata.json, result.sszBemerkungen, sentence 'Die Kronendurchmesser im Baumkataster sind unvollständig, ...': Crown-diameter drawing for CAD export; register crown diameters are incomplete and only
+====================================================================================================
+[ae2a9995-6f36-4665-9521-c93c16d40738] family=zurich_trees (0.0s, 1403 chars)
+Q: How many square metres larger is WD-6294’s supplied crown footprint than SE-5521’s? Please calculate from the unrounded geometry areas.
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+WD-6294's supplied crown footprint is 98.19 m² larger than SE-5521's, calculated from the unrounded planar areas in EPSG:2056 (139.8317 m² minus 41.6420 m²).
+
+FACTS (computed from the sources)
+- WD-6294 crown footprint: planar area in EPSG:2056 = 139.83 m² (unrounded 139.83174094012142) [E1].
+- SE-5521 crown footprint: planar area in EPSG:2056 = 41.64 m² (unrounded 41.64196196991706) [E2].
+- Largest: WD-6294 with 139.83 m².
+- Difference WD-6294 minus SE-5521 from unrounded areas: 139.83174094012142 - 41.64196196991706 = 98.19 m².
+
+SOURCE NOTES (definitions, scope, caveats)
+- Crown-diameter drawing for CAD export; register crown diameters are incomplete and only estimated (register-metadata.json, sszBemerkungen: "Die Kronendurchmesser im Baumkataster sind unvollständig, werden unregelmässig nachgeführt und sind nur geschätzt.") [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] crown-drawing-view.geojson, feature baumkataster_kronendurchmesser.3 (baumnummer=WD-6294): planar area 139.83 m² in EPSG:2056
+[E2] crown-drawing-view.geojson, feature baumkataster_kronendurchmesser.1 (baumnummer=SE-5521): planar area 41.64 m² in EPSG:2056
+[E3] register-metadata.json, result.sszBemerkungen, sentence 'Die Kronendurchmesser im Baumkataster sind unvollständig, ...': Crown-diameter drawing for CAD export; register crown diameters are incomplete and only
+====================================================================================================
+[af51e25c-8fc2-4a59-9523-269ce38400ec] family=zurich_trees (0.0s, 881 chars)
+Q: geometrie_gdo is empty all the way down the register. Have we lost all the tree locations?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. geometrie_gdo is null in all 81,142 of the 81,142 register features, but every feature still carries its tree location in the GeoJSON geometry member (Point 81,142, EPSG:4326 longitude/latitude), so no locations are lost; geometrie_gdo is just an empty attribute column, not the location field.
+
+FACTS (computed from the sources)
+- register.geojson: geometrie_gdo is null in 81,142 of 81,142 features, but 81,142 features carry a non-empty GeoJSON geometry (Point 81,142, EPSG:4326 lon/lat) [E1].
+- Verdict: No locations are lost. The tree positions are stored in each feature's GeoJSON geometry; geometrie_gdo is an empty attribute column, not the location field.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.geometrie_gdo and feature geometry: geometrie_gdo null in 81,142; 81,142 non-empty geometries
+====================================================================================================
+[b3951964-e40a-43f5-a64b-003da56af129] family=zurich_trees (0.0s, 1006 chars)
+Q: Among register entries whose strasse is exactly Uni Irchel, Winterthurerstr. 190 and whose planting year is known, what share were planted in 2000 or later? Show the numerator and denominator.
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Of the 2,032 register records with strasse exactly 'Uni Irchel, Winterthurerstr. 190' and a known planting year, 629 were planted in 2000 or later, a share of 30.95% (numerator 629, denominator 2,032; the 13 records without a planting year are excluded).
+
+FACTS (computed from the sources)
+- Register records with strasse exactly 'Uni Irchel, Winterthurerstr. 190': 2,045; with no planting year (pflanzjahr null): 13; with a known planting year: 2,032 [E1].
+- Planted in 2000 or later: 629 of 2,032 records with a known planting year = 30.95% (numerator 629, denominator 2,032; the 13 records without a year are excluded) [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.strasse='Uni Irchel, Winterthurerstr. 190': 2,045 records; 13 with null pflanzjahr
+[E2] register.geojson, properties.strasse='Uni Irchel, Winterthurerstr. 190', properties.pflanzjahr >= 2000 (non-null denominator): 629 of 2032 known-year records planted 2000+
+====================================================================================================
+[be0c72a6-b65e-4aec-a8ff-9b5ef952b983] family=zurich_trees (0.0s, 1493 chars)
+Q: Why do I get a different street-tree count from kategorie and status? Give both exact counts and explain the difference in the supplied rows.
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+In the register, kategorie = 'Strassenbaum' gives 23,264 records, while an exact status = 'Strassenbaum' match gives 23,257 records, a difference of 7. The difference is the 7 records whose status is 'Strassenbaum (A)': they sit inside kategorie 'Strassenbaum' but fail an exact status match, because kategorie and status are separate codings, so you must state which field and which exact values define a street tree.
+
+FACTS (computed from the sources)
+- Register street-tree counts: kategorie = 'Strassenbaum': 23,264 records [E1]; status = 'Strassenbaum' (exact): 23,257 records [E2]; difference 7.
+- Within kategorie = 'Strassenbaum' the status values are: 'Strassenbaum': 23,257; 'Strassenbaum (A)': 7 [E3]. No record with another kategorie has a status starting 'Strassenbaum'. So the difference is the 7 records with status 'Strassenbaum (A)': they count under kategorie but not under an exact status match. The two fields are separate codings, so state which field and which exact values define 'street tree'.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.kategorie='Strassenbaum': 23,264 records with kategorie Strassenbaum
+[E2] register.geojson, properties.status='Strassenbaum': 23,257 records with status exactly Strassenbaum
+[E3] register.geojson, properties.kategorie='Strassenbaum' cross-tabulated with properties.status: status values inside kategorie Strassenbaum: Strassenbaum 23257, Strassenbaum (A) 7
+====================================================================================================
+[c63a9596-b88e-4245-a1f6-2d3b2584091d] family=zurich_trees (0.1s, 1669 chars)
+Q: Could I use pflanzjahr to report each Irchel tree’s biological age in 2026, and fill the missing years with zero?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. pflanzjahr is the planting year, not a germination date, so years since planting understate biological age by the unknown age of the tree when it was planted; of the 2,032 known years for 'Uni Irchel, Winterthurerstr. 190', 52.85% are round decades, so many are approximate. The 13 missing planting years must stay null, as the reading guide says to use native nulls without filling them; filling them with zero would invent values.
+
+FACTS (computed from the sources)
+- Register records with strasse exactly 'Uni Irchel, Winterthurerstr. 190' (the most frequent strasse value containing 'Irchel'; other values containing it: 'Uni Irchel, Winterthurerstr.' 8): 2,045; with no planting year (pflanzjahr null): 13; with a known planting year: 2,032 [E1].
+- pflanzjahr is a planting year, not a germination date: biological age = years since planting plus the unknown nursery age at planting, so it cannot be reported as biological age. Among the 2,032 known years, 1,074 (52.85%) are round decades, suggesting many are approximate. The 13 missing years must stay missing: filling them with zero would invent values.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Use native nulls without filling them; do not invent missing field values (ReadingGuide.txt: "Use native nulls without filling them.") [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.strasse='Uni Irchel, Winterthurerstr. 190': 2,045 records; 13 with null pflanzjahr
+[E2] ReadingGuide.txt, paragraph 1, sentence 'Use native nulls without filling them. ...': Use native nulls without filling them; do not invent missing field values
+====================================================================================================
+[d2df0ea3-2a39-4e34-b892-ca54cdd0a6ff] family=zurich_trees (0.0s, 2705 chars)
+Q: The service reports 300,258 3D features but only 150,129 inventory points. Have we found twice as many trees in 3D?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The full 3D service reports 300,258 features (tree-parts-count.xml numberOfFeatures) against 150,129 inventory points, exactly 2.00 times as many, because the 3D processing splits every tree model into two parts, a trunk (Stamm) and a crown (Krone). So the 3D count is two part records per tree, not twice as many trees; the XML is a publisher hits count, not a tree census.
+
+FACTS (computed from the sources)
+- Supplied 3D view tree-parts-view.geojson: 200 features; baumteil values: 'Stamm': 200; 200 distinct baumnummer [E1].
+- Full 3D service (bauminventar_3d) hits count: numberOfFeatures = 300,258 (timeStamp 2026-11-04T08:03:13) [E2]; inventory points: 150,129 [E3]; ratio 300,258 / 150,129 = 2.00 (exactly two features per inventory record).
+- Verdict: not twice as many trees. Each inventory tree is modelled as two 3D parts (Stamm = trunk and Krone = crown), so the 3D feature count is double the tree count; count records, not trees.
+- The supplied view holds only 'Stamm' because it is a bounded native request of 200 features, not the full service; the absence of crown parts in this subset does not show that the full service has no crown (Krone) models.
+
+SOURCE NOTES (definitions, scope, caveats)
+- 3D processing splits a standard tree geometry into trunk (Stamm) and crown (Krone) (inventory-metadata.json, sszBemerkungen: "Diese Geometrie wird in den Stamm und die Krone aufgeteilt.") [E4]
+- Supplied CAD and 3D views are bounded subsets; do not extrapolate a view to its full service (ReadingGuide.txt: "Do not extrapolate a supplied view to its full service.") [E5]
+- tree-parts-count.xml is a publisher hits response, not a computed tree census (ReadingGuide.txt: "tree-parts-count.xml is an unchanged publisher hits response, not a computed tree census.") [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] tree-parts-view.geojson, properties.baumteil (value counts): Stamm 200
+[E2] tree-parts-count.xml, wfs:FeatureCollection@numberOfFeatures: service hits count numberOfFeatures=300258 (bauminventar_3d)
+[E3] inventory.geojson, FeatureCollection features (count): 150,129 inventory records
+[E4] inventory-metadata.json, result.sszBemerkungen, sentence 'Diese Geometrie wird in den Stamm ...': 3D processing splits a standard tree geometry into trunk (Stamm) and crown (Krone)
+[E5] ReadingGuide.txt, paragraph 1, sentence 'Do not extrapolate a supplied view ...': Supplied CAD and 3D views are bounded subsets; do not extrapolate a view to its full ser
+[E6] ReadingGuide.txt, paragraph 2, sentence 'tree-parts-count.xml is an unchanged publisher hits ...': tree-parts-count.xml is a publisher hits response, not a computed tree census
+====================================================================================================
+[dab8e25e-5ac1-4d8a-9c83-cce908ed0339] family=zurich_trees (0.0s, 1570 chars)
+Q: Which other register entry is nearest to WD-10651, and how far away is it in our model?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+The nearest other register entry to WD-10651 is WD-10650 (Alnus glutinosa, Blindschleichenweg), 4.93 m away as a straight-line Euclidean distance in EPSG:2056.
+
+FACTS (computed from the sources)
+- Anchor WD-10651: lon/lat (8.516043, 47.346903) -> EPSG:2056 E 2,681,412.197, N 1,244,563.906 [E1].
+- Nearest other register entry to WD-10651: WD-10650 (Alnus glutinosa, strasse Blindschleichenweg) at 4.93 m (unrounded 4.934372124495337 m; Euclidean distance in EPSG:2056) [E2]. Next: WD-10649 20.05 m; WD-10648 25.03 m.
+
+SOURCE NOTES (definitions, scope, caveats)
+- This is a straight-line planar distance between recorded points in the model, not a walking route or a verified ground measurement.
+- Transform lon/lat to EPSG:2056 with x/y order and use Euclidean metres (ReadingGuide.txt: "For hypothetical planar distance/area questions, transform native GeoJSON longitude/latitude from EPSG:4326 to EPSG:2056 with x/y order; use Euclidean metres, include the radius boundary and retain original coordinates until the final result.") [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.baumnummer=WD-10651 (feature baumkataster_baumstandorte.28267): anchor lon/lat 8.516043, 47.346903
+[E2] register.geojson, properties.baumnummer=WD-10650 (feature baumkataster_baumstandorte.29112): nearest other record, 4.93 m away
+[E3] ReadingGuide.txt, paragraph 1, sentence 'For hypothetical planar distance/area questions, transform ...': Transform lon/lat to EPSG:2056 with x/y order and use Euclidean metres
+====================================================================================================
+[e55bfe8f-0e84-4b72-8b15-97cd53d43fd1] family=zurich_trees (0.0s, 2471 chars)
+Q: How many register locations are marked Unbekannte Qualität? Would that label justify treating them all as accurately surveyed points?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+4,162 of the 81,142 register locations (5.13%) have genauigkeit = 'Unbekannte Qualität'. No. That label does not justify treating them as accurately surveyed: it means their positional quality is unknown; the register metadata gives <1cm to 30cm only for tachymetrically surveyed positions (surveyed this way since 2001), and mostly 0.5 to 2m for private and green-space trees.
+
+FACTS (computed from the sources)
+- Register: genauigkeit = 'Unbekannte Qualität': 4,162 of 81,142 records (5.13%) [E1].
+- All genauigkeit values: Bildschirmeingabe: 46,654; Eingemessen: 29,510; Unbekannte Qualität: 4,162; Digitalisierung oder ELTA2: 677; Luftbild: 128; Eingemessen (Nachpflanzung): 8; (unbekannter Standort): 2; (neuer Baum): 1 [E2].
+- Verdict: No. 'Unbekannte Qualität' means unknown quality: the positional accuracy of those points is not known, so they cannot be treated as accurately surveyed (only the 'Eingemessen' values mark surveyed positions).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Since 2001 tree positions are surveyed tachymetrically (register-metadata.json, sszBemerkungen: "Seit 2001 erfolgt die Vermessung der Baumstandorte tachymetrisch.") [E3]
+- Positional accuracy of the trunk centre for tachymetric points (register-metadata.json, sszBemerkungen: "Die Standortgenauigkeit des Stammmittelpunktes beträgt <1cm bis 30cm für tachymetrisch eingemessene Baumstandorte.") [E4]
+- Private trees and trees in green spaces are mostly captured less precisely (register-metadata.json, sszBemerkungen: "Private Bäume und Bäume in Grünanlagen sind meist mit einer Genauigkeit von 0.5 bis 2m erfasst.") [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.genauigkeit='Unbekannte Qualität': 4,162 records 'Unbekannte Qualität'
+[E2] register.geojson, properties.genauigkeit (value counts): Bildschirmeingabe 46654, Eingemessen 29510, Unbekannte Qualität 4162
+[E3] register-metadata.json, result.sszBemerkungen, sentence 'Seit 2001 erfolgt die Vermessung der ...': Since 2001 tree positions are surveyed tachymetrically
+[E4] register-metadata.json, result.sszBemerkungen, sentence 'Die Standortgenauigkeit des Stammmittelpunktes beträgt <1cm ...': Positional accuracy of the trunk centre for tachymetric points
+[E5] register-metadata.json, result.sszBemerkungen, sentence 'Private Bäume und Bäume in Grünanlagen ...': Private trees and trees in green spaces are mostly captured less precisely
+====================================================================================================
+[e6b7d302-4e3e-4d09-b719-61467e4d4a99] family=zurich_trees (0.1s, 3071 chars)
+Q: For a question about recent planting, would you start with the current register or assume the derived inventory is the newer source because it is bigger?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Start with the current register: it is continuously maintained with weekly updates (catalogue dateLastUpdated 30.08.2026), whereas the inventory is a derived product last updated 15.12.2022 (datenstand up to 2022-12-15, built on the Baumkataster Datenstand 2021). The inventory is bigger (150,129 versus 81,142 records) only because it adds 72,900 TLM3D_ points from swisstopo, not because it is newer; the register holds 9,065 records planted in 2022 or later, against 1,341 in the inventory.
+
+FACTS (computed from the sources)
+- Totals: register.geojson 81,142 records [E1]; inventory.geojson 150,129 records [E2]; difference 68,987 records.
+- Inventory composition by ID namespace: BK_: 77,229; TLM3D_: 72,900 [E3]. The extra records are mainly TLM3D_ points from the swisstopo landscape model, not new plantings.
+- The inventory is a derived, older snapshot: its datenstand values run from 2021-07-06 08:50 to 2022-12-15 15:57 [E4]; catalogue dateLastUpdated 15.12.2022, update interval jaehrlich; inputs: Baumkataster (GSZ tree register) Datenstand 2021, swissTLM3D landscape model (swisstopo) Datenstand 2021, LiDAR tree heights (Kanton Zürich) Datenstand 2018.
+- The register is the current source: catalogue dateLastUpdated 30.08.2026, update interval woechentlich (weekly), timeRange 'Laufende Nachführung' (continuous maintenance) [E5].
+- Planting years 2022 or later (from the inventory's latest datenstand year onward): register 9,065 records [E6], inventory 1,341; latest pflanzjahr register 2026, inventory 2022. For recent planting start with the register; size does not make the inventory newer.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Inventory goal: not to replace the register but a further-developed dataset based on it (inventory-metadata.json, notes: "Das Ziel ist nicht die Ablösung oder Überarbeitung des bestehenden Baumkasters, sondern ein weiterentwickelter Datensatz unter anderem basierend auf dem Baumkataster.") [E7]
+- Count records, not inferred physical trees (ReadingGuide.txt: "Count records, not inferred physical trees.") [E8]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, FeatureCollection features (count): 81,142 register records
+[E2] inventory.geojson, FeatureCollection features (count): 150,129 inventory records
+[E3] inventory.geojson, properties.baumnummer prefixes BK_ and TLM3D_: BK_ 77,229, TLM3D_ 72,900
+[E4] inventory.geojson, properties.datenstand (min and max): datenstand 2021-07-06 08:50 to 2022-12-15 15:57
+[E5] register-metadata.json, result.dateLastUpdated / updateInterval / timeRange: register updated 30.08.2026, woechentlich
+[E6] register.geojson, properties.pflanzjahr >= 2022: 9,065 register records planted 2022 or later
+[E7] inventory-metadata.json, result.notes, sentence 'Das Ziel ist nicht die Ablösung ...': Inventory goal: not to replace the register but a further-developed dataset based on it
+[E8] ReadingGuide.txt, paragraph 1, sentence 'Count records, not inferred physical trees. ...': Count records, not inferred physical trees
+====================================================================================================
+[e6e3b713-90db-4343-87a0-9943d2766acc] family=zurich_trees (0.3s, 2705 chars)
+Q: The crown drawing says the city-wide extent in its bbox, but I only see 200 features. Can I report their summed area as the city’s total canopy cover?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The 200 supplied crown polygons sum to 18,277.81 m² in EPSG:2056 (18,276.64 m² for the 199 valid ones, with WD-13735 invalid), but that is not the city's canopy cover: the file is a bounded subset, and its service-wide bbox does not widen that scope. The polygons are also CAD circles drawn from estimated crown diameters (a default of 8 m when none exists), not measured canopy.
+
+FACTS (computed from the sources)
+- crown-drawing-view.geojson: top-level bbox [8.461597, 47.320528, 8.614527, 47.436786] (service-wide extent) but only 200 features (feature bounds [8.465013, 47.32232, 8.603362, 47.431052]) [E1]; the register has 81,142 records.
+- Summed planar area of all 200 supplied polygons (EPSG:2056): 18,277.81 m²; of the 199 valid ones: 18,276.64 m²; union of the valid ones (overlaps counted once): 18,276.64 m²; invalid: WD-13735 [E2].
+- Verdict: No. The summed area covers only this bounded subset of drawn crowns, not the city; the circles are drawn from estimated (or default) crown diameters, not measured canopy; a plain sum would double count overlapping crowns (overlap here 0.00 m²); and the bbox describes the service extent, not the features supplied.
+
+SOURCE NOTES (definitions, scope, caveats)
+- A service-wide bbox in a bounded response does not override its scope (ReadingGuide.txt: "A service-wide bbox in such a response does not override this scope.") [E3]
+- Register crown diameters are incomplete, irregularly updated and only estimated (register-metadata.json, sszBemerkungen: "Die Kronendurchmesser im Baumkataster sind unvollständig, werden unregelmässig nachgeführt und sind nur geschätzt.") [E4]
+- Trees without a crown diameter are drawn with a default diameter (register-metadata.json, sszBemerkungen: "Bei Bäumen bei denen kein Kronendurchmesser vorhanden ist, wird ein Durchmesser von 8m verwendet.") [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] crown-drawing-view.geojson, top-level bbox and features: bbox [8.461597, 47.320528, 8.614527, 47.436786]; 200 features
+[E2] crown-drawing-view.geojson, all features, planar area in EPSG:2056: summed area of 200 polygons 18,277.81 m²
+[E3] ReadingGuide.txt, paragraph 2, sentence 'A service-wide bbox in such a ...': A service-wide bbox in a bounded response does not override its scope
+[E4] register-metadata.json, result.sszBemerkungen, sentence 'Die Kronendurchmesser im Baumkataster sind unvollständig, ...': Register crown diameters are incomplete, irregularly updated and only estimated
+[E5] register-metadata.json, result.sszBemerkungen, sentence 'Bei Bäumen bei denen kein Kronendurchmesser ...': Trees without a crown diameter are drawn with a default diameter
+====================================================================================================
+[e92d0290-d7b3-4887-a971-15eba8df3de0] family=zurich_trees (0.0s, 539 chars)
+Q: For Uni Irchel, Winterthurerstr. 190, how many register records are there, and how many have no planting year?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+For strasse 'Uni Irchel, Winterthurerstr. 190' the register has 2,045 records, of which 13 have no planting year (pflanzjahr is null).
+
+FACTS (computed from the sources)
+- Register records with strasse exactly 'Uni Irchel, Winterthurerstr. 190': 2,045; with no planting year (pflanzjahr null): 13; with a known planting year: 2,032 [E1].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register.geojson, properties.strasse='Uni Irchel, Winterthurerstr. 190': 2,045 records; 13 with null pflanzjahr
+====================================================================================================
+[eaa5b884-3b36-418f-bbdc-aee93646a5df] family=zurich_trees (0.1s, 1956 chars)
+Q: Those little circles in the position drawing look like trunks. What radius do they represent, and can I use that as a measured trunk radius?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+The circles in the position drawing are CAD symbols with a fixed radius of 10 cm, drawn at each tree position for CAD export, according to the register metadata; measured from the 200 supplied polygons in EPSG:2056 they come out at about 0.10 to 0.14 m because of coordinate rounding. No. It is not a measured trunk radius: the symbol is the same for every tree, and the register has no trunk-size field.
+
+FACTS (computed from the sources)
+- The circles represent a symbol radius of 10 cm (0.10 m) per the register catalogue. Measured from the 200 supplied polygons in EPSG:2056 the equivalent radius sqrt(area/pi) is 0.103 to 0.137 m (median 0.127 m); the spread comes from 6-decimal lon/lat coordinate rounding of a tiny circle [E2].
+- Verdict: No. It is a uniform CAD drawing symbol for the position, the same for every tree, not a measured trunk radius; neither the register nor the symbol layer has a trunk diameter or circumference field.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Position-symbol layer: the tree location drawn as a circle of fixed radius for CAD export (register-metadata.json, sszBemerkungen: "Darstellung des Baumstandortes als Kreis (10cm Radius) für den CAD-Export.") [E1]
+- Model/drawing results are not verified present-day physical measurements (ReadingGuide.txt: "Model/drawing results are not verified present-day physical measurements.") [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register-metadata.json, result.sszBemerkungen, sentence 'Darstellung des Baumstandortes als Kreis (10cm ...': Position-symbol layer: the tree location drawn as a circle of fixed radius for CAD expor
+[E2] position-symbol-view.geojson, all features, polygon area in EPSG:2056: equivalent radius 0.103 to 0.137 m
+[E3] ReadingGuide.txt, paragraph 2, sentence 'Model/drawing results are not verified present-day ...': Model/drawing results are not verified present-day physical measurements
+====================================================================================================
+[f317182a-b479-45d6-b7e0-88ac0f5e8600] family=zurich_trees (0.0s, 1906 chars)
+Q: An export shows an eight-metre crown diameter. Can I safely say someone measured an eight-metre crown there?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The register metadata says crown diameters are incomplete, irregularly updated and only estimated, and when a tree has no crown diameter the CAD crown drawing uses a default of 8 m, so a 8 m value may be that placeholder rather than a measurement. 13,815 of the 81,142 register records (17.03%) carry kronendurchmesser = 8, and the data do not flag which of them are defaults.
+
+FACTS (computed from the sources)
+- Register: 13,815 of 81,142 records (17.03%) have kronendurchmesser = 8 (the default value) [E3]; a diameter of 8 m in an export may be this placeholder, and the data do not flag which values are defaults.
+- Verdict: No. A crown diameter of 8 m cannot be presented as a measured crown: register crown diameters are estimates, and 8 m is also the default used for the CAD crown drawing when no diameter exists.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Crown diameters in the register are incomplete, irregularly updated and only estimated (register-metadata.json, sszBemerkungen: "Die Kronendurchmesser im Baumkataster sind unvollständig, werden unregelmässig nachgeführt und sind nur geschätzt.") [E1]
+- Trees without a crown diameter are drawn with a default diameter (register-metadata.json, sszBemerkungen: "Bei Bäumen bei denen kein Kronendurchmesser vorhanden ist, wird ein Durchmesser von 8m verwendet.") [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] register-metadata.json, result.sszBemerkungen, sentence 'Die Kronendurchmesser im Baumkataster sind unvollständig, ...': Crown diameters in the register are incomplete, irregularly updated and only estimated
+[E2] register-metadata.json, result.sszBemerkungen, sentence 'Bei Bäumen bei denen kein Kronendurchmesser ...': Trees without a crown diameter are drawn with a default diameter
+[E3] register.geojson, properties.kronendurchmesser=8: 13,815 records with crown diameter 8 m
+====================================================================================================
+[fed2222d-b0c1-48e5-848a-475ab4457404] family=zurich_trees (0.4s, 2022 chars)
+Q: How many inventory entries have no planting year? Would an unknown planting year mean that these are newly planted trees?
+CONTEXT: Frozen Zürich snapshots: register and inventory point files are complete; CAD and 3D views are bounded subsets. Planar measures use EPSG:2056 metres, radius boundaries included, with supplied geometry unchanged. A named 3D part’s height span is max(Z)−min(Z). Counts mean records; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+87,139 of the 150,129 inventory records (58.04%) have no planting year (pflanzjahr is null). They are all 72,900 TLM3D_ points, which are derived automatically from laser and aerial data and carry no planting record, plus 14,239 BK_ records from the tree register whose year is not recorded. No. An unknown planting year does not mean a newly planted tree: the null only says the year was not recorded (known years run from 1665 to 2022), and it must be kept as a native null without filling it, as the reading guide says.
+
+FACTS (computed from the sources)
+- inventory.geojson: 87,139 of 150,129 records have no planting year (pflanzjahr null) (58.04%); 62,990 have one [E1].
+- Split by ID namespace: BK_: 14,239 missing of 77,229; TLM3D_: 72,900 missing of 72,900 [E2].
+- Among the known planting years the range is 1665 to 2022. A missing value means the year is not recorded (unknown); it does not mean a new or young tree, and nothing in the sources codes new planting as a null.
+
+SOURCE NOTES (definitions, scope, caveats)
+- TLM3D points are derived automatically from laser and aerial imagery, so they carry no planting record (inventory-metadata.json, notes: "Das Modell beinhaltet aus Laser- und Luftbilddaten automatisch abgeleitete Punktdaten zu Einzelbäumen.") [E3]
+- Use native nulls without filling them (ReadingGuide.txt: "Use native nulls without filling them.") [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] inventory.geojson, properties.pflanzjahr is null: 87,139 of 150,129 records lack pflanzjahr
+[E2] inventory.geojson, properties.pflanzjahr null, grouped by baumnummer prefix (BK_ / TLM3D_): missing planting years split by ID namespace
+[E3] inventory-metadata.json, result.notes, sentence 'Das Modell beinhaltet aus Laser- und ...': TLM3D points are derived automatically from laser and aerial imagery, so they carry no p
+[E4] ReadingGuide.txt, paragraph 1, sentence 'Use native nulls without filling them. ...': Use native nulls without filling them
+
+
+STDERR

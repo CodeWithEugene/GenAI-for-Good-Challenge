@@ -1,0 +1,609 @@
+====================================================================================================
+[00805c1a-1788-4690-a5e5-6bcb182447d9] family=trees_gml (0.1s, 1290 chars)
+Q: Which Latin genus is most common in the supplied records? Give its count and share of all returned trees, combining both layers.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Tilia is the most common Latin genus (gattung) in the supplied records, with 438 of the 1233 returned trees across both layers (264 park + 174 street), a share of 35.52%.
+
+FACTS (computed from the sources)
+- Most common Latin genus (gattung) across both layers (1233 returned records = 838 park + 395 street): Tilia 438 of 1233 = 35.52% [E1][E2]. Runners-up: Acer 214 (17.36%), Aesculus 165 (13.38%), Platanus 130 (10.54%).
+- Tilia within each layer (layer's own record count as denominator): park (Anlagenbäume) layer 264 of 838 = 31.50%; street (Straßenbäume) layer 174 of 395 = 44.05%. So Tilia is NOT equally common in the two layers (difference 12.55 percentage points).
+- Tilia pooled over all returned trees = 438 of 1233 = 35.52%. The simple unweighted average of the two layer percentages is 37.78%, which is NOT the overall share: it gives the 395-record street layer the same weight as the 838-record park layer. The correct pooled share weights each layer by its record count (total Tilia records / total records).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, gattung: park-layer gattung counts
+[E2] strassenbaeume.gml, all 395 wfs:member features, gattung: street-layer gattung counts
+====================================================================================================
+[0193ab0c-74a8-402c-9ade-314c7b6d27ea] family=trees_gml (0.0s, 1549 chars)
+Q: For a hypothetical follow-up survey, consider streets with at least ten returned street-tree records and a Tilia share no higher than 50%. Which eligible street has the highest Tilia share? Include ties, and give each winning numerator, denominator and percentage.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Among the 9 streets with at least 10 returned street-tree records and a Tilia share no higher than 50%, the highest Tilia share is on Am Zwirngraben with 7 Tilia of 16 street-tree records = 43.75%. There is no tie.
+
+FACTS (computed from the sources)
+- Eligible streets (at least 10 street-tree records and Tilia share no higher than 50%): 9. Highest Tilia share: Am Zwirngraben with 7 Tilia of 16 records = 43.75% (no tie) [E1].
+- All streets with their counts (genus records / all records = share; eligible marked *): Spandauer Straße 51/55 = 92.73%; *Breite Straße 0/46 = 0.00%; Monbijouplatz 30/31 = 96.77%; Karl-Liebknecht-Straße 28/30 = 93.33%; *Schloßplatz 0/23 = 0.00%; Rathausstraße 18/22 = 81.82%; *Hinter der Katholischen Kirche 7/19 = 36.84%; Am Lustgarten 17/17 = 100.00%; *Am Zwirngraben 7/16 = 43.75%; *Propststraße 0/16 = 0.00%; *Garnisonkirchplatz 2/14 = 14.29%; *Oranienburger Straße 4/12 = 33.33%; *Am Zeughaus 0/11 = 0.00%; *Henriette-Herz-Platz 0/10 = 0.00%; Werderscher Markt 7/9 = 77.78%; Am Nußbaum 0/8 = 0.00%; Rolandufer 0/8 = 0.00%; Hinter dem Gießhaus 0/7 = 0.00%; Rochstraße 0/7 = 0.00%; Spreeufer 0/7 = 0.00%; Mühlendamm 0/5 = 0.00%; Niederlagstraße 0/5 = 0.00%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Street = strname (XSD 'Straße') in the street layer; counts are records returned in this extract window only.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] strassenbaeume.gml, all 395 wfs:member features, strname and gattung: street counts and Tilia counts by strname
+====================================================================================================
+[0df244bf-c3f1-41e6-ab44-56cfe5df630c] family=trees_gml (0.0s, 1271 chars)
+Q: Is Tilia equally common in the park and street layers? Give its percentage within each layer using that layer’s own number of records.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. Tilia is 264 of 838 park records (31.50%) and 174 of 395 street records (44.05%), so it is 12.55 percentage points more common in the street layer.
+
+FACTS (computed from the sources)
+- Most common Latin genus (gattung) across both layers (1233 returned records = 838 park + 395 street): Tilia 438 of 1233 = 35.52% [E1][E2]. Runners-up: Acer 214 (17.36%), Aesculus 165 (13.38%), Platanus 130 (10.54%).
+- Tilia within each layer (layer's own record count as denominator): park (Anlagenbäume) layer 264 of 838 = 31.50%; street (Straßenbäume) layer 174 of 395 = 44.05%. So Tilia is NOT equally common in the two layers (difference 12.55 percentage points).
+- Tilia pooled over all returned trees = 438 of 1233 = 35.52%. The simple unweighted average of the two layer percentages is 37.78%, which is NOT the overall share: it gives the 395-record street layer the same weight as the 838-record park layer. The correct pooled share weights each layer by its record count (total Tilia records / total records).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, gattung: park-layer gattung counts
+[E2] strassenbaeume.gml, all 395 wfs:member features, gattung: street-layer gattung counts
+====================================================================================================
+[1ae0ebbd-e58a-4b76-8d0b-ca3981eea2c0] family=trees_gml (0.1s, 2092 chars)
+Q: For park trees 00008100_0029b9f2 and 00008100_0029b9f6, assume circular crowns centred on their recorded points with the recorded diameters. What area is covered by both circles? Report square metres; this is a planning approximation.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Treating the crowns of 00008100_0029b9f2 and 00008100_0029b9f6 as circles with their recorded diameters (22 m and 22 m) and centres 8.92 m apart in EPSG:25833, the area covered by both circles is 189.39 m²; this is a planning approximation, not a measured canopy.
+
+FACTS (computed from the sources)
+- Tree 00008100_0029b9f2 (park (Anlagenbäume)): point E 391797.2894, N 5819990.0262 (EPSG:25833); kronedurch = 22.0 m, so radius = 11.00 m; disc area = pi x 11^2 = 380.13 m² (unrounded 380.1327) [E2].
+- Tree 00008100_0029b9f6 (park (Anlagenbäume)): point E 391798.2960, N 5819998.8903 (EPSG:25833); kronedurch = 22.0 m, so radius = 11.00 m; disc area = pi x 11^2 = 380.13 m² (unrounded 380.1327) [E3].
+- Planar centre-to-centre distance 00008100_0029b9f2 to 00008100_0029b9f6 = 8.92 m (unrounded 8.9211) in EPSG:25833 [E1]; sum of radii = 22.00 m.
+- The circles overlap (distance 8.92 m < sum of radii 22.00 m; edge overlap depth 13.08 m). Area covered by both circles (intersection, lens) = 189.39 m² (unrounded 189.3890).
+- Area covered by at least one circle (union, shared area counted once) = 380.1327 + 380.1327 - 189.3890 = 570.8764 = 570.88 m² (rounded at the end); the plain sum 760.27 m² would double-count the shared 189.39 m².
+
+SOURCE NOTES (definitions, scope, caveats)
+- Planning approximation only. SourceGuide.txt: "Question-defined circles and survey rules are explicit hypothetical calculations, not actual canopy polygons, measured shade or municipal policy." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, gml:Point @srsName: coordinates in urn:ogc:def:crs:EPSG::25833 (easting, northing; metres)
+[E2] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0029b9f2, kronedurch and gml:pos: 00008100_0029b9f2: kronedurch 22.0 m, point
+[E3] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0029b9f6, kronedurch and gml:pos: 00008100_0029b9f6: kronedurch 22.0 m, point
+[E4] SourceGuide.txt, paragraph 3: Question-defined circles and survey rules are explicit hypothetical calculations, not ac
+====================================================================================================
+[2d756935-26c9-4eca-9350-06fd05f9c543] family=trees_gml (0.0s, 851 chars)
+Q: For a hypothetical site visit centred on park tree 00008100_0014f10e, how many returned tree points lie within 20 metres, including the centre tree and points exactly 20 metres away? Use both layers.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+8 returned tree points lie within 20 m of park tree 00008100_0014f10e (planar distance in the projected CRS, boundary included), counting the centre tree: 8 park and 0 street records.
+
+FACTS (computed from the sources)
+- Returned tree points within 20 m (planar, inclusive: distance <= 20 m) of 00008100_0014f10e [E1][E2], both layers: 8 including the centre tree (8 park + 0 street); 7 excluding the centre.
+- Farthest included points: 00008100_0029ded5 12.19 m; 00008100_0029ded2 18.93 m; 00008100_0029ded8 19.30 m.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0014f10e, gml:pos: centre 00008100_0014f10e E 391969.38 N 5820205.05
+[E2] anlagenbaeume.gml, gml:Point @srsName: coordinates in urn:ogc:def:crs:EPSG::25833 (easting, northing; metres)
+====================================================================================================
+[2e6b0310-f051-44c2-bfc8-6950df0cff75] family=trees_gml (0.0s, 1719 chars)
+Q: How many distinct native art_bot labels and gattung labels occur across the two layers? Can the art_bot label count simply be presented as a count of biological species?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Across the two layers there are 94 distinct native art_bot labels and 36 distinct gattung labels. No, the art_bot count cannot simply be presented as a count of biological species: art_bot is documented as 'Baumart (Botanisch)' (botanical tree type), and its labels include 25 cultivar or trade-name labels (e.g. Acer platanoides 'Crimson King') and 10 genus-only 'spec.' labels (e.g. Aesculus spec.), plus hybrids such as Aesculus carnea, so it counts distinct botanical labels, not species.
+
+FACTS (computed from the sources)
+- Distinct native labels across both layers (1233 records, exact non-null strings): art_bot = 94 distinct labels; gattung = 36 distinct genus labels [E1][E2]. (gattung_deutsch has 35 distinct non-null labels.)
+- The art_bot labels are not all species: 25 are cultivar or trade-name labels (e.g. Acer platanoides 'Crimson King', Acer platanoides 'Globosum', Fagus sylvatica 'Pendula'), 10 are genus-only 'spec.' labels (e.g. Aesculus spec., Amelanchier spec., Fraxinus spec.), and some are hybrids (e.g. Aesculus carnea, Platanus acerifolia). So 94 is a count of distinct botanical labels (Baumart), not of biological species.
+
+SOURCE NOTES (definitions, scope, caveats)
+- XSD: art_bot is documented as 'Baumart (Botanisch)' (tree type, botanical) and gattung as 'Gattung' (genus) [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, art_bot and gattung: park art_bot and gattung labels
+[E2] strassenbaeume.gml, all 395 wfs:member features, art_bot and gattung: street art_bot and gattung labels
+[E3] anlagenbaeume.schema.xsd, xsd:element name=art_bot, xsd:documentation: art_bot = Baumart (Botanisch)
+====================================================================================================
+[38845aa6-21e5-40ac-848b-7713c8fe646f] family=trees_gml (0.0s, 1772 chars)
+Q: Which data licence does the publisher metadata attach to this tree-register service? Give its name and the licence link rather than assuming the licence of a map background or a software package.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+The publisher metadata attaches the Datenlizenz Deutschland - Zero - Version 2.0 licence to the tree-register service, with the licence link https://www.govdata.de/dl-de/zero-2-0. It is declared in the publisher's catalogue use constraints and the WFS capabilities as the data licence for the tree records, not the licence of a map background or software package.
+
+FACTS (computed from the sources)
+- Publisher CSW metadata use constraints: "Für die Nutzung der Daten ist die Datenlizenz Deutschland - Zero - Version 2.0 anzuwenden. Die Lizenz ist über https://www.govdata.de/dl-de/zero-2-0 abrufbar. / {"id":"dl-zero-de/2.0","name":"Datenlizenz Deutschland - Zero - Version 2.0","url":"https://www.govdata.de/dl-de/zero-2-0"}" [E1].
+- WFS capabilities ows:Fees: "Für die Nutzung der Daten ist die Datenlizenz Deutschland - Zero - Version 2.0 anzuwenden. Die Lizenz ist über https://www.govdata.de/dl-de/zero-2-0 abrufbar." [E2].
+- Licence: Datenlizenz Deutschland - Zero - Version 2.0 (id dl-zero-de/2.0), link https://www.govdata.de/dl-de/zero-2-0. It is the publisher's data licence for the tree-register data, not the licence of a map background or software package.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "No map tiles or third-party photographs are included." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] publisher_csw.xml, gmd:resourceConstraints/gmd:MD_LegalConstraints/gmd:otherConstraints (useConstraints): Datenlizenz Deutschland - Zero - Version 2.0
+[E2] capabilities.xml, ows:ServiceIdentification/ows:Fees: Für die Nutzung der Daten ist die Datenlizenz Deutschland - Zero - Version 2.0 anzuwende
+[E3] SourceGuide.txt, paragraph 4: No map tiles or third-party photographs are included.
+====================================================================================================
+[3f951fa1-cc97-46b1-8f3f-21b4eaeaec31] family=trees_gml (0.0s, 1090 chars)
+Q: What owner label is recorded for these returned trees, and how many have that label? Please report the register field rather than making a separate legal ownership determination.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+The register's owner field eigentuemer ('Eigentümer') records 'Land Berlin' for all 1233 returned trees (838 park + 395 street). This is the label stored in the tree register, not a separate legal ownership determination.
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer: eigentuemer = 'Land Berlin' in 838 of 838 [E1].
+- street (Straßenbäume) layer: eigentuemer = 'Land Berlin' in 395 of 395 [E2].
+- Both layers: 'Land Berlin' in 1233 of 1233 returned records.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The XSD documents eigentuemer as 'Eigentümer' (owner) [E3]. This is the register's recorded owner label, not a legal ownership determination (no cadastral or title data supplied).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, eigentuemer: eigentuemer: Land Berlin 838
+[E2] strassenbaeume.gml, all 395 wfs:member features, eigentuemer: eigentuemer: Land Berlin 395
+[E3] anlagenbaeume.schema.xsd, xsd:element name=eigentuemer, xsd:documentation: eigentuemer = Eigentümer (owner)
+====================================================================================================
+[41f0526b-765c-4914-8059-b8c09d1561f6] family=trees_gml (0.0s, 1426 chars)
+Q: Which named street has the most street-tree records in this supplied extract? Give the count and say whether it is a whole-street Berlin inventory total.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Spandauer Straße has the most street-tree records in this supplied extract, with 55 of the 395 returned street-tree records. No, this is not a whole-street Berlin inventory total: it counts only records returned in the frozen query window (bbox 391000,5819500,392000,5820500 in EPSG:25833), which the source guide says is not city-wide coverage.
+
+FACTS (computed from the sources)
+- Street with the most street-tree records in this extract: Spandauer Straße with 55 of 395 returned street-tree records [E1]. Next: Breite Straße 46, Monbijouplatz 31, Karl-Liebknecht-Straße 30.
+- This is NOT a whole-street Berlin inventory total: it counts only records returned inside the frozen query window, so trees of the same street outside the window are not included.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "The frozen WFS query requested bbox391000,5819500,392000,5820500 in EPSG:25833 with count5000, separately for anlagenbaeume and strassenbaeume." [E2]
+- SourceGuide.txt: "The declared service scope is street trees and part of the park-tree inventory; the selected window is not city-wide coverage." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] strassenbaeume.gml, all 395 wfs:member features, strname: Spandauer Straße: 55 records
+[E2] SourceGuide.txt, paragraph 2: The frozen WFS query requested bbox391000,5819500,392000,5820500 in EPSG:25833 with coun
+====================================================================================================
+[4283d79d-c385-4c7d-8837-e5e72a14db36] family=trees_gml (0.0s, 1035 chars)
+Q: The park GML timestamp is 13:02:07.609+01:00 while its GeoJSON timestamp is 12:02:07.655Z on the same date. Are these an hour apart? What is their actual separation in seconds, to three decimals?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The park GML timestamp 2026-11-04T13:02:07.609+01:00 is 12:02:07.609 UTC and the GeoJSON timestamp 2026-11-04T12:02:07.655Z is 12:02:07.655 UTC, so their actual separation is 0.046 seconds; the apparent one-hour difference is only the time-zone offset notation (+01:00 versus Z).
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer export timestamps: GML 2026-11-04T13:02:07.609+01:00 = 12:02:07.609 UTC [E1]; GeoJSON 2026-11-04T12:02:07.655Z = 12:02:07.655 UTC [E2]; GeoPackage 2026-11-04T12:02:07.843Z = 12:02:07.843 UTC [E3].
+- park (Anlagenbäume) GML vs GeoJSON: actual separation = 0.046 seconds (not an hour apart; the apparent 1-hour gap is only the +01:00 versus Z (UTC) offset notation).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, wfs:FeatureCollection @timeStamp: 2026-11-04T13:02:07.609+01:00
+[E2] anlagenbaeume.geojson, top-level timeStamp: 2026-11-04T12:02:07.655Z
+[E3] anlagenbaeume.gpkg, gpkg_contents.last_change: 2026-11-04T12:02:07.843Z
+====================================================================================================
+[43f6db7e-701c-4a06-9b90-34becebb1cdd] family=trees_gml (0.0s, 1579 chars)
+Q: A dashboard flags missing German genus labels as “unknown genus”. How many German labels are null, and how many Latin genus fields are actually null?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+18 German genus labels (gattung_deutsch) are null across the returned records (8 park + 10 street), but 0 Latin genus fields (gattung) are null. So none of these records is of unknown genus: each still has a Latin genus (Prunus).
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer (838 records): gattung_deutsch null in 8; Latin gattung null in 0; the German-null records have gattung Prunus (8) [E1].
+- street (Straßenbäume) layer (395 records): gattung_deutsch null in 10; Latin gattung null in 0; the German-null records have gattung Prunus (10) [E2].
+- Both layers: 18 null German genus labels (gattung_deutsch) but 0 null Latin genus fields (gattung). A missing German label is not an unknown genus: every one of those records still has a Latin gattung.
+
+SOURCE NOTES (definitions, scope, caveats)
+- XSD: gattung_deutsch = 'Gattung (Deutsch)' (German genus name), gattung = 'Gattung' (genus, Latin) [E4]. SourceGuide.txt: "Do not silently fill nulls or reinterpret zero measurements as a removal event." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, gattung_deutsch and gattung null: 8 German nulls, 0 Latin
+[E2] strassenbaeume.gml, all 395 wfs:member features, gattung_deutsch and gattung null: 10 German nulls, 0 Latin
+[E3] SourceGuide.txt, paragraph 3: Do not silently fill nulls or reinterpret zero measurements as a removal event.
+[E4] anlagenbaeume.schema.xsd, xsd:element name=gattung_deutsch, xsd:documentation: gattung_deutsch = Gattung (Deutsch), nillable
+====================================================================================================
+[4440035f-dba6-4aa4-a40a-64da859133b5] family=trees_gml (0.0s, 1454 chars)
+Q: A colleague averaged the park and street Tilia percentages to describe all returned trees. Is that the correct overall share? Give the pooled percentage and explain the weighting.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The simple average of the park (31.50%) and street (44.05%) Tilia percentages is 37.78%, but the pooled share of all returned trees is 438 of 1233 = 35.52%. The pooled figure weights each layer by its number of records (838 park vs 395 street), whereas the simple average gives the smaller layer the same weight as the larger one.
+
+FACTS (computed from the sources)
+- Most common Latin genus (gattung) across both layers (1233 returned records = 838 park + 395 street): Tilia 438 of 1233 = 35.52% [E1][E2]. Runners-up: Acer 214 (17.36%), Aesculus 165 (13.38%), Platanus 130 (10.54%).
+- Tilia within each layer (layer's own record count as denominator): park (Anlagenbäume) layer 264 of 838 = 31.50%; street (Straßenbäume) layer 174 of 395 = 44.05%. So Tilia is NOT equally common in the two layers (difference 12.55 percentage points).
+- Tilia pooled over all returned trees = 438 of 1233 = 35.52%. The simple unweighted average of the two layer percentages is 37.78%, which is NOT the overall share: it gives the 395-record street layer the same weight as the 838-record park layer. The correct pooled share weights each layer by its record count (total Tilia records / total records).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, gattung: park-layer gattung counts
+[E2] strassenbaeume.gml, all 395 wfs:member features, gattung: street-layer gattung counts
+====================================================================================================
+[4b3ce667-6def-49fa-af78-1792f43e0ad4] family=trees_gml (0.0s, 1744 chars)
+Q: Check the returned points against the inclusive box 391000 ≤ easting ≤ 392000 and 5819500 ≤ northing ≤ 5820500. Which gisid is outside, which edge does it cross, and by how many metres?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Only street tree 00008100_00150580 (Oranienburger Straße) lies outside the inclusive box: at northing 5820500.38479967 it crosses the north edge (northing 5820500) by 0.38 m.
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer: 838 returned, 838 remain inside the inclusive box (391000 <= easting <= 392000, 5819500 <= northing <= 5820500), 0 outside [E2].
+- street (Straßenbäume) layer: 395 returned, 394 remain inside the inclusive box (391000 <= easting <= 392000, 5819500 <= northing <= 5820500), 1 outside [E3].
+- Total: 1232 records remain, 1 removed (of 1233) [E1].
+- Outside point: gisid 00008100_00150580 (street (Straßenbäume), Oranienburger Straße) at easting 391270.01759996, northing 5820500.38479967 [E4]: crosses the north edge (northing 5820500) by 0.3848 m = 0.38 m.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "A strict point-in-rectangle calculation must apply its stated coordinate bounds, rather than treating a query response count as a geometric proof." [E5] (a WFS bbox response can include points just outside the strict rectangle).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, gml:Point @srsName: coordinates in urn:ogc:def:crs:EPSG::25833 (easting, northing; metres)
+[E2] anlagenbaeume.gml, all 838 wfs:member features, gml:pos: 838 of 838 points inside the box
+[E3] strassenbaeume.gml, all 395 wfs:member features, gml:pos: 394 of 395 points inside the box
+[E4] strassenbaeume.gml, wfs:member gml:id=strassenbaeume.00008100_00150580, gml:pos: 00008100_00150580: E 391270.01759996, N 5820500.38479967
+[E5] SourceGuide.txt, paragraph 2: A strict point-in-rectangle calculation must apply its stated coordinate bounds, rather
+====================================================================================================
+[4e909e0b-34a7-4046-bc25-8e55cf2f88f7] family=trees_gml (0.0s, 852 chars)
+Q: If we approximate the trunk of park tree 00008100_0014f10e as a perfect circle, what diameter follows from its recorded circumference? Give centimetres.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Treating the trunk of tree 00008100_0014f10e as a perfect circle, its recorded circumference (stammumfg = 100 cm) gives a diameter of 100 / π = 31.83 cm.
+
+FACTS (computed from the sources)
+- Tree 00008100_0014f10e (park (Anlagenbäume)): stammumfg = 100 [E2]. The XSD documents stammumfg as 'Stamm Umfang in cm' = trunk CIRCUMFERENCE in centimetres [E1], not a diameter and not metres. 100 cm = 1.00 m circumference.
+- Circle approximation: trunk diameter = circumference / pi = 100 / 3.141593 = 31.83 cm (= 0.32 m; unrounded 31.8310 cm).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.schema.xsd, xsd:element name=stammumfg, xsd:documentation: stammumfg = Stamm Umfang in cm
+[E2] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0014f10e, stammumfg: 00008100_0014f10e: stammumfg = 100
+====================================================================================================
+[585a7a0d-238a-44eb-bd98-155733aa2f78] family=trees_gml (0.0s, 1230 chars)
+Q: One record has both crown diameter and tree height stored as zero. Which gisid is it, and do these fields alone establish that the tree was removed?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+The record is gisid 00008100_00229f65 (park tree, Monbijou Park, Acer pseudoplatanus), with kronedurch and baumhoehe both stored as 0. No, these fields alone do not establish that the tree was removed: the record is still returned in the register, the schema has no removal or status field, and the source guide says not to reinterpret zero measurements as a removal event.
+
+FACTS (computed from the sources)
+- Record with kronedurch = 0 and baumhoehe = 0: gisid 00008100_00229f65 (park (Anlagenbäume), Monbijou Park, Acer pseudoplatanus; stammumfg = 35 cm, pflanzjahr = 2007, standalter = 19.0) [E2].
+- No: zero crown diameter and height alone do not establish that the tree was removed. The record is still returned as a current register feature, and the schema has no removal, felling or status field. SourceGuide.txt: "Do not silently fill nulls or reinterpret zero measurements as a removal event." [E1]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] SourceGuide.txt, paragraph 3: Do not reinterpret zero measurements as a removal event
+[E2] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_00229f65, kronedurch and baumhoehe: 00008100_00229f65: kronedurch=0, baumhoehe=0
+====================================================================================================
+[7ebfcde9-f954-44b1-bcc0-6890102a40c3] family=trees_gml (0.0s, 1085 chars)
+Q: For a simple area estimate, represent the crown of park tree 00008100_0014f10e as a circle with its recorded diameter. What is the disc area in square metres?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+With its recorded crown diameter of 7 m (radius 3.5 m), the circular crown disc of tree 00008100_0014f10e has an area of π × 3.5² = 38.48 m².
+
+FACTS (computed from the sources)
+- Tree 00008100_0014f10e (park (Anlagenbäume)): point E 391969.3808, N 5820205.0529 (EPSG:25833); kronedurch = 7.0 m, so radius = 3.50 m; disc area = pi x 3.5^2 = 38.48 m² (unrounded 38.4845) [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Planning approximation only. SourceGuide.txt: "Question-defined circles and survey rules are explicit hypothetical calculations, not actual canopy polygons, measured shade or municipal policy." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, gml:Point @srsName: coordinates in urn:ogc:def:crs:EPSG::25833 (easting, northing; metres)
+[E2] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0014f10e, kronedurch and gml:pos: 00008100_0014f10e: kronedurch 7.0 m, point
+[E3] SourceGuide.txt, paragraph 3: Question-defined circles and survey rules are explicit hypothetical calculations, not ac
+====================================================================================================
+[90267fa9-7b1f-4c84-b5d3-37986bb3fd53] family=trees_gml (0.0s, 1952 chars)
+Q: The German genus label is blank for tree 00008100_0022a4bf. Does the native record still identify its Latin genus, and what is it?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Yes. Tree 00008100_0022a4bf has no German genus label (gattung_deutsch is null), but its native record still identifies the Latin genus (gattung) as Prunus (art_bot Prunus domestica).
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer (838 records): gattung_deutsch null in 8; Latin gattung null in 0; the German-null records have gattung Prunus (8) [E1].
+- street (Straßenbäume) layer (395 records): gattung_deutsch null in 10; Latin gattung null in 0; the German-null records have gattung Prunus (10) [E2].
+- Both layers: 18 null German genus labels (gattung_deutsch) but 0 null Latin genus fields (gattung). A missing German label is not an unknown genus: every one of those records still has a Latin gattung.
+- Tree 00008100_0022a4bf (park (Anlagenbäume)): gattung_deutsch = None (element absent = null), but Latin gattung = Prunus, art_bot = Prunus domestica, art_dtsch = Pflaume [E3]. Yes, the native record still identifies its Latin genus: Prunus.
+
+SOURCE NOTES (definitions, scope, caveats)
+- XSD: gattung_deutsch = 'Gattung (Deutsch)' (German genus name), gattung = 'Gattung' (genus, Latin) [E5]. SourceGuide.txt: "Do not silently fill nulls or reinterpret zero measurements as a removal event." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, gattung_deutsch and gattung null: 8 German nulls, 0 Latin
+[E2] strassenbaeume.gml, all 395 wfs:member features, gattung_deutsch and gattung null: 10 German nulls, 0 Latin
+[E3] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0022a4bf, gattung_deutsch absent, gattung and art_bot: 00008100_0022a4bf: gattung_deutsch null, gattung=Prunus
+[E4] SourceGuide.txt, paragraph 3: Do not silently fill nulls or reinterpret zero measurements as a removal event.
+[E5] anlagenbaeume.schema.xsd, xsd:element name=gattung_deutsch, xsd:documentation: gattung_deutsch = Gattung (Deutsch), nillable
+====================================================================================================
+[92a82540-a8ca-427f-980b-517453b015f4] family=trees_gml (0.0s, 1762 chars)
+Q: For our study box, keep only points with 391000 ≤ easting ≤ 392000 and 5819500 ≤ northing ≤ 5820500, including the boundary. How many park and street records remain, and how many records are removed?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Applying the inclusive box (391000 ≤ easting ≤ 392000, 5819500 ≤ northing ≤ 5820500), 838 park and 394 street records remain (1232 in total), and 1 record is removed (gisid 00008100_00150580).
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer: 838 returned, 838 remain inside the inclusive box (391000 <= easting <= 392000, 5819500 <= northing <= 5820500), 0 outside [E2].
+- street (Straßenbäume) layer: 395 returned, 394 remain inside the inclusive box (391000 <= easting <= 392000, 5819500 <= northing <= 5820500), 1 outside [E3].
+- Total: 1232 records remain, 1 removed (of 1233) [E1].
+- Outside point: gisid 00008100_00150580 (street (Straßenbäume), Oranienburger Straße) at easting 391270.01759996, northing 5820500.38479967 [E4]: crosses the north edge (northing 5820500) by 0.3848 m = 0.38 m.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "A strict point-in-rectangle calculation must apply its stated coordinate bounds, rather than treating a query response count as a geometric proof." [E5] (a WFS bbox response can include points just outside the strict rectangle).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, gml:Point @srsName: coordinates in urn:ogc:def:crs:EPSG::25833 (easting, northing; metres)
+[E2] anlagenbaeume.gml, all 838 wfs:member features, gml:pos: 838 of 838 points inside the box
+[E3] strassenbaeume.gml, all 395 wfs:member features, gml:pos: 394 of 395 points inside the box
+[E4] strassenbaeume.gml, wfs:member gml:id=strassenbaeume.00008100_00150580, gml:pos: 00008100_00150580: E 391270.01759996, N 5820500.38479967
+[E5] SourceGuide.txt, paragraph 2: A strict point-in-rectangle calculation must apply its stated coordinate bounds, rather
+====================================================================================================
+[a964c39a-7142-40e8-9064-a6a6f4353fad] family=trees_gml (0.0s, 1810 chars)
+Q: For a rough sketch, treat the crowns of park tree 00008100_00229d31 and street tree 00008100_0015058f as circles centred on their recorded points. Use the recorded crown diameters. Do those circles overlap, and what is the gap between their nearest edges?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. With recorded crown diameters of 3.5 m and 6 m (radii 1.75 m and 3 m, sum 4.75 m), the centres of 00008100_00229d31 and 00008100_0015058f are 6.72 m apart in EPSG:25833, so the circles do not overlap and the gap between their nearest edges is 1.97 m.
+
+FACTS (computed from the sources)
+- Tree 00008100_00229d31 (park (Anlagenbäume)): point E 391281.6282, N 5820487.8503 (EPSG:25833); kronedurch = 3.5 m, so radius = 1.75 m; disc area = pi x 1.75^2 = 9.62 m² (unrounded 9.6211) [E2].
+- Tree 00008100_0015058f (street (Straßenbäume)): point E 391282.5018, N 5820494.5118 (EPSG:25833); kronedurch = 6.0 m, so radius = 3.00 m; disc area = pi x 3^2 = 28.27 m² (unrounded 28.2743) [E3].
+- Planar centre-to-centre distance 00008100_00229d31 to 00008100_0015058f = 6.72 m (unrounded 6.7185) in EPSG:25833 [E1]; sum of radii = 4.75 m.
+- The circles do NOT overlap: gap between nearest edges = distance - (r1 + r2) = 6.7185 - 4.75 = 1.97 m. Overlap area = 0 m².
+
+SOURCE NOTES (definitions, scope, caveats)
+- Planning approximation only. SourceGuide.txt: "Question-defined circles and survey rules are explicit hypothetical calculations, not actual canopy polygons, measured shade or municipal policy." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, gml:Point @srsName: coordinates in urn:ogc:def:crs:EPSG::25833 (easting, northing; metres)
+[E2] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_00229d31, kronedurch and gml:pos: 00008100_00229d31: kronedurch 3.5 m, point
+[E3] strassenbaeume.gml, wfs:member gml:id=strassenbaeume.00008100_0015058f, kronedurch and gml:pos: 00008100_0015058f: kronedurch 6.0 m, point
+[E4] SourceGuide.txt, paragraph 3: Question-defined circles and survey rules are explicit hypothetical calculations, not ac
+====================================================================================================
+[ae027518-96d1-4db0-b370-6ace78f4a9bf] family=trees_gml (0.0s, 1716 chars)
+Q: Before we use planting dates, how many records have no planting year, and how many have no stored age? Count null fields in the complete returned records, not just empty-looking cells in a viewer.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Across the 1233 complete returned records, 33 have no planting year (pflanzjahr null: 33 park, 0 street) and 29 have no stored age (standalter null); 29 records lack both fields.
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer (838 records): pflanzjahr null in 33; standalter null in 29; both null in 29; pflanzjahr null but standalter stored in 4 (stored ages: {0.0: 4}; gisids 00008100_002a3fce, 00008100_003847e0, 00008100_003847e2, 00008100_003847e3) [E1].
+- street (Straßenbäume) layer (395 records): pflanzjahr null in 0; standalter null in 0; both null in 0; pflanzjahr null but standalter stored in 0 [E2].
+- Both layers (1233 records): 33 records have no planting year (pflanzjahr null) and 29 have no stored age (standalter null); 29 lack both; 4 have a null planting year but a stored age value. Null counts are the same in GML, GeoJSON and GeoPackage.
+- A stored age does not make the native planting-year field known: pflanzjahr stays null in those 4 records. Do not back-fill it from standalter (e.g. a stored age of 0 with no year is not a planting year).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "Do not silently fill nulls or reinterpret zero measurements as a removal event." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, pflanzjahr and standalter null (element absent): 33 null pflanzjahr, 29 null standalter
+[E2] strassenbaeume.gml, all 395 wfs:member features, pflanzjahr and standalter null (element absent): 0 null pflanzjahr, 0 null standalter
+[E3] SourceGuide.txt, paragraph 3: Do not silently fill nulls or reinterpret zero measurements as a removal event.
+====================================================================================================
+[b087f245-515f-40f9-97d6-c93cb4384426] family=trees_gml (0.0s, 957 chars)
+Q: For park tree 00008100_0014f10e, a colleague read stammumfg=100 as a diameter in metres. What does that field actually mean, and what is the value in metres?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+stammumfg is documented as 'Stamm Umfang in cm', i.e. the trunk circumference in centimetres, not a diameter in metres. For tree 00008100_0014f10e the stored value 100 means a circumference of 100 cm = 1.00 m (equivalent to a trunk diameter of about 0.32 m).
+
+FACTS (computed from the sources)
+- Tree 00008100_0014f10e (park (Anlagenbäume)): stammumfg = 100 [E2]. The XSD documents stammumfg as 'Stamm Umfang in cm' = trunk CIRCUMFERENCE in centimetres [E1], not a diameter and not metres. 100 cm = 1.00 m circumference.
+- Circle approximation: trunk diameter = circumference / pi = 100 / 3.141593 = 31.83 cm (= 0.32 m; unrounded 31.8310 cm).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.schema.xsd, xsd:element name=stammumfg, xsd:documentation: stammumfg = Stamm Umfang in cm
+[E2] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0014f10e, stammumfg: 00008100_0014f10e: stammumfg = 100
+====================================================================================================
+[b32503dd-7eca-49b9-b530-bd6094570ea0] family=trees_gml (0.0s, 1975 chars)
+Q: Could we use this extract to estimate a complete count of every tree in Berlin, including all parks and forests? What coverage is actually supported?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The extract contains only 1233 records (838 park + 395 street) from one frozen WFS query window (bbox 391000,5819500,392000,5820500 in EPSG:25833), and the publisher describes the data as covering street trees and only part of the trees in green spaces ("Die Daten umfassen Straßenbäume und einen Teil der Bäume in Grünanlagen."), so it cannot support a complete count of every tree in Berlin, including all parks and forests. It supports only counts of the registered street trees and the registered subset of park trees within that window.
+
+FACTS (computed from the sources)
+- No. The extract holds 838 park + 395 street = 1233 records from one small query window; it cannot support a complete count of every tree in Berlin. The declared scope covers street trees and only part of the park/green-space trees; forests are not part of either layer, so neither the window nor the service is a complete city tree census.
+- Supported coverage: street trees plus the part of park/green-space trees held in the register, for the returned window only (both layers in district Mitte).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "The frozen WFS query requested bbox391000,5819500,392000,5820500 in EPSG:25833 with count5000, separately for anlagenbaeume and strassenbaeume." [E1]
+- SourceGuide.txt: "The declared service scope is street trees and part of the park-tree inventory; the selected window is not city-wide coverage." [E1]
+- Publisher abstract: "Die Daten umfassen Straßenbäume und einen Teil der Bäume in Grünanlagen." (= the data cover street trees and only part of the trees in green spaces/parks) [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] SourceGuide.txt, paragraph 2: The frozen WFS query requested bbox391000,5819500,392000,5820500 in EPSG:25833 with coun
+[E2] publisher_csw.xml, gmd:identificationInfo/gmd:abstract: Die Daten umfassen Straßenbäume und einen Teil der Bäume in Grünanlagen.
+====================================================================================================
+[c13d0d1b-150b-42cb-9cbe-e496116e36f3] family=trees_gml (0.0s, 1190 chars)
+Q: Among records with a positive crown diameter, which park tree and street tree have the smallest planar centre-to-centre distance? Use both complete returned layers and report the two gisids and the distance.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Among records with a positive crown diameter, the closest park-street pair is park tree 00008100_00229d31 and street tree 00008100_0015058f, with a planar centre-to-centre distance of 6.72 m in the projected CRS.
+
+FACTS (computed from the sources)
+- Closest park-street pair (837 park x 395 street records with kronedurch > 0): park tree 00008100_00229d31 [E2] and street tree 00008100_0015058f [E3], planar centre-to-centre distance 6.72 m (unrounded 6.7185) in the projected CRS [E1]. Crown diameters: 3.5 m and 6.0 m.
+- Next closest pair: park 00008100_00229cb7 / street 00008100_0015058d at 7.63 m.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Excluded records (kronedurch null or 0): 1 (00008100_00229f65).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, gml:Point @srsName: coordinates in urn:ogc:def:crs:EPSG::25833 (easting, northing; metres)
+[E2] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_00229d31, gml:pos and kronedurch: park 00008100_00229d31 kronedurch 3.5
+[E3] strassenbaeume.gml, wfs:member gml:id=strassenbaeume.00008100_0015058f, gml:pos and kronedurch: street 00008100_0015058f kronedurch 6.0
+====================================================================================================
+[cf900a74-9cb5-4fb4-86ef-812b8c1f32fc] family=trees_gml (0.0s, 1405 chars)
+Q: Our web map expects longitude and latitude. Which CRS do the native GeoJSON coordinates use, and what longitude and latitude should I plot for park tree 00008100_0014f10e? Give six decimals in longitude, latitude order.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+The native GeoJSON coordinates use urn:ogc:def:crs:EPSG::25833 (ETRS89 / UTM zone 33N), a projected CRS in metres (easting, northing), not longitude and latitude. Transformed to WGS84 (EPSG:4326), park tree 00008100_0014f10e should be plotted at longitude 13.407758, latitude 52.521232.
+
+FACTS (computed from the sources)
+- The native anlagenbaeume.geojson declares crs = urn:ogc:def:crs:EPSG::25833 [E1]: ETRS89 / UTM zone 33N, projected, units metre, axis order Easting then Northing. Its coordinates are NOT longitude/latitude (the RFC 7946 default is WGS84 lon/lat); transform them before plotting on a lon/lat web map.
+- Tree 00008100_0014f10e: native coordinates E 391969.38079996, N 5820205.05289967 (EPSG:25833) [E2] -> EPSG:4326 longitude 13.407758, latitude 52.521232 (longitude, latitude order: 13.407758, 52.521232).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Transformed with pyproj from EPSG:25833 to EPSG:4326 (always_xy, i.e. lon/lat order). Note EPSG:4326's official axis order is latitude, longitude; web maps (GeoJSON, Leaflet) expect longitude, latitude.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.geojson, top-level crs.properties.name: crs = urn:ogc:def:crs:EPSG::25833
+[E2] anlagenbaeume.geojson, features[id=anlagenbaeume.00008100_0014f10e].geometry.coordinates: 00008100_0014f10e: [391969.38079996, 5820205.05289967]
+====================================================================================================
+[d27370df-bd30-4577-89ee-eb86fd0487f0] family=trees_gml (0.0s, 1441 chars)
+Q: For records where both fields are present, compare stored age with 2026 minus planting year. How many disagree? Does agreement tell us the actual date each tree was measured?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+0 of the 1200 records with both pflanzjahr and standalter present disagree: 1200 have a stored age equal to 2026 minus the planting year. No, agreement does not tell us the actual date each tree was measured: the stored age simply matches a calculation from the planting year to 2026, and the schema has no survey or measurement date field (the only dates are the export timestamps).
+
+FACTS (computed from the sources)
+- Records with both pflanzjahr and standalter present: 1200. Records where standalter differs from 2026 minus pflanzjahr: 0; agreeing: 1200 [E1][E2].
+- Agreement does not tell us when each tree was measured: standalter matches age as of 2026 computed from the planting year, and the schema has no survey or measurement date field. The only dates are the export timestamps of the WFS response, which are not per-tree measurement dates.
+
+SOURCE NOTES (definitions, scope, caveats)
+- XSD: pflanzjahr = 'Pflanzjahr', standalter = 'Standalter'; no measurement-date element exists [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, pflanzjahr and standalter: standalter vs 2026 - pflanzjahr
+[E2] strassenbaeume.gml, all 395 wfs:member features, pflanzjahr and standalter: standalter vs 2026 - pflanzjahr
+[E3] anlagenbaeume.schema.xsd, xsd:element name=standalter, xsd:documentation: standalter = Standalter (age at site), no date field
+====================================================================================================
+[d649ef35-58ef-4115-b2e7-40e86462cf5d] family=trees_gml (0.1s, 1316 chars)
+Q: Someone joined the two GeoPackage layers on fid alone. How many fid values occur in both files, and do those matches identify the same trees?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+395 fid values occur in both GeoPackage files (park fid 1 to 838, street fid 1 to 395). No, none of them identify the same tree: 0 of the 395 fid matches have the same gisid, and the two layers share 0 gisids at all, because fid is only a per-file row number while gisid is the documented technical key.
+
+FACTS (computed from the sources)
+- Park GeoPackage fid runs 1..838 (838 rows) [E1]; street GeoPackage fid runs 1..395 (395 rows) [E2]. 395 fid values occur in both files.
+- Of those 395 fid matches, 0 have the same gisid; the two layers share 0 gisids at all. So a fid-only join pairs 395 different trees: fid is a per-file row number, not a tree key (e.g. fid 1 = park 00008100_0014f10e vs street 00008100_0014f0a4).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "Local viewer or export row numbers are not automatically cross-file record keys." [E3] The technical key is gisid (XSD: Technischer Schlüssel).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gpkg, table anlagenbaeume, columns fid and gisid: fid 1..838 (838 rows)
+[E2] strassenbaeume.gpkg, table strassenbaeume, columns fid and gisid: fid 1..395 (395 rows)
+[E3] SourceGuide.txt, paragraph 3: Local viewer or export row numbers are not automatically cross-file record keys.
+====================================================================================================
+[d91eaaf6-a65d-4245-a5eb-92e0f1b0bdde] family=trees_gml (0.0s, 2114 chars)
+Q: For park trees 00008100_0029b9f2 and 00008100_0029b9f6, use circular crowns centred on the native points with the recorded diameters. How much ground is covered by at least one circle? Please avoid double-counting the shared area.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+The ground covered by at least one of the crown circles of 00008100_0029b9f2 and 00008100_0029b9f6 (diameters 22 m and 22 m, centres 8.92 m apart) is 380.13 + 380.13 − 189.39 = 570.88 m², counting the shared 189.39 m² only once; this is a planning approximation, not a measured canopy.
+
+FACTS (computed from the sources)
+- Tree 00008100_0029b9f2 (park (Anlagenbäume)): point E 391797.2894, N 5819990.0262 (EPSG:25833); kronedurch = 22.0 m, so radius = 11.00 m; disc area = pi x 11^2 = 380.13 m² (unrounded 380.1327) [E2].
+- Tree 00008100_0029b9f6 (park (Anlagenbäume)): point E 391798.2960, N 5819998.8903 (EPSG:25833); kronedurch = 22.0 m, so radius = 11.00 m; disc area = pi x 11^2 = 380.13 m² (unrounded 380.1327) [E3].
+- Planar centre-to-centre distance 00008100_0029b9f2 to 00008100_0029b9f6 = 8.92 m (unrounded 8.9211) in EPSG:25833 [E1]; sum of radii = 22.00 m.
+- The circles overlap (distance 8.92 m < sum of radii 22.00 m; edge overlap depth 13.08 m). Area covered by both circles (intersection, lens) = 189.39 m² (unrounded 189.3890).
+- Area covered by at least one circle (union, shared area counted once) = 380.1327 + 380.1327 - 189.3890 = 570.8764 = 570.88 m² (rounded at the end); the plain sum 760.27 m² would double-count the shared 189.39 m².
+
+SOURCE NOTES (definitions, scope, caveats)
+- Planning approximation only. SourceGuide.txt: "Question-defined circles and survey rules are explicit hypothetical calculations, not actual canopy polygons, measured shade or municipal policy." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, gml:Point @srsName: coordinates in urn:ogc:def:crs:EPSG::25833 (easting, northing; metres)
+[E2] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0029b9f2, kronedurch and gml:pos: 00008100_0029b9f2: kronedurch 22.0 m, point
+[E3] anlagenbaeume.gml, wfs:member gml:id=anlagenbaeume.00008100_0029b9f6, kronedurch and gml:pos: 00008100_0029b9f6: kronedurch 22.0 m, point
+[E4] SourceGuide.txt, paragraph 3: Question-defined circles and survey rules are explicit hypothetical calculations, not ac
+====================================================================================================
+[df8a0d48-bb57-404e-9085-c1d51c255fac] family=trees_gml (0.0s, 1269 chars)
+Q: I have GML, GeoJSON and GeoPackage downloads. How many distinct registered trees do we actually have, split between park and street layers? I do not want to count the same export three times.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+You have 1233 distinct registered trees: 838 in the park layer and 395 in the street layer. The GML, GeoJSON and GeoPackage files of each layer contain identical gisid sets, so they are multiple representations of the same records, and adding all three downloads would wrongly give 3699.
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer: GML 838 [E1], GeoJSON 838, GeoPackage 838 features; gisid sets identical across formats -> 838 distinct trees.
+- street (Straßenbäume) layer: GML 395 [E2], GeoJSON 395, GeoPackage 395 features; gisid sets identical across formats -> 395 distinct trees.
+- Distinct registered trees = 1233 (838 park + 395 street; 0 gisids shared between layers). Counting all three downloads would triple-count the same records (3699).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "They are multiple representations, not additional sampled trees." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, @numberReturned and wfs:member gisid: 838 anlagenbaeume features
+[E2] strassenbaeume.gml, @numberReturned and wfs:member gisid: 395 strassenbaeume features
+[E3] SourceGuide.txt, paragraph 2: They are multiple representations, not additional sampled trees.
+====================================================================================================
+[e6c6b765-b2f8-4f8c-98e7-81d848e73596] family=trees_gml (0.0s, 1813 chars)
+Q: Some missing planting years may still have an age value. How many records are like that, and does the presence of a stored age make their native planting-year field known?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+4 records have a missing planting year (pflanzjahr null) but a stored age (standalter), and the stored age is 0 in every case. No, a stored age does not make their native planting-year field known: pflanzjahr remains null and the source guide says not to silently fill nulls.
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer (838 records): pflanzjahr null in 33; standalter null in 29; both null in 29; pflanzjahr null but standalter stored in 4 (stored ages: {0.0: 4}; gisids 00008100_002a3fce, 00008100_003847e0, 00008100_003847e2, 00008100_003847e3) [E1].
+- street (Straßenbäume) layer (395 records): pflanzjahr null in 0; standalter null in 0; both null in 0; pflanzjahr null but standalter stored in 0 [E2].
+- Both layers (1233 records): 33 records have no planting year (pflanzjahr null) and 29 have no stored age (standalter null); 29 lack both; 4 have a null planting year but a stored age value. Null counts are the same in GML, GeoJSON and GeoPackage.
+- A stored age does not make the native planting-year field known: pflanzjahr stays null in those 4 records. Do not back-fill it from standalter (e.g. a stored age of 0 with no year is not a planting year).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "Do not silently fill nulls or reinterpret zero measurements as a removal event." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, pflanzjahr and standalter null (element absent): 33 null pflanzjahr, 29 null standalter
+[E2] strassenbaeume.gml, all 395 wfs:member features, pflanzjahr and standalter null (element absent): 0 null pflanzjahr, 0 null standalter
+[E3] SourceGuide.txt, paragraph 3: Do not silently fill nulls or reinterpret zero measurements as a removal event.
+====================================================================================================
+[e84cd432-4729-4742-8034-cc081527d6ff] family=trees_gml (0.0s, 1408 chars)
+Q: Is the local tree number standortnr enough to identify a record? For example, how many park records have the exact value “7”, and which native field is documented as the technical key?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. 9 park records have the exact standortnr value '7', spread over 9 different objects, so this local tree number ('Baum Nr.') repeats and does not identify a record on its own. The native field documented as the technical key is gisid ('Technischer Schlüssel'), which is required and not nillable.
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) records with standortnr exactly '7': 9 [E1], spread over 9 different objects (kennzeich/namenr), e.g. 109510 Fernsehturmanlage zw. Fernsehturm u. Spandauer Str.; 178900 Kastanienwäldchen Neue Wache; 111900 James-Simon-Park; 113710 Monbijou Park; their gisids are all different (9 distinct).
+- No: standortnr is documented as 'Baum Nr.' (local tree number, optional and nillable) and repeats across objects. The native field documented as the technical key is gisid ('Technischer Schlüssel', required: minOccurs=1, nillable=false) [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "Retain gisid and source/layer context." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, standortnr = '7': 9 anlagenbaeume records with standortnr '7'
+[E2] anlagenbaeume.schema.xsd, xsd:element name=gisid, xsd:documentation: gisid = Technischer Schlüssel, minOccurs=1, nillable=false
+[E3] SourceGuide.txt, paragraph 3: Retain gisid and source/layer context.
+====================================================================================================
+[f27784c0-7359-4cbc-8975-f580db5b978e] family=trees_gml (0.0s, 1630 chars)
+Q: Can I present a circle derived from a recorded crown diameter as the measured shaded ground area at noon? What do the supplied geometries actually represent?
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. A circle derived from the recorded crown diameter (kronedurch, 'Krone Durchmesser in m') is a hypothetical modelled footprint, not the measured shaded ground area at noon, which would also depend on sun position, tree height and crown shape. The supplied geometries are single points (gml:PointPropertyType) marking each tree's recorded location, not crown or canopy polygons, and the source guide states that question-defined circles are not actual canopy polygons or measured shade.
+
+FACTS (computed from the sources)
+- No. The supplied geometries are single tree points (XSD geom type gml:PointPropertyType [E2]; GML gml:Point / GeoJSON Point), i.e. recorded tree locations, not crown or canopy polygons. kronedurch is one recorded number, 'Krone Durchmesser in m' (crown diameter in m) [E1].
+- A circle drawn from that diameter is a hypothetical modelled footprint, not measured shade: noon shade depends on sun angle, date, tree height and crown shape, none of which the circle measures.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.txt: "Question-defined circles and survey rules are explicit hypothetical calculations, not actual canopy polygons, measured shade or municipal policy." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.schema.xsd, xsd:element name=kronedurch, xsd:documentation: kronedurch = Krone Durchmesser in m
+[E2] anlagenbaeume.schema.xsd, xsd:element name=geom: geom type gml:PointPropertyType (point)
+[E3] SourceGuide.txt, paragraph 3: Question-defined circles and survey rules are explicit hypothetical calculations, not ac
+====================================================================================================
+[fe8da8d5-69d4-4083-8393-fba82b976649] family=trees_gml (0.0s, 945 chars)
+Q: Among records with a known planting year, what percentage were planted from 2020 through 2025 inclusive? Give the numerator and denominator too.
+CONTEXT: Frozen Berlin tree-register extracts: use all returned records in both native layers unless a coordinate-box filter is requested. Alternate file formats represent the same records. Planar calculations use the declared projected CRS; radius boundaries are included. Counts and IDs are exact; round derived figures to two decimals at the end. Question-defined selection rules are hypothetical.
+
+ANSWER (composed by the toolkit)
+Of the 1200 records with a known planting year in both layers, 57 were planted from 2020 through 2025 inclusive, i.e. 4.75% (park 18 of 805, street 39 of 395).
+
+FACTS (computed from the sources)
+- park (Anlagenbäume) layer: 18 of 805 records with a known planting year were planted 2020-2025 inclusive = 2.24% [E1].
+- street (Straßenbäume) layer: 39 of 395 records with a known planting year were planted 2020-2025 inclusive = 9.87% [E2].
+- Both layers combined: 57 of 1200 records with a known planting year (pflanzjahr not null) were planted from 2020 through 2025 inclusive = 4.75%. Records with null pflanzjahr are excluded from the denominator.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] anlagenbaeume.gml, all 838 wfs:member features, pflanzjahr: 18 of 805 known pflanzjahr in 2020-2025
+[E2] strassenbaeume.gml, all 395 wfs:member features, pflanzjahr: 39 of 395 known pflanzjahr in 2020-2025
+
+
+STDERR

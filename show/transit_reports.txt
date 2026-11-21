@@ -1,0 +1,656 @@
+====================================================================================================
+[076e61fe-9035-4074-8fb9-0859237cf23f] family=transit_reports (0.7s, 2958 chars)
+Q: Between Garissa and Wajir, which has lower total transport-asset ownership, and which has the lower pragmatic one-hour access share? Give both pairs of values; do not treat the ownership total as the access measure.
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Wajir has the lower total transport-asset ownership (10.7% of households, versus 14.5% for Garissa, Table 1). Wajir also has the lower one-hour access share under the most pragmatic scenario 7 (walking followed by motorcycle and then vehicle transport): 24.21% (range 21.47–27.23%) versus 35.35% (range 30.32–37.52%) for Garissa (Table 3). The ownership total is the share of households owning a bicycle, motorcycle, car or other vehicle, not a measure of access.
+
+FACTS (computed from the sources)
+- Table 1 (share of households owning each transport asset), Garissa: bicycle 3.5%, motorcycle (boda-boda) 3.2%, car 4.1%, other vehicular 3.7%, total 14.5% [E1]. This is asset ownership, not an access/travel-time measure.
+- Table 1 (share of households owning each transport asset), Wajir: bicycle 2.2%, motorcycle (boda-boda) 3.1%, car 2.5%, other vehicular 2.9%, total 10.7% [E2]. This is asset ownership, not an access/travel-time measure.
+- Table 1 (share of households owning each transport asset), National: bicycle 15.0%, motorcycle (boda-boda) 9.2%, car 6.3%, other vehicular 1.4%, total 31.9% [E3]. This is asset ownership, not an access/travel-time measure.
+- Lowest total transport-asset ownership among Garissa, Wajir: Wajir (10.7%).
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Garissa (North Eastern province): 35.35% of the population within 1 hour of the nearest urban centre, uncertainty range 30.32–37.52% [E4]
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Wajir (North Eastern province): 24.21% of the population within 1 hour of the nearest urban centre, uncertainty range 21.47–27.23% [E4]
+- Scenario 7 ranking by share within 1 hour, lowest first: Wajir (24.21%) > Garissa (35.35%).
+- Lower scenario 7 1-hour access share: Wajir (24.21%).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Ranges in brackets are the paper's sensitivity bounds, not 95% confidence intervals: "As a sensitivity analysis, each travel speed was varied by more or less than twenty percent (±20%); a cut-off routinely used [30, 77] to reflect possible variations (while travelling due to weather, traffic, car type, personal preferences, time of the day and other differentials) and to define an upper and lower bound of uncertainty [30, 77]." (p. 10) [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 8, Table 1, row Garissa: Garissa household asset ownership total 14.5%
+[E2] kenya.pdf, page 8, Table 1, row Wajir: Wajir household asset ownership total 10.7%
+[E3] kenya.pdf, page 8, Table 1, row National: National household asset ownership total 31.9%
+[E4] kenya.pdf, page 14, Table 3, Scenario 7 column, rows Garissa, Wajir: Garissa 35.35 [30.32–37.52]; Wajir 24.21 [21.47–27.23]
+[E5] kenya.pdf, page 10, section 'Modelling travel time': speeds varied ±20% to define upper and lower uncertainty bounds
+====================================================================================================
+[0f0bc4fc-0b6f-4977-b12d-6566baaf2438] family=transit_reports (0.5s, 1003 chars)
+Q: Table 2 labels the sample as 1,914, but the male and female rows do not add up to that. How many gender responses are unaccounted for, and what denominator is consistent with the printed 50.4% male?
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Table 2, 'Gender' gives n = 1,914, but its 2 rows (Male 921, Female 907) sum to 1,828, so 86 responses are unaccounted for (the Missing row has no count). The printed percentages are consistent with a denominator of 1,828 (Male 921 / 1,828 = 50.38%), not 1,914 (921 / 1,914 = 48.12%).
+
+FACTS (computed from the sources)
+- Table 2, 'Gender' (n = 1914): Male 921 (50.4%); Female 907 (49.6%); Missing (no count printed) [E1]
+- Check: the rows sum to 1828, not the stated n = 1914 (gap 86, 86 response(s) unaccounted for). The printed percentages are consistent with denominator 1828 (921 / 1828 = 50.38%, whereas 921 / 1914 = 48.12%).
+- Results text for 50.4%: "The proportion of male and female household heads were about equal (50.4% males vs. 49.6% females)." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 7, Table 2, block 'Gender': Gender (n = 1914): Male 921, Female 907
+[E2] accra.pdf, page 6, section 'Results': text describing 50.4%
+====================================================================================================
+[11a6a660-a758-4433-acb6-f394237db28b] family=transit_reports (0.0s, 542 chars)
+Q: How many green-space users said their physical health had improved, and how many said it had not?
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+3 of the 57 respondents said yes (5.3%) and 54 said no (94.7%) (Table 4, 'Improvement in physical health from use of green spaces').
+
+FACTS (computed from the sources)
+- Table 4, 'Improvement in physical health from use of green spaces' (n = 57): Yes 3 (5.3%); No 54 (94.7%) [E1]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 10, Table 4, block 'Improvement in physical health from use of green spaces': Improvement in physical health from use of green spaces (n = 57): Yes 3, No 54
+====================================================================================================
+[18a9e136-04af-40c8-87e1-5508ab351834] family=transit_reports (0.0s, 978 chars)
+Q: For a hypothetical outreach service I want to count users whose preferred green space is less than 150 metres from home. Can we get one exact count from the published distance bands? If not, give the tightest possible minimum and maximum.
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No exact count is possible from the published distance bands (Table 3, 'Proximity of house to preferred green space', n = 57). The bands entirely below 150 m (<50m 13, 50–99m 4) give a minimum of 17, and the 100–199m band (10 respondents) straddles 150 m, so the maximum is 27.
+
+FACTS (computed from the sources)
+- Table 3, 'Proximity of house to preferred green space' (n = 57): <50m 13 (22.8%); 50 – 99m 4 (7.0%); 100 – 199m 10 (17.5%); 200 – 399m 12 (21.1%); ≥400m 18 (31.6%) [E1]
+- Under 150 m from the published bands: bands entirely below 150 m give 17 (minimum); the band(s) 100 – 199m straddle 150 m, so the count could be up to 27 (maximum). No exact count is possible from the bands.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 8, Table 3, block 'Proximity of house to preferred green space': Proximity of house to preferred green space (n = 57): <50m 13, 50 – 99m 4, 100 – 199m 10, 200 – 399m 12, ≥400m 18
+====================================================================================================
+[36603af3-1907-40d1-8824-3a2326f19b1a] family=transit_reports (0.0s, 1295 chars)
+Q: Using the detailed results rather than the rounded hours in the abstract, how much shorter is national mean travel time in the pragmatic scenario than in walking only, in minutes and as a percentage?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Using the detailed results, national mean travel time is 87.4 minutes under the most pragmatic scenario 7 (walking followed by motorcycle and then vehicle transport) versus 270.4 minutes under the least optimistic scenario 1 (walking only), so it is 183.0 minutes shorter, a 67.68% reduction relative to scenario 1.
+
+FACTS (computed from the sources)
+- National mean travel time, scenario 7 (walking followed by motorcycle and then vehicle transport): 87.4 minutes [72.8–109.4 minutes range] [E1]
+- National mean travel time, scenario 1 (walking only): 270.4 minutes [20% uncertainty range: 225.3 to 338.1 minutes] [E1]
+- Difference: 270.4 − 87.4 = 183.0 minutes shorter in scenario 7 than scenario 1; as a share of scenario 1: 183.0 / 270.4 × 100 = 67.68%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The abstract rounds these to hours: "Nationally, the mean travel time was 4.5-hours for the walking-only scenario, 1.0-hours for the vehicle only (most optimistic) scenario and 1.5-hours for the walking-motorcycle-vehicle (most pragmatic) scenario." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 12, section 'Results': national mean travel time S7 = 87.4 min
+[E2] kenya.pdf, page 1, section 'Abstract': abstract: rounded hours
+====================================================================================================
+[39bbd4e0-719c-4cfe-abf0-b5cc4d6d3136] family=transit_reports (0.4s, 1207 chars)
+Q: Can our briefing say that almost 69% of Burgos bus stops were fully accessible, based on that critical-access percentage?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The 68.91% figure covers only the critical requirements for access to the stop (CA); none of the 431 stops met all seven critical requirements for the stop itself (CS), and no stop fully met the non-critical requirements. So the percentage cannot be described as the share of fully accessible stops.
+
+FACTS (computed from the sources)
+- "68.91% of the bus stops meet all critical requirements for access to the bus stop (CA)." (p. 9, Critical requirements) [E1]
+- "Regarding the critical stop requirements (CS), at the time of the study, none of the 431 bus stops met all seven requirements." (p. 10, Critical requirements) [E2]
+- "Non-critical requirements are not fully met at any bus stop." (p. 16, Discussion) [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 9, section 'Critical requirements': 68.91% of the bus stops meet all critical requirements for access to the bus stop (CA…
+[E2] burgos.pdf, page 10, section 'Critical requirements': Regarding the critical stop requirements (CS), at the time of the study, none of the …
+[E3] burgos.pdf, page 16, section 'Discussion': Non-critical requirements are not fully met at any bus stop.
+====================================================================================================
+[3d73a427-58f6-42ec-acb0-19b0b1f455fe] family=transit_reports (0.0s, 1438 chars)
+Q: For the pragmatic scenario, what national figures should I quote for people within one hour and people outside two hours? Give both population counts and percentages. Are those complementary groups?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Under the most pragmatic scenario, 41.6 million people (87.4%, range 84.4–89.2%) lived within one hour of the nearest urban centre and 3.2 million (6.7%) lived more than two hours away. No, they are not complementary: together they leave out the 1–2 hour band, about 5.9% of the population (roughly 2.8 million of 47.6 million people).
+
+FACTS (computed from the sources)
+- Pragmatic scenario, within 1 hour: 41.6 million people, 87.4% (range 84.4–89.2) [E1].
+- Pragmatic scenario, beyond 2 hours (marginalised): 3.2 million people, 6.7% [E1].
+- Not complementary: within-1-hour and beyond-2-hours leave out the 1–2 hour band; 100 − 87.4 − 6.7 = 5.9% of the population (about 2.8 million of the 47.6 million 2019 population [E2]) is between 1 and 2 hours.
+- The paper's own outside-1-hour figure: "This implies that over 6 million people (12.6% of country’s population) living beyond the 1-hour travel time for the most pragmatic scenario (Table 3) are served only by 7% of the educational institutions, 15% of the health care facilities and 1% of the country’s financial institutions." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 12, section 'Results': 41.6 M (87.4%) within 1 h, pragmatic
+[E2] kenya.pdf, page 3, section 'Population distribution and urbanization': 2019 population 47.6 million
+[E3] kenya.pdf, page 16, section 'Discussion': beyond 1 h = over 6 M (12.6%)
+====================================================================================================
+[470ed480-8c9e-4639-94dc-bcf5892ee7f8] family=transit_reports (0.0s, 2315 chars)
+Q: Suppose a hypothetical fund accepts a North Eastern county only when its scenario-7 one-hour access share is below 30% even at the upper end of the published range. Among Garissa, Wajir and Mandera, who qualifies?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Only Wajir qualifies: the upper bound of the one-hour access share under the most pragmatic scenario 7 (walking followed by motorcycle and then vehicle transport) is 37.52% for Garissa; 27.23% for Wajir; 45.67% for Mandera, against the requirement of below 30%. The range is the paper's sensitivity bound from varying every travel speed by ±20%, not a 95% confidence interval.
+
+FACTS (computed from the sources)
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Garissa (North Eastern province): 35.35% of the population within 1 hour of the nearest urban centre, uncertainty range 30.32–37.52% [E1]
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Wajir (North Eastern province): 24.21% of the population within 1 hour of the nearest urban centre, uncertainty range 21.47–27.23% [E1]
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Mandera (North Eastern province): 40.72% of the population within 1 hour of the nearest urban centre, uncertainty range 35.72–45.67% [E1]
+- Scenario 7 ranking by share within 1 hour, lowest first: Wajir (24.21%) > Garissa (35.35%) > Mandera (40.72%).
+- Test 'below 30%' applied to the upper bound of the scenario 7 1-hour share: Garissa upper bound 37.52% -> does not qualify; Wajir upper bound 27.23% -> qualifies; Mandera upper bound 45.67% -> does not qualify. Qualifying: Wajir.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Ranges in brackets are the paper's sensitivity bounds, not 95% confidence intervals: "As a sensitivity analysis, each travel speed was varied by more or less than twenty percent (±20%); a cut-off routinely used [30, 77] to reflect possible variations (while travelling due to weather, traffic, car type, personal preferences, time of the day and other differentials) and to define an upper and lower bound of uncertainty [30, 77]." (p. 10) [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 14, Table 3, Scenario 7 column, rows Garissa, Wajir, Mandera: Garissa 35.35 [30.32–37.52]; Wajir 24.21 [21.47–27.23]; Mandera 40.72 [35.72–45.67]
+[E2] kenya.pdf, page 10, section 'Modelling travel time': speeds varied ±20% to define upper and lower uncertainty bounds
+====================================================================================================
+[4955ecfb-703f-4b66-bc8c-d620413d0c46] family=transit_reports (0.0s, 1080 chars)
+Q: For the survey flow diagram, how many stops received the full checklist, and what happened to the ones without any identification?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+405 stops received the full checklist (431 assessed minus 26 without any identification). The 26 stops without identification were not excluded: only the presence of a line post and/or a shelter was assessed for them, and both were recorded as 'No'.
+
+FACTS (computed from the sources)
+- "Of these, 26 lacked any form of identification, such as shelters, signage, or information displays, meaning that not all accessibility requirements could be applied." (p. 9, Results) [E1]
+- "Nevertheless, these stops were not entirely excluded from the analysis; instead, the presence of a line post and/or a shelter was assessed, with both elements classified as ‘No’." (p. 9, Results) [E1]
+- "For the remaining 405 stops, all requirements were reviewed." (p. 9, Results) [E1]
+- Flow: 431 stops assessed − 26 without identification = 405 with the full checklist (paper: 405).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 9, section 'Results': Of these, 26 lacked any form of identification, such as shelters, signage, or informa…
+====================================================================================================
+[4c061b01-0e8a-4db6-a47e-5a9b650af020] family=transit_reports (0.0s, 1860 chars)
+Q: Did the authors say that the mere absence of a shelter breaks the legislative requirement they were applying? How did they treat shelter presence in their own evaluation?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The authors state that the presence of a bus shelter (CS2) is not a legislative requirement, although a shelter that is installed must meet specific requirements. In their own evaluation they nevertheless listed 'Existence of bus shelter' as critical stop requirement CS.2, and 34.11% of stops had a shelter.
+
+FACTS (computed from the sources)
+- "The presence of a bus shelter (CS2) at each stop is not a legislative requirement, but it does make waiting for passengers more comfortable and protects them from weather." (p. 11, Critical requirements) [E1]
+- "If a stop has a bus shelter, it must meet specific requirements." (p. 11, Critical requirements) [E1]
+- "As of the date of the study, 34.11% of the stops had a bus shelter, and the degree of compliance with the requirements is very high for access (CS3) and minimum dimensions in width (CS4) and height (CS6)." (p. 11, Critical requirements) [E1]
+- Table 3 requirement CS.2 (critical, stop itself): "Existence of bus shelter" [E2]
+- Table 3 requirement CS.3 (critical, stop itself): "Bus shelter side/ centre, min step access. 0.90 m" [E3]
+- Table 3 requirement CS.4 (critical, stop itself): "Bus shelter clear width 1.50 m to 25 cm in height and 1.35 m to 2.10 m and 2.10 m headroom" [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 11, section 'Critical requirements': The presence of a bus shelter (CS2) at each stop is not a legislative requirement, bu…
+[E2] burgos.pdf, page 8, Table 3, requirement CS.2: CS.2 (critical, stop itself): Existence of bus shelter
+[E3] burgos.pdf, page 8, Table 3, requirement CS.3: CS.3 (critical, stop itself): Bus shelter side/ centre, min step access. 0.90 m
+[E4] burgos.pdf, page 8, Table 3, requirement CS.4: CS.4 (critical, stop itself): Bus shelter clear width 1.50 m to 25 cm in height and 1
+====================================================================================================
+[54cc3f4c-8d6f-43db-ba47-dc649495464b] family=transit_reports (0.0s, 1375 chars)
+Q: How many checklist requirements are critical and non-critical, and how are they split between reaching the stop and the stop itself?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+The checklist has 12 critical and 11 non-critical requirements (23 in all). The critical ones split into 5 for access to the stop (CA) and 7 for the stop itself (CS); the non-critical ones split into 2 for access to the stop (NCA) and 9 for the stop itself (NCS).
+
+FACTS (computed from the sources)
+- "As a result, a total of 12 critical requirements and 11 non-critical requirements were approved, as detailed in Table 3." (p. 7, Data collection and methodology) [E1]
+- "To facilitate the evaluation process, each requirement was assigned a unique identifier according to its category: CA (Critical Access to Stop), CS (Critical Stop), NCA (Non-Critical Access to Stop), and NCS (Non-Critical Stop)." (p. 7, Data collection and methodology) [E1]
+- Table 3 counts: critical = 12 (CA access to stop 5: CA.1, CA.2, CA.3, CA.4, CA.5; CS stop itself 7: CS.1, CS.2, CS.3, CS.4, CS.5, CS.6, CS.7); non-critical = 11 (NCA access to stop 2: NCA.1, NCA.2; NCS stop itself 9: NCS.1, NCS.2, NCS.3, NCS.4, NCS.5, NCS.6, NCS.7, NCS.8, NCS.9); total 23 [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 7, section 'Data collection and methodology': As a result, a total of 12 critical requirements and 11 non-critical requirements wer…
+[E2] burgos.pdf, page 8, Table 3 (Requirements analysed): requirement ids CA, CS, NCA, NCS
+====================================================================================================
+[568f28d2-0503-4299-8c04-739e4cbaef2f] family=transit_reports (0.0s, 1603 chars)
+Q: A colleague says the shelters already comply with the glass-marking requirement because they have five horizontal stripes. Why did the authors still mark that requirement as unmet?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Because requirement CS.5 calls for 2 horizontal contrasting stripes 5–10 cm wide, placed at 0.70–0.80 m and 1.40–1.70 m above the floor, whereas the Burgos shelters have five bands that are narrower than required. The authors found that none of the installed shelters met this requirement, so the number of stripes alone does not make them compliant.
+
+FACTS (computed from the sources)
+- "None of the installed bus shelters meet the requirement for ‘transparent enclosure signage’ (CS5)." (p. 11, Critical requirements) [E1]
+- "The current bus shelters have five horizontal bands of smaller width than required." (p. 11, Critical requirements) [E1]
+- "While some shelters already include signage, they do not meet the required standard of two horizontal lines." (p. 16, Discussion) [E2]
+- Table 3 requirement CS.5 (critical, stop itself): "Appropriate and clear identification of transparent or translucent elements present: signalled with 2 horizontal stripes of 5–10 cm in width and at a height of between 0.70 to 0.80 m and 1.40–1.70 m from floor level and made of brightly coloured material" [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 11, section 'Critical requirements': None of the installed bus shelters meet the requirement for ‘transparent enclosure si…
+[E2] burgos.pdf, page 16, section 'Discussion': While some shelters already include signage, they do not meet the required standard o…
+[E3] burgos.pdf, page 8, Table 3, requirement CS.5: CS.5 (critical, stop itself): Appropriate and clear identification of transparent or
+====================================================================================================
+[59c283d8-8fbe-47f9-bba2-02dcdbb7ab1d] family=transit_reports (0.0s, 1775 chars)
+Q: Our checklist import has copied a seat height of “0.45 cm +/- 2 cm”. Does the supplied paper support treating that as a reliable construction specification?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The paper's checklist item NCS.7 reads '0.45 cm seat height clearance from ground +/- 2 cm in the shelter', and a ±2 cm tolerance that is larger than the 0.45 cm value shows the unit is wrong (0.45 m, i.e. 45 cm, would be plausible), but the paper never corrects it. NCS.7 is a non-critical assessment item reported only as compliance (met at 98.71% of stops), not a construction specification, and the full S1 checklist is not supplied, so the governing regulation should be checked before using the figure.
+
+FACTS (computed from the sources)
+- "The seat height requirement (NCS7) is met in the majority of cases (98.71%)." (p. 15, Non-critical Requirements) [E1]
+- Unit check on NCS.7: the printed nominal 0.45 cm is smaller than its own ±2 cm tolerance (range -1.55 to 2.45 cm, i.e. negative at the low end), so the value as printed is not a usable specification; 0.45 m (= 45 cm) would be plausible, but the paper never states the corrected unit.
+- Table 3 requirement NCS.7 (non-critical, stop itself): "0.45 cm seat height clearance from ground +/- 2 cm in the shelter" [E2]
+
+SOURCE NOTES (definitions, scope, caveats)
+- NCS.7 is a non-critical checklist item in an accessibility assessment (and the S1 Appendix checklist is not among the supplied files); the paper reports compliance, not construction specifications, so the governing regulation would have to be checked before using the figure.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 15, section 'Non-critical Requirements': The seat height requirement (NCS7) is met in the majority of cases (98.71%).
+[E2] burgos.pdf, page 8, Table 3, requirement NCS.7: NCS.7 (non-critical, stop itself): 0.45 cm seat height clearance from ground +/- 2 cm in t
+====================================================================================================
+[5c65005b-1ba0-46f1-b7ac-31b241392bba] family=transit_reports (0.0s, 1976 chars)
+Q: Could I use the supplied Kenya study to tell a resident which side of their street has a safe step-free route to the nearest town?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The Kenya study models travel time to the nearest urban centre on a 1 km grid from roads, land cover, elevation and travel barriers, and it considers physical access only. It contains no street-side, pavement, kerb or step-free route information, so it cannot tell a resident which side of their street has a safe step-free route.
+
+FACTS (computed from the sources)
+- Limitation: "Our study only considered physical access even though good physical access does not guarantee affordability or economic and social access to urban services [4, 103]." (p. 18, Limitations) [E1]
+- Limitation: "Travel time was computed to the nearest urban centre whereas there is a good likelihood of bypassing the nearest urban centre in situations where services are not available or are deemed to be inferior." (p. 17, Limitations) [E2]
+- Limitation: "Our study did not discriminate between spatial access to different sized urban areas which correspond to access to different resources, services and opportunities." (p. 18, Limitations) [E1]
+- Method: "The analysis was conducted at 1 km spatial resolution." (p. 10, Modelling travel time) [E3]
+- Limitation: "Several regions in Kenya are affected by insecurity and conflict which impede access to certain urban areas more so in North-eastern Kenya [102]." (p. 17, Limitations) [E2]
+
+SOURCE NOTES (definitions, scope, caveats)
+- The model is a raster least-cost travel-time surface (roads, land cover, elevation, barriers) to the nearest urban centre; the paper contains no pavement, kerb, street-side or step-free (disability) data, so it cannot say which side of a street has a safe step-free route.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 18, section 'Limitations': physical access only; not affordability
+[E2] kenya.pdf, page 17, section 'Limitations': nearest centre may be bypassed
+[E3] kenya.pdf, page 10, section 'Modelling travel time': analysis at 1 km resolution
+====================================================================================================
+[63004a12-c16e-4a51-843a-b913e418c071] family=transit_reports (0.0s, 2352 chars)
+Q: For a hypothetical North Eastern pilot, prioritise Garissa, Wajir and Mandera by the largest share outside one hour under scenario 7. What is the order and the percentage for each?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+By share of population outside one hour under the most pragmatic scenario 7 (walking followed by motorcycle and then vehicle transport), the order is Wajir (75.79%), Garissa (64.65%), then Mandera (59.28%). Each figure is 100 minus the county's Table 3 share within one hour (24.21% for Wajir, 35.35% for Garissa, 40.72% for Mandera).
+
+FACTS (computed from the sources)
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Garissa (North Eastern province): 35.35% of the population within 1 hour of the nearest urban centre, uncertainty range 30.32–37.52%; outside 1 hour = 100 − 35.35 = 64.65% (range 62.48–69.68%, i.e. 100 minus the upper and lower bounds) [E1]
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Wajir (North Eastern province): 24.21% of the population within 1 hour of the nearest urban centre, uncertainty range 21.47–27.23%; outside 1 hour = 100 − 24.21 = 75.79% (range 72.77–78.53%, i.e. 100 minus the upper and lower bounds) [E1]
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Mandera (North Eastern province): 40.72% of the population within 1 hour of the nearest urban centre, uncertainty range 35.72–45.67%; outside 1 hour = 100 − 40.72 = 59.28% (range 54.33–64.28%, i.e. 100 minus the upper and lower bounds) [E1]
+- Scenario 7 ranking by share outside 1 hour, largest first: Wajir (75.79%) > Garissa (64.65%) > Mandera (59.28%).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Ranges in brackets are the paper's sensitivity bounds, not 95% confidence intervals: "As a sensitivity analysis, each travel speed was varied by more or less than twenty percent (±20%); a cut-off routinely used [30, 77] to reflect possible variations (while travelling due to weather, traffic, car type, personal preferences, time of the day and other differentials) and to define an upper and lower bound of uncertainty [30, 77]." (p. 10) [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 14, Table 3, Scenario 7 column, rows Garissa, Wajir, Mandera: Garissa 35.35 [30.32–37.52]; Wajir 24.21 [21.47–27.23]; Mandera 40.72 [35.72–45.67]
+[E2] kenya.pdf, page 10, section 'Modelling travel time': speeds varied ±20% to define upper and lower uncertainty bounds
+====================================================================================================
+[65723dc8-1570-43a3-9105-d0fe5fdb0400] family=transit_reports (0.0s, 1835 chars)
+Q: Someone has put 83.8% and 33.6% side by side as two estimates of the same neighbourhood loss rate. Are they measuring the same thing?
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. 33.6% is the 'Yes' share in Table 5 ('Feeling of green spaces depleting in neighbourhood/community'), 643 of all 1,914 respondents, whereas 83.8% is the 'Yes' share in Table 3 ('Green spaces lost/losing its greenness'), 503 of the 600 respondents who answered 'Yes' to 'Availability of green spaces in community/neigbourhood'. They answer different survey questions over different denominators, so they are not two estimates of the same rate.
+
+FACTS (computed from the sources)
+- Table 5, 'Feeling of green spaces depleting in neighbourhood/community' (n = 1914): Yes 643 (33.6%); No 1271 (66.4%) [E1]
+- Table 3, 'Green spaces lost/losing its greenness' (n = 600): Yes 503 (83.8%); No 97 (16.2%) [E2]
+- Denominator: n = 600 are the 'Yes' answers to 'Availability of green spaces in community/neigbourhood' (Table 3, n = 1914); relative to all 1914: Yes 503 / 1914 = 26.28%; No 97 / 1914 = 5.07%.
+- Results text for 33.6%: "About 34% of the household heads felt the green spaces in their neighbourhood/community were depleting with 51% of them worried about the depletion and only 0.9% feeling that the local authority or community leaders are taking steps to stem the depletion." [E3]
+- Results text for 83.8%: "About 84% of the household heads indicated that the identified green spaces have either lost or are losing their greenness." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 11, Table 5, block 'Feeling of green spaces depleting in neighbourhood/community': Feeling of green spaces depleting in neighbourhood/community (n = 1914): Yes 643, No 1271
+[E2] accra.pdf, page 8, Table 3, block 'Green spaces lost/losing its greenness': Green spaces lost/losing its greenness (n = 600): Yes 503, No 97
+[E3] accra.pdf, page 6, section 'Results': text describing 33.6%
+====================================================================================================
+[70257725-5800-42d0-a7bd-4333572bee3e] family=transit_reports (0.0s, 1909 chars)
+Q: For the SDG comparison, were electricity connectivity and under-five mortality both measured in 2019? Which one was the non-significant correlation?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: 'Under mortality rate' (indicator 3.2.1) uses 2014 data; 'Electricity connectivity' (indicator 7.1.1) uses 2019 data (Table 2). The non-significant correlation was under-five mortality (p = 0.0834); the other indicators were all significant at p < 0.05.
+
+FACTS (computed from the sources)
+- Table 2: SDG 3 indicator 3.2.1 'Under mortality rate' (definition: The probability that a child will die before reaching the age of five expressed per 1000 live births) uses data from 2014 [E1].
+- Table 2: SDG 7 indicator 7.1.1 'Electricity connectivity' (definition: The percentage distribution of conventional households using electricity as the main type of lighting) uses data from 2019 [E2].
+- "The correlation coefficients between the proportion of the population within 1-hour travel time of an urban centre for the most pragmatic scenario and each of the ten SDG indicators exhibited moderate to strong [83] positive or negative correlations which were all significant at p <0.05 except for the under-five mortality (p = 0.0834) (S4 Appendix)." (p. 13, Results) [E3]
+
+SOURCE NOTES (definitions, scope, caveats)
+- "The data used to define the indicators were obtained from the 2019 Kenya population census and household sample surveys from the different years indicated in Table 2 [61, 85, 86]." [E4] The correlation matrix itself is in S4 Appendix (a DOCX supplement not bundled with the PDF/HTML).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 11, Table 2, SDG 3 indicator 3.2.1: Under mortality rate: data year 2014
+[E2] kenya.pdf, page 11, Table 2, SDG 7 indicator 7.1.1: Electricity connectivity: data year 2019
+[E3] kenya.pdf, page 13, section 'Results': all correlations significant except under-five mortality
+[E4] kenya.pdf, page 11, section 'County level metrics and correlation with SDGs indicators': indicator data from different years
+====================================================================================================
+[748e2730-e33b-400b-8134-546047cdf1b8] family=transit_reports (0.0s, 1568 chars)
+Q: For Wajir in scenario 7, what share is outside the one-hour zone? Please carry through the table’s uncertainty range as well, without relabelling it as a 95% confidence interval.
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Under the most pragmatic scenario 7 (walking followed by motorcycle and then vehicle transport), 75.79% of Wajir's population is outside the one-hour zone (100 minus the 24.21% within one hour in Table 3), with an uncertainty range of 72.77–78.53% derived from the table's bounds of 21.47–27.23%. The range is the paper's sensitivity bound from varying every travel speed by ±20%, not a 95% confidence interval.
+
+FACTS (computed from the sources)
+- Table 3, scenario 7 (walking followed by motorcycle and then vehicle transport, pragmatic), Wajir (North Eastern province): 24.21% of the population within 1 hour of the nearest urban centre, uncertainty range 21.47–27.23%; outside 1 hour = 100 − 24.21 = 75.79% (range 72.77–78.53%, i.e. 100 minus the upper and lower bounds) [E1]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Ranges in brackets are the paper's sensitivity bounds, not 95% confidence intervals: "As a sensitivity analysis, each travel speed was varied by more or less than twenty percent (±20%); a cut-off routinely used [30, 77] to reflect possible variations (while travelling due to weather, traffic, car type, personal preferences, time of the day and other differentials) and to define an upper and lower bound of uncertainty [30, 77]." (p. 10) [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 14, Table 3, Scenario 7 column, rows Wajir: Wajir 24.21 [21.47–27.23]
+[E2] kenya.pdf, page 10, section 'Modelling travel time': speeds varied ±20% to define upper and lower uncertainty bounds
+====================================================================================================
+[79b9a1c9-14ff-460c-bfb8-e3b4666b3f32] family=transit_reports (0.0s, 1085 chars)
+Q: What dates should I put next to the household interviews and the latest NDVI image in this Accra briefing? I do not want to label either as 2023 observations.
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Use January 2022 for the household interviews and 13 August 2020 (Landsat 8) for the latest NDVI image. 2023 is only the article's publication year (published June 23, 2023), not an observation date.
+
+FACTS (computed from the sources)
+- "Data collection took place in January, 2022." (p. 4, Study population, sampling and data collection) [E1]
+- NDVI images: "The satellite images used were captured on the following dates: 2000–2000/02/12 from Landsat 7, 2015–2015/01/01 from Landsat 8, and 2020–2020/08/13 from Landsat 8." [E2]
+- Latest NDVI image: 2020/08/13 (Landsat 8).
+- The article was published on June 23, 2023 [E3]; publication year is not the observation date.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 4, section 'Study population, sampling and data collection': household data collected January 2022
+[E2] accra.pdf, page 5, section 'Generation of Normalized Difference Vegetation Index (NDVI) maps': NDVI images 2000/02/12, 2015/01/01, 2020/08/13
+[E3] accra.pdf, page 1, citation box: Published June 23, 2023
+====================================================================================================
+[7c4fff15-32d3-44a6-aa13-6659f186e5b4] family=transit_reports (0.0s, 1654 chars)
+Q: Can I say the survey found that women had a 6.92 times higher probability of using green spaces? Which estimate was adjusted?
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. 6.92 is the adjusted odds ratio (95% CI 3.13–15.26) for Female versus Male household heads in Table 6 (green space use); it compares odds, not probabilities. The crude odds ratio was 5.91 (95% CI 2.83–12.35) and the adjusted odds ratio was 6.92 (95% CI 3.13–15.26); the adjusted model controls for population density of district, income level of district, and neighbourhood greenness, among the 600 household heads in that analysis.
+
+FACTS (computed from the sources)
+- Table 6 (Table 6. Association of green space use with socio-demographic characteristics of household heads (n = 600).), Gender - Female: crude odds ratio 5.91 (95% CI 2.83–12.35; excludes 1); adjusted odds ratio 6.92 (95% CI 3.13–15.26; excludes 1) [E1].
+- Text: "Female household heads had 6.9 times higher odds (OR = 6.92; 95% CI: 3.13, 15.26) of using green spaces compared to their male counterparts." [E2]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Table 6 footnote: "Models adjusted for population density of district, income level of district, and neighbourhood greenness." [E1]
+- Reference category for Gender in Table 6: Male (OR 1.00).
+- Method: "Odds ratios and their corresponding 95% confidence intervals were estimated from the models." [E3] An odds ratio compares odds, not probabilities, so it is not 'N times higher probability'.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 12, Table 6, row Gender: Female: Female: crude OR 5.91, adjusted OR 6.92
+[E2] accra.pdf, page 9, section 'Results': text reports the odds ratio
+[E3] accra.pdf, page 1, section 'Abstract': odds ratios from logistic regression
+====================================================================================================
+[839480ab-e2cb-40e9-bd84-6cd484eebee9] family=transit_reports (0.0s, 1180 chars)
+Q: How many respondents selected “not suitable for children to play” as their reason for not using a local green space? Would they all fit in a hypothetical 150-person outreach pilot, and what share of non-users do they represent?
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+145 respondents selected 'Not suitable for children to play' (Table 3, 'Reasons for not using green spaces'). Yes, all 145 would fit in a 150-person pilot, with 5 places to spare. They represent 26.70% of the 543 respondents who answered 'No' to 'Use of green spaces in community/neighbourhood'.
+
+FACTS (computed from the sources)
+- Table 3, 'Reasons for not using green spaces' (n = 543): Having to travel long distance 61 (11.2%); No toilet facilities 6 (1.1%); No sitting area 14 (2.6%); Not in good state incl. loss of greenness 47 (8.7%); Not well equipped for relaxation and excitement 79 (14.5%); Not safe and secure 3 (0.6%); Limited in size 1 (0.2%); Very noisy 24 (4.4%); Not suitable for children to play 145 (26.7%); Other reasons 147 (27.1%); Missing 16 (2.9%) [E1]
+- 'Not suitable for children to play': 145 of 543 = 26.70% (printed 26.7%); a 150-person pilot can hold all 145 (5 places to spare).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 9, Table 3, block 'Reasons for not using green spaces': Reasons for not using green spaces (n = 543): Having to travel long distance 61, No toilet facilities 6, N
+====================================================================================================
+[83d428f2-313f-4787-83e2-9b6d1a57e477] family=transit_reports (0.0s, 909 chars)
+Q: The results call 79 urban areas “29%” of the 307 total. Is that arithmetic consistent? Please separate the printed claim from what those two counts actually imply.
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No, the arithmetic is not consistent: the paper prints 79 (29%) against a total of 307, but 79 / 307 = 25.73%. 29% of 307 would be about 89, and the paper does not explain the difference, so the printed percentage should not be quoted without the counts.
+
+FACTS (computed from the sources)
+- Printed claim: "Nine counties (Nairobi, Kiambu, Mombasa, Nakuru, Kajiado, Uasin Gishu, Kisumu, Machakos and Kilifi) contained 79 (29%) urban areas and over 70% of Kenya’s urban population." [E1]
+- Implied by the counts: 79 / 307 × 100 = 25.73%, not 29% [E2]. 29% of 307 would be 89.0; 79 would be 29% of about 272. The printed percentage is inconsistent with the two counts; the paper does not explain the difference.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 12, section 'Results': printed 79 (29%)
+[E2] kenya.pdf, page 1, section 'Abstract': total 307
+====================================================================================================
+[851c36d1-e79e-4a51-953c-18d52af14a5e] family=transit_reports (0.0s, 1296 chars)
+Q: In the home-greening results, does the high-income district row still clearly show lower odds after adjustment? Please compare the two estimates and their intervals.
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. For High-income (Income level of district, Table 8, green space development at home, reference Low-income), the crude odds ratio is 0.27 (95% CI 0.18–0.41), clearly below 1, while the adjusted odds ratio is 0.97 (95% CI 0.63–1.50), whose interval includes 1, so the association is no longer statistically clear after adjustment. The adjusted model controls for availability of green spaces in neighbourhood, income level of district, and neighbourhood greenness.
+
+FACTS (computed from the sources)
+- Table 8 (Table 8. Association of green space development at home, and characteristics of district/neighbourhood and cha), Income level of district - High-income: crude odds ratio 0.27 (95% CI 0.18–0.41; excludes 1); adjusted odds ratio 0.97 (95% CI 0.63–1.50; includes 1, not statistically significant) [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Table 8 footnote: "Models adjusted for availability of green spaces in neighbourhood, income level of district, and neighbourhood greenness." [E1]
+- Reference category for Income level of district in Table 8: Low-income (OR 1.00).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 14, Table 8, row Income level of district: High-income: High-income: crude OR 0.27, adjusted OR 0.97
+====================================================================================================
+[8902580b-6dfc-4166-a9a0-51590c7e7d57] family=transit_reports (0.0s, 1325 chars)
+Q: If a village is inside the pragmatic one-hour zone, does the paper establish that residents can afford the journey and obtain the services they need?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The paper models only physical travel time to the nearest urban centre and states that good physical access does not guarantee affordability or economic and social access to urban services. It also notes that people may bypass the nearest centre when services there are unavailable or inferior, and it does not distinguish urban centres by size or by the services they offer.
+
+FACTS (computed from the sources)
+- Limitation: "Our study only considered physical access even though good physical access does not guarantee affordability or economic and social access to urban services [4, 103]." (p. 18, Limitations) [E1]
+- Limitation: "Travel time was computed to the nearest urban centre whereas there is a good likelihood of bypassing the nearest urban centre in situations where services are not available or are deemed to be inferior." (p. 17, Limitations) [E2]
+- Limitation: "Our study did not discriminate between spatial access to different sized urban areas which correspond to access to different resources, services and opportunities." (p. 18, Limitations) [E1]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 18, section 'Limitations': physical access only; not affordability
+[E2] kenya.pdf, page 17, section 'Limitations': nearest centre may be bypassed
+====================================================================================================
+[93b6b84e-860b-4431-9f28-7d22767d6cde] family=transit_reports (0.0s, 1205 chars)
+Q: I need a headline for the whole Accra household sample. What percentage actually reported using a community green space, and why is that not the 9.5% in the table?
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+2.98% of the whole sample (57 of 1,914 respondents) answered 'Yes' to 'Use of green spaces in community/neighbourhood'. The 9.5% in Table 3 uses a smaller denominator: 57 of the 600 respondents who answered 'Yes' to 'Availability of green spaces in community/neigbourhood'.
+
+FACTS (computed from the sources)
+- Table 3, 'Use of green spaces in community/neighbourhood' (n = 600): Yes 57 (9.5%); No 543 (90.5%) [E1]
+- Denominator: n = 600 are the 'Yes' answers to 'Availability of green spaces in community/neigbourhood' (Table 3, n = 1914); relative to all 1914: Yes 57 / 1914 = 2.98%; No 543 / 1914 = 28.37%.
+- Results text for 9.5%: "Of the 31% of household heads who mentioned the availability of green spaces in their community/neighbourhood, only 9.5% reported using these green spaces with 30% of these respondents using the green spaces occasionally i.e. mostly on public holidays." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 8, Table 3, block 'Use of green spaces in community/neighbourhood': Use of green spaces in community/neighbourhood (n = 600): Yes 57, No 543
+[E2] accra.pdf, page 6, section 'Results': text describing 9.5%
+====================================================================================================
+[a7e846be-4821-4b7a-bf39-d1a522718c47] family=transit_reports (0.0s, 1425 chars)
+Q: Is this a 2025 survey of the Burgos stops? What period was the fieldwork actually carried out in?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The fieldwork was carried out between January and June 2022, starting with focus groups in January 2022; 2025 is the publication year (published April 29, 2025).
+
+FACTS (computed from the sources)
+- "Conducted between January and June 2022, the research validates the methodology’s replicability and adaptability to other urban contexts." (p. 6, Data collection and methodology) [E1]
+- "During the focus group discussions conducted in January 2022, it became evident that some of the initially identified requirements were overly stringent, requiring adjustments to their benchmarks." (p. 6, Data collection and methodology) [E1]
+- "The primary limitation of this study is the time elapsed between the fieldwork, data tabulation, analysis, and writing, during which certain changes in the city’s infrastructure may have slightly altered the findings." (p. 17, Discussion) [E2]
+- The article was published on April 29, 2025 [E3]; that is the publication date, not the fieldwork date.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 6, section 'Data collection and methodology': Conducted between January and June 2022, the research validates the methodology’s rep…
+[E2] burgos.pdf, page 17, section 'Discussion': The primary limitation of this study is the time elapsed between the fieldwork, data …
+[E3] burgos.pdf, page 1, citation box: Published April 29, 2025
+====================================================================================================
+[a9aa8b52-0d5c-4d48-be42-3e1077a1707b] family=transit_reports (0.0s, 3063 chars)
+Q: The paper calls Braille and audio information non-critical. Does that mean the authors found it unimportant, or that it is optional under accessibility rules?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Neither. In this paper 'non-critical' means that people with physical disabilities can manage without the feature without significantly affecting their autonomy and safety, and the authors describe these requirements as important according to regulations. They kept them in the checklist because they are essential for people with visual or hearing impairments, and they found that no signpost or bus shelter in Burgos offered Braille information.
+
+FACTS (computed from the sources)
+- "Critical requirements must always be met to ensure the autonomous and safe use of public transport by people with physical disabilities or reduced mobility." (p. 7, Data collection and methodology) [E1]
+- "Non-critical requirements, while important according to regulations, can be managed by people with physical disabilities without significantly affecting their autonomy and safety when using public transport." (p. 7, Data collection and methodology) [E1]
+- "The classification of requirements was guided by the question: “Does the absence of this requirement impact your ability to use public transport autonomously and safely?”" (p. 7, Data collection and methodology) [E1]
+- "However, certain requirements, while not critical for individuals with physical disabilities, were deemed essential for people with other disabilities, such as those with visual or hearing impairments." (p. 7, Data collection and methodology) [E1]
+- "Consequently, these requirements were retained to ensure a more inclusive approach." (p. 7, Data collection and methodology) [E1]
+- "While these requirements are not essential for a person with a physical disability to access or remain at the bus stop, these features significantly impact the experience of individuals with visual or hearing impairments." (p. 16, Discussion) [E2]
+- "None of the signposts and bus shelters provide information, names, or routes of the lines in Braille (NCS4-NCS5)." (p. 15, Non-critical Requirements) [E3]
+- Table 3 requirement NCS.4 (non-critical, stop itself): "Line information: Identification and denomination in Braille on the signpost" [E4]
+- Table 3 requirement NCS.5 (non-critical, stop itself): "Line Information: Identification, name and route in Braille on the marquee bus shelter" [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 7, section 'Data collection and methodology': Critical requirements must always be met to ensure the autonomous and safe use of pub…
+[E2] burgos.pdf, page 16, section 'Discussion': While these requirements are not essential for a person with a physical disability to…
+[E3] burgos.pdf, page 15, section 'Non-critical Requirements': None of the signposts and bus shelters provide information, names, or routes of the l…
+[E4] burgos.pdf, page 8, Table 3, requirement NCS.4: NCS.4 (non-critical, stop itself): Line information: Identification and denomination in Br
+[E5] burgos.pdf, page 8, Table 3, requirement NCS.5: NCS.5 (non-critical, stop itself): Line Information: Identification, name and route in Bra
+====================================================================================================
+[c27d5b4e-15a5-4f89-a257-460146c89d4e] family=transit_reports (0.0s, 1214 chars)
+Q: How many stops had an information display, and how many of those displays also offered audible announcements?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+67 stops (15.55%) had a digital information display (NCS8), and none of those displays offered audible announcements (NCS9).
+
+FACTS (computed from the sources)
+- "Sixty-seven bus stops (15.55%) are equipped with bus information displays (NCS8) like the one in Fig 16." (p. 15, Non-critical Requirements) [E1]
+- "None of these stops have an audible announcement system (NCS9) for the visually impaired, nor a control or alternative system for the visually impaired." (p. 15, Non-critical Requirements) [E1]
+- Table 3 requirement NCS.8 (non-critical, stop itself): "Digital display information panel" [E2]
+- Table 3 requirement NCS.9 (non-critical, stop itself): "Digital display with audible information available" [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 15, section 'Non-critical Requirements': Sixty-seven bus stops (15.55%) are equipped with bus information displays (NCS8) like…
+[E2] burgos.pdf, page 8, Table 3, requirement NCS.8: NCS.8 (non-critical, stop itself): Digital display information panel
+[E3] burgos.pdf, page 8, Table 3, requirement NCS.9: NCS.9 (non-critical, stop itself): Digital display with audible information available
+====================================================================================================
+[d05d2011-49c7-4da1-8e38-6276bd84fdfb] family=transit_reports (0.0s, 1080 chars)
+Q: Which counties join the more-than-two-hour mean-travel-time list when the paper moves from vehicle only to its pragmatic scenario?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Samburu, Mandera and West Pokot join the list. Under the most optimistic scenario 4 (vehicle only), 8 counties had a mean travel time of more than 2 hours (Marsabit, Tana River, Turkana, Isiolo, Garissa, Wajir, Lamu and Kitui); the most pragmatic scenario 7 (walking followed by motorcycle and then vehicle transport) adds Samburu, Mandera and West Pokot, giving 11 counties.
+
+FACTS (computed from the sources)
+- Counties with mean travel time > 2 hours under the most optimistic scenario (vehicle only): Marsabit, Tana River, Turkana, Isiolo, Garissa, Wajir, Lamu, Kitui (8 counties) [E1].
+- Counties added under the pragmatic scenario: Samburu, Mandera, West Pokot (3 more, 11 in total) [E1]. Quote: "In addition to these eight counties, the pragmatic scenario, also identified Samburu, Mandera, and West Pokot counties as having an average travel time of more than 120 minutes to the nearest urban area (S2 Appendix)."
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 12, section 'Results': 8 counties >2 h, vehicle only
+====================================================================================================
+[d8a4bdae-c519-464c-a460-d65218c68567] family=transit_reports (0.0s, 1578 chars)
+Q: Here is a hypothetical stop: the approach pavement is 1.60 m wide, the step-free crossing is 90 m away, and the shelter entrance is 0.85 m wide. Against the paper’s relevant width and distance criteria, which pass and which fail? Please identify the corresponding checklist items.
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+The pavement width of 1.60 m passes CA.4 (at least 1.50 m); the crossing distance of 90 m passes CA.5 (less than 100 m); the shelter entrance width of 0.85 m fails CS.3 (at least 0.90 m). So CA.4 and CA.5 are met and CS.3 is not.
+
+FACTS (computed from the sources)
+- Hypothetical 'a hypothetical stop: the approach pavement is 1.60 m wide': 1.60 m vs CA.4 (at least 1.50 m): PASS [E1].
+- Hypothetical 'step-free crossing is 90 m away': 90.00 m vs CA.5 (less than 100 m): PASS [E2].
+- Hypothetical 'shelter entrance is 0.85 m wide': 0.85 m vs CS.3 (at least 0.90 m): FAIL [E3].
+- Table 3 requirement CA.4 (critical, access to stop): "Wide enough pavement" [E4]
+- Table 3 requirement CA.5 (critical, access to stop): "Existence of step free access road crossing at a distance less than 100 m" [E2]
+- Table 3 requirement CS.3 (critical, stop itself): "Bus shelter side/ centre, min step access. 0.90 m" [E3]
+
+SOURCE NOTES (definitions, scope, caveats)
+- Table 3 labels CA.3 'Sidewalk wide enough', but the results describe CA3 as the sidewalk slope ("The sidewalk slope (CA3) is satisfactory at 88.40% of the stops.…" [E1]); the pavement-width criterion is CA4.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 10, section 'Critical requirements': CA.4: at least 1.50 m
+[E2] burgos.pdf, page 8, Table 3, requirement CA.5: CA.5: less than 100 m
+[E3] burgos.pdf, page 8, Table 3, requirement CS.3: CS.3: at least 0.90 m
+[E4] burgos.pdf, page 8, Table 3, requirement CA.4: CA.4 (critical, access to stop): Wide enough pavement
+====================================================================================================
+[de08df4b-65a6-42ac-a35f-55b7b7cae391] family=transit_reports (0.0s, 842 chars)
+Q: Among the green-space users, how many said they went at least once a week? Please give the count and percentage, without including monthly or occasional visitors.
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+37 of the 57 respondents in Table 3, 'Frequency of green space use' (64.91%) went at least once a week: 8 Daily, 14 1x/Week, 13 2-3x/Week and 2 4-5x/Week, excluding monthly and occasional visitors.
+
+FACTS (computed from the sources)
+- Table 3, 'Frequency of green space use' (n = 57): Daily 8 (14.0%); 1x/Week 14 (24.6%); 2-3x/Week 13 (22.8%); 4-5x/Week 2 (3.5%); Once/Month 2 (3.5%); Twice/Month 1 (1.8%); Occasionally/Public Holidays 17 (29.8%) [E1]
+- At least once a week = Daily 8 + 1x/Week 14 + 2-3x/Week 13 + 4-5x/Week 2 = 37 of 57 = 64.91% (monthly and occasional rows excluded).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 8, Table 3, block 'Frequency of green space use': Frequency of green space use (n = 57): Daily 8, 1x/Week 14, 2-3x/Week 13, 4-5x/Week 2, Once/Month 2
+====================================================================================================
+[de16b9dc-cf59-4338-9a34-6a763a01d802] family=transit_reports (0.0s, 2015 chars)
+Q: The results say 68.91% meet all critical access requirements, or 73.33% after excluding the unidentified stops. What single whole-number count is consistent with both rounded percentages, and what are the two denominators?
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+297 is the only whole number consistent with both rounded percentages: 297 / 431 = 68.91% and 297 / 405 = 73.33%. The two denominators are the 431 bus stops assessed and the 405 stops reviewed against all requirements, which leaves out the 26 stops without identification.
+
+FACTS (computed from the sources)
+- "68.91% of the bus stops meet all critical requirements for access to the bus stop (CA)." (p. 9, Critical requirements) [E1]
+- "Regarding the critical stop requirements (CS), at the time of the study, none of the 431 bus stops met all seven requirements." (p. 10, Critical requirements) [E2]
+- "Non-critical requirements are not fully met at any bus stop." (p. 16, Discussion) [E3]
+- "Of these, 26 lacked any form of identification, such as shelters, signage, or information displays, meaning that not all accessibility requirements could be applied." (p. 9, Results) [E4]
+- "Nevertheless, these stops were not entirely excluded from the analysis; instead, the presence of a line post and/or a shelter was assessed, with both elements classified as ‘No’." (p. 9, Results) [E4]
+- "For the remaining 405 stops, all requirements were reviewed." (p. 9, Results) [E4]
+- Denominators: 431 stops assessed [E4] and 405 fully reviewed stops [E4].
+- Whole-number count consistent with both: 297 (297 / 431 = 68.9095% -> 68.91%; 297 / 405 = 73.3333% -> 73.33%); it is the only integer that fits both.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 9, section 'Critical requirements': 68.91% of the bus stops meet all critical requirements for access to the bus stop (CA…
+[E2] burgos.pdf, page 10, section 'Critical requirements': Regarding the critical stop requirements (CS), at the time of the study, none of the …
+[E3] burgos.pdf, page 16, section 'Discussion': Non-critical requirements are not fully met at any bus stop.
+[E4] burgos.pdf, page 9, section 'Results': Of these, 26 lacked any form of identification, such as shelters, signage, or informa…
+====================================================================================================
+[e14504f8-a74a-416f-92a4-11452a9b7ae4] family=transit_reports (0.0s, 998 chars)
+Q: For a hypothetical pixel, Landsat 8 band 5 is 0.42 and band 4 is 0.18. What NDVI does the paper’s method give, and would I use those same band numbers for its Landsat 7 image?
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+The paper's Landsat 8 method gives NDVI = (band 5 − band 4) / (band 5 + band 4) = (0.42 − 0.18) / (0.42 + 0.18) = 0.400. No, you would not reuse those band numbers for its Landsat 7 image: there the paper uses band 4 as near-infrared and band 3 as red.
+
+FACTS (computed from the sources)
+- Band assignment in the paper: "For Landsat 7, the NIR range is band 4 and red range is band 3 whereas for Landsat 8, the NIR range is band 5 and red range is band 4." [E1]
+- Landsat 8: NDVI = (NIR − Red) / (NIR + Red) = (band 5 − band 4) / (band 5 + band 4) = (0.42 − 0.18) / (0.42 + 0.18) = 0.24 / 0.60 = 0.400 [E1]
+- Landsat 7 uses different bands: NIR = band 4, red = band 3, so its NDVI is (band 4 − band 3) / (band 4 + band 3); the Landsat 8 band numbers (5 and 4) do not carry over.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 5, section 'Generation of Normalized Difference Vegetation Index (NDVI) maps': L7 NIR=b4 red=b3; L8 NIR=b5 red=b4
+====================================================================================================
+[e8127164-224f-4f19-a3c5-f7d217e87d86] family=transit_reports (0.0s, 1457 chars)
+Q: Can you reconcile the number of households with green space at home with the total across the five home-green-space type rows? Please flag any gap rather than inventing an extra category.
+CONTEXT: Amegah et al. (2023), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Table 5, 'Type of green spaces in house' gives n = 406, but its 5 rows (Trees and flowers 315, Lawns 13, Trees, flowers and lawns 61, Plantation and garden 7, Trees, flowers, lawns, plantation and garden 9) sum to 405, so 1 response is unaccounted for. The printed percentages are consistent with a denominator of 405 (Trees and flowers 315 / 405 = 77.78%), not 406 (315 / 406 = 77.59%). The paper does not explain the gap, so it should be reported as unexplained rather than assigned to another category.
+
+FACTS (computed from the sources)
+- Table 5, 'Type of green spaces in house' (n = 406): Trees and flowers 315 (77.8%); Lawns 13 (3.2%); Trees, flowers and lawns 61 (15.1%); Plantation and garden 7 (1.7%); Trees, flowers, lawns, plantation and garden 9 (2.2%) [E1]
+- Check: the rows sum to 405, not the stated n = 406 (gap 1, 1 response(s) unaccounted for). The printed percentages are consistent with denominator 405 (315 / 405 = 77.78%, whereas 315 / 406 = 77.59%).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "If the source has a gap or inconsistency, say what is known and what remains unresolved." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] accra.pdf, page 11, Table 5, block 'Type of green spaces in house': Type of green spaces in house (n = 406): Trees and flowers 315, Lawns 13, Trees, flowers and lawns 61
+[E2] SourceGuide.md, paragraph 3: report gaps and inconsistencies
+====================================================================================================
+[e9d24cbb-2e8c-409e-b4c7-4d9a94d35a25] family=transit_reports (0.0s, 1392 chars)
+Q: Which travel scenario should I use if I want the paper’s “most pragmatic” estimate, and what journey does it represent?
+CONTEXT: Macharia et al. (2021), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+Use scenario 7, which the paper calls the most pragmatic: walking followed by motorcycle and then vehicle transport. It represents a journey in which, from a residence, a person will first walk across areas where no road network or motorcycle passable path exists (with variable walking speeds depending on the land cover type); then take a motorcycle at the nearest motorcycle passable path or rural road to the nearest higher-class road from where the person will take a vehicle to town.
+
+FACTS (computed from the sources)
+- "We consider scenario 7 as the most pragmatic scenario given that majority of Kenyans are likely to use it because it combines the three common modes of walking, motorcycle, and vehicular transport [57 – 59, 61, 74]." (p. 10, Travel scenarios) [E1]
+- "For a combined travel scenario (for example, scenario 7); it is assumed that from a residence, a person will first walk across areas where no road network or motorcycle passable path exists (with variable walking speeds depending on the land cover type); then take a motorcycle at the nearest motorcycle passable path or rural road to the nearest higher-class road from where the person will take a vehicle to town." (p. 10, Travel scenarios) [E1]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] kenya.pdf, page 10, section 'Travel scenarios': scenario 7 = most pragmatic
+====================================================================================================
+[ef3377fa-d65a-4382-adaf-c18ee8247cf2] family=transit_reports (0.0s, 1643 chars)
+Q: For the walking approach, should we describe tree pits and manhole covers as having the same reported condition? Give the figures for each.
+CONTEXT: Elorduy et al. (2025), supplied paper. Use its printed figures. Round derived percentages to two decimals, time differences to 0.1 minute and NDVI to three decimals. Quoted population estimates in millions retain their source precision; counts are exact. Question-defined scenarios are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. Manhole covers, grilles and gratings were flush with the pavement at 94.32% of stops (NCA1), whereas 38.2% of tree surrounds were uncovered or not flush, i.e. about 61.8% compliant (NCA2), so tree pits were in clearly worse condition.
+
+FACTS (computed from the sources)
+- "94.32% of the stops have manhole covers, grilles, and gratings that are flush with the pavement." (p. 12, Non-critical Requirements) [E1]
+- "However, a significant percentage of tree surrounds (38.2%), as shown in Fig 13, are either not covered or not flush with the pavement." (p. 12, Non-critical Requirements) [E1]
+- Not the same condition: manhole covers/grilles/gratings flush at 94.32% of stops (so 5.68% not flush, NCA.1), whereas 38.2% of tree surrounds are uncovered or not flush (implying about 61.8% compliant, NCA.2). Note the tree figure is phrased as a share of tree surrounds, the manhole figure as a share of stops.
+- Table 3 requirement NCA.1 (non-critical, access to stop): "Gratings and manhole cover flush with flooring" [E2]
+- Table 3 requirement NCA.2 (non-critical, access to stop): "Tree trenches covered or flush with pavement" [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] burgos.pdf, page 12, section 'Non-critical Requirements': 94.32% of the stops have manhole covers, grilles, and gratings that are flush with th…
+[E2] burgos.pdf, page 8, Table 3, requirement NCA.1: NCA.1 (non-critical, access to stop): Gratings and manhole cover flush with flooring
+[E3] burgos.pdf, page 8, Table 3, requirement NCA.2: NCA.2 (non-critical, access to stop): Tree trenches covered or flush with pavement
+
+
+STDERR

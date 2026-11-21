@@ -1,0 +1,462 @@
+====================================================================================================
+[0e000229-2b6a-467a-9c84-5f79b7c5a2ce] family=bike_sharing (0.0s, 848 chars)
+Q: Did the hourly export drop leap day altogether? Check 29 February 2012 and tell me how many hourly rows it has and which hour label is absent.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+No, the hourly export did not drop 29 February 2012 altogether: hour.csv has 23 hourly rows for that date, and hour label 4 is absent.
+
+FACTS (computed from the sources)
+- 2012-02-29: hour.csv has 23 hourly rows (not dropped altogether), absent hour label(s): 4 (1 label(s)); first recorded hour label 0, last 23 [E1]. Recorded rentals in those rows: 1,834.
+- 2012-02-29 in day.csv: cnt = 1,834 [E2] (hourly sum 1,834).
+
+SOURCE NOTES (definitions, scope, caveats)
+- An absent hour label is an unrecorded hour: it is not a recorded zero and should not be filled in. Neither file nor the Readme explains why hours are absent.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, dteday=2012-02-29, instant 10056-10078, hr column: 23 rows; absent hr 4
+[E2] day.csv, dteday=2012-02-29, cnt: daily cnt 1834
+====================================================================================================
+[1677ccc8-6951-44b7-8b13-0139d3ceea54] family=bike_sharing (0.0s, 1060 chars)
+Q: What period have we actually been given, and how do the yr codes map to calendar years? Please include the number of daily records.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+The supplied files cover 1 January 2011 to 31 December 2012, and day.csv has 731 daily records, one per date. The yr code maps 0 to 2011 (365 records) and 1 to 2012 (366 records), as the Readme states. hour.csv holds 17,379 hourly records over the same period.
+
+FACTS (computed from the sources)
+- day.csv covers 2011-01-01 to 2012-12-31: 731 daily records, one per date (731 distinct dates) [E1].
+- Year codes in the data: yr=0: 2011-01-01 to 2011-12-31, 365 daily records; yr=1: 2012-01-01 to 2012-12-31, 366 daily records [E2].
+- Readme defines yr as 'year (0: 2011, 1:2012)' [E3].
+- hour.csv covers 2011-01-01 hr 0 to 2012-12-31 hr 23: 17,379 hourly records over 731 dates.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, dteday column, instant 1 to 731: 2011-01-01 to 2012-12-31, 731 rows
+[E2] day.csv, yr and dteday columns: yr=0: 2011-01-01 to 2011-12-31, 365 daily records; yr=1: 2012-01-01 to 2012-12-31, 366 dai
+[E3] Readme.txt, section Dataset characteristics, field yr: yr : year (0: 2011, 1:2012)
+====================================================================================================
+[20abdd42-06bf-4526-a214-a71727cffccd] family=bike_sharing (0.0s, 731 chars)
+Q: How much did recorded annual rentals grow from 2011 to 2012? I need both annual totals and the percentage change using 2011 as the baseline.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+Recorded annual rentals (sum of daily cnt) were 1,243,103 in 2011 and 2,049,576 in 2012, an increase of 806,473 rentals, which is 64.88% growth with 2011 as the baseline.
+
+FACTS (computed from the sources)
+- Recorded annual rentals (sum of day.csv cnt): 2011 = 1,243,103; 2012 = 2,049,576 [E1]. hour.csv gives the same totals: 1,243,103, 2,049,576.
+- Change 2011 to 2012: +806,473 rentals = 64.88% growth with 2011 as the baseline ((2,049,576 - 1,243,103) / 1,243,103 x 100).
+
+SOURCE NOTES (definitions, scope, caveats)
+- These are recorded rental counts (cnt), not distinct users.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, cnt summed by yr: 2011: 1,243,103; 2012: 2,049,576
+====================================================================================================
+[25f916dc-8087-4e0f-b415-f3402b9d4598] family=bike_sharing (0.0s, 1622 chars)
+Q: Does weather category 4 mean there were no rentals? Check all recorded hourly examples, give their number and mean cnt, and keep the limits of that evidence clear.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: hour.csv has 3 recorded hourly rows with weathersit 4 (26 January 2011 hour 16: 36 rentals; 9 January 2012 hour 18: 164 rentals; 21 January 2012 hour 1: 23 rentals), all with rentals, and their mean cnt is 223 / 3 = 74.33 rentals per hour. As evidence this is limited: only 3 examples are too few for a reliable estimate, they cover recorded hours only, and an association with the weather label does not show what the weather causes.
+
+FACTS (computed from the sources)
+- Readme weathersit 4 = 'Heavy Rain + Ice Pallets + Thunderstorm + Mist, Snow + Fog' [E1].
+- hour.csv rows with weathersit = 4: 3 [E2] (2011-01-26 hr 16: cnt 36 (casual 1, registered 35); 2012-01-09 hr 18: cnt 164 (casual 6, registered 158); 2012-01-21 hr 1: cnt 23 (casual 1, registered 22)).
+- Mean cnt over those 3 rows = 223 / 3 = 74.33; min 23, max 164. Rows with cnt = 0: 0.
+- So no: weathersit 4 does not mean zero rentals; every recorded example has rentals.
+- day.csv dates with daily weathersit = 4: 0.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Limits: only 3 hourly examples, so the mean is not a reliable estimate; the weather code is a label per hour (Readme: weather extracted from freemeteo.com), counts are system-wide aggregates, and an association does not show what weather causes. It says nothing about hours that were not recorded.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Readme.txt, section Dataset characteristics, field weathersit: 4: Heavy Rain + Ice Pallets + Thunderstorm + Mist, Snow + Fog
+[E2] hour.csv, weathersit=4, instant 586, 8855, 9124: 3 rows, mean cnt 74.33
+====================================================================================================
+[29d5566f-c795-4b6c-a2d5-2097b25ccbea] family=bike_sharing (0.0s, 897 chars)
+Q: Before I build the dashboard, can you reconcile daily rental totals with the hourly file? Give the total rentals in each and the number of dates where their daily cnt totals disagree.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+The daily and hourly files reconcile: day.csv and hour.csv both total 3,292,679 rentals, and there are 0 dates (of 731) where the daily cnt differs from the sum of that date's hourly cnt, even on the dates with absent hours.
+
+FACTS (computed from the sources)
+- Total rentals: day.csv cnt sum = 3,292,679 [E1]; hour.csv cnt sum = 3,292,679 [E2]; difference 0.
+- Dates where the daily cnt differs from the sum of that date's hourly cnt: 0 of 731 (casual: 0, registered: 0).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Matching totals do not mean every hour is present: dates with absent hourly rows still reconcile, so absent hours carried no recorded rentals in the daily total.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, cnt column, all rows: sum cnt = 3,292,679
+[E2] hour.csv, cnt column, all rows (summed by dteday): sum cnt = 3,292,679
+====================================================================================================
+[2d0f79df-75d4-4f3c-9b11-d956696b675e] family=bike_sharing (0.0s, 1572 chars)
+Q: Could we use these files to tell a resident which bike station was nearest and had a bicycle available at 08:00? What essential information would we still need?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: the files hold only system-wide hourly and daily rental counts with calendar and weather fields (the Readme says the data were aggregated on an hourly and daily basis), with no station identifier, station location or bike-availability field. We would still need a station list with coordinates, the number of bikes available at each station at 08:00, the resident's location and walking routes to the stations, and ideally trip records with start and end stations.
+
+FACTS (computed from the sources)
+- No. hour.csv columns are only: instant, dteday, season, yr, mnth, hr, holiday, weekday, workingday, weathersit, temp, atemp, hum, windspeed, casual, registered, cnt [E1]; day.csv has the same without hr. There is no station identifier, station location, bike or dock availability, or trip origin/destination field.
+- Readme: 'We aggregated the data on two hourly and daily basis and then extracted and added the corresponding weather and seasonal information.' [E2]: counts are system-wide totals per hour or day, not per station.
+- Still needed: a station list with coordinates; bike availability per station at the requested time (live or historical status feed); the resident's location and a walking route/distance to stations; ideally trip-level records with start and end stations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, header row: columns: instant, dteday, season, yr, mnth, hr, holiday, weekday, workingday, weathersit,
+[E2] Readme.txt, section Data Set: data aggregated on hourly and daily basis
+====================================================================================================
+[30fe1345-21de-4df6-aa0b-1e739ec1e7db] family=bike_sharing (0.0s, 1198 chars)
+Q: It says there are no missing values. Does that also mean every date has all 24 hour labels? Count the absent date–hour pairs and affected dates, and check for blank hourly cells.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: 731 dates x 24 gives 17,544 possible date-hour pairs, but hour.csv has 17,379 rows, so 165 date-hour pairs are absent, on 76 affected dates. There are 0 blank cells in hour.csv (and 0 in day.csv), so the metadata's has_missing_values = 'no' refers to empty cells, not to absent hourly rows.
+
+FACTS (computed from the sources)
+- Publisher metadata says has_missing_values = 'no' [E1]; this describes blank cells, not absent hourly rows.
+- No, not every date has all 24 hour labels: 731 dates x 24 = 17,544 possible date-hour pairs, hour.csv has 17,379 rows, so 165 date-hour pairs are absent, on 76 affected dates [E2]. Dates with no hourly row at all: 0.
+- Dates with the fewest hourly rows: 2012-10-29: 1 rows; 2011-01-27: 8 rows; 2012-10-30: 11 rows; 2011-01-18: 12 rows; 2011-01-26: 16 rows.
+- Blank cells: hour.csv 0, day.csv 0 [E3]. Absent hours are missing rows, not blank cells.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] publisher_metadata.json, data.has_missing_values: has_missing_values = no
+[E2] hour.csv, dteday and hr columns grouped by date: 165 absent date-hour pairs on 76 dates
+[E3] hour.csv, all columns, all rows: 0 blank cells
+====================================================================================================
+[35422437-71cd-43c8-a266-e8395c04828e] family=bike_sharing (0.0s, 1282 chars)
+Q: What hourly coverage do we have for 30 October 2012: how many rows, and the first and last hour labels? Please do not fill in unrecorded hours.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+For 30 October 2012, hour.csv has 11 hourly rows, with first hour label 13 and last hour label 23; hour labels 0-12 (13 labels) are absent and those unrecorded hours are not filled in.
+
+FACTS (computed from the sources)
+- 2012-10-30: hour.csv has 11 hourly rows (not dropped altogether), absent hour label(s): 0-12 (13 label(s)); first recorded hour label 13, last 23 [E1]. Recorded rentals in those rows: 1,096.
+- 2012-10-30 in day.csv: cnt = 1,096 [E2] (hourly sum 1,096).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Readme, event detection, about 2012-10-30 (this date): 'For instance, query like "2012-10-30 washington d.c." in Google returns related results to Hurricane Sandy.' [E3]. That is external context the Readme gives as a search example, not a field in the data.
+- An absent hour label is an unrecorded hour: it is not a recorded zero and should not be filled in. Neither file nor the Readme explains why hours are absent.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, dteday=2012-10-30, instant 15885-15895, hr column: 11 rows; absent hr 0-12
+[E2] day.csv, dteday=2012-10-30, cnt: daily cnt 1096
+[E3] Readme.txt, section Associated tasks, Event and Anomaly Detection: mentions 2012-10-30 (event search example)
+====================================================================================================
+[3bd94b72-0c92-4770-b2c9-0854e6c1a928] family=bike_sharing (0.0s, 1071 chars)
+Q: Try a hypothetical support budget for 29–30 October 2012: 0.50 credits per casual rental, 0.20 per registered rental, plus 15 credits for each of those dates with at least one recorded rental. What is the total? Count recorded rental events, not distinct customers.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+For 29 October 2012 and 30 October 2012 there were 89 casual and 1,029 registered recorded rental events in day.csv. The budget is 89 x 0.50 = 44.50 for casual rentals, plus 1,029 x 0.20 = 205.80 for registered rentals, plus 2 dates with at least one recorded rental x 15 = 30.00, for a total of 280.30 credits.
+
+FACTS (computed from the sources)
+- 2012-10-29: casual 2, registered 20, cnt 22 (day.csv) [E1].
+- 2012-10-30: casual 87, registered 1009, cnt 1096 (day.csv) [E1].
+- Casual: 89 x 0.5 = 44.50; registered: 1,029 x 0.2 = 205.80; fixed: 2 date(s) with at least one recorded rental x 15 = 30.00.
+- Total hypothetical budget = 280.30 credits.
+
+SOURCE NOTES (definitions, scope, caveats)
+- hour.csv gives the same counts for these dates (casual 89, registered 1029) although some hours are absent. Counts are rental events, not distinct customers.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, dteday 2012-10-29, 2012-10-30, columns casual, registered, cnt: 2012-10-29: cas 2, reg 20; 2012-10-30: cas 87, reg 1009
+====================================================================================================
+[475a06f0-ccc0-47be-9ef4-7febad339fdb] family=bike_sharing (0.0s, 929 chars)
+Q: We are planning the support desk rota. Which hour label has the highest mean cnt on working days, and which on other days? Average only recorded hourly rows and give each winning mean.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+Averaging only recorded hourly rows, the hour label with the highest mean cnt on working days is 17, with a mean of 525.29 rentals over 499 recorded rows, and the hour label with the highest mean cnt on other days is 13, with a mean of 372.73 rentals over 231 recorded rows.
+
+FACTS (computed from the sources)
+- other days (workingday=0): highest mean cnt at hour label 13 = 372.73 (over 231 recorded rows) [E1]; next: hour 12 = 366.26.
+- working days (workingday=1): highest mean cnt at hour label 17 = 525.29 (over 499 recorded rows) [E2]; next: hour 18 = 492.23.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Means are over recorded hourly rows only; absent hours are not filled.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, workingday=0 and hr=13, cnt column: mean cnt 372.73 over 231 rows
+[E2] hour.csv, workingday=1 and hr=17, cnt column: mean cnt 525.29 over 499 rows
+====================================================================================================
+[4fa4902f-c43a-4276-bbbb-ffa11b703f8d] family=bike_sharing (0.0s, 748 chars)
+Q: What is the average daily cnt on working days versus other days? Use the supplied workingday flag and one observation per date.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+Using the workingday flag and one day.csv row per date, the average daily cnt is 4,584.82 rentals on working days (2,292,410 / 500 dates) and 4,330.17 on other days (1,000,269 / 231 dates).
+
+FACTS (computed from the sources)
+- other days (workingday=0): mean daily cnt = 1,000,269 / 231 dates = 4,330.17 [E1].
+- working days (workingday=1): mean daily cnt = 2,292,410 / 500 dates = 4,584.82 [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- One observation per date from day.csv (its cnt equals the sum of that date's hourly rows).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, workingday=0, cnt column: 231 dates, sum 1,000,269
+[E2] day.csv, workingday=1, cnt column: 500 dates, sum 2,292,410
+====================================================================================================
+[50e252e0-68ac-4ac1-a4c6-7b3863e53fde] family=bike_sharing (0.0s, 1771 chars)
+Q: For the first hourly record, the old Readme and current publisher metadata would give me different Celsius temperatures. Work out temp under each stated convention and make the disagreement explicit.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+For the first hourly row (1 January 2011 hour 0), the stored normalised temp is 0.24. Under the Readme's convention (divided by 41) that is 0.24 x 41 = 9.84 °C, while under the publisher metadata's convention ((t - t_min) / (t_max - t_min) with t_min = -8 and t_max = 39) it is -8 + 0.24 x (39 - (-8)) = 3.28 °C. The two conventions disagree by 6.56 °C for the same stored value.
+
+FACTS (computed from the sources)
+- hour.csv first row (instant 1, 2011-01-01 hr 0): stored temp = 0.24 [E1].
+- Readme says 'Normalized temperature in Celsius. The values are divided to 41 (max)' [E2] -> 0.24 x 41 = 9.84 deg C (9.84 to 2 decimals).
+- publisher metadata says 'Normalized temperature in Celsius. The values are derived via (t-t_min)/(t_max-t_min), t_min=-8, t_max=+39 (only in hourly scale)' [E3] -> -8 + 0.24 x (39 - (-8)) = 3.28 deg C (3.28 to 2 decimals).
+- The two conventions disagree by 6.56 deg C for the same stored value (Readme 9.84 vs metadata 3.28).
+- Metadata units field for temp: C [E5].
+
+SOURCE NOTES (definitions, scope, caveats)
+- The publisher metadata is the later document (last_updated Sun Mar 10 2024) [E4]; the Readme is the original file shipped with the data.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, instant=1 (first row), temp: temp = 0.24
+[E2] Readme.txt, section Dataset characteristics, field temp: temp: Normalized temperature in Celsius. The values are divided to 41 (max)
+[E3] publisher_metadata.json, data.variables[name=temp].description: temp: Normalized temperature in Celsius. The values are derived via (t-t_min)/(t_max-t_m
+[E4] publisher_metadata.json, data.last_updated: last_updated = Sun Mar 10 2024
+[E5] publisher_metadata.json, data.variables[name=temp].units: units = C
+====================================================================================================
+[629669a8-0e9e-4f32-a081-3751a4c9eae7] family=bike_sharing (0.0s, 1079 chars)
+Q: The catalogue says 17,389 hourly records. How many are actually in our hour.csv, and how far apart are those counts?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+Our hour.csv actually contains 17,379 hourly records, against 17,389 in the catalogue, so the counts are 10 records apart (the catalogue figure is higher). The supplied Readme's own figure, 17,379 hourly records, matches the file.
+
+FACTS (computed from the sources)
+- Publisher metadata (catalogue) states num_instances = 17,389 [E1].
+- hour.csv actually contains 17,379 hourly data rows (excluding the header) [E2]; day.csv has 731 rows.
+- Gap: 17,389 - 17,379 = 10 records (the catalogue figure is 10 more than the rows in hour.csv).
+- The supplied Readme states hour.csv 'Records: 17379' [E3], which matches the file; day.csv Readme count 731.
+
+SOURCE NOTES (definitions, scope, caveats)
+- A catalogue figure describes the publisher's listing, not this export; count the rows actually supplied.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] publisher_metadata.json, data.num_instances: num_instances = 17389
+[E2] hour.csv, data rows, instant 1 to 17379: 17379 data rows
+[E3] Readme.txt, section Files: hour.csv: Records: 17379 hours
+====================================================================================================
+[634441d4-dbab-4d2a-8af7-fddc9ca9966d] family=bike_sharing (0.0s, 896 chars)
+Q: Does cnt always equal casual plus registered? Check both files rather than just the first few rows.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+Yes: cnt equals casual plus registered on all 731 rows of day.csv and all 17,379 rows of hour.csv, with 0 mismatches in either file.
+
+FACTS (computed from the sources)
+- day.csv: cnt = casual + registered holds on 731 of 731 rows; mismatches: 0 [E1].
+- hour.csv: cnt = casual + registered holds on 17,379 of 17,379 rows; mismatches: 0 [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Readme: cnt = 'count of total rental bikes including both casual and registered' [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, columns casual, registered, cnt, all rows: 0 of 731 rows where cnt != casual+registered
+[E2] hour.csv, columns casual, registered, cnt, all rows: 0 of 17379 rows where cnt != casual+registered
+[E3] Readme.txt, section Dataset characteristics, field cnt: cnt: count of total rental bikes including both casual and registered
+====================================================================================================
+[76e8dde8-8a64-45b2-aa67-27a887be01d0] family=bike_sharing (0.0s, 1176 chars)
+Q: The first hourly row has hum=0.81. What relative humidity percentage should the dashboard show?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+Both the Readme and the publisher metadata say hum values are divided by 100, so the stored hum of 0.81 in the first hourly row (1 January 2011 hour 0) corresponds to 0.81 x 100 = 81% relative humidity.
+
+FACTS (computed from the sources)
+- hour.csv first row (instant 1, 2011-01-01 hr 0): stored hum = 0.81 [E1].
+- Readme says 'Normalized humidity. The values are divided to 100 (max)' [E2] -> 0.81 x 100 = 81% (81.00 to 2 decimals).
+- publisher metadata says 'Normalized humidity. The values are divided to 100 (max)' [E3] -> 0.81 x 100 = 81% (81.00 to 2 decimals).
+- Both documents give the same rule, so the value is 81 (81.00)% relative humidity.
+- Metadata units field for hum: null (no unit given) [E4].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, instant=1 (first row), hum: hum = 0.81
+[E2] Readme.txt, section Dataset characteristics, field hum: hum: Normalized humidity. The values are divided to 100 (max)
+[E3] publisher_metadata.json, data.variables[name=hum].description: hum: Normalized humidity. The values are divided to 100 (max)
+[E4] publisher_metadata.json, data.variables[name=hum].units: units = null
+====================================================================================================
+[77a19e2e-ec71-477e-bee0-8e2794b762e4] family=bike_sharing (0.0s, 1268 chars)
+Q: Christmas Day 2012 was a Tuesday. Does that make it a working day in this dataset? Check the supplied flags and explain.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: 25 December 2012 is a Tuesday (weekday code 2), but it is flagged as a holiday, so its supplied flags are holiday = 1, weekday code = 2 and workingday = 0; it is not a working day in this dataset. The Readme defines workingday as: 'if day is neither weekend nor holiday is 1, otherwise is 0'.
+
+FACTS (computed from the sources)
+- 2012-12-25 (Tuesday): holiday = 1, weekday code = 2, workingday = 0 in day.csv [E1]; hour.csv rows for the date carry workingday = [0]. So it is not a working day because it is flagged as a holiday.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Readme: workingday = 'if day is neither weekend nor holiday is 1, otherwise is 0.' [E2].
+- Readme: holiday = 'weather day is holiday or not (extracted from http://dchr.dc.gov/page/holiday-schedule)' [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, dteday=2012-12-25, columns holiday, weekday, workingday: holiday=1, weekday=2, workingday=0
+[E2] Readme.txt, section Dataset characteristics, field workingday: workingday: if day is neither weekend nor holiday is 1, otherwise is 0.
+[E3] Readme.txt, section Dataset characteristics, field holiday: holiday: weather day is holiday or not (extracted from http://dchr.dc.gov/page/holiday-s
+====================================================================================================
+[7ed885b2-f4f4-43b6-a461-9d6b6dfa71d7] family=bike_sharing (0.0s, 1537 chars)
+Q: Which supplied date has the lowest daily cnt? Give its rentals and hourly row count. Can I read the missing hourly rows as proof that the service was closed for the rest of that day?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+The lowest recorded daily demand (cnt) was on 29 October 2012 (Monday), with 22 rentals in total (2 casual, 20 registered). hour.csv has 1 hourly row for that date (hour label 0). No, the 23 missing hourly rows are not proof that the service was closed: the files contain no service-status or closure field, an absent row is only an unrecorded hour, and 22 rentals were still recorded that day.
+
+FACTS (computed from the sources)
+- Lowest daily cnt in day.csv: 2012-10-29 (Monday), cnt = 22 rentals (casual 2, registered 20) [E1].
+- Casual share = 2 / 22 = 9.09%; registered share = 90.91%.
+- 2012-10-29 in hour.csv: 1 hourly row(s), hour label(s) 0; 23 hour labels absent [E2].
+- No, the missing hourly rows are not proof of closure: the files have no service-status or closure field, an absent row is only an unrecorded hour, and 22 rentals were still recorded that day.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Readme, event detection, about 2012-10-30 (the next day): 'For instance, query like "2012-10-30 washington d.c." in Google returns related results to Hurricane Sandy.' [E3]. That is external context the Readme gives as a search example, not a field in the data.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, dteday=2012-10-29, columns casual, registered, cnt: cnt 22, casual 2, registered 20
+[E2] hour.csv, dteday=2012-10-29, hr column: 1 hourly rows
+[E3] Readme.txt, section Associated tasks, Event and Anomaly Detection: mentions 2012-10-30 (event search example)
+====================================================================================================
+[8bf7bd6f-9118-4127-ba3c-be4948a914bd] family=bike_sharing (0.0s, 644 chars)
+Q: Which calendar month in 2012 had the most recorded rentals, and what was its total?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+September 2012 had the most recorded rentals in 2012, with a total of 218,573 (sum of daily cnt).
+
+FACTS (computed from the sources)
+- Highest month in 2012: September 2012 with 218,573 recorded rentals (sum of day.csv cnt) [E1].
+- Monthly totals, ranked: 2012-09: 218,573; 2012-08: 214,503; 2012-07: 203,607; 2012-06: 202,830; 2012-10: 198,841; 2012-05: 195,865; 2012-04: 174,224; 2012-03: 164,875; 2012-11: 152,664; 2012-12: 123,713; 2012-02: 103,137; 2012-01: 96,744.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, cnt summed over dteday 2012-09-01 to 2012-09-30: 2012-09 total cnt 218,573
+====================================================================================================
+[a19321b2-0f6a-427a-99cd-83f2b4da5554] family=bike_sharing (0.0s, 1724 chars)
+Q: Why does one legend call season 1 spring and another call it winter? What do the two supplied documents actually say?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+The two documents use the same season codes but different labels: the Readme gives season as 'season (1:springer, 2:summer, 3:fall, 4:winter)', while the publisher metadata gives '1:winter, 2:spring, 3:summer, 4:fall', so code 1 is 'springer' in one and 'winter' in the other. In day.csv, code 1 runs from 21 December to 20 March, which matches the publisher metadata's 'winter' label.
+
+FACTS (computed from the sources)
+- Readme.txt: season = 'season (1:springer, 2:summer, 3:fall, 4:winter)' [E1].
+- publisher_metadata.json: season = '1:winter, 2:spring, 3:summer, 4:fall' [E2]; its additional_info.variable_info repeats this.
+- Code by code: 1: Readme 'springer' vs metadata 'winter'; 2: Readme 'summer' vs metadata 'spring'; 3: Readme 'fall' vs metadata 'summer'; 4: Readme 'winter' vs metadata 'fall'.
+- In day.csv the season code changes on: 2011-01-01 -> 1; 2011-03-21 -> 2; 2011-06-21 -> 3; 2011-09-23 -> 4; 2011-12-21 -> 1; 2012-03-21 -> 2; 2012-06-21 -> 3; 2012-09-23 -> 4; 2012-12-21 -> 1 [E3]. Season 1 holds months 1, 2, 3, 12.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The codes are the same numbers in both documents; only the legend words differ. Season 1 covers roughly 21 December to 20 March in the data, i.e. astronomical winter, which agrees with the metadata legend.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Readme.txt, section Dataset characteristics, field season: season: season (1:springer, 2:summer, 3:fall, 4:winter)
+[E2] publisher_metadata.json, data.variables[name=season].description: season: 1:winter, 2:spring, 3:summer, 4:fall
+[E3] day.csv, season and dteday columns: season code changes on 2011-03-21, 2011-06-21, 2011-09-23, 2011-12-21
+====================================================================================================
+[a34b2f74-b1d5-49a2-8bfc-ede125cbc45f] family=bike_sharing (0.0s, 1415 chars)
+Q: For 2 January 2011, which hour label is absent? Compare the mean normalised temp over recorded hours with a mean that inserts zero for the absent hour and divides by 24. Give both to six decimals; which matches the daily temp to that precision?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+On 2 January 2011, hour label 5 is absent (hour.csv has 23 hourly rows for that date). On 2 January 2011, the mean normalised temp over the 23 recorded hours is 0.363478, while inserting zero for the 1 absent hour and dividing by 24 gives 0.348333. The daily temp in day.csv is 0.363478, which matches the recorded-hours mean to 6 decimals.
+
+FACTS (computed from the sources)
+- 2011-01-02: hour.csv has 23 hourly rows (not dropped altogether), absent hour label(s): 5 (1 label(s)); first recorded hour label 0, last 23 [E1]. Recorded rentals in those rows: 801.
+- 2011-01-02 in day.csv: cnt = 801 [E2] (hourly sum 801).
+- 2011-01-02: mean temp over the 23 recorded hours = 8.3600 / 23 = 0.363478; inserting 0 for 1 absent hour(s) and dividing by 24 = 0.348333 [E3].
+- day.csv temp for 2011-01-02 = 0.363478 [E4]; to 6 decimals it matches the recorded-hours mean.
+
+SOURCE NOTES (definitions, scope, caveats)
+- An absent hour label is an unrecorded hour: it is not a recorded zero and should not be filled in. Neither file nor the Readme explains why hours are absent.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, dteday=2011-01-02, instant 25-47, hr column: 23 rows; absent hr 5
+[E2] day.csv, dteday=2011-01-02, cnt: daily cnt 801
+[E3] hour.csv, dteday=2011-01-02, temp column: 23 rows, sum temp 8.3600
+[E4] day.csv, dteday=2011-01-02, temp: daily temp 0.363478
+====================================================================================================
+[befcb93c-26b2-4cb2-8604-9507f2a926ec] family=bike_sharing (0.0s, 907 chars)
+Q: Can I join the daily and hourly tables on instant? For example, what does instant 2 refer to in each file?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+No: instant is only a record index (Readme: 'record index') numbered separately in each file, so instant 2 is the date 2 January 2011 in day.csv but 1 January 2011 hour 1 in hour.csv. Join the hourly rows to the daily rows on the date (dteday) instead.
+
+FACTS (computed from the sources)
+- instant 2: in day.csv it is date 2011-01-02 [E1]; in hour.csv it is date 2011-01-01, hour label 1 [E2]. They refer to different things, so instant is not a join key.
+- Readme: instant = 'record index' [E3], numbered separately in each file (day.csv 1-731, hour.csv 1-17379). Join hourly rows to daily rows on dteday instead (many hourly rows per date).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, instant=2: dteday 2011-01-02
+[E2] hour.csv, instant=2: dteday 2011-01-01, hr 1
+[E3] Readme.txt, section Dataset characteristics, field instant: instant: record index
+====================================================================================================
+[d28c224c-5098-4b3d-9107-6f960522aa9e] family=bike_sharing (0.0s, 1789 chars)
+Q: For the last hourly row, undo the documented windspeed division by 67. What value do you get? Do these supplied documents establish that its physical unit is metres per second?
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+Both the Readme and the publisher metadata say windspeed values are divided by 67, so the stored windspeed of 0.1343 in the last hourly row (31 December 2012 hour 23) corresponds to 0.1343 x 67 = 8.9981 (9.00 to 2 decimals). No: neither the Readme ('Normalized wind speed. The values are divided to 67 (max)') nor the publisher metadata (whose units field is null) states a physical unit for windspeed, so metres per second is not established; only the normalisation is documented.
+
+FACTS (computed from the sources)
+- hour.csv last row (instant 17379, 2012-12-31 hr 23): stored windspeed = 0.1343 [E1].
+- Readme says 'Normalized wind speed. The values are divided to 67 (max)' [E2] -> 0.1343 x 67 = 8.9981 (9.00 to 2 decimals); no unit stated.
+- publisher metadata says 'Normalized wind speed. The values are divided to 67 (max)' [E3] -> 0.1343 x 67 = 8.9981 (9.00 to 2 decimals); no unit stated.
+- Both documents give the same rule, so the value is 8.9981 (9.00).
+- Metadata units field for windspeed: null (no unit given) [E4].
+- No: neither the Readme ('Normalized wind speed. The values are divided to 67 (max)') nor the metadata (units null) states a physical unit for windspeed, so a unit such as metres per second is not established; only the divisor is documented.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, instant=17379 (last row), windspeed: windspeed = 0.1343
+[E2] Readme.txt, section Dataset characteristics, field windspeed: windspeed: Normalized wind speed. The values are divided to 67 (max)
+[E3] publisher_metadata.json, data.variables[name=windspeed].description: windspeed: Normalized wind speed. The values are divided to 67 (max)
+[E4] publisher_metadata.json, data.variables[name=windspeed].units: units = null
+====================================================================================================
+[ee60e635-6d1b-42d6-a56d-d47a507b2bae] family=bike_sharing (0.0s, 1262 chars)
+Q: Which date had the highest recorded daily demand? Give total rentals and the share classed as casual, so we can describe that day without calling rentals unique visitors.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+The highest recorded daily demand (cnt) was on 15 September 2012 (Saturday), with 8,714 rentals in total, of which 3,160 (36.26%) were casual and 5,554 (63.74%) registered. These are counts of rentals (the Readme defines cnt as the 'count of total rental bikes including both casual and registered') and the files have no customer identifier, so they are not unique visitors.
+
+FACTS (computed from the sources)
+- Highest daily cnt in day.csv: 2012-09-15 (Saturday), cnt = 8,714 rentals (casual 3,160, registered 5,554) [E1].
+- Casual share = 3,160 / 8,714 = 36.26%; registered share = 63.74%.
+- 2012-09-15 in hour.csv: 24 hourly row(s), hour label(s) 0-23; 0 hour labels absent [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Readme: cnt = 'count of total rental bikes including both casual and registered', casual = 'count of casual users' [E3]. There is no customer identifier, so counts are rentals, not unique visitors.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] day.csv, dteday=2012-09-15, columns casual, registered, cnt: cnt 8714, casual 3160, registered 5554
+[E2] hour.csv, dteday=2012-09-15, hr column: 24 hourly rows
+[E3] Readme.txt, section Dataset characteristics, field cnt: cnt counts rental bikes
+====================================================================================================
+[f35043c9-58dd-4105-88cf-58c7bd546ed5] family=bike_sharing (0.0s, 1401 chars)
+Q: At hour 17 on working days, should the mean use the number of recorded rows or every working date? Give both denominators and both resulting averages, with the second calculation explicitly treating an absent hour as zero.
+CONTEXT: Supplied Capital Bikeshare day/hour records for Washington, D.C., 2011–2012, with Readme and publisher metadata. Use literal date/hour labels. Counts and hour labels are exact; round derived figures to two decimals, or six where requested, at the end. Question-defined policies are hypothetical.
+
+ANSWER (composed by the toolkit)
+At hour 17 on working days there are 499 recorded hourly rows (total cnt 262,120) and 500 working dates, so the mean over recorded rows is 262,120 / 499 = 525.29 rentals, while the mean over every working date, treating an absent hour as zero, is 262,120 / 500 = 524.24. The denominators differ because 1 working date (29 October 2012) has no hour-17 row; the recorded-row mean averages the hours actually observed, whereas the per-date mean assumes the unrecorded hour had zero rentals, which the sources do not state.
+
+FACTS (computed from the sources)
+- Hour 17 on working days (workingday=1): 499 recorded hourly rows, total cnt 262,120 [E1]; 500 such dates in day.csv [E2].
+- Mean over recorded rows: 262,120 / 499 = 525.29.
+- Mean over every working day date, treating an absent hour 17 as zero: 262,120 / 500 = 524.24.
+- Dates lacking an hour-17 row: 2012-10-29.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The two means answer different questions: the recorded-row mean is the average of hours actually recorded; the per-date mean assumes an absent hour had zero rentals, which the sources do not state, so it is an explicit assumption (absent rows are unrecorded hours, not recorded zeros).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] hour.csv, workingday=1 and hr=17, cnt column: 499 rows, sum cnt 262,120
+[E2] day.csv, workingday=1: 500 dates
+
+
+STDERR

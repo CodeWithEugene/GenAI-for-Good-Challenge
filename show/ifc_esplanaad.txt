@@ -1,0 +1,484 @@
+====================================================================================================
+[01258147-9046-4919-9896-3b7811db652a] family=ifc_esplanaad (0.5s, 1675 chars)
+Q: For a hypothetical resurfacing budget, charge €12 per m² of corridor 119’s modelled horizontal footprint. What is the estimated charge, and is an €800 budget sufficient under that rule?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Space 119's modelled horizontal footprint is 63.84 m², so at €12 per m² the estimated charge is €766.09. Yes, a €800 budget is sufficient under that rule, leaving €33.91.
+
+FACTS (computed from the sources)
+- Space 119 (IfcSpace #7627 Name='119' (GlobalId 2yu9t5gFecDw4PK0F5sh2s), LongName KORIDOR) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Communication & Access'; AR_Ruum: 120_Pindala = '63,8' (valid, 63.80 m²), 115_Kategooria = '-', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '-' [E1].
+- Space 119 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 63.84 m² (unrounded 63.8409); world-XY bounding rectangle = 21.27 m x 13.56 m = 288.42 m² (unrounded 288.4218); Z min = 14.30 m, Z max = 17.30 m, vertical span = 3.00 m [E2].
+- Cross-check for 119: the separate FootPrint polyline placed in world coordinates gives 63.84 m² (same as the Body footprint to 3.5e-10 m²).
+- Charge at €12 per m² of 119's footprint: 63.8409 m² x 12 = €766.09 (rounded at the end).
+- A €800 budget is sufficient: margin €33.91.
+
+SOURCE NOTES (definitions, scope, caveats)
+- This is a hypothetical rule applied to modelled geometry, not a quote or a measured surface.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcPropertySet #7653 AR_Ruum of IfcSpace #7627 '119', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 119: area label '63,8', flat '-'
+[E2] 1807_EP_AR_v18.ifc, IfcSpace #7627 Name='119' (GlobalId 2yu9t5gFecDw4PK0F5sh2s), Body representation (IfcFacetedBrep), world coordinates: footprint 63.84 m², Z 14.30-17.30 m
+====================================================================================================
+[104a966e-3b7d-4f38-bd2b-4850a6df4ca6] family=ifc_esplanaad (0.0s, 1627 chars)
+Q: For corridor 119, would using its model-world axis-aligned bounding rectangle as floor area overstate the modelled horizontal footprint? Give both areas and the percentage overstatement relative to the footprint.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Yes. Space 119's model-world axis-aligned bounding rectangle is 288.42 m², while its modelled horizontal footprint is 63.84 m², so using the rectangle would overstate the floor area by 224.58 m², or 351.78% of the footprint.
+
+FACTS (computed from the sources)
+- Space 119 (IfcSpace #7627 Name='119' (GlobalId 2yu9t5gFecDw4PK0F5sh2s), LongName KORIDOR) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Communication & Access'; AR_Ruum: 120_Pindala = '63,8' (valid, 63.80 m²), 115_Kategooria = '-', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '-' [E1].
+- Space 119 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 63.84 m² (unrounded 63.8409); world-XY bounding rectangle = 21.27 m x 13.56 m = 288.42 m² (unrounded 288.4218); Z min = 14.30 m, Z max = 17.30 m, vertical span = 3.00 m [E2].
+- Cross-check for 119: the separate FootPrint polyline placed in world coordinates gives 63.84 m² (same as the Body footprint to 3.5e-10 m²).
+- Using the bounding rectangle as floor area for 119 would overstate the footprint: 288.42 - 63.84 = 224.58 m², i.e. 351.78% of the footprint (the space is not rectangular).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcPropertySet #7653 AR_Ruum of IfcSpace #7627 '119', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 119: area label '63,8', flat '-'
+[E2] 1807_EP_AR_v18.ifc, IfcSpace #7627 Name='119' (GlobalId 2yu9t5gFecDw4PK0F5sh2s), Body representation (IfcFacetedBrep), world coordinates: footprint 63.84 m², Z 14.30-17.30 m
+====================================================================================================
+[17c8a8c6-6ca6-4f70-8002-b406a74cba4f] family=ifc_esplanaad (0.6s, 1471 chars)
+Q: Does counting IfcSpace entities tell us the number of apartments? Give the space count and the number of distinct nonblank flat-label values, excluding the native "-" placeholder, with the appropriate limitation.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The model has 285 IfcSpace entities but 80 distinct nonblank flat-label values (AR_Ruum.722_Eluruumi_number, excluding the '-' placeholder carried by 40 spaces). Spaces are individual rooms, several of which share one flat label, and the distinct-label count is only indicative because labels are model entries, not verified dwellings, and can also be attached to non-residential spaces such as corridors.
+
+FACTS (computed from the sources)
+- IfcSpace count = 285. Distinct nonblank AR_Ruum.722_Eluruumi_number values excluding '-' = 80 (1 to 80); 40 spaces carry the '-' placeholder, 0 are blank [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Counting IfcSpace entities does not give the number of apartments: each space is a room, and an apartment is several spaces sharing one flat label. Distinct flat labels are an indicative count only: they are labels typed into the model, not verified dwellings, and a label can also be assigned to non-residential spaces (e.g. a corridor).
+- Workbook definition of 722_Eluruumi-number: Korteri (eluruumi) number (mitteeluruumi vms korral "-") [vastavalt Määrus 57-le] [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, AR_Ruum.722_Eluruumi_number on every IfcSpace: 80 distinct flat labels, 40 '-'
+[E2] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 16 (L16): Korteri (eluruumi) number (mitteeluruumi vms korral "-") [vastavalt Määrus 57-le
+====================================================================================================
+[190c08e7-49a7-4188-b2ea-c1056051e2eb] family=ifc_esplanaad (0.0s, 1087 chars)
+Q: For the supplied space inventory, how many spaces are marked heated, and how many are explicitly unheated? Is this evidence of metered heating use?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+285 of the 285 spaces are marked heated (AR_Ruum.720_Köetav_pind = True) and 0 are explicitly unheated (False). No, this is not evidence of metered heating use: the field is a design flag stating whether a space is a heated area, and the files contain no meter or consumption data.
+
+FACTS (computed from the sources)
+- AR_Ruum.720_Köetav_pind (heated-area flag, IfcBoolean): True (heated) = 285, False (explicitly unheated) = 0, missing = 0, of 285 spaces [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- The workbook defines 720_Köetav-pind as an IfcBoolean answering 'Kas tegemist on köetava pinnaga?' (Is it a heated area?) [E2]: a design classification flag, not a meter reading.
+- The model holds no metered or billed heating data, so the flags are not evidence of heating use.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, AR_Ruum.720_Köetav_pind on every IfcSpace: True 285, False 0
+[E2] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 14 (B14, L14): 720_Köetav-pind: Kas tegemist on köetava pinnaga?
+====================================================================================================
+[29bf25fc-b81d-4fbc-83c2-fb6a89cc2823] family=ifc_esplanaad (0.0s, 1812 chars)
+Q: Could these space flags and areas alone tell us annual heating consumption in kWh or an energy-efficiency rating for this building?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The model only holds design flags (285 of 285 spaces marked heated in AR_Ruum.720, plus the 721 room-temperature flag) and custom area labels, with no metered or billed energy, kWh values, heating-system or climate data, or energy rating, so annual heating consumption or an energy-efficiency rating cannot be derived. The source guide also states: "Neither is a current operational certificate."
+
+FACTS (computed from the sources)
+- AR_Ruum.720_Köetav_pind (heated-area flag, IfcBoolean): True (heated) = 285, False (explicitly unheated) = 0, missing = 0, of 285 spaces [E1].
+- The sources contain only design-model flags (720 heated, 721 room-temperature) and area labels: no metered or billed energy, no kWh values, no heating system performance or climate data, and no energy-efficiency rating. Annual heating consumption in kWh or an energy class cannot be derived.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The workbook defines 720_Köetav-pind as an IfcBoolean answering 'Kas tegemist on köetava pinnaga?' (Is it a heated area?) [E2]: a design classification flag, not a meter reading.
+- The model holds no metered or billed heating data, so the flags are not evidence of heating use.
+- Source guide: "The workbook describes modelling requirements and examples; the IFC is a separate exported model. Neither is a current operational certificate." [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, AR_Ruum.720_Köetav_pind on every IfcSpace: True 285, False 0
+[E2] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 14 (B14, L14): 720_Köetav-pind: Kas tegemist on köetava pinnaga?
+[E3] SourceGuide.txt, SourceGuide.txt, scope sentence: The workbook describes modelling requirements and examples; the IFC is a separate export
+====================================================================================================
+[2fba2039-aa20-487b-96c1-971e34125389] family=ifc_esplanaad (0.0s, 3351 chars)
+Q: 1.korrus has a declared elevation of zero, but room 3-1’s body starts at model-world Z=14.30 m. Is that alone evidence of a unit error?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Room 3-1 belongs to 1.korrus, whose declared elevation is 0 millimetres, but the IfcSite placement is offset to Z = 14300 millimetres (14.30 m) in model-world coordinates, so that storey lies at world Z = 14.30 m, matching the body's minimum Z of 14.30 m. The file explicitly declares millimetre as its length unit and the metre conversion is consistent, so the offset reflects the site placement, not a unit error.
+
+FACTS (computed from the sources)
+- The IfcSite placement (#83) is offset to Z = 14300 mm = 14.30 m in model-world coordinates (site RefElevation 14000 mm) [E1]. Storey elevations are relative to this placement, so a storey with elevation 0 has world Z = 14.30 m.
+- The file contains 7 IfcBuildingStorey entities [E2]:
+  Vundament (#162): elevation -1200 raw (project length unit) = -1.20 m; IfcSpace children via aggregation: 0
+  1.korrus (#7340): elevation 0 raw (project length unit) = 0.00 m; IfcSpace children via aggregation: 50
+  2.korrus (#109228): elevation 3350 raw (project length unit) = 3.35 m; IfcSpace children via aggregation: 60
+  3.korrus (#172511): elevation 6700 raw (project length unit) = 6.70 m; IfcSpace children via aggregation: 60
+  4.korrus (#225872): elevation 10050 raw (project length unit) = 10.05 m; IfcSpace children via aggregation: 60
+  5.korrus (#279276): elevation 13400 raw (project length unit) = 13.40 m; IfcSpace children via aggregation: 55
+  Katus (#339235): elevation 17000 raw (project length unit) = 17.00 m; IfcSpace children via aggregation: 0
+- 5 of 7 storeys have IfcSpace children through aggregation (1.korrus, 2.korrus, 3.korrus, 4.korrus, 5.korrus); 2 have none (Vundament, Katus).
+- Space 3-1 (IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), LongName ELUTUBA+KÖÖK) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum: 120_Pindala = '25,2' (valid, 25.20 m²), 115_Kategooria = 'elutuba/köök', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '3' [E3].
+- Space 3-1 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 25.25 m² (unrounded 25.2500); world-XY bounding rectangle = 6.83 m x 6.85 m = 46.74 m² (unrounded 46.7433); Z min = 14.30 m, Z max = 17.30 m, vertical span = 3.00 m [E4].
+- Cross-check for 3-1: the separate FootPrint polyline placed in world coordinates gives 25.25 m² (same as the Body footprint to 1.1e-10 m²).
+
+SOURCE NOTES (definitions, scope, caveats)
+- A non-zero world Z for a space on a storey with elevation 0 is explained by the site placement offset, not by a unit error: the length unit is declared explicitly and geometry is converted to metres.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcSite #89 placement IfcCartesianPoint #83: site placement Z = 14300 mm = 14.30 m
+[E2] 1807_EP_AR_v18.ifc, IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates: 7 storeys; raw elevations in mm
+[E3] 1807_EP_AR_v18.ifc, IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 '3-1', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 3-1: area label '25,2', flat '3'
+[E4] 1807_EP_AR_v18.ifc, IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), Body representation (IfcFacetedBrep), world coordinates: footprint 25.25 m², Z 14.30-17.30 m
+====================================================================================================
+[4b82882b-0564-45c9-9053-d72d7a0fd24c] family=ifc_esplanaad (0.0s, 1624 chars)
+Q: For an indicative residential-room area schedule for flat label 1, also require the standard category “Residential and Recreation”. What is the sum, and what would the unfiltered flat-label selection include instead?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+For flat label 1 with Pset_SpaceCommon.Category 'Residential and Recreation' also required, the AR_Ruum.120_Pindala labels sum to 36.10 m² (1-2 5.10 m², 1-3 5.80 m², 1-1 25.20 m²). The unfiltered flat-label selection would also include 105 (KORIDOR, category Communication & Access, 78.40 m²), giving 114.50 m².
+
+FACTS (computed from the sources)
+- Spaces with AR_Ruum.722_Eluruumi_number = '1' (4) [E2]: 1-2 (ESIK, IfcSpace #58401, category Residential and Recreation, 120_Pindala '5,1'); 1-3 (TUALETTRUUM, IfcSpace #58554, category Residential and Recreation, 120_Pindala '5,8'); 1-1 (ELUTUBA+KÖÖK, IfcSpace #76909, category Residential and Recreation, 120_Pindala '25,2'); 105 (KORIDOR, IfcSpace #79097, category Communication & Access, 120_Pindala '78,4').
+- A room-name-prefix filter ('1-...') would miss 105, which carries flat label '1' but a different name.
+- Unfiltered flat-label selection: sum of valid 120_Pindala labels = 114.50 m² over 4 valid entries.
+- With Pset_SpaceCommon.Category = 'Residential and Recreation' also required: 1-2, 1-3, 1-1; sum = 5.1 + 5.8 + 25.2 = 36.10 m². Excluded by the category filter: 105 (KORIDOR, Communication & Access, '78,4').
+
+SOURCE NOTES (definitions, scope, caveats)
+- Area labels are custom AR_Ruum.120_Pindala strings; a sum of them is an indicative schedule, not a certified net floor area.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, AR_Ruum.722_Eluruumi_number on every IfcSpace: 80 distinct flat labels, 40 '-'
+[E2] 1807_EP_AR_v18.ifc, AR_Ruum.722_Eluruumi_number = '1': 4 spaces: 1-2, 1-3, 1-1, 105
+====================================================================================================
+[67693a5a-f893-4859-a3ce-fe3fae33cb5a] family=ifc_esplanaad (0.0s, 1348 chars)
+Q: Could we describe this export as an as-built record of the building’s current layout? What project-phase label does the file actually supply?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The IFC's IfcProject.Phase is 'Eelprojekt' (preliminary design, the EP stage in the workbook's phase columns), and the file was exported on 2021-12-01, so it is a design-stage model, not an as-built record of the current layout. The source guide also states: "Neither is a current operational certificate."
+
+FACTS (computed from the sources)
+- IfcProject.Phase = 'Eelprojekt' (Estonian 'eelprojekt' = preliminary design) [E1]; the export header FILE_NAME timestamp is '2021-12-01T15:35:54' . The file does not label itself as as-built.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The workbook tracks requirements by design phase columns ES, EP, PP, TP, TJ [E2]; 'Eelprojekt' corresponds to the EP stage, an early design stage.
+- Source guide: "The workbook describes modelling requirements and examples; the IFC is a separate exported model. Neither is a current operational certificate." [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcProject #68 'Maleva tänav 18 korterelamu', attribute Phase: Phase = 'Eelprojekt'
+[E2] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 7 (G7:K7): phase columns ES, EP, PP, TP, TJ
+[E3] SourceGuide.txt, SourceGuide.txt, scope sentence: The workbook describes modelling requirements and examples; the IFC is a separate export
+====================================================================================================
+[6e23617a-ea38-4504-aa24-f13f77b73ef9] family=ifc_esplanaad (0.0s, 2149 chars)
+Q: Would exact property-name matching reliably join the workbook’s heated-area requirement to the export? Show the relevant requirement and model names and how you would handle the mismatch.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The workbook's heated-area requirement is named '720_Köetav-pind' (AR_Ruum sheet, cell B14), while the model exports AR_Ruum.720_Köetav_pind; they differ by a hyphen versus an underscore, so exact property-name matching would fail to join them. Handle it by normalising separators and case and joining on the AR_Ruum property set plus the numeric code (720), then checking the boolean data type and reviewing the mapping.
+
+FACTS (computed from the sources)
+- AR_Ruum.720_Köetav_pind (heated-area flag, IfcBoolean): True (heated) = 285, False (explicitly unheated) = 0, missing = 0, of 285 spaces [E1].
+- Heated-area requirement name in the workbook: '720_Köetav-pind' (property set AR_Ruum) [E3]; model property: AR_Ruum.'720_Köetav_pind' [E4]. They differ (hyphen vs underscore), so exact name matching would fail to join them.
+- Same pattern in other AR_Ruum fields: '721_Ruumitemperatuuriga-pind' vs '721_Ruumitemperatuuriga_pind'; '722_Eluruumi-number' vs '722_Eluruumi_number'; '723_Mitteeluruumi-number' vs '723_Mitteeluruumi_number'.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The workbook defines 720_Köetav-pind as an IfcBoolean answering 'Kas tegemist on köetava pinnaga?' (Is it a heated area?) [E2]: a design classification flag, not a meter reading.
+- The model holds no metered or billed heating data, so the flags are not evidence of heating use.
+- Handling: normalise names (hyphen/underscore, case) and join on the property set plus the numeric code (e.g. 720), then check the data type (IfcBoolean) and review the mapping, rather than relying on exact string equality.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, AR_Ruum.720_Köetav_pind on every IfcSpace: True 285, False 0
+[E2] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 14 (B14, L14): 720_Köetav-pind: Kas tegemist on köetava pinnaga?
+[E3] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, cell B14: requirement name 720_Köetav-pind
+[E4] 1807_EP_AR_v18.ifc, IfcPropertySet #7653 AR_Ruum of IfcSpace #7627 '119', property 720_Köetav_pind: model property name AR_Ruum.720_Köetav_pind
+====================================================================================================
+[79c5834d-c34e-49e9-a797-2cf411182019] family=ifc_esplanaad (0.0s, 3150 chars)
+Q: Do the horizontal body footprints of rooms 3-1 and 3-3 touch? Give their shortest planar separation in metres. Does that geometric distance establish a usable walking route?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No, the horizontal body footprints of 3-1 and 3-3 do not touch; their shortest planar separation is 0.12 m. No, that geometric distance does not establish a usable walking route: it is a straight-line gap between room footprints (typically wall thickness), and the space geometry contains no doors, openings or space boundaries that show a connection between the rooms.
+
+FACTS (computed from the sources)
+- Space 3-1 (IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), LongName ELUTUBA+KÖÖK) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum: 120_Pindala = '25,2' (valid, 25.20 m²), 115_Kategooria = 'elutuba/köök', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '3' [E1].
+- Space 3-3 (IfcSpace #18843 Name='3-3' (GlobalId 0DZrYnGRYctwGbrsm$W9WM), LongName TUALETTRUUM) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum: 120_Pindala = '5,8' (valid, 5.80 m²), 115_Kategooria = 'Wc', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '3' [E2].
+- Space 3-1 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 25.25 m² (unrounded 25.2500); world-XY bounding rectangle = 6.83 m x 6.85 m = 46.74 m² (unrounded 46.7433); Z min = 14.30 m, Z max = 17.30 m, vertical span = 3.00 m [E3].
+- Cross-check for 3-1: the separate FootPrint polyline placed in world coordinates gives 25.25 m² (same as the Body footprint to 1.1e-10 m²).
+- Space 3-3 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 5.83 m² (unrounded 5.8265); world-XY bounding rectangle = 3.58 m x 3.01 m = 10.76 m² (unrounded 10.7642); Z min = 14.30 m, Z max = 17.30 m, vertical span = 3.00 m [E4].
+- Cross-check for 3-3: the separate FootPrint polyline placed in world coordinates gives 5.83 m² (same as the Body footprint to 5.2e-11 m²).
+- Footprints of 3-1 and 3-3: they do not touch (intersection area 0.00 m²); shortest planar separation = 0.12 m (unrounded 0.1200 m).
+
+SOURCE NOTES (definitions, scope, caveats)
+- A straight-line gap between two footprints is not a walking route: the model's space geometry says nothing about doors, openings or circulation between the rooms (the export has space boundaries 'Off'), and the gap is likely wall thickness.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 '3-1', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 3-1: area label '25,2', flat '3'
+[E2] 1807_EP_AR_v18.ifc, IfcPropertySet #18864 AR_Ruum of IfcSpace #18843 '3-3', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 3-3: area label '5,8', flat '3'
+[E3] 1807_EP_AR_v18.ifc, IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), Body representation (IfcFacetedBrep), world coordinates: footprint 25.25 m², Z 14.30-17.30 m
+[E4] 1807_EP_AR_v18.ifc, IfcSpace #18843 Name='3-3' (GlobalId 0DZrYnGRYctwGbrsm$W9WM), Body representation (IfcFacetedBrep), world coordinates: footprint 5.83 m², Z 14.30-17.30 m
+====================================================================================================
+[85253c5b-7f85-43e1-ad73-49c3dbb06691] family=ifc_esplanaad (0.0s, 1339 chars)
+Q: I need the spaces assigned flat label 1, using the model’s flat-label field. Which space names belong to that selection, including any entry that a room-name-prefix filter would miss?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Flat label 1 in AR_Ruum.722_Eluruumi_number selects 4 spaces: 1-2 (ESIK), 1-3 (TUALETTRUUM), 1-1 (ELUTUBA+KÖÖK) and 105 (KORIDOR). 105 carries flat label 1 but its name lacks the '1-' prefix, so a room-name-prefix filter would miss it.
+
+FACTS (computed from the sources)
+- Spaces with AR_Ruum.722_Eluruumi_number = '1' (4) [E2]: 1-2 (ESIK, IfcSpace #58401, category Residential and Recreation, 120_Pindala '5,1'); 1-3 (TUALETTRUUM, IfcSpace #58554, category Residential and Recreation, 120_Pindala '5,8'); 1-1 (ELUTUBA+KÖÖK, IfcSpace #76909, category Residential and Recreation, 120_Pindala '25,2'); 105 (KORIDOR, IfcSpace #79097, category Communication & Access, 120_Pindala '78,4').
+- A room-name-prefix filter ('1-...') would miss 105, which carries flat label '1' but a different name.
+- Unfiltered flat-label selection: sum of valid 120_Pindala labels = 114.50 m² over 4 valid entries.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Area labels are custom AR_Ruum.120_Pindala strings; a sum of them is an indicative schedule, not a certified net floor area.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, AR_Ruum.722_Eluruumi_number on every IfcSpace: 80 distinct flat labels, 40 '-'
+[E2] 1807_EP_AR_v18.ifc, AR_Ruum.722_Eluruumi_number = '1': 4 spaces: 1-2, 1-3, 1-1, 105
+====================================================================================================
+[94fee40c-16b7-419f-afdc-e8f1713ce410] family=ifc_esplanaad (0.0s, 1142 chars)
+Q: Can we produce a complete reported-area total for 2.korrus without repairing source values? Give the valid-entry subtotal and identify anything that prevents a complete total.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. On 2.korrus, 59 of 60 spaces have valid decimal-comma AR_Ruum.120_Pindala labels, giving a valid-entry subtotal of 840.40 m². A complete total is prevented by 23-2 (MAGAMISTUBA) with '18-5', which is not a valid decimal-comma value and cannot be used without repairing source data.
+
+FACTS (computed from the sources)
+- 2.korrus: 60 spaces aggregated; 59 have valid decimal-comma 120_Pindala labels, summing to 840.40 m² [E1].
+- Invalid labels on 2.korrus (1), left unrepaired and excluded: 23-2 (MAGAMISTUBA) = '18-5' [E2]. A complete total is therefore not possible without repairing source values.
+
+SOURCE NOTES (definitions, scope, caveats)
+- This is an indicative worksheet sum of custom area labels, not a certified net floor area: the export has no typed NetFloorArea quantity.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcBuildingStorey #109228 '2.korrus' aggregated IfcSpace, AR_Ruum.120_Pindala: 60 spaces, 59 valid labels, sum 840.40 m²
+[E2] 1807_EP_AR_v18.ifc, IfcPropertySet #166579 AR_Ruum of IfcSpace #166558 '23-2', property 120_Pindala: 23-2 label '18-5'
+====================================================================================================
+[9a2e8722-f2f3-477d-ac3d-ad207032b261] family=ifc_esplanaad (0.0s, 1875 chars)
+Q: For space 3-1, what do the model’s standard space category and its custom 115_Kategooria field each say? Should an importer merge them as identical values?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+For space 3-1, the standard Pset_SpaceCommon.Category is 'Residential and Recreation', while the custom AR_Ruum.115_Kategooria field is 'elutuba/köök'. No, an importer should not merge them as identical: they hold different values (a broad standard category versus a room-type label), even though the requirements workbook maps 115_Kategooria to Pset_SpaceCommon.Category, so both should be kept separately.
+
+FACTS (computed from the sources)
+- Space 3-1 (IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), LongName ELUTUBA+KÖÖK) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum: 120_Pindala = '25,2' (valid, 25.20 m²), 115_Kategooria = 'elutuba/köök', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '3' [E1].
+- Space 3-1: Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum.115_Kategooria = 'elutuba/köök' [E2]. The values are different (a broad standard category versus a room-type label), so they should not be merged as identical; keep both fields.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The workbook maps 115_Kategooria to Pset_SpaceCommon.Category and explains it as 'Hoone iseloomule vastav ruumide jaotus vastavalt BIM rakenduskavas kokkulepitule' [E3]; the export nevertheless stores two distinct values.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 '3-1', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 3-1: area label '25,2', flat '3'
+[E2] 1807_EP_AR_v18.ifc, IfcPropertySet #10604 Pset_SpaceCommon and #10620 AR_Ruum of IfcSpace #10599: Category 'Residential and Recreation'; 115_Kategooria 'elutuba/köök'
+[E3] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 11 (C11, D11, L11): 115_Kategooria -> Pset_SpaceCommon.Category
+====================================================================================================
+[b6131c7d-8c03-4558-97cc-e2a168e07f69] family=ifc_esplanaad (0.0s, 1595 chars)
+Q: How far above 1.korrus is the declared 5.korrus level? Please give the difference in metres, rather than treating its raw elevation as metres.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+The declared 5.korrus elevation is 13400 and 1.korrus is 0 in the project length unit (millimetres), so 5.korrus is 13.40 m above 1.korrus.
+
+FACTS (computed from the sources)
+- The file contains 7 IfcBuildingStorey entities [E1]:
+  Vundament (#162): elevation -1200 raw (project length unit) = -1.20 m; IfcSpace children via aggregation: 0
+  1.korrus (#7340): elevation 0 raw (project length unit) = 0.00 m; IfcSpace children via aggregation: 50
+  2.korrus (#109228): elevation 3350 raw (project length unit) = 3.35 m; IfcSpace children via aggregation: 60
+  3.korrus (#172511): elevation 6700 raw (project length unit) = 6.70 m; IfcSpace children via aggregation: 60
+  4.korrus (#225872): elevation 10050 raw (project length unit) = 10.05 m; IfcSpace children via aggregation: 60
+  5.korrus (#279276): elevation 13400 raw (project length unit) = 13.40 m; IfcSpace children via aggregation: 55
+  Katus (#339235): elevation 17000 raw (project length unit) = 17.00 m; IfcSpace children via aggregation: 0
+- 5 of 7 storeys have IfcSpace children through aggregation (1.korrus, 2.korrus, 3.korrus, 4.korrus, 5.korrus); 2 have none (Vundament, Katus).
+- 5.korrus is 13.40 m above 1.korrus: (13400 - 0) mm x 0.001 = 13.40 m [E2]. The raw elevation 13400 is in millimetres, not metres.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates: 7 storeys; raw elevations in mm
+[E2] 1807_EP_AR_v18.ifc, IfcBuildingStorey #7340 and #279276, Elevation: 1.korrus 0, 5.korrus 13400 (mm)
+====================================================================================================
+[b9fe0353-11c1-47a9-a134-234665887141] family=ifc_esplanaad (0.0s, 2055 chars)
+Q: The footprint geometry of room 23-2 appears close to 18.5 m². Does that authorise us to replace its reported “18-5” area label with 18.5 and present it as corrected source data?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Room 23-2's modelled horizontal footprint is 18.50 m², but its AR_Ruum.120_Pindala label '18-5' is not a valid decimal-comma value and must remain invalid; the geometric area is a separately computed value that can be reported alongside the label, not presented as corrected source data.
+
+FACTS (computed from the sources)
+- Space 23-2 (IfcSpace #166558 Name='23-2' (GlobalId 2$Nm$_rsyq2v3HsQH8FXRG), LongName MAGAMISTUBA) is aggregated by storey 2.korrus; Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum: 120_Pindala = '18-5' (INVALID (not a decimal-comma number; left unrepaired)), 115_Kategooria = 'magamistuba', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '23' [E1].
+- Space 23-2 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 18.50 m² (unrounded 18.5013); world-XY bounding rectangle = 6.17 m x 5.67 m = 34.97 m² (unrounded 34.9689); Z min = 17.65 m, Z max = 20.65 m, vertical span = 3.00 m [E2].
+- Cross-check for 23-2: the separate FootPrint polyline placed in world coordinates gives 18.50 m² (same as the Body footprint to 3.3e-10 m²).
+- Space 23-2: geometric footprint 18.50 m² versus source label 120_Pindala '18-5' (INVALID (not a decimal-comma number; left unrepaired)). The label stays invalid in the source; the geometry is a separate computed value.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The Context says invalid area labels remain invalid: a geometric footprint is a separately computed value and does not authorise rewriting the source label; report it alongside the unrepaired label.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcPropertySet #166579 AR_Ruum of IfcSpace #166558 '23-2', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 23-2: area label '18-5', flat '23'
+[E2] 1807_EP_AR_v18.ifc, IfcSpace #166558 Name='23-2' (GlobalId 2$Nm$_rsyq2v3HsQH8FXRG), Body representation (IfcFacetedBrep), world coordinates: footprint 18.50 m², Z 17.65-20.65 m
+====================================================================================================
+[bd0240c9-3ad6-43ff-9f1a-4c7002ef6984] family=ifc_esplanaad (0.0s, 2353 chars)
+Q: A colleague copied 20 from the requirements sheet as the area of corridor 119. Is that the corridor’s recorded area? Explain which source should answer this inventory question.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The 20 is the example ('Näide') value for requirement 120_Pindala in the workbook's AR_Ruum sheet (cell F12), not a recorded area; space 119's recorded AR_Ruum.120_Pindala label in the IFC is '63,8' (63.80 m²), and its modelled horizontal footprint is 63.84 m². The IFC export should answer this inventory question; the requirements workbook only specifies what the model must contain.
+
+FACTS (computed from the sources)
+- The workbook value 20 in sheet AR_Ruum cell F12 is the example ('Näide') for requirement 120_Pindala (NetFloorArea, IfcAreaMeasure) [E1]: a modelling-requirement illustration, not a recorded room area. Room inventory values must come from the IFC model.
+- Space 119 (IfcSpace #7627 Name='119' (GlobalId 2yu9t5gFecDw4PK0F5sh2s), LongName KORIDOR) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Communication & Access'; AR_Ruum: 120_Pindala = '63,8' (valid, 63.80 m²), 115_Kategooria = '-', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '-' [E2].
+- Space 119 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 63.84 m² (unrounded 63.8409); world-XY bounding rectangle = 21.27 m x 13.56 m = 288.42 m² (unrounded 288.4218); Z min = 14.30 m, Z max = 17.30 m, vertical span = 3.00 m [E3].
+- Cross-check for 119: the separate FootPrint polyline placed in world coordinates gives 63.84 m² (same as the Body footprint to 3.5e-10 m²).
+- Space 119: geometric footprint 63.84 m² versus source label 120_Pindala '63,8' (valid, 63.80 m²); difference 0.04 m².
+
+SOURCE NOTES (definitions, scope, caveats)
+- The inventory question is answered by the IFC export (the space's own AR_Ruum.120_Pindala label, and its geometry), not by the requirements workbook, which only specifies what to model.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, cell F12 (column F header 'Näide'): 120_Pindala example value 20
+[E2] 1807_EP_AR_v18.ifc, IfcPropertySet #7653 AR_Ruum of IfcSpace #7627 '119', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 119: area label '63,8', flat '-'
+[E3] 1807_EP_AR_v18.ifc, IfcSpace #7627 Name='119' (GlobalId 2yu9t5gFecDw4PK0F5sh2s), Body representation (IfcFacetedBrep), world coordinates: footprint 63.84 m², Z 14.30-17.30 m
+====================================================================================================
+[bfd1e592-4607-42fb-8fe7-86e550aea120] family=ifc_esplanaad (0.0s, 1409 chars)
+Q: For an indicative worksheet only, use the context’s area-string interpretation. What is the sum for spaces aggregated by 1.korrus? Keep this separate from a certified net floor area.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+For the 50 spaces aggregated by 1.korrus, the valid decimal-comma AR_Ruum.120_Pindala labels (48 entries) sum to 861.40 m²; 108 (TUALETTRUUM) with '0.000' and 109 (WC) with '0.000' are not valid and excluded, adding nothing either way. This is an indicative worksheet figure from custom area labels, not a certified net floor area, since the export has no typed NetFloorArea quantity.
+
+FACTS (computed from the sources)
+- 1.korrus: 50 spaces aggregated; 48 have valid decimal-comma 120_Pindala labels, summing to 861.40 m² [E1].
+- Invalid labels on 1.korrus (2), left unrepaired and excluded: 108 (TUALETTRUUM) = '0.000'; 109 (WC) = '0.000' [E2, E3]. These are zero placeholders written with a decimal point; they would add nothing to the sum either way.
+
+SOURCE NOTES (definitions, scope, caveats)
+- This is an indicative worksheet sum of custom area labels, not a certified net floor area: the export has no typed NetFloorArea quantity.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcBuildingStorey #7340 '1.korrus' aggregated IfcSpace, AR_Ruum.120_Pindala: 50 spaces, 48 valid labels, sum 861.40 m²
+[E2] 1807_EP_AR_v18.ifc, IfcPropertySet #73028 AR_Ruum of IfcSpace #73007 '108', property 120_Pindala: 108 label '0.000'
+[E3] 1807_EP_AR_v18.ifc, IfcPropertySet #73768 AR_Ruum of IfcSpace #73747 '109', property 120_Pindala: 109 label '0.000'
+====================================================================================================
+[c6ae47a0-ce41-492d-9cbf-1cfb0b135d6d] family=ifc_esplanaad (0.0s, 1579 chars)
+Q: For room 3-1, compare its modelled horizontal body footprint with its reported custom-area label. Give the geometric area to two decimals and retain the source label separately.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Room 3-1's modelled horizontal body footprint is 25.25 m², while its reported custom-area label AR_Ruum.120_Pindala is '25,2' (25.20 m²), a difference of 0.05 m²; the label is kept as the separate source value.
+
+FACTS (computed from the sources)
+- Space 3-1 (IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), LongName ELUTUBA+KÖÖK) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum: 120_Pindala = '25,2' (valid, 25.20 m²), 115_Kategooria = 'elutuba/köök', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '3' [E1].
+- Space 3-1 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 25.25 m² (unrounded 25.2500); world-XY bounding rectangle = 6.83 m x 6.85 m = 46.74 m² (unrounded 46.7433); Z min = 14.30 m, Z max = 17.30 m, vertical span = 3.00 m [E2].
+- Cross-check for 3-1: the separate FootPrint polyline placed in world coordinates gives 25.25 m² (same as the Body footprint to 1.1e-10 m²).
+- Space 3-1: geometric footprint 25.25 m² versus source label 120_Pindala '25,2' (valid, 25.20 m²); difference 0.05 m².
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 '3-1', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 3-1: area label '25,2', flat '3'
+[E2] 1807_EP_AR_v18.ifc, IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), Body representation (IfcFacetedBrep), world coordinates: footprint 25.25 m², Z 14.30-17.30 m
+====================================================================================================
+[dbfb57b5-9b07-4db2-a74f-782ef565445e] family=ifc_esplanaad (0.0s, 1356 chars)
+Q: What are the minimum and maximum model-world Z coordinates of room 3-1’s body, in metres, and its vertical span?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Room 3-1's body has a minimum model-world Z of 14.30 m and a maximum of 17.30 m, a vertical span of 3.00 m.
+
+FACTS (computed from the sources)
+- Space 3-1 (IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), LongName ELUTUBA+KÖÖK) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum: 120_Pindala = '25,2' (valid, 25.20 m²), 115_Kategooria = 'elutuba/köök', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '3' [E1].
+- Space 3-1 Body geometry (model-world, metres): horizontal footprint (union of XY-projected triangles, 0 holes) = 25.25 m² (unrounded 25.2500); world-XY bounding rectangle = 6.83 m x 6.85 m = 46.74 m² (unrounded 46.7433); Z min = 14.30 m, Z max = 17.30 m, vertical span = 3.00 m [E2].
+- Cross-check for 3-1: the separate FootPrint polyline placed in world coordinates gives 25.25 m² (same as the Body footprint to 1.1e-10 m²).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 '3-1', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 3-1: area label '25,2', flat '3'
+[E2] 1807_EP_AR_v18.ifc, IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), Body representation (IfcFacetedBrep), world coordinates: footprint 25.25 m², Z 14.30-17.30 m
+====================================================================================================
+[e825044e-8888-4044-a92b-b85bb38df4b5] family=ifc_esplanaad (0.0s, 2032 chars)
+Q: The file contains seven storey entities. How many actually have IfcSpace children through aggregation, and would an empty space list for Katus prove there is no roof?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Of the 7 storey entities, 5 have IfcSpace children through aggregation (1.korrus, 2.korrus, 3.korrus, 4.korrus and 5.korrus); Vundament and Katus have none. No, an empty space list for Katus would not prove there is no roof: spaces model rooms, and Katus still contains 208 building elements, including 2 IfcRoof elements.
+
+FACTS (computed from the sources)
+- The file contains 7 IfcBuildingStorey entities [E1]:
+  Vundament (#162): elevation -1200 raw (project length unit) = -1.20 m; IfcSpace children via aggregation: 0
+  1.korrus (#7340): elevation 0 raw (project length unit) = 0.00 m; IfcSpace children via aggregation: 50
+  2.korrus (#109228): elevation 3350 raw (project length unit) = 3.35 m; IfcSpace children via aggregation: 60
+  3.korrus (#172511): elevation 6700 raw (project length unit) = 6.70 m; IfcSpace children via aggregation: 60
+  4.korrus (#225872): elevation 10050 raw (project length unit) = 10.05 m; IfcSpace children via aggregation: 60
+  5.korrus (#279276): elevation 13400 raw (project length unit) = 13.40 m; IfcSpace children via aggregation: 55
+  Katus (#339235): elevation 17000 raw (project length unit) = 17.00 m; IfcSpace children via aggregation: 0
+- 5 of 7 storeys have IfcSpace children through aggregation (1.korrus, 2.korrus, 3.korrus, 4.korrus, 5.korrus); 2 have none (Vundament, Katus).
+- Storey Katus has 0 aggregated IfcSpace children but contains 208 building elements (175 IfcBuildingElementProxy, 16 IfcWallStandardCase, 13 IfcWall, 2 IfcRoof, 2 IfcWindow) [E2], including 2 IfcRoof elements.
+- An empty space list for Katus does not prove there is no roof: spaces are rooms, while roof elements are separate entities contained in the storey.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates: 7 storeys; raw elevations in mm
+[E2] 1807_EP_AR_v18.ifc, IfcBuildingStorey #339235 'Katus', IfcRelContainedInSpatialStructure: 208 contained elements, 0 IfcSpace
+====================================================================================================
+[f8dc0d2c-c554-4528-9993-e1fc36189b24] family=ifc_esplanaad (0.0s, 1483 chars)
+Q: Our validator expects the room area specified in the requirements workbook. Does the export actually supply that as a typed NetFloorArea quantity? Compare the required location/type with what the model contains.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. The workbook (AR_Ruum sheet, row 12) requires the room area 120_Pindala as Base Quantities NetFloorArea of type IfcAreaMeasure, but none of the model's 285 IfcSpace entities has an IfcElementQuantity, and the export header shows 'IFC Base Quantities: Off'. The area is supplied only as the custom property AR_Ruum.120_Pindala, a IfcLabel text value with a decimal comma (for example '63,8' on space 119).
+
+FACTS (computed from the sources)
+- Workbook requirement for room area: 120_Pindala -> property set 'Base Quantities', IFC reference 'NetFloorArea', data type IfcAreaMeasure, example (column F 'Näide') 20, explanation 'Ruumi netopindala' [E1].
+- In the model, 0 of 285 IfcSpace entities have an IfcElementQuantity (no typed NetFloorArea quantity); the export header says 'IFC Base Quantities: Off' [E2].
+- Room area is supplied only as a custom text property AR_Ruum.120_Pindala of type IfcLabel with decimal commas (e.g. space 119: '63,8') [E3], not as an IfcAreaMeasure in Base Quantities.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 12 (B12:F12): 120_Pindala: Base Quantities / NetFloorArea / IfcAreaMeasure, example 20
+[E2] 1807_EP_AR_v18.ifc, header FILE_DESCRIPTION, 'Option [IFC Base Quantities]': IFC Base Quantities: Off
+[E3] 1807_EP_AR_v18.ifc, IfcPropertySet #7653 AR_Ruum of IfcSpace #7627 '119', property 120_Pindala: 119 120_Pindala = '63,8' (IfcLabel)
+====================================================================================================
+[fab66d3f-c69a-4a7c-968c-88f2d79ef392] family=ifc_esplanaad (0.0s, 1632 chars)
+Q: The security-zone field for room 3-1 says “Undefined”. Can we tell visitors that this room has unrestricted public access?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Room 3-1's AR_Ruum.125_Turvatsoon value is 'Undefined', the same as on 284 of 285 spaces, which means no security zone has been assigned, not that access is unrestricted or public. The requirements workbook says the zone is assigned according to the building's security concept, and no security concept or access policy is supplied, so public access cannot be inferred.
+
+FACTS (computed from the sources)
+- Space 3-1 (IfcSpace #10599 Name='3-1' (GlobalId 2ca_7fVdg1tnEoP7lRg$Lz), LongName ELUTUBA+KÖÖK) is aggregated by storey 1.korrus; Pset_SpaceCommon.Category = 'Residential and Recreation'; AR_Ruum: 120_Pindala = '25,2' (valid, 25.20 m²), 115_Kategooria = 'elutuba/köök', 125_Turvatsoon = 'Undefined', 720 heated = True, 722 flat label = '3' [E1].
+- 284 of 285 spaces have AR_Ruum.125_Turvatsoon = 'Undefined', so the value is an unset default, not a zone assignment; it does not state that access is unrestricted or public.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The workbook says 125_Turvatsoon is the security zone assigned to the room, filled in according to the building's security concept (example value 'Punane') [E2]. The sources contain no security concept or access policy, so public access cannot be inferred.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 '3-1', property 120_Pindala, 115_Kategooria, 125_Turvatsoon, 722: 3-1: area label '25,2', flat '3'
+[E2] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 13 (F13, L13): 125_Turvatsoon example 'Punane', set by security concept
+====================================================================================================
+[ff512123-f4eb-4a1b-bd56-6c3a4d001742] family=ifc_esplanaad (0.0s, 1131 chars)
+Q: Before we import this building, which IFC schema and project length and area units does it declare? Should all area values be converted from square millimetres just because coordinates use millimetres?
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+The file declares schema IFC2X3, with millimetre as the project length unit and square metre as the area unit. No, area values should not be converted from square millimetres just because coordinates use millimetres: the area unit is declared separately as square metres, and only lengths and coordinates need the millimetre-to-metre conversion.
+
+FACTS (computed from the sources)
+- The file declares schema IFC2X3 [E1]. Project units: length = millimetre (#13), area = square metre (#14), volume = cubic metre (#15) [E2].
+- Area and length are declared by separate unit entries: lengths and coordinates are in millimetre, but area measures are in square metre. So area values must NOT be converted from square millimetres just because coordinates use millimetres; only length values (coordinates, storey elevations) need the millimetre -> metre conversion (factor 0.001).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, header FILE_SCHEMA: schema IFC2X3
+[E2] 1807_EP_AR_v18.ifc, IfcSIUnit #13 and #14 (IfcUnitAssignment): length unit millimetre; area unit square metre
+====================================================================================================
+[ffcb628e-fb8e-4c6b-bde3-06702144b19f] family=ifc_esplanaad (0.0s, 1689 chars)
+Q: How is the model’s IfcSpace inventory divided across the standard Pset_SpaceCommon.Category values? Keep these space counts separate from apartment counts.
+CONTEXT: Supplied IFC and modelling-requirements workbook. Space IDs refer to IfcSpace.Name; flat labels to AR_Ruum.722_Eluruumi_number. Geometry is in model-world coordinates, in SI metres. Horizontal footprint means the union of XY-projected Body geometry, excluding holes; bounding rectangles follow world XY axes. Question-defined area-label sums use valid decimal-comma AR_Ruum.120_Pindala values as m²; invalid values remain invalid. Round calculated results to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+The model's 285 IfcSpace entities divide by Pset_SpaceCommon.Category as Residential and Recreation 260, Communication & Access 13, Office 5, Other Usage 4 and Technical Equipment 3. These are counts of modelled spaces (rooms), not apartments.
+
+FACTS (computed from the sources)
+- 285 IfcSpace entities by Pset_SpaceCommon.Category [E1]: Residential and Recreation = 260; Communication & Access = 13; Office = 5; Other Usage = 4; Technical Equipment = 3 (sum 285).
+- IfcSpace count = 285. Distinct nonblank AR_Ruum.722_Eluruumi_number values excluding '-' = 80 (1 to 80); 40 spaces carry the '-' placeholder, 0 are blank [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- These are counts of modelled spaces (rooms), not apartments: one apartment consists of several spaces.
+- Counting IfcSpace entities does not give the number of apartments: each space is a room, and an apartment is several spaces sharing one flat label. Distinct flat labels are an indicative count only: they are labels typed into the model, not verified dwellings, and a label can also be assigned to non-residential spaces (e.g. a corridor).
+- Workbook definition of 722_Eluruumi-number: Korteri (eluruumi) number (mitteeluruumi vms korral "-") [vastavalt Määrus 57-le] [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] 1807_EP_AR_v18.ifc, Pset_SpaceCommon.Category on every IfcSpace: 285 spaces by category
+[E2] 1807_EP_AR_v18.ifc, AR_Ruum.722_Eluruumi_number on every IfcSpace: 80 distinct flat labels, 40 '-'
+[E3] Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx, sheet AR_Ruum, row 16 (L16): Korteri (eluruumi) number (mitteeluruumi vms korral "-") [vastavalt Määrus 57-le
+
+
+STDERR

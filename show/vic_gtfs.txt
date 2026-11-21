@@ -1,0 +1,733 @@
+====================================================================================================
+[01f0de00-a6da-4738-9a38-2fbb02f35f88] family=vic_gtfs (0.1s, 1436 chars)
+Q: For the selected replacement trip, is a bicycle allowed? What does the vehicle’s wheelchair flag say?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Vehicle and transfer cases use service day 4 November 2026. Replacement trip: 02-WER-R-73-T5_WD07-BW0001. Through pair: 02-ALM--73-T5-2212 → 02-BEG--73-T5-3613 at Flinders Street.
+
+ANSWER (composed by the toolkit)
+No, bicycles are not allowed on trip 02-WER-R-73-T5_WD07-BW0001 (Replacement Bus, headsign Werribee via Altona Loop): its bikes_allowed value in trips.txt is 2 (no bicycles allowed). The vehicle wheelchair flag wheelchair_accessible is 1, meaning the vehicle can accommodate at least one rider in a wheelchair.
+
+FACTS (computed from the sources)
+- Trip 02-WER-R-73-T5_WD07-BW0001 (route aus:vic:vic-02-WER-R: (Replacement Bus / Werribee Line), headsign "Werribee via Altona Loop"): No, bicycles are prohibited: bikes_allowed = 2 = no bicycles allowed. Vehicle wheelchair flag wheelchair_accessible = 1 = the vehicle can accommodate at least one rider in a wheelchair [E1].
+- Trip 02-WER-R-73-T5_WD07-BW0001 is active on Wednesday 4 November 2026 (service T5+WD07 (Mon/Wed, 20261030-20261105)).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 5): "Trip bike flag 2 prohibits bikes; wheelchair vehicle flag 1 indicates accommodation." [E2]
+- The wheelchair flag describes the vehicle on that trip, not step-free access at the stops.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] trips.txt, trip_id=02-WER-R-73-T5_WD07-BW0001, bikes_allowed and wheelchair_accessible: bikes_allowed=2; wheelchair_accessible=1
+[E2] ReadingGuide.txt, Reading conventions, sentence 5: Trip bike flag 2 prohibits bikes; wheelchair vehicle flag 1 indicates accommodation.
+====================================================================================================
+[0e42ae13-4308-4c6f-bac4-7bd52ffb0001] family=vic_gtfs (0.0s, 1607 chars)
+Q: Flagstaff’s Williams St entrance is on level index 0 and platform 1 on index −3. What is the absolute difference between those indices, and can we call it a three-metre drop?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+The absolute difference between level index 0 (Williams St entrance vic:rail:FGS_EN1) and level index -3 (platform 1, stop 10920) is 3. No, it cannot be called a 3-metre drop: the reading guide says level indices order levels and do not measure height, and levels.txt has no height or elevation field.
+
+FACTS (computed from the sources)
+- vic:rail:FGS_EN1 (Williams St; entrance/exit): level_id "Level 0" -> level_index 0 in levels.txt [E1].
+- vic:rail:FGS_LII (Williams St; entrance/exit): level_id "Level 0" -> level_index 0 in levels.txt [E2].
+- 10920 (Flagstaff Station, platform 1; stop/platform): level_id "Level -3" -> level_index -3 in levels.txt [E3].
+- Absolute difference of the level indices = |0 - (-3)| = 3 levels apart [E4].
+- No, it cannot be called a 3-metre drop: levels.txt has only level_id, level_index and level_name (names blank) and no height, elevation or metre field, so the index difference is an order of levels, not a vertical distance.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 10): "Level indices order levels and do not measure height." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stops.txt, stop_id=vic:rail:FGS_EN1, level_id: level_id=Level 0
+[E2] stops.txt, stop_id=vic:rail:FGS_LII, level_id: level_id=Level 0
+[E3] stops.txt, stop_id=10920, level_id: level_id=Level -3
+[E4] levels.txt, columns level_id, level_index, level_name: no height or elevation field
+[E5] ReadingGuide.txt, Reading conventions, sentence 10: Level indices order levels and do not measure height.
+====================================================================================================
+[1af4836b-738a-4c81-86c7-59930c609c8d] family=vic_gtfs (0.9s, 1842 chars)
+Q: Could you break down stops.txt into stop/platform-coded rows, stations, entrances and generic nodes? I need to explain why its row count is not a count of boarding platforms.
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+stops.txt has 2,868 rows: 778 stop/platform-coded rows (location_type 0 or blank; all 778 are blank here), 226 stations, 746 entrances/exits and 1,118 generic nodes. Its row count is not a count of boarding platforms because it mixes stations, entrances and pathway nodes with the stop/platform rows, and even those 778 rows include 224 rail replacement bus stops; only 526 carry a numbered platform code.
+
+FACTS (computed from the sources)
+- stops.txt has 2,868 location records [E1]: stop/platform-coded (location_type 0 or blank) 778 (explicit 0: 0, blank: 778); stations (1): 226; entrances/exits (2): 746; generic nodes (3): 1118.
+- Of the 778 stop/platform-coded rows: 526 have a numbered platform_code (train platforms), 224 are rail replacement bus stops, and 28 others have no numbered platform_code.
+- 3 rows with blank location_type (so counted as stop/platform) are named like station nodes: vic:rail:BBN_LI1 "Lift 1"; vic:rail:OMD_CN1 "Concourse"; vic:rail:TOR_EN1 "Evergreen Mews".
+- stop_times.txt uses 553 distinct stop_ids [E2]; 225 of the stop/platform-coded rows never appear in it. So the 2,868-row count of stops.txt is not a count of boarding platforms: it mixes stations, entrances/exits, generic pathway nodes, replacement-bus stops and platforms.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 4): "Location types 0/blank,1,2,3 mean stop/platform,station,entrance,generic node." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stops.txt, column location_type, all rows: blank: 778, 1: 226, 2: 746, 3: 1118
+[E2] stop_times.txt, column stop_id, distinct values: 553 distinct stop_ids served
+[E3] ReadingGuide.txt, Reading conventions, sentence 4: Location types 0/blank,1,2,3 mean stop/platform,station,entrance,generic node.
+====================================================================================================
+[1d545a2a-0164-4267-b383-c765415ae5b2] family=vic_gtfs (0.1s, 1802 chars)
+Q: For the selected through pair, does the feed let the rider remain on board? How much scheduled time separates the incoming arrival and onward departure?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Vehicle and transfer cases use service day 4 November 2026. Replacement trip: 02-WER-R-73-T5_WD07-BW0001. Through pair: 02-ALM--73-T5-2212 → 02-BEG--73-T5-3613 at Flinders Street.
+
+ANSWER (composed by the toolkit)
+Yes: transfers.txt has a trip-specific transfer_type 4 record from trip 02-ALM--73-T5-2212 to trip 02-BEG--73-T5-3613 at stop 11214 (Flinders Street Station), which permits an in-seat continuation, so the rider can remain on board. The incoming trip arrives at 15:40:00 and the onward trip departs at 15:44:00, a scheduled separation of 240 seconds (4 minutes).
+
+FACTS (computed from the sources)
+- Yes: transfers.txt has a trip-specific record 02-ALM--73-T5-2212 -> 02-BEG--73-T5-3613 at stop 11214 (Flinders Street Station) with transfer_type = 4 (in-seat continuation: the rider can stay on board); min_transfer_time = blank [E1].
+- Incoming trip 02-ALM--73-T5-2212 arrives at stop 11214 at 15:40:00 [E2]; onward trip 02-BEG--73-T5-3613 departs stop 11214 at 15:44:00 [E3]. Scheduled separation = 240 s (4 min 0 s).
+- Trip 02-ALM--73-T5-2212 is active on Wednesday 4 November 2026 (service T5 (Mon/Wed/Thu, 20261030-20261105)).
+- Trip 02-BEG--73-T5-3613 is active on Wednesday 4 November 2026 (service T5 (Mon/Wed/Thu, 20261030-20261105)).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 7): "A trip-specific type 4 transfer permits an in-seat continuation." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] transfers.txt, from_trip_id=02-ALM--73-T5-2212, to_trip_id=02-BEG--73-T5-3613: transfer_type=4 at stop 11214; min_transfer_time blank
+[E2] stop_times.txt, trip_id=02-ALM--73-T5-2212, stop_id=11214, stop_sequence=14, arrival_time: incoming arrival 15:40:00
+[E3] stop_times.txt, trip_id=02-BEG--73-T5-3613, stop_id=11214, stop_sequence=1, departure_time: onward departure 15:44:00
+[E4] ReadingGuide.txt, Reading conventions, sentence 7: A trip-specific type 4 transfer permits an in-seat continuation.
+====================================================================================================
+[1ed6a738-af9b-45ed-a5cb-c6e21b222150] family=vic_gtfs (0.0s, 1733 chars)
+Q: How many active trips on 4 November prohibit bicycles? Why should we not simply use the whole trip table’s count of bike-prohibited records?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+On Wednesday 4 November 2026, 4 of the 2,746 active trips prohibit bicycles (bikes_allowed = 2 in trips.txt). The whole trip table has 134 bike-prohibited records, but it pools every service window and weekday pattern in calendar.txt (20261030 to 20261231) rather than the trips active on one day, so it would overstate that day's count by 130.
+
+FACTS (computed from the sources)
+- Active on Wednesday 4 November 2026: 2,746 trips (services T5 (Mon/Wed/Thu, 20261030-20261105), T5+WD04_1 (Wed, 20261030-20261105), T5+WD07 (Mon/Wed, 20261030-20261105)); 4 of them prohibit bicycles (bikes_allowed = 2) [E1].
+- The whole trips.txt has 134 bike-prohibited records out of 36,042 trips [E2], but those cover every service window and weekday pattern in calendar.txt (20261030 to 20261231), not one day; using it would overstate the day's count by 130.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 1): "Apply weekday/service windows, then calendar-date additions/removals." [E3]
+- ReadingGuide.txt (Reading conventions, sentence 5): "Trip bike flag 2 prohibits bikes; wheelchair vehicle flag 1 indicates accommodation." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] trips.txt, service_id in ['T5', 'T5+WD04_1', 'T5+WD07'], bikes_allowed=2: 4 of 2,746 trips active on 20261104 prohibit bikes
+[E2] trips.txt, all rows, bikes_allowed=2: 134 of 36,042 trip records prohibit bikes
+[E3] ReadingGuide.txt, Reading conventions, sentence 1: Apply weekday/service windows, then calendar-date additions/removals.
+[E4] ReadingGuide.txt, Reading conventions, sentence 5: Trip bike flag 2 prohibits bikes; wheelchair vehicle flag 1 indicates accommodation.
+====================================================================================================
+[235dcbfa-6b38-4c5e-9301-63433546329f] family=vic_gtfs (0.1s, 2644 chars)
+Q: Someone calls the return via bridge BR1 and lift LI2 a walking-only route. Which leg disproves that, and what time does the source assign it?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Bonbeach: platform 2, stop 11229; Station St entrance vic:rail:BON_EN3. Use the step-free model unless stated otherwise.
+
+ANSWER (composed by the toolkit)
+The leg vic:rail:BON_LI2 to 11229 disproves it: it is a lift (pathway_mode 5) to which pathways.txt assigns a traversal time of 60 seconds (1 minute). The full route is vic:rail:BON_EN3 to vic:rail:BON_BR1 walkway 36 s, vic:rail:BON_BR1 to vic:rail:BON_LI2 walkway 66 s, vic:rail:BON_LI2 to 11229 lift 60 s, 162 seconds (2 minutes 42 seconds) in total.
+
+FACTS (computed from the sources)
+- Entrance vic:rail:BON_EN3 (Station St; entrance/exit); platform 11229 (Bonbeach Station, platform 2; stop/platform); parent station vic:rail:BON. Routing follows the directed pathway records (reversing only is_bidirectional = 1) with native traversal_time seconds.
+- Out (platform -> entrance), step-free model (modes 1,5,6,7): 11229 -> vic:rail:BON_EN3 minimum 36 s; path 11229 -> vic:rail:BON_EN3 (walkway, 36 s) [E1].
+- Return (entrance -> platform), step-free model (modes 1,5,6,7): vic:rail:BON_EN3 -> 11229 minimum 162 s (2 min 42 s); path vic:rail:BON_EN3 -> vic:rail:BON_BR1 (walkway, 36 s, reversed bidirectional record) -> vic:rail:BON_LI2 (walkway, 66 s) -> 11229 (lift (elevator), 60 s) [E2].
+- Not walking-only: leg(s) vic:rail:BON_LI2 -> 11229 is pathway_mode 5 (lift (elevator)), traversal_time 60 s (vic:rail:BON_LI2_11229_elevator_1).
+- Step-free minimum out = 36 s, return = 162 s: not the same; they differ by 126 s, because links are directed.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 1): "use directed links, reversing only bidirectional records." [E3]
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E4]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, pathway_id 11229_vic:rail:BON_EN3_walkway_0: 11229 -> vic:rail:BON_EN3 legs total 36 s
+[E2] pathways.txt, pathway_id vic:rail:BON_BR1_vic:rail:BON_EN3_walkway_1, vic:rail:BON_BR1_vic:rail:BON_LI2_walkway_1, vic:rail:BON_LI2_11229_elevator_1: vic:rail:BON_EN3 -> 11229 legs total 162 s
+[E3] ReadingGuide.txt, Study assumptions, sentence 1: use directed links, reversing only bidirectional records.
+[E4] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E5] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[3f802599-d758-4899-8a21-c2b185a11a3c] family=vic_gtfs (0.0s, 1717 chars)
+Q: The Blackburn Lift 1 record has no wheelchair_boarding value. Should I label it inaccessible, or look at its parent? What does the parent record say?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+Do not label it inaccessible: Lift 1 (vic:rail:BBN_LI1) is a child of Blackburn Railway Station (vic:rail:BBN), so under the reading guide its blank wheelchair_boarding inherits the parent's value instead of meaning no access. The parent record has wheelchair_boarding = 1 (wheelchair boarding possible).
+
+FACTS (computed from the sources)
+- Parent station vic:rail:BBN (Blackburn Railway Station, location_type 1) has wheelchair_boarding = 1 (wheelchair boarding possible) [E1].
+- vic:rail:BBN_LI1 "Lift 1": location_type blank (counted as 0, stop/platform), parent_station vic:rail:BBN, wheelchair_boarding = blank (no value) -> inherits the parent value 1 (wheelchair boarding possible) [E2].
+- So do not label it inaccessible: a blank value is not 2 (no boarding); it is a child record and takes its parent's value.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 6): "A child boarding flag 0/blank inherits its parent where specified; parentless 0/blank is unspecified, and 2 indicates no wheelchair boarding." [E3]
+- ReadingGuide.txt (Reading conventions, sentence 8): "Empty numeric fields are not zero." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stops.txt, stop_id=vic:rail:BBN, wheelchair_boarding: parent station wheelchair_boarding=1
+[E2] stops.txt, stop_id=vic:rail:BBN_LI1, location_type, parent_station, wheelchair_boarding: location_type=blank; wheelchair_boarding=blank
+[E3] ReadingGuide.txt, Reading conventions, sentence 6: A child boarding flag 0/blank inherits its parent where specified; parentless 0/blank
+[E4] ReadingGuide.txt, Reading conventions, sentence 8: Empty numeric fields are not zero.
+====================================================================================================
+[4e70ec57-1f46-4342-a8b6-aca5e515927c] family=vic_gtfs (0.0s, 1363 chars)
+Q: Who publishes this feed, and which time zone should we use for its stop times?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+agency.txt names Transport Victoria as the agency of this feed (the source manifest lists the publisher as Department of Transport and Planning, Victoria / Transport Victoria). Its stop times should be read in the agency time zone, Australia/Melbourne, as the reading guide instructs; over the feed's calendar span that zone is at AEDT, UTC+1100.
+
+FACTS (computed from the sources)
+- agency.txt names the agency (publisher of the service data) as "Transport Victoria" (agency_url https://transport.vic.gov.au/); its agency_timezone is Australia/Melbourne [E1].
+- The source manifest lists the publisher of these feed files as: Department of Transport and Planning, Victoria / Transport Victoria.
+- stops.txt has no stop_timezone column, so every stop time uses the agency time zone Australia/Melbourne.
+- Stop times are local clock times in Australia/Melbourne; over the calendar span 20261030-20261231 that zone is at AEDT, UTC+1100.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 3): "Use the agency time zone." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] agency.txt, agency_id=1, agency_name and agency_timezone: agency_name=Transport Victoria; agency_timezone=Australia/Melbourne
+[E2] ReadingGuide.txt, Reading conventions, sentence 3: Use the agency time zone.
+====================================================================================================
+[5affc88c-d748-4a5e-a23c-e02dbaf11868] family=vic_gtfs (0.1s, 3443 chars)
+Q: La Trobe St is marked accessible. Does the supplied graph give us a route without stairs from that entrance to platform 1 under our rule? Explain what we can conclude.
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Flagstaff: Williams St entrance vic:rail:FGS_EN1 to platform 1, stop 10920. Other entrances: Williams St vic:rail:FGS_LII and La Trobe St vic:rail:FGS_EN2.
+
+ANSWER (composed by the toolkit)
+No. The La Trobe St entrance (vic:rail:FGS_EN2) is marked wheelchair_boarding = 1, but its only pathway records are stairs, so the supplied graph has no route without stairs (modes 1, 5, 6 and 7) to platform 1 (stop 10920); with all modes allowed the route takes 102 seconds (1 minute 42 seconds) and uses stairs. We can conclude only that the modelled pathway graph gives no step-free route from that entrance, which conflicts with its accessible flag; it does not prove the physical entrance is inaccessible, because model routes are not physical-accessibility guarantees.
+
+FACTS (computed from the sources)
+- Entrance vic:rail:FGS_EN2 (La Trobe St; entrance/exit); platform 10920 (Flagstaff Station, platform 1; stop/platform); parent station vic:rail:FGS. Routing follows the directed pathway records (reversing only is_bidirectional = 1) with native traversal_time seconds.
+- Entrance -> platform, unrestricted model (all modes): vic:rail:FGS_EN2 -> 10920 minimum 102 s (1 min 42 s); path vic:rail:FGS_EN2 -> vic:rail:FGS_DP2 (stairs, 30 s) -> vic:rail:FGS_DP3 (stairs, 18 s) -> vic:rail:FGS_CN1 (fare gate, 12 s) -> 10920 (stairs, 42 s) [E1].
+- Entrance -> platform, step-free model (modes 1,5,6,7): vic:rail:FGS_EN2 (La Trobe St; entrance/exit) -> 10920 (Flagstaff Station, platform 1; stop/platform): NO route exists in the supplied graph.
+- All pathway records touching vic:rail:FGS_EN2 [E2]: vic:rail:FGS_EN2 -> vic:rail:FGS_DP2 mode 2 (stairs), bidirectional 1, 30 s.
+- A missing model route only means the supplied directed pathway records contain no link sequence allowed by that rule; it cannot by itself establish that the real station or entrance is closed or physically inaccessible (static model, no real-time lift or station status).
+- vic:rail:FGS_EN2 has wheelchair_boarding = 1 (wheelchair boarding possible) [E3], but the supplied pathway graph gives no stairs-free route from it under the rule; the two sources disagree, and the model result alone does not prove the physical entrance is inaccessible.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 1): "use directed links, reversing only bidirectional records." [E4]
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E5]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, pathway_id vic:rail:FGS_EN2_vic:rail:FGS_DP2_stairs_1, vic:rail:FGS_DP2_vic:rail:FGS_DP3_stairs_1, vic:rail:FGS_DP3_vic:rail:FGS_CN1_fare_gate_0, vic:rail:FGS_CN1_10920_stairs_1: vic:rail:FGS_EN2 -> 10920 legs total 102 s
+[E2] pathways.txt, rows with from_stop_id or to_stop_id=vic:rail:FGS_EN2: 1 links touch vic:rail:FGS_EN2
+[E3] stops.txt, stop_id=vic:rail:FGS_EN2, wheelchair_boarding: wheelchair_boarding=1
+[E4] ReadingGuide.txt, Study assumptions, sentence 1: use directed links, reversing only bidirectional records.
+[E5] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E6] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[65c108a6-5076-4888-b8cb-e7a16890e87d] family=vic_gtfs (0.1s, 2368 chars)
+Q: My colleague needs that arrival in UTC. What UTC date and time corresponds to the destination row?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Overnight case: trip 02-BEG--74-T2-3084, service day Saturday 7 November 2026; destination Flinders Street Station, stop 11214.
+
+ANSWER (composed by the toolkit)
+The destination row (arrival_time 27:49:00 at stop 11214 (Flinders Street Station) on service day Saturday 7 November 2026) is 03:49:00 local Australia/Melbourne time (AEDT, UTC+11:00) on Sunday 8 November 2026, which is 16:49:00 UTC on Saturday 7 November 2026.
+
+FACTS (computed from the sources)
+- Trip 02-BEG--74-T2-3084 (route aus:vic:vic-02-BEG: (Belgrave / Belgrave Line), headsign "Flinders Street") uses service_id T2_1 (Sat, 20261106-20261112).
+- Service day Saturday 7 November 2026: the trip is active on Saturday 7 November 2026 (service T2_1 (Sat, 20261106-20261112)).
+- On the next calendar date, Sunday 8 November 2026, the same trip_id is NOT active on Sunday 8 November 2026 (service T2_1 (Sat, 20261106-20261112); its weekday flags/window exclude it). Times past 24:00 belong to the service day on which the trip starts, so filter on that service day, not on the date the clock reaches.
+- First position (stop_sequence 1): stop 11120 (Belgrave Station) departure_time 26:38:00 [E1]. Destination position (stop_sequence 27): stop 11214 (Flinders Street Station) arrival_time 27:49:00 [E2].
+- Scheduled end-to-end time = 27:49:00 - 26:38:00 = 4260 s (71 min 0 s) = 4260 seconds.
+- Departure 26:38:00 on service day 2026-11-07 = local Australia/Melbourne time 02:38:00 on Sunday 8 November 2026 (AEDT, UTC+11:00); the following calendar date. In UTC: 2026-11-07 15:38:00 UTC (Saturday 7 November 2026).
+- Arrival 27:49:00 on service day 2026-11-07 = local Australia/Melbourne time 03:49:00 on Sunday 8 November 2026 (AEDT, UTC+11:00); the following calendar date. In UTC: 2026-11-07 16:49:00 UTC (Saturday 7 November 2026).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 2): "Hours beyond 24 extend the same service day." [E3]
+- ReadingGuide.txt (Reading conventions, sentence 3): "Use the agency time zone." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stop_times.txt, trip_id=02-BEG--74-T2-3084, stop_sequence=1, departure_time: first stop 11120 departs 26:38:00
+[E2] stop_times.txt, trip_id=02-BEG--74-T2-3084, stop_sequence=27, arrival_time: stop 11214 arrives 27:49:00
+[E3] ReadingGuide.txt, Reading conventions, sentence 2: Hours beyond 24 extend the same service day.
+[E4] ReadingGuide.txt, Reading conventions, sentence 3: Use the agency time zone.
+====================================================================================================
+[6b837e1a-d1a3-40d4-a8db-b4bdbcec7547] family=vic_gtfs (0.0s, 2665 chars)
+Q: Heyington’s station-level flag is 0. Does that settle access for all its stops? Check the two rail platforms and the replacement-bus stop.
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+No. The station-level wheelchair_boarding of 0 for Heyington Railway Station gives no information, and each child stop's own explicit value takes precedence. Platform 1 (stop 12263) has wheelchair_boarding = 2 (no wheelchair boarding); platform 2 (stop 12264) has wheelchair_boarding = 2 (no wheelchair boarding); and the replacement-bus stop 26194 has wheelchair_boarding = 1 (wheelchair boarding possible).
+
+FACTS (computed from the sources)
+- Parent station vic:rail:HEY (Heyington Railway Station, location_type 1) has wheelchair_boarding = 0 (no information / inherit) [E1].
+- 12263 "Heyington Station" platform 1: location_type blank (counted as 0, stop/platform), parent_station vic:rail:HEY, wheelchair_boarding = 2 (no wheelchair boarding) -> its own explicit value applies: 2 (no wheelchair boarding) [E2].
+- 12264 "Heyington Station" platform 2: location_type blank (counted as 0, stop/platform), parent_station vic:rail:HEY, wheelchair_boarding = 2 (no wheelchair boarding) -> its own explicit value applies: 2 (no wheelchair boarding) [E3].
+- 26194 "Heyington Rail Replacement Bus Stop" platform Replacement bus: location_type blank (counted as 0, stop/platform), parent_station vic:rail:HEY, wheelchair_boarding = 1 (wheelchair boarding possible) -> its own explicit value applies: 1 (wheelchair boarding possible) [E4].
+- So no: the station-level value 0 gives no information and does not settle access; each child's own explicit value (1 or 2) decides, and only children with 0/blank would fall back to the parent.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 6): "A child boarding flag 0/blank inherits its parent where specified; parentless 0/blank is unspecified, and 2 indicates no wheelchair boarding." [E5]
+- ReadingGuide.txt (Reading conventions, sentence 8): "Empty numeric fields are not zero." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stops.txt, stop_id=vic:rail:HEY, wheelchair_boarding: parent station wheelchair_boarding=0
+[E2] stops.txt, stop_id=12263, location_type, parent_station, wheelchair_boarding: location_type=blank; wheelchair_boarding=2
+[E3] stops.txt, stop_id=12264, location_type, parent_station, wheelchair_boarding: location_type=blank; wheelchair_boarding=2
+[E4] stops.txt, stop_id=26194, location_type, parent_station, wheelchair_boarding: location_type=blank; wheelchair_boarding=1
+[E5] ReadingGuide.txt, Reading conventions, sentence 6: A child boarding flag 0/blank inherits its parent where specified; parentless 0/blank
+[E6] ReadingGuide.txt, Reading conventions, sentence 8: Empty numeric fields are not zero.
+====================================================================================================
+[9609bdcb-3de5-43bc-ba0f-a52dd0d695e5] family=vic_gtfs (0.0s, 3655 chars)
+Q: Starting from our model without stairs, what happens to the route if we also exclude all lift links? Can that result alone establish that the real station is closed?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Flagstaff: Williams St entrance vic:rail:FGS_EN1 to platform 1, stop 10920. Other entrances: Williams St vic:rail:FGS_LII and La Trobe St vic:rail:FGS_EN2.
+
+ANSWER (composed by the toolkit)
+With all lift links also excluded there is no route at all from the Williams St entrance (vic:rail:FGS_EN1) to platform 1 (stop 10920): the 330-second route without stairs depends on 2 lift legs (vic:rail:FGS_LII to vic:rail:FGS_DP1, 60 s, vic:rail:FGS_CN1 to 10920, 120 s). No, that result alone cannot establish that the real station is closed: it only reflects the supplied static pathway records under the modelling rule, and the reading guide says model routes are not physical-accessibility or real-time guarantees.
+
+FACTS (computed from the sources)
+- Entrance vic:rail:FGS_EN1 (Williams St; entrance/exit); platform 10920 (Flagstaff Station, platform 1; stop/platform); parent station vic:rail:FGS. Routing follows the directed pathway records (reversing only is_bidirectional = 1) with native traversal_time seconds.
+- Entrance -> platform, unrestricted model (all modes): vic:rail:FGS_EN1 -> 10920 minimum 90 s (1 min 30 s); path vic:rail:FGS_EN1 -> vic:rail:FGS_DP1 (escalator, 30 s) -> vic:rail:FGS_CN1 (fare gate, 18 s) -> 10920 (stairs, 42 s) [E1].
+- Entrance -> platform, step-free model (modes 1,5,6,7): vic:rail:FGS_EN1 -> 10920 minimum 330 s (5 min 30 s); path vic:rail:FGS_EN1 -> 26168 (walkway, 66 s) -> vic:rail:FGS_LII (walkway, 66 s, reversed bidirectional record) -> vic:rail:FGS_DP1 (lift (elevator), 60 s) -> vic:rail:FGS_CN1 (fare gate, 18 s) -> 10920 (lift (elevator), 120 s) [E2].
+- Entrance -> platform, step-free model without lifts (modes 1,6,7): vic:rail:FGS_EN1 (Williams St; entrance/exit) -> 10920 (Flagstaff Station, platform 1; stop/platform): NO route exists in the supplied graph.
+- All pathway records touching vic:rail:FGS_EN1 [E3]: vic:rail:FGS_EN1 -> 26168 mode 1 (walkway), bidirectional 1, 66 s; vic:rail:FGS_EN1 -> vic:rail:FGS_DP1 mode 4 (escalator), bidirectional 1, 30 s.
+- A missing model route only means the supplied directed pathway records contain no link sequence allowed by that rule; it cannot by itself establish that the real station or entrance is closed or physically inaccessible (static model, no real-time lift or station status).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 1): "use directed links, reversing only bidirectional records." [E4]
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E5]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, pathway_id vic:rail:FGS_EN1_vic:rail:FGS_DP1_escalator_1, vic:rail:FGS_DP1_vic:rail:FGS_CN1_fare_gate_0, vic:rail:FGS_CN1_10920_stairs_1: vic:rail:FGS_EN1 -> 10920 legs total 90 s
+[E2] pathways.txt, pathway_id vic:rail:FGS_EN1_26168_walkway_1, vic:rail:FGS_LII_26168_walkway_1, vic:rail:FGS_LII_vic:rail:FGS_DP1_elevator_1, vic:rail:FGS_DP1_vic:rail:FGS_CN1_fare_gate_0, vic:rail:FGS_CN1_10920_elevator_1: vic:rail:FGS_EN1 -> 10920 legs total 330 s
+[E3] pathways.txt, rows with from_stop_id or to_stop_id=vic:rail:FGS_EN1: 2 links touch vic:rail:FGS_EN1
+[E4] ReadingGuide.txt, Study assumptions, sentence 1: use directed links, reversing only bidirectional records.
+[E5] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E6] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[983581ce-6200-466e-8b75-f9f80e440eec] family=vic_gtfs (0.0s, 1571 chars)
+Q: Which entrance is closest to platform 9 in a straight line? Give the entrance identifier or an equally unambiguous description and the distance in metres.
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Southern Cross: platform 9, stop 22188. Compare all entrance/exit records of its parent station.
+
+ANSWER (composed by the toolkit)
+The closest entrance to platform 9 (stop 22188) at Southern Cross Railway Station in a straight line is vic:rail:SSS_sEN4 ("Spencer St"), 119.62 m away by WGS84 ellipsoidal distance, among the 13 entrance/exit records of vic:rail:SSS. Cite the stop_id vic:rail:SSS_sEN4, because 7 entrances share the name "Spencer St".
+
+FACTS (computed from the sources)
+- Closest entrance/exit to 22188 (Southern Cross Station, platform 9; stop/platform) in a straight line (WGS84 ellipsoidal): vic:rail:SSS_sEN4 "Spencer St" at 119.62 m [E1]. Compared: all 13 location_type 2 records of parent station vic:rail:SSS.
+- The name "Spencer St" is shared by 7 entrances (vic:rail:SSS_sEN4, vic:rail:SSS_sEN3, vic:rail:SSS_sEN5, vic:rail:SSS_sEN2, vic:rail:SSS_sEN6, vic:rail:SSS_sEN7, vic:rail:SSS_sEN1), so cite the stop_id vic:rail:SSS_sEN4.
+- Next closest: vic:rail:SSS_sEN3 "Spencer St" 122.00 m; vic:rail:SSS_cEN1 "Collins St" 123.86 m; vic:rail:SSS_sEN5 "Spencer St" 124.28 m.
+
+SOURCE NOTES (definitions, scope, caveats)
+- A straight-line distance is not a walking route: it ignores the directed pathway links, levels and modes.
+- ReadingGuide.txt (Study assumptions, sentence 5): "Use WGS84 geodesic point distances for radius/nearest queries." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stops.txt, stop_id=vic:rail:SSS_sEN4 and stop_id=22188, stop_lat/stop_lon: vic:rail:SSS_sEN4 Spencer St is 119.62 m from 22188
+[E2] ReadingGuide.txt, Study assumptions, sentence 5: Use WGS84 geodesic point distances for radius/nearest queries.
+====================================================================================================
+[9d7d21f4-f480-4335-a3ec-4b48d26e390e] family=vic_gtfs (0.0s, 1614 chars)
+Q: For Boxing Day, how many scheduled trip IDs are active after exceptions? Also show the count we would get by using the ordinary weekday flags and ignoring exceptions.
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+On Saturday 26 December 2026, calendar_dates.txt removes service T2_2 (exception_type 2), so after exceptions only service UI remains, giving 1,992 active trip IDs. Using the ordinary Saturday flags and ignoring exceptions would select T2_2, UI and give 3,984 trip IDs.
+
+FACTS (computed from the sources)
+- Saturday 26 December 2026: ordinary Saturday flags and service windows select T2_2 (Sat, 20261113-20261231) = 1,992 trips, UI (Sat, 20261113-20261231) = 1,992 trips; ignoring exceptions that gives 3,984 trip IDs.
+- calendar_dates.txt removes service T2_2 on 20261226 (exception_type 2) [E1].
+- After exceptions the remaining service on Saturday 26 December 2026: UI (Sat, 20261113-20261231) with 1,992 trips; total 1,992 active trip IDs [E2] (versus 3,984 if exceptions were ignored, a difference of 1,992).
+- Routes of the remaining trips: Alamein (Alamein Line); Belgrave (Belgrave Line); Craigieburn (Craigieburn Line); Cranbourne (Cranbourne Line); Frankston (Frankston Line); Glen Waverley (Glen Waverley Line); Hurstbridge (Hurstbridge Line); Lilydale (Lilydale Line) ....
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 1): "Apply weekday/service windows, then calendar-date additions/removals." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] calendar_dates.txt, service_id=T2_2, date=20261226: exception_type=2
+[E2] trips.txt, service_id in ['UI']: 1,992 trips active on 20261226
+[E3] ReadingGuide.txt, Reading conventions, sentence 1: Apply weekday/service windows, then calendar-date additions/removals.
+====================================================================================================
+[a7b050e8-3e29-42ef-9cae-5211b91d5941] family=vic_gtfs (0.0s, 2368 chars)
+Q: I want the fastest modelled route without stairs to platform 9, rather than the closest entrance on a map. Which entrance wins, and how long does it take?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Southern Cross: platform 9, stop 22188. Compare all entrance/exit records of its parent station.
+
+ANSWER (composed by the toolkit)
+The fastest modelled route without stairs (modes 1, 5, 6 and 7) to platform 9 (stop 22188) starts at the Collins St entrance (vic:rail:SSS_cEN1) and takes 180 seconds (3 minutes) (walkway 30 s, fare gate 24 s, walkway 6 s, lift 120 s). The straight-line closest entrance, vic:rail:SSS_sEN4 (Spencer St, 119.62 m), needs 462 seconds (7 minutes 42 seconds) on the same model.
+
+FACTS (computed from the sources)
+- Fastest step-free (modes 1,5,6,7) entrance to 22188 (Southern Cross Station, platform 9; stop/platform): vic:rail:SSS_cEN1 "Collins St" with 180 s (3 min 0 s); path vic:rail:SSS_cEN1 -> vic:rail:SSS_cCN1 (walkway, 30 s) -> vic:rail:SSS_cDP4 (fare gate, 24 s) -> vic:rail:SSS_LI6 (walkway, 6 s) -> 22188 (lift (elevator), 120 s) [E1].
+- Next fastest: vic:rail:SSS_dEN1 "Docklands Stadium" 222 s; vic:rail:SSS_sEN1 "Spencer St" 312 s; vic:rail:SSS_sEN2 "Spencer St" 402 s. Unreachable step-free: 0 of 13 entrances.
+- For comparison, the straight-line closest entrance is vic:rail:SSS_sEN4 "Spencer St" (119.62 m), whose step-free route time is 462 s; the winner vic:rail:SSS_cEN1 is 123.86 m away in a straight line.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 1): "use directed links, reversing only bidirectional records." [E2]
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E3]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, pathway_id vic:rail:SSS_cEN1_vic:rail:SSS_cCN1_walkway_1, vic:rail:SSS_cCN1_vic:rail:SSS_cDP4_fare_gate_0, vic:rail:SSS_cDP4_vic:rail:SSS_LI6_walkway_1, vic:rail:SSS_LI6_22188_elevator_1: vic:rail:SSS_cEN1 -> 22188 step-free total 180 s
+[E2] ReadingGuide.txt, Study assumptions, sentence 1: use directed links, reversing only bidirectional records.
+[E3] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E4] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[aa6b4cf0-c857-411d-8ec6-071038a94580] family=vic_gtfs (0.0s, 2149 chars)
+Q: What is the latest end date in calendar.txt? Does that mean every route in the snapshot runs on every date up to then?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+The latest end_date in calendar.txt is 20261231 (Thursday 31 December 2026). No, that does not mean every route runs on every date up to then: each service runs only on its flagged weekdays inside its own window, 17 of the 24 service_ids end earlier, calendar_dates.txt removes services on 21 service-dates. Only 16 of the 34 routes have any trips on services that reach 20261231; the other 18 (17 replacement-bus routes and Flemington Racecourse Line) do not.
+
+FACTS (computed from the sources)
+- The latest end_date in calendar.txt is 20261231 (Thursday 31 December 2026), held by 7 of 24 service_ids: T2_2 (Sat, 20261113-20261231), T3_2 (Sun, 20261113-20261231), T5_2 (Mon/Tue/Wed/Thu, 20261113-20261231), T6_2 (Fri, 20261113-20261231), UI (Sat, 20261113-20261231), UL (Fri, 20261113-20261231), UY (Mon, 20261113-20261231) [E1].
+- The other 17 service_ids end earlier (20261105, 20261112), and every service runs only on its flagged weekdays inside its own window.
+- Only 16 of 34 routes have any trips on the services that reach 20261231 [E2]; 18 routes have trips only on earlier-ending services: 17 replacement-bus routes and Flemington Racecourse Line (aus:vic:vic-02-RCE:).
+- calendar_dates.txt also removes services on 21 service-dates (e.g. T2_2 on 20261226, T5_2 on 20261228, T6_2 on 20261225) [E3].
+- On the end date itself (Thursday 31 December 2026) 2,742 trips on 16 of 34 routes are active. So no: the end date does not mean every route runs on every date up to then.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 1): "Apply weekday/service windows, then calendar-date additions/removals." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] calendar.txt, column end_date, service_id T2_2, T3_2, T5_2, T6_2, UI, UL, UY: latest end_date 20261231
+[E2] trips.txt, route_id and service_id; services ending 20261231: 16 of 34 routes have such trips
+[E3] calendar_dates.txt, all rows, exception_type=2: 21 service removals
+[E4] ReadingGuide.txt, Reading conventions, sentence 1: Apply weekday/service windows, then calendar-date additions/removals.
+====================================================================================================
+[ac12f62b-444e-4c84-ac63-966014eed484] family=vic_gtfs (0.0s, 1235 chars)
+Q: Can we calculate a ticket price from this supplied snapshot alone? The agency has a fare URL, but is that a fare amount or pricing table?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+No. The agency_fare_url in agency.txt is only a web link (https://transport.vic.gov.au/tickets-and-myki), not a fare amount or pricing table. The supplied snapshot has no fare files (such as fare_attributes.txt or fare_rules.txt) and no price, amount or currency column, so a ticket price cannot be calculated from it alone.
+
+FACTS (computed from the sources)
+- No: the snapshot cannot price a ticket. agency_fare_url is only a web address (https://transport.vic.gov.au/tickets-and-myki), not a fare amount or pricing table [E1].
+- The supplied files are ReadingGuide.txt, agency.txt, calendar.txt, calendar_dates.txt, levels.txt, pathways.txt, routes.txt, shapes.txt, stop_times.txt, stops.txt, transfers.txt, trips.txt; none is a fare table (no fare_attributes.txt, fare_rules.txt, fare_products.txt or fare_leg_rules.txt), and no supplied table has a price, amount or currency column.
+
+SOURCE NOTES (definitions, scope, caveats)
+- A fare would have to come from the external page behind the URL, which is outside the supplied snapshot and is not a computable table.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] agency.txt, agency_id=1, agency_fare_url: agency_fare_url is a web link only
+====================================================================================================
+[ace4ca34-a7a4-4f1c-bc5c-4ad26ee74876] family=vic_gtfs (0.1s, 2316 chars)
+Q: The destination time says 27:49. What calendar date and local clock time should I tell someone meeting this train?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Overnight case: trip 02-BEG--74-T2-3084, service day Saturday 7 November 2026; destination Flinders Street Station, stop 11214.
+
+ANSWER (composed by the toolkit)
+27:49:00 on service day Saturday 7 November 2026 means Sunday 8 November 2026 at 03:49 local Australia/Melbourne time (AEDT, UTC+11:00), because hours beyond 24 extend the service day on which the trip started.
+
+FACTS (computed from the sources)
+- Trip 02-BEG--74-T2-3084 (route aus:vic:vic-02-BEG: (Belgrave / Belgrave Line), headsign "Flinders Street") uses service_id T2_1 (Sat, 20261106-20261112).
+- Service day Saturday 7 November 2026: the trip is active on Saturday 7 November 2026 (service T2_1 (Sat, 20261106-20261112)).
+- On the next calendar date, Sunday 8 November 2026, the same trip_id is NOT active on Sunday 8 November 2026 (service T2_1 (Sat, 20261106-20261112); its weekday flags/window exclude it). Times past 24:00 belong to the service day on which the trip starts, so filter on that service day, not on the date the clock reaches.
+- First position (stop_sequence 1): stop 11120 (Belgrave Station) departure_time 26:38:00 [E1]. Destination position (stop_sequence 27): stop 11214 (Flinders Street Station) arrival_time 27:49:00 [E2].
+- Scheduled end-to-end time = 27:49:00 - 26:38:00 = 4260 s (71 min 0 s) = 4260 seconds.
+- Departure 26:38:00 on service day 2026-11-07 = local Australia/Melbourne time 02:38:00 on Sunday 8 November 2026 (AEDT, UTC+11:00); the following calendar date. In UTC: 2026-11-07 15:38:00 UTC (Saturday 7 November 2026).
+- Arrival 27:49:00 on service day 2026-11-07 = local Australia/Melbourne time 03:49:00 on Sunday 8 November 2026 (AEDT, UTC+11:00); the following calendar date. In UTC: 2026-11-07 16:49:00 UTC (Saturday 7 November 2026).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 2): "Hours beyond 24 extend the same service day." [E3]
+- ReadingGuide.txt (Reading conventions, sentence 3): "Use the agency time zone." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stop_times.txt, trip_id=02-BEG--74-T2-3084, stop_sequence=1, departure_time: first stop 11120 departs 26:38:00
+[E2] stop_times.txt, trip_id=02-BEG--74-T2-3084, stop_sequence=27, arrival_time: stop 11214 arrives 27:49:00
+[E3] ReadingGuide.txt, Reading conventions, sentence 2: Hours beyond 24 extend the same service day.
+[E4] ReadingGuide.txt, Reading conventions, sentence 3: Use the agency time zone.
+====================================================================================================
+[b2a95fd3-e76f-41e9-9eb8-552cc40eb3d6] family=vic_gtfs (0.0s, 2018 chars)
+Q: Our graph loader drops links whose traversal_time is zero. How many source links would that remove? Should it do that under the study rule, and do zero values prove physically instantaneous travel?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+A loader that drops zero traversal_time links would remove 1 source link record from pathways.txt (vic:rail:PKM_EN2 to vic:rail:PKM_EN3, a walkway, bidirectional, so 2 directed links). It should not do that: the study rule routes on native traversal seconds, including 0. A recorded 0 does not prove physically instantaneous travel; it is a modelled value, and the reading guide says model routes are not physical-accessibility or real-time guarantees.
+
+FACTS (computed from the sources)
+- pathways.txt has 3,847 link records; 1 of them have traversal_time = 0 [E1], so a loader that drops zero-time links would remove 1 source link record (1 bidirectional, i.e. 2 directed links). Blank traversal_time: 0.
+- Zero-time link: vic:rail:PKM_EN2_vic:rail:PKM_EN3_walkway_1: vic:rail:PKM_EN2 (Bald Hill Ave; entrance/exit) -> vic:rail:PKM_EN3 (Railway Ave; entrance/exit), mode 1 (walkway), is_bidirectional 1.
+- It should not drop them: the study rule routes on recorded traversal times including 0. A 0 is a recorded schedule-model value, not proof of physically instantaneous travel; the feed holds no measured walking times.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E2]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, rows with traversal_time=0: pathway_id vic:rail:PKM_EN2_vic:rail:PKM_EN3_walkway_1: 1 record(s) with traversal_time 0
+[E2] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E3] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[b6d99ebd-f8ad-4de6-b6ff-2bae433c1c64] family=vic_gtfs (0.4s, 1227 chars)
+Q: How many coordinate records and distinct shape IDs are in shapes.txt? Are those coordinate records additional station locations?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+shapes.txt has 1,037,143 coordinate records and 1,700 distinct shape IDs. No, they are not additional station locations: the reading guide says shape points describe vehicle alignments (the paths trips follow), while locations are the 2,868 records of stops.txt.
+
+FACTS (computed from the sources)
+- shapes.txt has 1,037,143 coordinate records (data rows, header excluded) and 1,700 distinct shape_id values [E1].
+- trips.txt references 1,700 distinct shape_id values: shapes are the drawn paths that trips follow, one ordered point sequence per shape_id (shape_pt_sequence, shape_dist_traveled).
+- No: the shape points are not station locations. Locations are the 2,868 records of stops.txt [E2]; shapes.txt has no stop_id or location_type column.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 9): "Shape points describe vehicle alignments." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] shapes.txt, all data rows, column shape_id: 1,037,143 point rows; 1,700 distinct shape_id
+[E2] stops.txt, all data rows: 2,868 location records
+[E3] ReadingGuide.txt, Reading conventions, sentence 9: Shape points describe vehicle alignments.
+====================================================================================================
+[b97306eb-848e-4d28-8ead-6160374d8654] family=vic_gtfs (0.0s, 2805 chars)
+Q: For a hypothetical 08:57:30 departure, use our model without stairs and add a 30-second boarding buffer. What total time budget is required, and what is the latest start at the Williams St entrance?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Flagstaff: Williams St entrance vic:rail:FGS_EN1 to platform 1, stop 10920. Other entrances: Williams St vic:rail:FGS_LII and La Trobe St vic:rail:FGS_EN2.
+
+ANSWER (composed by the toolkit)
+On the model without stairs the route from the Williams St entrance (vic:rail:FGS_EN1) to platform 1 (stop 10920) takes 330 seconds (5 minutes 30 seconds); adding the 30-second boarding buffer gives a total time budget of 360 seconds (6 minutes). The latest start at the entrance for the 08:57:30 departure is therefore 08:51:30.
+
+FACTS (computed from the sources)
+- Entrance vic:rail:FGS_EN1 (Williams St; entrance/exit); platform 10920 (Flagstaff Station, platform 1; stop/platform); parent station vic:rail:FGS. Routing follows the directed pathway records (reversing only is_bidirectional = 1) with native traversal_time seconds.
+- Entrance -> platform, unrestricted model (all modes): vic:rail:FGS_EN1 -> 10920 minimum 90 s (1 min 30 s); path vic:rail:FGS_EN1 -> vic:rail:FGS_DP1 (escalator, 30 s) -> vic:rail:FGS_CN1 (fare gate, 18 s) -> 10920 (stairs, 42 s) [E1].
+- Entrance -> platform, step-free model (modes 1,5,6,7): vic:rail:FGS_EN1 -> 10920 minimum 330 s (5 min 30 s); path vic:rail:FGS_EN1 -> 26168 (walkway, 66 s) -> vic:rail:FGS_LII (walkway, 66 s, reversed bidirectional record) -> vic:rail:FGS_DP1 (lift (elevator), 60 s) -> vic:rail:FGS_CN1 (fare gate, 18 s) -> 10920 (lift (elevator), 120 s) [E2].
+- Time budget = step-free route 330 s + 30 s buffer = 360 s (6 min 0 s); latest start at the entrance = 08:57:30 - 360 s = 08:51:30.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 1): "use directed links, reversing only bidirectional records." [E3]
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E4]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, pathway_id vic:rail:FGS_EN1_vic:rail:FGS_DP1_escalator_1, vic:rail:FGS_DP1_vic:rail:FGS_CN1_fare_gate_0, vic:rail:FGS_CN1_10920_stairs_1: vic:rail:FGS_EN1 -> 10920 legs total 90 s
+[E2] pathways.txt, pathway_id vic:rail:FGS_EN1_26168_walkway_1, vic:rail:FGS_LII_26168_walkway_1, vic:rail:FGS_LII_vic:rail:FGS_DP1_elevator_1, vic:rail:FGS_DP1_vic:rail:FGS_CN1_fare_gate_0, vic:rail:FGS_CN1_10920_elevator_1: vic:rail:FGS_EN1 -> 10920 legs total 330 s
+[E3] ReadingGuide.txt, Study assumptions, sentence 1: use directed links, reversing only bidirectional records.
+[E4] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E5] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[bfeed801-877e-4950-bc4e-49009bb9be09] family=vic_gtfs (0.0s, 1412 chars)
+Q: The trip table looks enormous. How many trip IDs are in it, and how many are active on 4 November? Can the full-file count stand in for that one day?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+trips.txt contains 36,042 distinct trip IDs, but only 2,746 are active on Wednesday 4 November 2026 (services T5, T5+WD04_1, T5+WD07). No, the full-file count cannot stand in for that day: it pools every weekday pattern and service window of the snapshot and is 13.1 times the one-day count.
+
+FACTS (computed from the sources)
+- trips.txt has 36,042 trip records with 36,042 distinct trip_id values (across 24 service_ids) [E1].
+- On Wednesday 4 November 2026 only 2,746 trip IDs are active, from services T5 (Mon/Wed/Thu, 20261030-20261105), T5+WD04_1 (Wed, 20261030-20261105), T5+WD07 (Mon/Wed, 20261030-20261105) [E2].
+- No, the full-file count (36,042) cannot stand in for one day: it is 13.1 times the 2,746 trips of Wednesday 4 November 2026, because it pools every weekday pattern and service window of the snapshot.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 1): "Apply weekday/service windows, then calendar-date additions/removals." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] trips.txt, all data rows, column trip_id: 36,042 rows; 36,042 distinct trip_id
+[E2] calendar.txt, service_id T5, T5+WD04_1, T5+WD07: wednesday=1, window covers 20261104: services active on 20261104
+[E3] ReadingGuide.txt, Reading conventions, sentence 1: Apply weekday/service windows, then calendar-date additions/removals.
+====================================================================================================
+[cba0c12d-9d72-4340-bbbb-0791999a7ef0] family=vic_gtfs (0.0s, 2004 chars)
+Q: The selected transfer has an empty min_transfer_time. Does that declare a zero-second walking transfer for every connection at Flinders Street?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Vehicle and transfer cases use service day 4 November 2026. Replacement trip: 02-WER-R-73-T5_WD07-BW0001. Through pair: 02-ALM--73-T5-2212 → 02-BEG--73-T5-3613 at Flinders Street.
+
+ANSWER (composed by the toolkit)
+No. The selected record (trip 02-ALM--73-T5-2212 to trip 02-BEG--73-T5-3613 at stop 11214, Flinders Street Station) is a trip-specific transfer_type 4 in-seat continuation for that one trip pair, not a walking transfer, and its blank min_transfer_time is an empty field, not zero seconds (the reading guide says empty numeric fields are not zero). Flinders Street Station has 988 separate transfer records in transfers.txt, each covering only its own trips, so this record sets no rule for every connection there.
+
+FACTS (computed from the sources)
+- No. The selected record (02-ALM--73-T5-2212 -> 02-BEG--73-T5-3613, stop 11214 -> 11214) is transfer_type 4, a trip-specific in-seat continuation for that one trip pair, not a walking transfer; its min_transfer_time is blank (empty), which is not a value of zero seconds [E1].
+- transfers.txt has 988 records involving stop 11214 (Flinders Street Station); by transfer_type: type 4: 988; 988 of them are tied to specific trips [E2]. Each record covers only its own stop/route/trip pair, so one record cannot set a rule for every connection at the station.
+- Whole file: 14,302 transfer records; transfer_type counts 4: 14,302; min_transfer_time blank in 14,302.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 8): "Empty numeric fields are not zero." [E3]
+- ReadingGuide.txt (Reading conventions, sentence 7): "A trip-specific type 4 transfer permits an in-seat continuation." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] transfers.txt, from_trip_id=02-ALM--73-T5-2212, to_trip_id=02-BEG--73-T5-3613: transfer_type=4; min_transfer_time blank
+[E2] transfers.txt, rows with from_stop_id or to_stop_id=11214: 988 records; 988 blank min_transfer_time
+[E3] ReadingGuide.txt, Reading conventions, sentence 8: Empty numeric fields are not zero.
+[E4] ReadingGuide.txt, Reading conventions, sentence 7: A trip-specific type 4 transfer permits an in-seat continuation.
+====================================================================================================
+[cdfaa432-cabe-4caa-b8ae-76bc16a9ef19] family=vic_gtfs (0.0s, 2270 chars)
+Q: Within 100 metres of Flagstaff platform 1, how many location records are there in total, how many are stop/platform-coded, and how many station keys remain after collapsing those stop/platform rows by parent_station?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Radius centre: stop 10920. The first count includes all location roles; the latter two use stops/platforms (location_type 0 or blank). Parentless stops/platforms use their own stop_id as station key.
+
+ANSWER (composed by the toolkit)
+Within 100 metres of platform 1 (stop 10920), Flagstaff Station, there are 13 location records in total (WGS84 ellipsoidal distance, boundary included, counting the centre itself). 5 of them are stop/platform-coded (location_type 0 or blank), and collapsing those by parent_station leaves 1 station key (vic:rail:FGS).
+
+FACTS (computed from the sources)
+- Centre 10920 (Flagstaff Station, platform 1; stop/platform) at (-37.81205297, 144.95562907). WGS84 ellipsoidal distance <= 100 m (boundary included, centre itself included): 13 location records in total [E1].
+- By location_type: stop/platform (0): 5, station (1): 1, entrance/exit (2): 3, generic node (3): 4.
+- Stop/platform-coded (location_type 0 or blank): 5; collapsing them by parent_station (own stop_id when parentless) leaves 1 station key: vic:rail:FGS.
+- Records found: 10920 Flagstaff Station (type blank, 0.00 m); vic:rail:FGS Flagstaff Railway Station (type 1, 8.54 m); 10921 Flagstaff Station (type blank, 14.87 m); 12195 Flagstaff Station (type blank, 37.34 m); 12196 Flagstaff Station (type blank, 41.00 m); vic:rail:FGS_DP1 Decision point 1 (type 3, 42.00 m); vic:rail:FGS_CN1 Concourse (type 3, 42.06 m); vic:rail:FGS_DP3 Decision point 3 (type 3, 53.15 m); 26168 Flagstaff Rail Replacement Bus Stop (type blank, 54.49 m); vic:rail:FGS_EN1 Williams St (type 2, 62.64 m); vic:rail:FGS_EN2 La Trobe St (type 2, 62.94 m); vic:rail:FGS_LII Williams St (type 2, 63.35 m); vic:rail:FGS_DP2 Decision point 2 (type 3, 68.01 m).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 5): "Use WGS84 geodesic point distances for radius/nearest queries." [E2]
+- ReadingGuide.txt (Reading conventions, sentence 4): "Location types 0/blank,1,2,3 mean stop/platform,station,entrance,generic node." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stops.txt, stop_lat/stop_lon of all rows within 100 m of stop_id=10920: 13 records within 100 m; 5 stop/platform; 1 station keys
+[E2] ReadingGuide.txt, Study assumptions, sentence 5: Use WGS84 geodesic point distances for radius/nearest queries.
+[E3] ReadingGuide.txt, Reading conventions, sentence 4: Location types 0/blank,1,2,3 mean stop/platform,station,entrance,generic node.
+====================================================================================================
+[cee8c4bd-44aa-43ca-8532-9a12d44e760b] family=vic_gtfs (0.0s, 1616 chars)
+Q: I treated 28 December as an ordinary Monday. Which service actually remains after the exception, and how many trips does it give?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+On Monday 28 December 2026, calendar_dates.txt removes service T5_2 (exception_type 2), so after exceptions only service UY remains, giving 1,992 active trip IDs. Using the ordinary Monday flags and ignoring exceptions would select T5_2, UY and give 4,734 trip IDs.
+
+FACTS (computed from the sources)
+- Monday 28 December 2026: ordinary Monday flags and service windows select T5_2 (Mon/Tue/Wed/Thu, 20261113-20261231) = 2,742 trips, UY (Mon, 20261113-20261231) = 1,992 trips; ignoring exceptions that gives 4,734 trip IDs.
+- calendar_dates.txt removes service T5_2 on 20261228 (exception_type 2) [E1].
+- After exceptions the remaining service on Monday 28 December 2026: UY (Mon, 20261113-20261231) with 1,992 trips; total 1,992 active trip IDs [E2] (versus 4,734 if exceptions were ignored, a difference of 2,742).
+- Routes of the remaining trips: Alamein (Alamein Line); Belgrave (Belgrave Line); Craigieburn (Craigieburn Line); Cranbourne (Cranbourne Line); Frankston (Frankston Line); Glen Waverley (Glen Waverley Line); Hurstbridge (Hurstbridge Line); Lilydale (Lilydale Line) ....
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 1): "Apply weekday/service windows, then calendar-date additions/removals." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] calendar_dates.txt, service_id=T5_2, date=20261228: exception_type=2
+[E2] trips.txt, service_id in ['UY']: 1,992 trips active on 20261228
+[E3] ReadingGuide.txt, Reading conventions, sentence 1: Apply weekday/service windows, then calendar-date additions/removals.
+====================================================================================================
+[d223b33d-8094-4d71-b5e2-be018599dc4f] family=vic_gtfs (0.0s, 1122 chars)
+Q: Can I keep only route_type=400 to remove replacement buses? How many replacement-bus route records would slip through that filter?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+No: all 34 route records in routes.txt have route_type 400, including 17 of the 17 replacement-bus routes (route_short_name Replacement Bus, route_id ending in -R), so keeping only route_type=400 lets 17 replacement-bus route records slip through. Replacement buses have to be removed by route_short_name or route_id, not by route_type.
+
+FACTS (computed from the sources)
+- No. routes.txt has 34 route records and route_type is 400 for 34 of them [E1].
+- 17 route records are replacement buses (route_short_name "Replacement Bus", route_id ending in -R, route_color FE5000) and they carry route_type 400, so 17 replacement-bus route records would slip through a route_type=400 filter [E2].
+- The 17 train-line routes and the 17 replacement-bus routes can only be told apart by route_short_name / route_id suffix (or colour), not by route_type.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] routes.txt, column route_type, all rows: route_type 400: 34 rows
+[E2] routes.txt, rows with route_short_name=Replacement Bus (route_id suffix -R): 17 replacement-bus routes, route_type 400
+====================================================================================================
+[e0f35594-ee5d-485d-af88-bfa9d10ac27a] family=vic_gtfs (0.0s, 3193 chars)
+Q: Our developer made every pathway bidirectional and now gets a 36-second return. By how many seconds does that understate the correct modelled return?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Bonbeach: platform 2, stop 11229; Station St entrance vic:rail:BON_EN3. Use the step-free model unless stated otherwise.
+
+ANSWER (composed by the toolkit)
+The correct directed return from the Station St entrance (vic:rail:BON_EN3) to platform 2 (stop 11229) on the step-free model takes 162 seconds (2 minutes 42 seconds), so the 36-second all-bidirectional result understates it by 126 seconds (2 minutes 6 seconds). Only records with is_bidirectional = 1 may be reversed; reversing one-way records creates a shortcut the source does not allow.
+
+FACTS (computed from the sources)
+- Entrance vic:rail:BON_EN3 (Station St; entrance/exit); platform 11229 (Bonbeach Station, platform 2; stop/platform); parent station vic:rail:BON. Routing follows the directed pathway records (reversing only is_bidirectional = 1) with native traversal_time seconds.
+- Out (platform -> entrance), step-free model (modes 1,5,6,7): 11229 -> vic:rail:BON_EN3 minimum 36 s; path 11229 -> vic:rail:BON_EN3 (walkway, 36 s) [E1].
+- Out (platform -> entrance), WRONG model with every record made bidirectional (step-free modes): 11229 -> vic:rail:BON_EN3 minimum 36 s; path 11229 -> vic:rail:BON_EN3 (walkway, 36 s).
+- Return (entrance -> platform), step-free model (modes 1,5,6,7): vic:rail:BON_EN3 -> 11229 minimum 162 s (2 min 42 s); path vic:rail:BON_EN3 -> vic:rail:BON_BR1 (walkway, 36 s, reversed bidirectional record) -> vic:rail:BON_LI2 (walkway, 66 s) -> 11229 (lift (elevator), 60 s) [E2].
+- Return (entrance -> platform), WRONG model with every record made bidirectional (step-free modes): vic:rail:BON_EN3 -> 11229 minimum 36 s; path vic:rail:BON_EN3 -> 11229 (walkway, 36 s, reversed bidirectional record).
+- Step-free minimum out = 36 s, return = 162 s: not the same; they differ by 126 s, because links are directed.
+- Out (platform -> entrance): all-bidirectional model gives 36 s versus the correct directed 36 s, understating it by 0 s.
+- Return (entrance -> platform): all-bidirectional model gives 36 s versus the correct directed 162 s, understating it by 126 s.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 1): "use directed links, reversing only bidirectional records." [E3]
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E4]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, pathway_id 11229_vic:rail:BON_EN3_walkway_0: 11229 -> vic:rail:BON_EN3 legs total 36 s
+[E2] pathways.txt, pathway_id vic:rail:BON_BR1_vic:rail:BON_EN3_walkway_1, vic:rail:BON_BR1_vic:rail:BON_LI2_walkway_1, vic:rail:BON_LI2_11229_elevator_1: vic:rail:BON_EN3 -> 11229 legs total 162 s
+[E3] ReadingGuide.txt, Study assumptions, sentence 1: use directed links, reversing only bidirectional records.
+[E4] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E5] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[eda74293-9623-40e7-96b5-631566291e4e] family=vic_gtfs (0.1s, 2389 chars)
+Q: A colleague filtered for Sunday services to find that arrival. Which service day should they check instead, and is this trip active on it?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Overnight case: trip 02-BEG--74-T2-3084, service day Saturday 7 November 2026; destination Flinders Street Station, stop 11214.
+
+ANSWER (composed by the toolkit)
+They should check service day Saturday 7 November 2026, not Sunday 8 November 2026: times beyond 24:00 belong to the service day on which the trip starts. Trip 02-BEG--74-T2-3084 (service_id T2_1) is active on Saturday 7 November 2026, and it is not active on the next calendar date.
+
+FACTS (computed from the sources)
+- Trip 02-BEG--74-T2-3084 (route aus:vic:vic-02-BEG: (Belgrave / Belgrave Line), headsign "Flinders Street") uses service_id T2_1 (Sat, 20261106-20261112).
+- Service day Saturday 7 November 2026: the trip is active on Saturday 7 November 2026 (service T2_1 (Sat, 20261106-20261112)).
+- On the next calendar date, Sunday 8 November 2026, the same trip_id is NOT active on Sunday 8 November 2026 (service T2_1 (Sat, 20261106-20261112); its weekday flags/window exclude it). Times past 24:00 belong to the service day on which the trip starts, so filter on that service day, not on the date the clock reaches.
+- First position (stop_sequence 1): stop 11120 (Belgrave Station) departure_time 26:38:00 [E1]. Destination position (stop_sequence 27): stop 11214 (Flinders Street Station) arrival_time 27:49:00 [E2].
+- Scheduled end-to-end time = 27:49:00 - 26:38:00 = 4260 s (71 min 0 s) = 4260 seconds.
+- Departure 26:38:00 on service day 2026-11-07 = local Australia/Melbourne time 02:38:00 on Sunday 8 November 2026 (AEDT, UTC+11:00); the following calendar date. In UTC: 2026-11-07 15:38:00 UTC (Saturday 7 November 2026).
+- Arrival 27:49:00 on service day 2026-11-07 = local Australia/Melbourne time 03:49:00 on Sunday 8 November 2026 (AEDT, UTC+11:00); the following calendar date. In UTC: 2026-11-07 16:49:00 UTC (Saturday 7 November 2026).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 2): "Hours beyond 24 extend the same service day." [E3]
+- ReadingGuide.txt (Reading conventions, sentence 3): "Use the agency time zone." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stop_times.txt, trip_id=02-BEG--74-T2-3084, stop_sequence=1, departure_time: first stop 11120 departs 26:38:00
+[E2] stop_times.txt, trip_id=02-BEG--74-T2-3084, stop_sequence=27, arrival_time: stop 11214 arrives 27:49:00
+[E3] ReadingGuide.txt, Reading conventions, sentence 2: Hours beyond 24 extend the same service day.
+[E4] ReadingGuide.txt, Reading conventions, sentence 3: Use the agency time zone.
+====================================================================================================
+[efe36c44-78a2-492d-8182-da2d8b11fcf5] family=vic_gtfs (0.0s, 2596 chars)
+Q: What is the minimum modelled time from the specified Williams St entrance to platform 1, first without mode restrictions and then using our model without stairs?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Flagstaff: Williams St entrance vic:rail:FGS_EN1 to platform 1, stop 10920. Other entrances: Williams St vic:rail:FGS_LII and La Trobe St vic:rail:FGS_EN2.
+
+ANSWER (composed by the toolkit)
+The minimum modelled time from the Williams St entrance (vic:rail:FGS_EN1) to platform 1 (stop 10920) is 90 seconds (1 minute 30 seconds) without mode restrictions and 330 seconds (5 minutes 30 seconds) on the model without stairs (modes 1, 5, 6 and 7).
+
+FACTS (computed from the sources)
+- Entrance vic:rail:FGS_EN1 (Williams St; entrance/exit); platform 10920 (Flagstaff Station, platform 1; stop/platform); parent station vic:rail:FGS. Routing follows the directed pathway records (reversing only is_bidirectional = 1) with native traversal_time seconds.
+- Entrance -> platform, unrestricted model (all modes): vic:rail:FGS_EN1 -> 10920 minimum 90 s (1 min 30 s); path vic:rail:FGS_EN1 -> vic:rail:FGS_DP1 (escalator, 30 s) -> vic:rail:FGS_CN1 (fare gate, 18 s) -> 10920 (stairs, 42 s) [E1].
+- Entrance -> platform, step-free model (modes 1,5,6,7): vic:rail:FGS_EN1 -> 10920 minimum 330 s (5 min 30 s); path vic:rail:FGS_EN1 -> 26168 (walkway, 66 s) -> vic:rail:FGS_LII (walkway, 66 s, reversed bidirectional record) -> vic:rail:FGS_DP1 (lift (elevator), 60 s) -> vic:rail:FGS_CN1 (fare gate, 18 s) -> 10920 (lift (elevator), 120 s) [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 1): "use directed links, reversing only bidirectional records." [E3]
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E4]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, pathway_id vic:rail:FGS_EN1_vic:rail:FGS_DP1_escalator_1, vic:rail:FGS_DP1_vic:rail:FGS_CN1_fare_gate_0, vic:rail:FGS_CN1_10920_stairs_1: vic:rail:FGS_EN1 -> 10920 legs total 90 s
+[E2] pathways.txt, pathway_id vic:rail:FGS_EN1_26168_walkway_1, vic:rail:FGS_LII_26168_walkway_1, vic:rail:FGS_LII_vic:rail:FGS_DP1_elevator_1, vic:rail:FGS_DP1_vic:rail:FGS_CN1_fare_gate_0, vic:rail:FGS_CN1_10920_elevator_1: vic:rail:FGS_EN1 -> 10920 legs total 330 s
+[E3] ReadingGuide.txt, Study assumptions, sentence 1: use directed links, reversing only bidirectional records.
+[E4] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E5] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[f0432119-5362-4241-96e2-9e4f81caf9ba] family=vic_gtfs (0.0s, 2462 chars)
+Q: Can I use the same route time going from platform 2 out to Station St and coming back? Give the minimum in each direction.
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Bonbeach: platform 2, stop 11229; Station St entrance vic:rail:BON_EN3. Use the step-free model unless stated otherwise.
+
+ANSWER (composed by the toolkit)
+No. On the step-free model, going out from platform 2 (stop 11229) to the Station St entrance (vic:rail:BON_EN3) takes a minimum of 36 seconds, but coming back takes 162 seconds (2 minutes 42 seconds). The times differ because pathway records are directed and only is_bidirectional = 1 records can be used in reverse.
+
+FACTS (computed from the sources)
+- Entrance vic:rail:BON_EN3 (Station St; entrance/exit); platform 11229 (Bonbeach Station, platform 2; stop/platform); parent station vic:rail:BON. Routing follows the directed pathway records (reversing only is_bidirectional = 1) with native traversal_time seconds.
+- Out (platform -> entrance), step-free model (modes 1,5,6,7): 11229 -> vic:rail:BON_EN3 minimum 36 s; path 11229 -> vic:rail:BON_EN3 (walkway, 36 s) [E1].
+- Return (entrance -> platform), step-free model (modes 1,5,6,7): vic:rail:BON_EN3 -> 11229 minimum 162 s (2 min 42 s); path vic:rail:BON_EN3 -> vic:rail:BON_BR1 (walkway, 36 s, reversed bidirectional record) -> vic:rail:BON_LI2 (walkway, 66 s) -> 11229 (lift (elevator), 60 s) [E2].
+- Step-free minimum out = 36 s, return = 162 s: not the same; they differ by 126 s, because links are directed.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 1): "use directed links, reversing only bidirectional records." [E3]
+- ReadingGuide.txt (Study assumptions, sentence 3): "Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal seconds, including 0, adds no external links and excludes all mode 5 links when lifts are removed." [E4]
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] pathways.txt, pathway_id 11229_vic:rail:BON_EN3_walkway_0: 11229 -> vic:rail:BON_EN3 legs total 36 s
+[E2] pathways.txt, pathway_id vic:rail:BON_BR1_vic:rail:BON_EN3_walkway_1, vic:rail:BON_BR1_vic:rail:BON_LI2_walkway_1, vic:rail:BON_LI2_11229_elevator_1: vic:rail:BON_EN3 -> 11229 legs total 162 s
+[E3] ReadingGuide.txt, Study assumptions, sentence 1: use directed links, reversing only bidirectional records.
+[E4] ReadingGuide.txt, Study assumptions, sentence 3: Our hypothetical model without stairs permits 1,5,6,7; it uses native traversal secon
+[E5] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+====================================================================================================
+[f592d5ac-d144-4de5-be9b-f897f9b74948] family=vic_gtfs (0.1s, 2476 chars)
+Q: For the second journey in this case, how long is the scheduled end-to-end trip in seconds? Does its arrival fall on the following calendar date?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact. Second overnight journey: trip 02-BEG--74-T2-3076, service day 7 November 2026; use its first and last stop-sequence positions.
+
+ANSWER (composed by the toolkit)
+Trip 02-BEG--74-T2-3076 departs stop 11120 (Belgrave Station) at 23:42:00 and arrives at stop 11213 (Flinders Street Station) at 24:51:00, so the scheduled end-to-end trip is 4,140 seconds (69 minutes). Yes, the arrival falls on the following calendar date: 00:51:00 local time on Sunday 8 November 2026, because hours beyond 24 extend the service day of Saturday 7 November 2026.
+
+FACTS (computed from the sources)
+- Trip 02-BEG--74-T2-3076 (route aus:vic:vic-02-BEG: (Belgrave / Belgrave Line), headsign "Flinders Street") uses service_id T2_1 (Sat, 20261106-20261112).
+- Service day Saturday 7 November 2026: the trip is active on Saturday 7 November 2026 (service T2_1 (Sat, 20261106-20261112)).
+- On the next calendar date, Sunday 8 November 2026, the same trip_id is NOT active on Sunday 8 November 2026 (service T2_1 (Sat, 20261106-20261112); its weekday flags/window exclude it). Times past 24:00 belong to the service day on which the trip starts, so filter on that service day, not on the date the clock reaches.
+- First position (stop_sequence 1): stop 11120 (Belgrave Station) departure_time 23:42:00 [E1]. Last position (stop_sequence 27): stop 11213 (Flinders Street Station) arrival_time 24:51:00 [E2].
+- Scheduled end-to-end time = 24:51:00 - 23:42:00 = 4140 s (69 min 0 s) = 4140 seconds.
+- Departure 23:42:00 on service day 2026-11-07 = local Australia/Melbourne time 23:42:00 on Saturday 7 November 2026 (AEDT, UTC+11:00); the same calendar date. In UTC: 2026-11-07 12:42:00 UTC (Saturday 7 November 2026).
+- Arrival 24:51:00 on service day 2026-11-07 = local Australia/Melbourne time 00:51:00 on Sunday 8 November 2026 (AEDT, UTC+11:00); the following calendar date. In UTC: 2026-11-07 13:51:00 UTC (Saturday 7 November 2026).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Reading conventions, sentence 2): "Hours beyond 24 extend the same service day." [E3]
+- ReadingGuide.txt (Reading conventions, sentence 3): "Use the agency time zone." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stop_times.txt, trip_id=02-BEG--74-T2-3076, stop_sequence=1, departure_time: first stop 11120 departs 23:42:00
+[E2] stop_times.txt, trip_id=02-BEG--74-T2-3076, stop_sequence=27, arrival_time: stop 11213 arrives 24:51:00
+[E3] ReadingGuide.txt, Reading conventions, sentence 2: Hours beyond 24 extend the same service day.
+[E4] ReadingGuide.txt, Reading conventions, sentence 3: Use the agency time zone.
+====================================================================================================
+[ffb8fe3f-a83d-4243-bc17-19e06adb1ca9] family=vic_gtfs (0.0s, 1715 chars)
+Q: Does this feed confirm that a train will actually arrive at its scheduled time and that the lifts are running then?
+CONTEXT: Supplied metropolitan GTFS snapshot; dates are in 2026. Routing uses recorded traversal times, including zero, and directions, without added street links or waiting. The step-free model permits modes 1, 5, 6 and 7; the unrestricted model permits all modes. Excluding lifts removes mode 5. Distances are WGS84 ellipsoidal, with radius boundaries included; round distances to two decimals. Native location categories apply, with blank location_type counted as 0. Counts and journey times are exact.
+
+ANSWER (composed by the toolkit)
+No. This is a static GTFS schedule: stop_times.txt gives only planned arrival and departure times, and the snapshot has no real-time, delay or service-alert data. pathways.txt lists lifts with fixed traversal times but has no field saying whether a lift is working, and the reading guide says model routes are not physical-accessibility or real-time guarantees.
+
+FACTS (computed from the sources)
+- No. The feed is a static GTFS schedule: stop_times.txt holds planned arrival_time/departure_time values only [E1]; there is no real-time, delay, vehicle-position or service-alert file among the supplied files (ReadingGuide.txt, agency.txt, calendar.txt, calendar_dates.txt, levels.txt, pathways.txt, routes.txt, shapes.txt, stop_times.txt, stops.txt, transfers.txt, trips.txt).
+- pathways.txt records lifts (pathway_mode 5: 302 records) with fixed traversal times, but has no column for whether a lift is working at a given time [E2].
+- So the feed cannot confirm that a train will actually arrive on time, or that lifts are running at that time; it gives only the timetable and the modelled station layout.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.txt (Study assumptions, sentence 4): "Model routes are not physical-accessibility or real-time guarantees." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] stop_times.txt, columns arrival_time, departure_time: scheduled times only
+[E2] pathways.txt, columns pathway_id, from_stop_id, to_stop_id, pathway_mode, is_bidirectional, traversal_time: no operating-status field for lifts
+[E3] ReadingGuide.txt, Study assumptions, sentence 4: Model routes are not physical-accessibility or real-time guarantees.
+
+
+STDERR

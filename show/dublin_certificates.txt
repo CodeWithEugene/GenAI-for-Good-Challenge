@@ -1,0 +1,416 @@
+====================================================================================================
+[06ac27b3-c6e6-4a34-a4bb-8bb0fca5fb19] family=dublin_certificates (0.0s, 2021 chars)
+Q: The catalogue description says monthly readings are available from November 2009. Does this particular CSV nevertheless contain a full 2008 column? Give the populated-month count and its total without guessing why the dates differ.
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+Yes. Although the catalogue (legacy-metadata.json) says monthly readings are available from November 2009 (Date Range 2009-11-07 to 2013-02-21), historic-monthly.csv has a full 2008 column: 12 of 12 months are populated, totalling 5,292,351, which matches the Totals row. The supplied sources do not explain why the dates differ.
+
+FACTS (computed from the sources)
+- 2008 column: 12 of 12 months populated (a full column); sum of populated months = 5,292,351; Totals row = 5,292,351; agrees with the Totals row; highest month: October = 547,794 [E1][E2].
+- 2009 column: 12 of 12 months populated (a full column); sum of populated months = 6,302,847; Totals row = 6,302,847; agrees with the Totals row; highest month: October = 594,067 [E3][E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Catalogue (legacy-metadata.json): "The readings are available monthly from November 2009 and every 15 mintes from March 2011." Date Range: 2009-11-07 to 2013-02-21 [E5]. The CSV nevertheless contains year columns 2008, 2009, 2010, 2011; the sources do not explain the mismatch, so no reason should be guessed.
+- historic-monthly.csv has no title, unit or energy-carrier label: the header holds only year numbers and the rows only month names (February is spelled 'Febuary') plus 'Totals' [E6].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] historic-monthly.csv, column 2008, rows January-December (lines 2-13): 2008: 12 populated months, sum 5,292,351
+[E2] historic-monthly.csv, row Totals (line 14), column 2008: 2008 Totals = 5,292,351
+[E3] historic-monthly.csv, column 2009, rows January-December (lines 2-13): 2009: 12 populated months, sum 6,302,847
+[E4] historic-monthly.csv, row Totals (line 14), column 2009: 2009 Totals = 6,302,847
+[E5] legacy-metadata.json, result.notes and result['Date Range']: monthly from November 2009; Date Range 2009-11-07 to 2013-02-21
+[E6] historic-monthly.csv, header row (line 1) and row labels: only year labels and month names; no unit or carrier
+====================================================================================================
+[08632a10-8d56-4220-90d1-dafbf2c1c615] family=dublin_certificates (0.0s, 990 chars)
+Q: Before I reuse the old table, please check its 2010 total by adding the months. What is the recomputed total, and does it agree with the Totals row?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+Adding the twelve monthly values for 2010 in historic-monthly.csv gives 5,785,469, which agrees exactly with the Totals row (5,785,469).
+
+FACTS (computed from the sources)
+- 2010 column: 12 of 12 months populated (a full column); sum of populated months = 5,785,469; Totals row = 5,785,469; agrees with the Totals row; highest month: July = 532,181 [E1][E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- historic-monthly.csv has no title, unit or energy-carrier label: the header holds only year numbers and the rows only month names (February is spelled 'Febuary') plus 'Totals' [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] historic-monthly.csv, column 2010, rows January-December (lines 2-13): 2010: 12 populated months, sum 5,785,469
+[E2] historic-monthly.csv, row Totals (line 14), column 2010: 2010 Totals = 5,785,469
+[E3] historic-monthly.csv, header row (line 1) and row labels: only year labels and month names; no unit or carrier
+====================================================================================================
+[0946babd-9f63-4e6c-94d4-d0fc7e8f6a36] family=dublin_certificates (0.0s, 1446 chars)
+Q: Did the highest monthly entry stay in the same month from 2009 to 2010? Name each peak month and its value.
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+No, the peak month moved: the highest monthly entry in 2009 was October (594,067) and in 2010 it was July (532,181).
+
+FACTS (computed from the sources)
+- 2009 column: 12 of 12 months populated (a full column); sum of populated months = 6,302,847; Totals row = 6,302,847; agrees with the Totals row; highest month: October = 594,067 [E1][E2].
+- 2010 column: 12 of 12 months populated (a full column); sum of populated months = 5,785,469; Totals row = 5,785,469; agrees with the Totals row; highest month: July = 532,181 [E3][E4].
+- No, the peak month moved: 2009 peak October = 594,067; 2010 peak July = 532,181.
+
+SOURCE NOTES (definitions, scope, caveats)
+- historic-monthly.csv has no title, unit or energy-carrier label: the header holds only year numbers and the rows only month names (February is spelled 'Febuary') plus 'Totals' [E5].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] historic-monthly.csv, column 2009, rows January-December (lines 2-13): 2009: 12 populated months, sum 6,302,847
+[E2] historic-monthly.csv, row Totals (line 14), column 2009: 2009 Totals = 6,302,847
+[E3] historic-monthly.csv, column 2010, rows January-December (lines 2-13): 2010: 12 populated months, sum 5,785,469
+[E4] historic-monthly.csv, row Totals (line 14), column 2010: 2010 Totals = 5,785,469
+[E5] historic-monthly.csv, header row (line 1) and row labels: only year labels and month names; no unit or carrier
+====================================================================================================
+[1f485499-dc32-4bff-af25-19fbe1592e36] family=dublin_certificates (0.0s, 1718 chars)
+Q: Can we use the two supplied GeoJSON files to locate the buildings on a map? Check how many features and usable geometries each actually contains before saying yes.
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+No. Certificates-2022.geojson has 22 features and certificates-2025.geojson has 42 features, but none of them has a usable geometry (every geometry is null, 0 usable in each file) and no CRS is declared, so the buildings cannot be located on a map from these files. Analysis.md warns not to infer missing geometries from a file extension; coordinates or addresses from another source would be needed.
+
+FACTS (computed from the sources)
+- certificates-2022.geojson: 22 features; usable (non-null) geometries = 0; features with "geometry": null = 22; CRS member: none [E1].
+- certificates-2025.geojson: 42 features; usable (non-null) geometries = 0; features with "geometry": null = 42; CRS member: none [E2].
+- Verdict: No. Neither GeoJSON file contains a single usable geometry, so the buildings cannot be placed on a map from these files; the features hold only attribute properties (ID, Building, ratings, intensities). Locating them would need coordinates or addresses from another source, which is not supplied.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Do not infer missing units, geometries, fuel breakdowns or field definitions merely from a file extension or title." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2022.geojson, features[*].geometry (FeatureCollection 'display_energy_certificate_2022.'): 22 features, 0 with geometry, 22 geometry null
+[E2] certificates-2025.geojson, features[*].geometry (FeatureCollection 'display_energy_certificate_dcc_2025.'): 42 features, 0 with geometry, 42 geometry null
+[E3] Analysis.md, paragraph 4: Do not infer missing units, geometries, fuel breakdowns or field definitions merely from
+====================================================================================================
+[3ce08d55-47de-48fe-824f-1262dc817b52] family=dublin_certificates (0.0s, 2121 chars)
+Q: Civic Offices has 100.91 in the 2025 “kgCO2 indicator” column. Can I publish that as 100.91 tonnes of annual emissions, or multiply it by floor area to get tonnes? Explain what is missing.
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+No. The 2025 value for Civic Offices (100.91) sits in a column labelled only "kgCO2 indicator", so it is a kilogram-based indicator, not 100.91 tonnes, and neither the file nor the metadata states its denominator, period or definition. Multiplying it by the 40,862 m² floor area would assume an undocumented kgCO2 per m² per year basis; what is missing is a published definition of the indicator (its unit basis, period and calculation method or emission factors), and Analysis.md says not to infer missing units or field definitions.
+
+FACTS (computed from the sources)
+- Civic Offices:
+  2025 (certificates-2025.csv, ID 935): Current Rating E1, Previous Rating E1; Total m² 40,862; heating 83.13 and electricity 201.44 kWh/m²/yr; kgCO2 indicator 100.91; Valid Until 46173. Annualised proxies: heating 3,396,858.06, electricity 8,231,241.28, heating-plus-electricity 11,628,099.34 kWh/yr [E1]
+
+SOURCE NOTES (definitions, scope, caveats)
+- certificates-2025.csv labels the column only "kgCO2 indicator": no denominator (per m²?), period or definition is given in the file, and the dataset metadata has no field dictionary. The value is in kg, not tonnes (1 t = 1,000 kg), so the listed figure cannot be published as tonnes; multiplying by floor area would assume an undocumented kgCO2 per m² per year basis. Missing: a published definition of the indicator (unit basis, period, emission factors/method).
+- Illustration only, NOT a publishable figure: if the Civic Offices value 100.91 were kgCO2/m²/yr, x 40,862 m² = 4,123,384.42 kg = 4,123.38 t per year; the sources do not confirm that basis.
+- Analysis.md: "Do not infer missing units, geometries, fuel breakdowns or field definitions merely from a file extension or title." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2025.csv, Building=Civic Offices (line 2), Current Rating, Total m², Heating, Electricity, kgCO2 indicator: Civic Offices 2025: E1, 40,862 m², heat 83.13, elec 201.44
+[E2] Analysis.md, paragraph 4: Do not infer missing units, geometries, fuel breakdowns or field definitions merely from
+====================================================================================================
+[5368dab4-9404-4eca-84bc-0d772128861a] family=dublin_certificates (0.0s, 2465 chars)
+Q: Can I turn the old CSV’s 2010 total straight into tonnes of CO2? What information would we need before making that conversion?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+No. The 2010 total in historic-monthly.csv (5,785,469) carries no unit, no energy carrier (gas or electricity) and no meter or block label and the catalogue (legacy-metadata.json) says the dataset contains gas and electricity readings, with electricity split between blocks. Before converting we would need the unit of the values, which carrier and meter the figures cover, and an emission factor for that carrier and year, none of which the supplied sources give; Analysis.md says not to infer missing units from a file's title.
+
+FACTS (computed from the sources)
+- 2010 column: 12 of 12 months populated (a full column); sum of populated months = 5,785,469; Totals row = 5,785,469; agrees with the Totals row; highest month: July = 532,181 [E1][E2].
+- No: the 2010 total cannot be converted straight to tonnes of CO2. Needed first: the unit of the values (e.g. kWh), which energy carrier they are (gas or electricity), which meter/blocks they cover, and an emission factor for that carrier and year. None of these is in the CSV, and no emission factor is supplied in these sources.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Catalogue (legacy-metadata.json): "Energy Consumption This dataset contains gas and electricity readings from Dublin City Council Civic Offices, Wood Quay, Dublin 8. The readings are available monthly from November 2009 and every 15 mintes from March 2011. The electricity readings are split between Block 1 & 2 (Newer blocks facing Quays) and Block 3&4 (Old blocks..." [E3]
+- historic-monthly.csv has no title, unit or energy-carrier label: the header holds only year numbers and the rows only month names (February is spelled 'Febuary') plus 'Totals' [E4].
+- Analysis.md: "Do not infer missing units, geometries, fuel breakdowns or field definitions merely from a file extension or title." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] historic-monthly.csv, column 2010, rows January-December (lines 2-13): 2010: 12 populated months, sum 5,785,469
+[E2] historic-monthly.csv, row Totals (line 14), column 2010: 2010 Totals = 5,785,469
+[E3] legacy-metadata.json, result.notes: dataset contains gas and electricity readings, electricity split by block
+[E4] historic-monthly.csv, header row (line 1) and row labels: only year labels and month names; no unit or carrier
+[E5] Analysis.md, paragraph 4: Do not infer missing units, geometries, fuel breakdowns or field definitions merely from
+====================================================================================================
+[6676a336-d798-47ae-bf5b-9df552cb4831] family=dublin_certificates (0.0s, 1262 chars)
+Q: Which 2025 entry has no Previous Rating value? Does that establish this is its first certificate or that the building itself is new?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+Swan Leisure (ID 448, current rating C3) is the only 2025 entry in certificates-2025.csv with an empty Previous Rating cell. No, that establishes neither a first certificate nor a new building: a blank cell only shows the value is missing, and the files carry no data dictionary and no construction or first-certification dates, and absence from certificates-2023.csv only means it was not listed there.
+
+FACTS (computed from the sources)
+- certificates-2025.csv: Swan Leisure (ID 448, Current Rating C3) has an empty Previous Rating cell [E1]; it is not listed in the other supplied snapshots.
+- certificates-2025.csv: 1 of 42 rows have an empty Previous Rating.
+
+SOURCE NOTES (definitions, scope, caveats)
+- An empty cell only shows the value is missing in this file. The files have no data dictionary saying why it is blank, and contain no construction or first-certification dates, so a blank Previous Rating establishes neither a first certificate nor a new building; absence from earlier snapshots only means it was not listed in those files.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2025.csv, Building=Swan Leisure (line 24), column Previous Rating (empty): Swan Leisure: Previous Rating blank
+====================================================================================================
+[6a0c9fc4-2aab-4589-914a-8797c2a32c4f] family=dublin_certificates (0.0s, 2011 chars)
+Q: A colleague says the common buildings have become more electricity intensive because the average went up. For 2023 and 2025, calculate the simple building average and the floor-area-weighted average. Do they tell the same story?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+For the 22 buildings common to all 3 files, the simple average electricity intensity rose from 165.42 kWh/m²/yr in 2023 to 173.41 in 2025 (+4.83%), while the floor-area-weighted average fell from 193.30 to 191.04 kWh/m²/yr (-1.17%). No, they do not tell the same story: the simple mean gives each building one weight, whereas the weighted mean is dominated by the largest floor areas, so the claim depends on which average is used.
+
+FACTS (computed from the sources)
+- 2023, common cohort (22 buildings): simple mean electricity intensity = 165.42 kWh/m²/yr; floor-area-weighted mean = 193.30 kWh/m²/yr [E1].
+- 2025, common cohort (22 buildings): simple mean electricity intensity = 173.41 kWh/m²/yr; floor-area-weighted mean = 191.04 kWh/m²/yr [E2].
+- common cohort, 2023 -> 2025: simple mean 7.99 kWh/m²/yr (+4.83%); weighted mean -2.26 kWh/m²/yr (-1.17%). They move in opposite directions, so they do not tell the same story.
+
+SOURCE NOTES (definitions, scope, caveats)
+- A simple mean gives each building one weight, so small buildings with big intensity swings move it; the floor-area-weighted mean is dominated by the largest floor areas.
+- Analysis.md: "Building names are exact unique strings within each supplied certificate snapshot." [E3]
+- Analysis.md: "A floor-area-weighted electricity mean is sum(area × electricity intensity)/sum(area); a simple mean gives each building one weight." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2023.csv, columns Total m² and Electricity kWh/m²/yr (common cohort, 22 rows): 2023: simple 165.42, weighted 193.30 kWh/m²/yr
+[E2] certificates-2025.csv, columns Total m² and Electricity kWh/m²/yr (common cohort, 22 rows): 2025: simple 173.41, weighted 191.04 kWh/m²/yr
+[E3] Analysis.md, paragraph 1: Building names are exact unique strings within each supplied certificate snapshot.
+[E4] Analysis.md, paragraph 2: A floor-area-weighted electricity mean is sum(area × electricity intensity)/sum(area); a
+====================================================================================================
+[81ab7dfe-339e-41de-b284-13003750fb76] family=dublin_certificates (0.0s, 2877 chars)
+Q: For the briefing, has energy use gone up since the 2023 file? Compare the annualised heating-plus-electricity proxy using every listed row, then using only buildings present in all three files. Give both percentage changes to 2025 and explain the difference.
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+No, not like for like. Using every listed row, the heating-plus-electricity proxy went from 37,573,009.07 kWh/yr (22 rows, 2023) to 46,053,632.59 kWh/yr (42 rows, 2025), +22.57%; using only the 22 buildings present in all 3 files it went from 37,573,009.07 to 35,653,481.57 kWh/yr, -5.11%. The difference arises because the 2025 file lists 20 buildings absent from the 2023 file, adding 10,400,151.03 kWh/yr, so the all-rows comparison mixes in newly listed buildings, while the common cohort is the like-for-like comparison.
+
+FACTS (computed from the sources)
+- 2023, all listed rows (22 buildings): heating-plus-electricity annualised proxy = 37,573,009.07 kWh/yr [E1].
+- 2025, all listed rows (42 buildings): heating-plus-electricity annualised proxy = 46,053,632.59 kWh/yr [E2].
+- all listed rows, 2023 -> 2025: 37,573,009.07 -> 46,053,632.59 kWh/yr, change 8,480,623.52 kWh/yr (+22.57%).
+- 2023, common cohort (22 buildings): heating-plus-electricity annualised proxy = 37,573,009.07 kWh/yr [E3].
+- 2025, common cohort (22 buildings): heating-plus-electricity annualised proxy = 35,653,481.57 kWh/yr [E4].
+- common cohort, 2023 -> 2025: 37,573,009.07 -> 35,653,481.57 kWh/yr, change -1,919,527.51 kWh/yr (-5.11%).
+- Why they differ: the all-rows totals compare 22 rows in 2023 with 42 rows in 2025; the 20 2025 rows not in the 2023 file add 10,400,151.03 kWh/yr. The common cohort compares the same 22 buildings in both years, so only it is a like-for-like change.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Building names are exact unique strings within each supplied certificate snapshot." [E5]
+- Analysis.md: "For an annualised energy proxy, multiply the listed floor area in m² by the listed heating and/or electricity intensity in kWh/m²/year, as the question specifies." [E6]
+- Analysis.md: "Percentage change uses the earlier stated period as denominator." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2023.csv, Total m² x heating/electricity columns (all listed rows, 22 rows): 2023 all listed rows: heating-plus-electricity proxy 37,573,009.07 kWh/yr
+[E2] certificates-2025.csv, Total m² x heating/electricity columns (all listed rows, 42 rows): 2025 all listed rows: heating-plus-electricity proxy 46,053,632.59 kWh/yr
+[E3] certificates-2023.csv, Total m² x heating/electricity columns (common cohort, 22 rows): 2023 common cohort: heating-plus-electricity proxy 37,573,009.07 kWh/yr
+[E4] certificates-2025.csv, Total m² x heating/electricity columns (common cohort, 22 rows): 2025 common cohort: heating-plus-electricity proxy 35,653,481.57 kWh/yr
+[E5] Analysis.md, paragraph 1: Building names are exact unique strings within each supplied certificate snapshot.
+[E6] Analysis.md, paragraph 2: For an annualised energy proxy, multiply the listed floor area in m² by the listed heati
+====================================================================================================
+[8720ea1f-8abd-498a-b47b-a82daad8ab58] family=dublin_certificates (0.0s, 2990 chars)
+Q: Suppose every listed building could cut electricity use by the same 10%, with no cost or feasibility assumptions. Which 2025 building offers the largest annualised reduction, and what is that reduction? Is it also the highest-intensity building? If not, which one is?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+Under a hypothetical 10% electricity cut, Civic Offices offers the largest annualised reduction in certificates-2025.csv: 40,862 m² x 201.44 kWh/m²/yr = 8,231,241.28 kWh/yr, so 10% is 823,124.13 kWh/yr. No, it is not the highest-intensity building: Markievicz Leisure Centre has the highest electricity intensity at 484.43 kWh/m²/yr, but its 1,421 m² floor area gives a 10% reduction of only 68,837.50 kWh/yr.
+
+FACTS (computed from the sources)
+- certificates-2025.csv, hypothetical 10% electricity cut, largest annualised reductions:
+  Civic Offices: 40,862 m² x 201.44 kWh/m²/yr = 8,231,241.28 kWh/yr; 10% cut = 823,124.13 kWh/yr [E1]
+  Tara Street Fire Station: 5,571 m² x 290.15 kWh/m²/yr = 1,616,425.65 kWh/yr; 10% cut = 161,642.57 kWh/yr [E2]
+  O'Brien Institute: 3,666 m² x 263.7 kWh/m²/yr = 966,724.20 kWh/yr; 10% cut = 96,672.42 kWh/yr [E3]
+- Largest reduction: Civic Offices, 823,124.13 kWh/yr. Highest electricity intensity in certificates-2025.csv: Markievicz Leisure Centre, 484.43 kWh/m²/yr (1,421 m², proxy 688,375.03 kWh/yr, 10% = 68,837.50 kWh/yr) [E4]. Not the same building: the reduction scales with floor area x intensity, so a large building with moderate intensity beats a small high-intensity one.
+- certificates-2025.csv, top 3 by electricity intensity: Markievicz Leisure Centre 484.43 kWh/m²/yr (1,421 m²); Coolock Swimming Pool 403.72 kWh/m²/yr (782 m²); Crumlin Swimming Pool 396.9 kWh/m²/yr (723 m²). Top 3 by annualised electricity proxy: Civic Offices 8,231,241.28 kWh/yr; Tara Street Fire Station 1,616,425.65 kWh/yr; O'Brien Institute 966,724.20 kWh/yr.
+- Intensity and annual-proxy rankings differ: intensity is per m², while the proxy multiplies by floor area, so Civic Offices has the larger annual electricity proxy.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "Building names are exact unique strings within each supplied certificate snapshot." [E5]
+- Analysis.md: "For an annualised energy proxy, multiply the listed floor area in m² by the listed heating and/or electricity intensity in kWh/m²/year, as the question specifies." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2025.csv, Building=Civic Offices (line 2), Total m² and Electricity kWh/m²/yr: Civic Offices: 40,862 m² x 201.44
+[E2] certificates-2025.csv, Building=Tara Street Fire Station (line 3), Total m² and Electricity kWh/m²/yr: Tara Street Fire Station: 5,571 m² x 290.15
+[E3] certificates-2025.csv, Building=O'Brien Institute (line 6), Total m² and Electricity kWh/m²/yr: O'Brien Institute: 3,666 m² x 263.7
+[E4] certificates-2025.csv, Building=Markievicz Leisure Centre (line 19), Electricity kWh/m²/yr: Markievicz Leisure Centre: electricity 484.43 kWh/m²/yr (highest)
+[E5] Analysis.md, paragraph 1: Building names are exact unique strings within each supplied certificate snapshot.
+[E6] Analysis.md, paragraph 2: For an annualised energy proxy, multiply the listed floor area in m² by the listed heati
+====================================================================================================
+[b7a5258c-89bc-4de3-8e19-5537a73b5ee9] family=dublin_certificates (0.0s, 2405 chars)
+Q: In the 2025 certificate snapshot, Coolock Swimming Pool tops the heating-intensity column. Between it and Civic Offices, which has the larger annualised heating proxy? Give both intensities and both annual proxies so we do not confuse the rankings.
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+In certificates-2025.csv, Coolock Swimming Pool has a heating intensity of 1092.73 kWh/m²/yr on 782 m², an annualised heating proxy of 854,514.86 kWh/yr, while Civic Offices has 83.13 kWh/m²/yr on 40,862 m², a proxy of 3,396,858.06 kWh/yr. Civic Offices therefore has the larger annualised heating proxy despite its lower intensity, because the proxy multiplies intensity by floor area.
+
+FACTS (computed from the sources)
+- Coolock Swimming Pool:
+  2025 (certificates-2025.csv, ID 1174): Current Rating D1, Previous Rating D1; Total m² 782; heating 1092.73 and electricity 403.72 kWh/m²/yr; kgCO2 indicator 84.87; Valid Until 46173. Annualised proxies: heating 854,514.86, electricity 315,709.04, heating-plus-electricity 1,170,223.90 kWh/yr [E1]
+- Civic Offices:
+  2025 (certificates-2025.csv, ID 935): Current Rating E1, Previous Rating E1; Total m² 40,862; heating 83.13 and electricity 201.44 kWh/m²/yr; kgCO2 indicator 100.91; Valid Until 46173. Annualised proxies: heating 3,396,858.06, electricity 8,231,241.28, heating-plus-electricity 11,628,099.34 kWh/yr [E2]
+- certificates-2025.csv, top 3 by heating intensity: Coolock Swimming Pool 1092.73 kWh/m²/yr (782 m²); Crumlin Swimming Pool 850.76 kWh/m²/yr (723 m²); Finglas Leisure Centre 847.58 kWh/m²/yr (2,690 m²). Top 3 by annualised heating proxy: Civic Offices 3,396,858.06 kWh/yr; Ballymun Leisure Centre 2,997,233.96 kWh/yr; Swan Leisure 2,930,828.39 kWh/yr.
+- Intensity and annual-proxy rankings differ: intensity is per m², while the proxy multiplies by floor area, so Civic Offices has the larger annual heating proxy.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "For an annualised energy proxy, multiply the listed floor area in m² by the listed heating and/or electricity intensity in kWh/m²/year, as the question specifies." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2025.csv, Building=Coolock Swimming Pool (line 33), Current Rating, Total m², Heating, Electricity, kgCO2 indicator: Coolock Swimming Pool 2025: D1, 782 m², heat 1092.73, elec 403.72
+[E2] certificates-2025.csv, Building=Civic Offices (line 2), Current Rating, Total m², Heating, Electricity, kgCO2 indicator: Civic Offices 2025: E1, 40,862 m², heat 83.13, elec 201.44
+[E3] Analysis.md, paragraph 2: For an annualised energy proxy, multiply the listed floor area in m² by the listed heati
+====================================================================================================
+[be4f604e-7c6a-44d9-ab57-cfe0c00a2139] family=dublin_certificates (0.0s, 2687 chars)
+Q: The new certificate file is nearly twice as long. How many buildings are listed in each year, how many appear in all three, and can we call the extra entries newly built council properties?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+certificates-2022.csv lists 22 buildings, certificates-2023.csv lists 22 buildings and certificates-2025.csv lists 42 buildings, and 22 buildings appear in all 3. No, the 20 extra 2025 entries cannot be called newly built council properties: the files hold no construction, acquisition or opening dates, 19 of the 20 carry a Previous Rating, i.e. an earlier certificate and the metadata describes the certificates as "for all Council buildings regularly visited by the public".
+
+FACTS (computed from the sources)
+- certificates-2022.csv: 22 data rows, 22 distinct building names [E1].
+- certificates-2023.csv: 22 data rows, 22 distinct building names [E2].
+- certificates-2025.csv: 42 data rows, 42 distinct building names [E3].
+- Common cohort (exact names present in all 3 snapshots): 22 buildings.
+- certificates-2025.csv lists 20 buildings not in any earlier snapshot; 19 of them carry a Previous Rating value (an earlier certificate rating), 1 have it blank. Extra entries: Swan Leisure, Dolphin's Barn Fire Station, Blanchardstown Fire Station, Donnybrook Fire Station, Finglas Fire Station, Tallaght Fire Station, Kilbarrack Fire Station, Ballymun Library, Rathfarnham Fire Station, Coolock Swimming Pool, Crumlin Swimming Pool, Central Area Office, Swords Fire Station, Dolphin's Barn Library, Donaghmede Library, Raheny Library, Charleville Library, Pembroke Library, Dublin Municipal Rowing Centre, Pearse Area Recreational Centre.
+- Buildings in earlier snapshots missing from certificates-2025.csv: 0.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The extra rows only show that more buildings were listed in the later snapshot. The files hold no construction, acquisition or opening dates, and most extra rows carry a Previous Rating, so they cannot be called newly built council properties.
+- Dataset description (certificate-metadata.json): "Annual Dublin City Council Display Energy Certs 2022 and 2023 for all Council buildings regularly visited by the public" [E4].
+- Analysis.md: "Building names are exact unique strings within each supplied certificate snapshot." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2022.csv, data rows (lines 2-23), column Building: 22 buildings listed
+[E2] certificates-2023.csv, data rows (lines 2-23), column Building: 22 buildings listed
+[E3] certificates-2025.csv, data rows (lines 2-43), column Building: 42 buildings listed
+[E4] certificate-metadata.json, result.notes: Annual Dublin City Council Display Energy Certs 2022 and 2023 for all Council buildings
+[E5] Analysis.md, paragraph 1: Building names are exact unique strings within each supplied certificate snapshot.
+====================================================================================================
+[c179c7e1-a7fd-4925-a2ef-73b5065b96c4] family=dublin_certificates (0.0s, 1468 chars)
+Q: The 2025 file has 46173 under Valid Until. Using the stated spreadsheet-date convention, what calendar date is that? Is the certificate year itself an expiry date?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+Under Analysis.md's Excel 1900-system convention (1899-12-30 plus the serial number of days, an explicit analysis assumption rather than a publisher data dictionary), Valid Until 46173 is 31 May 2026 (2026-05-31). No, the certificate year is not itself the expiry date: 2025 labels the snapshot (certificates-2025.csv), while its Valid Until value converts to 31 May 2026.
+
+FACTS (computed from the sources)
+- Valid Until 46173 -> 1899-12-30 + 46173 days = 2026-05-31 (31 May 2026); this value appears in certificates-2025.csv [E1].
+- The 2025 in the file name labels the certificate snapshot; its Valid Until converts to 2026-05-31, so the snapshot/certificate year 2025 is not itself the expiry date.
+- Distinct Valid Until values per snapshot: certificates-2023.csv: 45442 -> 2024-05-30; certificates-2025.csv: 46173 -> 2026-05-31.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Analysis.md: "For this exercise only, interpret numeric Valid Until values using Excel's 1900-system serial convention: calendar date = 1899-12-30 plus the numeric number of days." [E2]
+- Analysis.md: "This is an explicit analysis assumption; it is not a newly recovered publisher data dictionary." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2025.csv, column Valid Until (all rows): Valid Until = 46173
+[E2] Analysis.md, paragraph 3: For this exercise only, interpret numeric Valid Until values using Excel's 1900-system s
+====================================================================================================
+[e19d4f2f-f0bc-40c2-a14d-536a6180af31] family=dublin_certificates (0.0s, 2381 chars)
+Q: The 2011 column looks much lower. How many months are populated, which months are blank, and can we report its sum as a full-year reduction against 2010?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+In historic-monthly.csv, 2011 has 4 populated months (January, February, March and April), summing to 1,760,368; May, June, July, August, September, October, November and December are blank and the Totals cell is empty. No, its sum cannot be reported as a full-year reduction against 2010 (5,785,469), because it covers only 4 months; over the same months 2010 totalled 1,888,208, so 2011 was 6.77% lower than 2010 on a like-for-like basis.
+
+FACTS (computed from the sources)
+- 2010 column: 12 of 12 months populated (a full column); sum of populated months = 5,785,469; Totals row = 5,785,469; agrees with the Totals row; highest month: July = 532,181 [E1][E2].
+- 2011 column: 4 of 12 months populated, blank months: May, June, July, August, September, October, November, December; sum of populated months = 1,760,368; Totals row = blank; highest month: March = 464,015 [E3][E4].
+- January-April 2010 subtotal = 489,003 + 442,183 + 475,798 + 481,224 = 1,888,208 [E5].
+- January-April 2011 subtotal = 444,472 + 421,906 + 464,015 + 429,975 = 1,760,368 [E6].
+- January-April change 2010 -> 2011: -127,840 (-6.77% relative to 2010).
+- 2011 is a partial year (4 months, Totals row blank), so its sum cannot be reported as a full-year figure or as a full-year reduction against a 12-month year; only the same months can be compared.
+
+SOURCE NOTES (definitions, scope, caveats)
+- historic-monthly.csv has no title, unit or energy-carrier label: the header holds only year numbers and the rows only month names (February is spelled 'Febuary') plus 'Totals' [E7].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] historic-monthly.csv, column 2010, rows January-December (lines 2-13): 2010: 12 populated months, sum 5,785,469
+[E2] historic-monthly.csv, row Totals (line 14), column 2010: 2010 Totals = 5,785,469
+[E3] historic-monthly.csv, column 2011, rows January-December (lines 2-13): 2011: 4 populated months, sum 1,760,368
+[E4] historic-monthly.csv, row Totals (line 14), column 2011: 2011 Totals = blank
+[E5] historic-monthly.csv, column 2010, rows January-April (lines 2-5): January-April 2010 subtotal = 1,888,208
+[E6] historic-monthly.csv, column 2011, rows January-April (lines 2-5): January-April 2011 subtotal = 1,760,368
+[E7] historic-monthly.csv, header row (line 1) and row labels: only year labels and month names; no unit or carrier
+====================================================================================================
+[e1ade73c-f653-4521-9d30-ae5749ab6a93] family=dublin_certificates (0.0s, 3022 chars)
+Q: Could you put a number on the change at Civic Offices between 2022 and 2025? Use the heating-plus-electricity annualised proxy, give both annual values and the percentage change. Would that demonstrate a retrofit saving?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+Civic Offices's heating-plus-electricity annualised proxy was 12,406,111.82 kWh/yr in 2022 and 11,628,099.34 kWh/yr in 2025 (listed floor area x listed intensities), a change of -778,012.48 kWh/yr or -6.27% relative to 2022. No, that would not demonstrate a retrofit saving: the floor area is unchanged, so the change comes only from certificate-listed intensities, and the snapshots contain no record of works, intervention dates or weather and occupancy normalisation, and Analysis.md's proxies carry no claim of a measured intervention effect.
+
+FACTS (computed from the sources)
+- Civic Offices:
+  2022 (certificates-2022.csv, ID 935): Current Rating E1, Previous Rating E1; Total m² 40,862; heating 92.67 and electricity 210.94 kWh/m²/yr; kgCO2 indicator 105.35; Valid Until 45077. Annualised proxies: heating 3,786,681.54, electricity 8,619,430.28, heating-plus-electricity 12,406,111.82 kWh/yr [E1]
+  2025 (certificates-2025.csv, ID 935): Current Rating E1, Previous Rating E1; Total m² 40,862; heating 83.13 and electricity 201.44 kWh/m²/yr; kgCO2 indicator 100.91; Valid Until 46173. Annualised proxies: heating 3,396,858.06, electricity 8,231,241.28, heating-plus-electricity 11,628,099.34 kWh/yr [E2]
+- Civic Offices, 2022 -> 2025: Current Rating E1 -> E1; electricity intensity 210.94 -> 201.44 kWh/m²/yr, change -9.50 kWh/m²/yr (-4.50%); heating intensity 92.67 -> 83.13, change -9.54 kWh/m²/yr (-10.29%); heating-plus-electricity proxy 12,406,111.82 -> 11,628,099.34 kWh/yr, change -778,012.48 kWh/yr (-6.27%, denominator 2022). Listed floor area is identical in both, so the change comes entirely from the listed intensities.
+
+SOURCE NOTES (definitions, scope, caveats)
+- The certificate snapshots list a floor area and heating/electricity intensities per building; they contain no record of works carried out, intervention dates, metering, or weather/occupancy normalisation. A fall between two snapshots is a change in certificate-reported values, not a measured or demonstrated retrofit saving.
+- Analysis.md: "A hypothetical 10% cut is 0.10 times the annualised electricity proxy, without claims of cost, feasibility or a measured intervention effect." [E3]
+- Analysis.md: "For an annualised energy proxy, multiply the listed floor area in m² by the listed heating and/or electricity intensity in kWh/m²/year, as the question specifies." [E3]
+- Analysis.md: "Percentage change uses the earlier stated period as denominator." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2022.csv, Building=Civic Offices (line 2), Current Rating, Total m², Heating, Electricity, kgCO2 indicator: Civic Offices 2022: E1, 40,862 m², heat 92.67, elec 210.94
+[E2] certificates-2025.csv, Building=Civic Offices (line 2), Current Rating, Total m², Heating, Electricity, kgCO2 indicator: Civic Offices 2025: E1, 40,862 m², heat 83.13, elec 201.44
+[E3] Analysis.md, paragraph 2: A hypothetical 10% cut is 0.10 times the annualised electricity proxy, without claims of
+====================================================================================================
+[e55936f2-2a19-4bb9-8b3b-98dd0e9406dd] family=dublin_certificates (0.0s, 1893 chars)
+Q: All right, compare January through April in 2010 and 2011 instead. Give the two subtotals and the percentage change relative to 2010.
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+In historic-monthly.csv, the January to April subtotal is 1,888,208 for 2010 and 1,760,368 for 2011, a change of -127,840, or -6.77% relative to 2010.
+
+FACTS (computed from the sources)
+- 2010 column: 12 of 12 months populated (a full column); sum of populated months = 5,785,469; Totals row = 5,785,469; agrees with the Totals row; highest month: July = 532,181 [E1][E2].
+- 2011 column: 4 of 12 months populated, blank months: May, June, July, August, September, October, November, December; sum of populated months = 1,760,368; Totals row = blank; highest month: March = 464,015 [E3][E4].
+- January-April 2010 subtotal = 489,003 + 442,183 + 475,798 + 481,224 = 1,888,208 [E5].
+- January-April 2011 subtotal = 444,472 + 421,906 + 464,015 + 429,975 = 1,760,368 [E6].
+- January-April change 2010 -> 2011: -127,840 (-6.77% relative to 2010).
+
+SOURCE NOTES (definitions, scope, caveats)
+- historic-monthly.csv has no title, unit or energy-carrier label: the header holds only year numbers and the rows only month names (February is spelled 'Febuary') plus 'Totals' [E7].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] historic-monthly.csv, column 2010, rows January-December (lines 2-13): 2010: 12 populated months, sum 5,785,469
+[E2] historic-monthly.csv, row Totals (line 14), column 2010: 2010 Totals = 5,785,469
+[E3] historic-monthly.csv, column 2011, rows January-December (lines 2-13): 2011: 4 populated months, sum 1,760,368
+[E4] historic-monthly.csv, row Totals (line 14), column 2011: 2011 Totals = blank
+[E5] historic-monthly.csv, column 2010, rows January-April (lines 2-5): January-April 2010 subtotal = 1,888,208
+[E6] historic-monthly.csv, column 2011, rows January-April (lines 2-5): January-April 2011 subtotal = 1,760,368
+[E7] historic-monthly.csv, header row (line 1) and row labels: only year labels and month names; no unit or carrier
+====================================================================================================
+[f6242c9d-7cd8-4d83-b10a-0774d0976844] family=dublin_certificates (0.0s, 2454 chars)
+Q: What happened at Central Library between 2023 and 2025? Give the two current ratings and the change in electricity intensity. Can the rating alone tell us the amount of energy used?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+Central Library's current rating went from C2 in 2023 to D2 in 2025, and its electricity intensity rose from 158.34 to 259.07 kWh/m²/yr, a change of 100.73 kWh/m²/yr (+63.62%). No, the rating alone cannot tell us the amount of energy used: it is a band label the files do not define, and an amount needs the floor area (2,013 m²) times the intensities, which gives a heating-plus-electricity proxy of 555,608.13 kWh/yr in 2023 and 878,493.33 kWh/yr in 2025.
+
+FACTS (computed from the sources)
+- Central Library:
+  2023 (certificates-2023.csv, ID 735): Current Rating C2, Previous Rating D1; Total m² 2,013; heating 117.67 and electricity 158.34 kWh/m²/yr; kgCO2 indicator 60.25; Valid Until 45442. Annualised proxies: heating 236,869.71, electricity 318,738.42, heating-plus-electricity 555,608.13 kWh/yr [E1]
+  2025 (certificates-2025.csv, ID 735): Current Rating D2, Previous Rating D2; Total m² 2,013; heating 177.34 and electricity 259.07 kWh/m²/yr; kgCO2 indicator 96.29; Valid Until 46173. Annualised proxies: heating 356,985.42, electricity 521,507.91, heating-plus-electricity 878,493.33 kWh/yr [E2]
+- Central Library, 2023 -> 2025: Current Rating C2 -> D2; electricity intensity 158.34 -> 259.07 kWh/m²/yr, change 100.73 kWh/m²/yr (+63.62%); heating intensity 117.67 -> 177.34, change 59.67 kWh/m²/yr (+50.71%); heating-plus-electricity proxy 555,608.13 -> 878,493.33 kWh/yr, change 322,885.20 kWh/yr (+58.11%, denominator 2023). Listed floor area is identical in both, so the change comes entirely from the listed intensities.
+- certificates-2025.csv: 5 buildings share rating D2; their heating-plus-electricity proxies range from 113,099.40 kWh/yr (Pembroke Library) to 878,493.33 kWh/yr (Central Library).
+
+SOURCE NOTES (definitions, scope, caveats)
+- No: Current Rating is a band label; the files do not define the scale, and an amount of energy needs floor area x the listed intensities (the Analysis.md annualised proxy). Equal ratings can mean very different annual energy.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2023.csv, Building=Central Library (line 12), Current Rating, Total m², Heating, Electricity, kgCO2 indicator: Central Library 2023: C2, 2,013 m², heat 117.67, elec 158.34
+[E2] certificates-2025.csv, Building=Central Library (line 12), Current Rating, Total m², Heating, Electricity, kgCO2 indicator: Central Library 2025: D2, 2,013 m², heat 177.34, elec 259.07
+====================================================================================================
+[fed8e8e3-8121-471d-8eb7-3cdfbf2c979f] family=dublin_certificates (0.0s, 2303 chars)
+Q: I joined these files on ID and now Civic Offices seems to have become a fire station. What IDs does Civic Offices have in the three snapshots, and what is wrong with that join?
+CONTEXT: Supplied snapshots; the date and calculation conventions in methods apply. Identify the snapshot or cohort supporting the answer.
+
+ANSWER (composed by the toolkit)
+Civic Offices has ID 935 in certificates-2022.csv, 852 in certificates-2023.csv and 935 in certificates-2025.csv. The ID column is not a stable building key across snapshots, and Civic Offices is the only building whose ID changes: no snapshot gives these IDs to any other building, so an ID join fails to link the 2023 Civic Offices row to the other years, and any other building that appears in its place is an artefact of the join, not of the data. Join on the exact Building name instead, which Analysis.md defines as unique within each snapshot and uses for the common cohort.
+
+FACTS (computed from the sources)
+- Civic Offices IDs by snapshot: 2022: ID 935 (SEAI Number 800862146) [E1]; 2023: ID 852 (SEAI Number 800917668) [E2]; 2025: ID 935 (SEAI Number 801080581) [E3].
+- Joining on ID: ID 852 in 2022: no row; ID 852 in 2023: Civic Offices; ID 852 in 2025: no row; ID 935 in 2022: Civic Offices; ID 935 in 2023: no row; ID 935 in 2025: Civic Offices. No snapshot gives any of these IDs to a different building, so an ID join cannot legitimately turn Civic Offices into another building; it instead leaves the snapshot with the different ID unmatched.
+- Across the 3 snapshots, buildings whose ID is not constant: 1: Civic Offices (2022: 935, 2023: 852, 2025: 935). SEAI Number changes in every snapshot (a per-certificate number, not a building key).
+
+SOURCE NOTES (definitions, scope, caveats)
+- The ID column is therefore not a stable building key across snapshots; join on the exact Building name, which Analysis.md defines as unique within each snapshot and as the basis of the common cohort.
+- Analysis.md: "Building names are exact unique strings within each supplied certificate snapshot." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] certificates-2022.csv, Building=Civic Offices (line 2), column ID and SEAI Number: Civic Offices 2022: ID 935, SEAI 800862146
+[E2] certificates-2023.csv, Building=Civic Offices (line 2), column ID and SEAI Number: Civic Offices 2023: ID 852, SEAI 800917668
+[E3] certificates-2025.csv, Building=Civic Offices (line 2), column ID and SEAI Number: Civic Offices 2025: ID 935, SEAI 801080581
+[E4] Analysis.md, paragraph 1: Building names are exact unique strings within each supplied certificate snapshot.
+
+
+STDERR

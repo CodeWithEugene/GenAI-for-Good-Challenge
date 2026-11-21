@@ -1,0 +1,16 @@
+......                                                                   [100%]
+=============================== warnings summary ===============================
+repo/5.scripts/tests/test_sepa_lidar.py: 19 warnings
+  /marimo/repo/5.scripts/mqa/families/_sepa_lidar_data.py:97: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    ca, ra = inv * (x0, y1)
+
+repo/5.scripts/tests/test_sepa_lidar.py: 19 warnings
+  /marimo/repo/5.scripts/mqa/families/_sepa_lidar_data.py:98: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    cb, rb = inv * (x1, y0)
+
+repo/5.scripts/tests/test_sepa_lidar.py: 19 warnings
+  /marimo/repo/5.scripts/mqa/families/_sepa_lidar_data.py:108: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    xs, ys = transform * (cols, rows)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+6 passed, 57 warnings in 11.81s

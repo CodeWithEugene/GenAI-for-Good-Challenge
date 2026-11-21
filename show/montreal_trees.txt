@@ -1,0 +1,456 @@
+====================================================================================================
+[0109ed59-5bcf-4936-a18b-0d8147675910] family=montreal_trees (0.1s, 806 chars)
+Q: There are no blank DHP values in Outremont. Can I write that every row therefore has a positive diameter measurement?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. outremont.csv has no blank DHP values in its 7,683 records, but 3 rows record a DHP at or below zero (3 equal to 0 and 0 negative), so only 7,680 rows have a positive diameter measurement; a non-blank value is not necessarily a positive one.
+
+FACTS (computed from the sources)
+- outremont.csv: 7,683 data rows. DHP blank (empty after trimming): 0; present values equal to zero: 3; negative: 0; so at or below zero: 3; positive: 7,680; non-numeric: 0 (min 0, max 146) [E1].
+- Verdict for outremont.csv: no blank DHP, but 3 rows hold 0, so not every row has a positive diameter measurement; 'not blank' is not the same as 'positive'.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] outremont.csv, column DHP, all 7,683 data rows: DHP: 0 blank, 3 zero, 0 negative
+====================================================================================================
+[0a6abad0-8a30-4929-9db5-8954c8208223] family=montreal_trees (6.1s, 2286 chars)
+Q: Which fields would you use for a first join from diameter history to the consolidated inventory? Is joining on the Latin species name enough?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+Join history.csv to current.csv on RAD_TYPE = INV_TYPE and RAD_EMP_NO = EMP_NO, compared as strings: that pair is unique in current.csv (336,295 pairs for 336,295 rows) and 327,453 of the 375,064 distinct history pairs find a match. No, the Latin species name is not enough: current.csv has only 807 distinct Essence_latin values for 336,295 rows (the most common, 'Acer saccharinum', covers 29,562 rows), and even EMP_NO alone repeats across R and H (91,090 numbers), so use the species name only as a check after the key join (it agrees for 327,453 of 327,453 matched pairs).
+
+FACTS (computed from the sources)
+- First join: history.csv RAD_TYPE + RAD_EMP_NO to current.csv INV_TYPE + EMP_NO (both as strings). history.csv has only the columns RAD_TYPE, RAD_EMP_NO, RAD_DHP, RAD_DATE_PRISE, ESSENCE_LATIN (no borough column) [E1]; in current.csv the INV_TYPE + EMP_NO pair is unique (336,295 distinct pairs for 336,295 rows) [E2].
+- Match check: 327,453 of 375,064 distinct history pairs find a current row; 8,842 current rows have no history pair and 47,611 history pairs have no current row.
+- EMP_NO alone is not enough: 91,090 EMP_NO values occur under both INV_TYPE R and H in current.csv, so the type code must be part of the key.
+- The Latin species name is not a key: current.csv has only 807 distinct Essence_latin values for 336,295 rows, and the most common ('Acer saccharinum') covers 29,562 rows [E4]. Use it only as a check after the key join: species agree for 327,453 of 327,453 matched pairs (latest history row).
+
+SOURCE NOTES (definitions, scope, caveats)
+- dictionary.pdf p.2: EMP_NO = "Numérotation correspondant à l’emplacement de l’arbre dans la base de données. Elle est propre aux arbres de rue et hors rue." [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] history.csv, header row: columns RAD_TYPE, RAD_EMP_NO, RAD_DHP, RAD_DATE_PRISE, ESSENCE_LATIN
+[E2] current.csv, columns INV_TYPE and EMP_NO: 336,295 rows, 336,295 distinct INV_TYPE+EMP_NO
+[E3] dictionary.pdf, page 2, Dictionnaire des données, field EMP_NO: EMP_NO: Numérotation correspondant à l’emplacement de l’arbre dans la base de données. E
+[E4] current.csv, column Essence_latin, value counts: 807 distinct names; top 'Acer saccharinum' 29,562 rows
+====================================================================================================
+[20547dbd-ac17-4440-babf-6b5023697715] family=montreal_trees (0.0s, 1802 chars)
+Q: The coverage table says Outremont data are unavailable. Should I tell my colleague that there is no Outremont file in this package?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. coverage.csv marks Outremont (code 15) as not included in the unified file, with 'données non disponibles' as its last delivery, but this package does contain outremont.csv, a separate Outremont export with 7,683 records. The catalogue also lists the resource 'Arbres publics - Outremont' (created 2025-09-26, last modified 2026-07-20), while the coverage table was last modified 2020-05-01, so its flag means Outremont is not in the consolidated file, not that no Outremont file exists.
+
+FACTS (computed from the sources)
+- coverage.csv: Outremont (code 15): street trees georeferenced = 'non'; off-street trees georeferenced = 'non'; data source system = 'SIGMA'; included in the unified (consolidated) file = 'non'; date of last data delivery = 'données non disponibles' [E1].
+- outremont.csv is a separate Outremont export in this package: 7,683 data rows, all with borough code 15 [E2]. So 'non' in coverage.csv means the borough is not in the unified (consolidated) file, not that no file for it exists.
+- catalogue.json lists resource 'Arbres publics - Outremont' (created 2025-09-26, last modified 2026-07-20) [E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- The coverage table ('État de l'inventaire d'arbres par arrondissement') was last modified 2020-05-01 [E4], so its availability flags predate newer resources in the same catalogue.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] coverage.csv, row Numéro=15 (Outremont): non; non; SIGMA; non; données non disponibles
+[E2] outremont.csv, all data rows (ARROND = 15): 7,683 data rows for Outremont
+[E3] catalogue.json, result.resources[5]: 'Arbres publics - Outremont', last_modified 2026-07-20
+[E4] catalogue.json, result.resources[2].last_modified: coverage table last modified 2020-05-01
+====================================================================================================
+[238b8e38-405e-4c37-85ba-0d6ad910cc3f] family=montreal_trees (0.4s, 1912 chars)
+Q: Could I just count every distinct Essence_Latin label in Montréal-Nord as a biological species? One of the common labels is SANS REMPLACEMENT.
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. north.csv has 155 distinct Essence_Latin labels, but they are not all biological species: 'SANS REMPLACEMENT' (600 rows), 'A CHOISIR' (195 rows), 'VACANT' (78 rows) are placeholders with a blank Sigle (no species code), not taxa ('SANS REMPLACEMENT' means 'without replacement' (a site with no tree replanted); 'A CHOISIR' means 'to be chosen' (species not yet selected); 'VACANT' means 'vacant' (an empty planting site)). The remaining labels also mix taxonomic levels, with 7 genus-only labels, 9 unidentified 'SP.' labels and 66 cultivar, variety or hybrid labels, so the labels must be cleaned and collapsed to genus + species (roughly 86 names) before counting species.
+
+FACTS (computed from the sources)
+- north.csv: 155 distinct non-blank Essence_Latin labels over 11,158 rows [E1].
+- north.csv: non-taxon placeholder labels counted as distinct labels: 'SANS REMPLACEMENT' 600 rows (blank Sigle); 'A CHOISIR' 195 rows (blank Sigle); 'VACANT' 78 rows (blank Sigle) [E2]. 'SANS REMPLACEMENT' means 'without replacement' (a site with no tree replanted), not a species. 'A CHOISIR' means 'to be chosen' (species not yet selected), not a species. 'VACANT' means 'vacant' (an empty planting site), not a species.
+- north.csv: other labels mix taxonomic levels: 7 genus-only labels (e.g. GINGKO, PRUNUS, GLEDITSIA, FRAXINUS); 9 'SP.' (unidentified species) labels; 66 cultivar, variety or hybrid labels (e.g. GLEDITSIA T. I. 'SKYLINE', SYRINGA R. 'IVORY SILK'); the labels reduce to about 86 distinct genus + species epithets. So the distinct-label count is not a count of biological species.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] north.csv, column Essence_Latin, distinct values: 155 distinct Essence_Latin labels
+[E2] north.csv, column Essence_Latin = SANS REMPLACEMENT / A CHOISIR / VACANT: SANS REMPLACEMENT 600 rows; A CHOISIR 195 rows; VACANT 78 rows
+====================================================================================================
+[25902f49-b821-486a-979e-45bb375fe481] family=montreal_trees (0.0s, 1542 chars)
+Q: My map script is treating Coord_X and Coord_Y as longitude and latitude. Does the dictionary support that?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. The dictionary defines Coord_X and Coord_Y as the x and y of the location's centre point in the Québec MTM zone 8 projection (NAD83), which are projected coordinates in metres, while longitude and latitude are separate fields in WGS 84. Treat Coord_X/Coord_Y as MTM eastings and northings and reproject them, or use the Longitude and Latitude fields, before mapping.
+
+FACTS (computed from the sources)
+- dictionary.pdf p.2: Coord_X = "Coordonnée x du point central de l’emplacement" [E1].
+- dictionary.pdf p.3: Longitude = "Position géographique longitude (WGS 84)" [E2].
+- dictionary.pdf p.3: Latitude = "Position géographique latitude (WGS 84)" [E3].
+- dictionary.pdf p.2: Coord_X and Coord_Y each carry 'Projection : Québec Modified Transverse Mercator (NAD83) – Québec MTM Zone 8.', i.e. projected x/y (easting/northing in metres) in NAD83 MTM zone 8, not longitude/latitude; longitude and latitude are separate WGS 84 fields [E4].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dictionary.pdf, page 2, Dictionnaire des données, field Coord_X: Coord_X: Coordonnée x du point central de l’emplacement
+[E2] dictionary.pdf, page 3, Dictionnaire des données, field Longitude: Longitude: Position géographique longitude (WGS 84)
+[E3] dictionary.pdf, page 3, Dictionnaire des données, field Latitude: Latitude: Position géographique latitude (WGS 84)
+[E4] dictionary.pdf, page 2, fields Coord_X and Coord_Y, Projection: Projection : Québec Modified Transverse Mercator (NAD83) – Québec MTM Zone 8.
+====================================================================================================
+[283d15fb-fb85-4643-8cdf-1453355d1e27] family=montreal_trees (0.0s, 1012 chars)
+Q: I need a simple breakdown for the consolidated file: how many rows are street trees and how many are off-street? Include the total, but keep the claim about records in this snapshot.
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+In this current.csv snapshot, 219,419 records are street trees (INV_TYPE R) and 116,876 are off-street trees (INV_TYPE H), for a total of 336,295 records; these are counts of records in the supplied file, not a census of trees on the ground.
+
+FACTS (computed from the sources)
+- dictionary.pdf p.2: Invent / INV_TYPE = "Type d’arbre inventorié : H pour Hors rue R pour arbre de Rue" [E1].
+- current.csv: INV_TYPE = R (street trees) 219,419 records; INV_TYPE = H (off-street) 116,876 records; total 336,295 records in this snapshot [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- These are counts of records in the supplied snapshot, not a census of trees on the ground.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dictionary.pdf, page 2, Dictionnaire des données, field Invent / INV_TYPE: Invent / INV_TYPE: Type d’arbre inventorié : H pour Hors rue R pour arbre de Rue
+[E2] current.csv, column INV_TYPE, value counts over 336,295 data rows: R 219,419, H 116,876
+====================================================================================================
+[42b16149-2be3-4d9f-99aa-bd3d340c10b4] family=montreal_trees (0.0s, 2200 chars)
+Q: The Outremont CSV will not decode cleanly as UTF-8, and the first DHP value looks like 11,00. How should I read that value without turning it into 1,100 or losing accents?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+Decode outremont.csv as Windows-1252 (cp1252) instead of UTF-8: its first invalid UTF-8 byte is 0xF4 at byte 408 (line 2), which cp1252 reads as 'ô', so accented text such as 'sur le côté droit' is kept intact. The comma is a decimal separator, so the first DHP value '11,00' is 11.00, not 1,100; read the field as text and replace the comma with a dot (or use decimal=','), which gives DHP values from 0 to 146. Keep identifiers such as EMP_NO ('0000001') as strings so leading zeros are not lost.
+
+FACTS (computed from the sources)
+- outremont.csv is not valid UTF-8: first bad byte 0xF4 at byte 408 (line 2, text '   711,sur le côté façade'). Decoded as Windows-1252 (cp1252) it reads 'ô' and every row parses; accented values then read correctly, e.g. 'arrière droite', 'arrière façade', 'façade', 'sur le côté droit' [E1].
+- outremont.csv writes decimals with a comma (French format) in columns Coord X, Coord Y, DHP, Distance_pave, Distance_ligne_rue, Coord_X, Coord_Y. The first DHP value '11,00' means 11.00 (comma = decimal separator), not 1,100: read the field as text and replace the comma with a dot (or pandas decimal=','). Parsed this way, DHP ranges from 0 to 146 across 7,683 rows, so the thousands reading would be far outside the data [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Read outremont.csv with encoding='cp1252' (not UTF-8, which loses accents to replacement characters) and decimal=',' or a comma-to-dot replacement on numeric text; keep identifiers such as EMP_NO ('0000001') as strings so leading zeros survive.
+- dictionary.pdf p.2: DHP = "Mesure du Diamètre du tronc d’un arbre à la Hauteur de la Poitrine qui équivaut à 1,4 m. à partir du plus haut niveau du sol." [E3] The dictionary gives the measurement height but not the unit or a decimal format.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] outremont.csv, byte offset 408 (file line 2): byte 0xF4 invalid in UTF-8; cp1252 'ô'
+[E2] outremont.csv, column DHP, first data row (row 2 of the file): DHP = '11,00'
+[E3] dictionary.pdf, page 2, Dictionnaire des données, field DHP: DHP: Mesure du Diamètre du tronc d’un arbre à la Hauteur de la Poitrine qui équivaut
+====================================================================================================
+[458438b2-6ab8-4519-aee1-fe4db5ecdb88] family=montreal_trees (0.0s, 896 chars)
+Q: For Montréal-Nord, how many rows do we have, and how many distinct Arrond/Invent/No_empl combinations? Would row count silently overcount those recorded keys?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+north.csv has 11,158 rows but only 11,009 distinct Arrond/Invent/No_empl combinations. Yes, a row count would overcount the recorded keys by 149: 129 keys appear more than once, across 278 rows (one key appears 5 times), and 5 rows are exact duplicates of another full row.
+
+FACTS (computed from the sources)
+- north.csv: 11,158 data rows (header excluded); 11,009 distinct Arrond/Invent/No_empl combinations (identifiers compared as strings) [E1].
+- north.csv: rows exceed distinct Arrond/Invent/No_empl keys by 149; 129 keys occur more than once, covering 278 rows (most repeated key: 5 rows); 5 rows are exact duplicates of another full row. So a row count overcounts the recorded keys.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] north.csv, columns Arrond, Invent, No_empl, all 11,158 data rows: 11,158 rows, 11,009 distinct Arrond/Invent/No_empl
+====================================================================================================
+[4997f6a7-22f1-4bc1-9977-1587701bafb0] family=montreal_trees (0.0s, 865 chars)
+Q: I am reviewing missing measurements in Montréal-Nord. How many DHP values are blank, and how many present values are zero or negative?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+north.csv has 2,320 blank DHP values out of 11,158 records, and 150 present values are at or below zero (150 equal to 0 and 0 negative).
+
+FACTS (computed from the sources)
+- north.csv: 11,158 data rows. DHP blank (empty after trimming): 2,320; present values equal to zero: 150; negative: 0; so at or below zero: 150; positive: 8,688; non-numeric: 0 (min 0, max 150) [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- north.csv: 60 rows look shifted one column to the right (the field after DHP holds a bare integer such as 5 while the next date field holds the measurement date), consistent with an unquoted decimal-comma DHP like '4,5' split in two; their DHP keeps only the integer part.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] north.csv, column DHP, all 11,158 data rows: DHP: 2,320 blank, 150 zero, 0 negative
+====================================================================================================
+[5266a198-becd-4f58-b04d-0b6ed0d281e5] family=montreal_trees (0.0s, 1444 chars)
+Q: Before I join these files by borough number, do the PDF and the coverage CSV agree on the code for L'Île-Bizard / Sainte-Geneviève?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. coverage.csv gives L'Île-Bizard / Sainte-Geneviève the code 22, while the dictionary PDF lists 'L’Île-Bizard-Sainte-Geneviève' as 24 (p.1), the same code the PDF also gives Lachine. Check the code against the data files (ARROND together with ARROND_NOM) before joining by borough number rather than trusting either document.
+
+FACTS (computed from the sources)
+- coverage.csv: L'Île-Bizard / Sainte-Geneviève (code 22): street trees georeferenced = 'non'; off-street trees georeferenced = 'non'; data source system = 'EXCEL'; included in the unified (consolidated) file = 'non'; date of last data delivery = 'données non disponibles' [E1].
+- dictionary.pdf p.1 lists 'L’Île-Bizard-Sainte-Geneviève (24)' [E2]; coverage.csv gives L'Île-Bizard / Sainte-Geneviève code 22. They disagree. In the PDF, code 24 is also given to Lachine.
+- All PDF-versus-coverage code disagreements: L'Île-Bizard / Sainte-Geneviève: coverage 22, PDF 24.
+
+SOURCE NOTES (definitions, scope, caveats)
+- With conflicting documents, verify the code against the data files (ARROND values with ARROND_NOM) before joining by borough number, rather than trusting either document alone.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] coverage.csv, row Numéro=22 (L'Île-Bizard / Sainte-Geneviève): non; non; EXCEL; non; données non disponibles
+[E2] dictionary.pdf, page 1, Unité géographique list: L’Île-Bizard-Sainte-Geneviève (24)
+====================================================================================================
+[5d9abeb5-baba-4125-8e96-42074f3559f2] family=montreal_trees (0.0s, 2930 chars)
+Q: Can I describe this as an inventory of every tree in Montréal, including people's gardens?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. The catalogue and the data dictionary describe the data as trees owned by the municipality (the public domain): street trees and off-street trees in parks and public places, so trees in people's private gardens are outside its scope. It is not complete even for public trees: the catalogue's territory lists only 14 borough codes, the catalogue notes that park trees are not shown in some boroughs and the dictionary notes that street trees are absent for some boroughs.
+
+FACTS (computed from the sources)
+- catalogue.json notes: "Données sur les arbres appartenant à la municipalité, désignés du « domaine public » : les arbres de rue et hors rue (parcs et places publiques). Veuillez noter que dans plusieurs cas, les données que possède la Ville sur la localisation spatiale des arbres peuvent être imprécises ou pas à jour. De plus, dans certains arrondissements, les arbres de parcs ne sont pas indiqués." (trees owned by the municipality, the public domain: street and off-street trees in parks and public places; locations may be imprecise; in some boroughs park trees are not shown) [E1].
+- catalogue.json territoire lists 14 borough codes (AHU, CDN, LAC, PLA, LSO, MHM, MTN, PRF, RDP, RPP, STL, VER, VIM, VSE), not every borough [E2].
+- dictionary.pdf p.1: "Description * Collection des données des arbres de propriété municipale, appelé « Domaine public » les arbres de rue, et hors rue (parcs et places publiques)." (municipally owned trees, street and off-street (parks, public squares)) [E3].
+- dictionary.pdf p.1: "Territoire concerné Montréal (Arrondissement sous GDV)" (Montréal boroughs managed in the GDV system) [E3].
+- dictionary.pdf p.3: "Pour certains arrondissements, les arbres de rue ne sont pas présents." (for some boroughs, street trees are not present) [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- dictionary.pdf p.3: "Propriété : Propriétaire de l’arbre : Ville Copropriété : Propriété repartie entre la V ille et une entité privé" [E5] (an owner field with Ville / Copropriété / Privé values exists, but the dataset description limits the collection to municipal public-domain trees).
+- So it is not an inventory of every tree in Montréal: private gardens and other non-municipal trees are outside its scope, and some boroughs or tree types are missing.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] catalogue.json, result.notes: Données sur les arbres appartenant à la municipalité, désignés du « domaine public »
+[E2] catalogue.json, result.territoire: 14 borough codes
+[E3] dictionary.pdf, page 1, Métadonnées: Description * Collection des données des arbres de propriété municipale, appelé « Dom
+[E4] dictionary.pdf, page 3, Métadonnées: Pour certains arrondissements, les arbres de rue ne sont pas présents.
+[E5] dictionary.pdf, page 3, field Propriété: Propriété : Propriétaire de l’arbre : Ville Copropriété : Propriété repartie entre la
+====================================================================================================
+[6f153d11-7949-472b-8630-67ae37cf72d2] family=montreal_trees (0.1s, 1814 chars)
+Q: Could you explain H and R in the inventory? Someone read H as a height category.
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+H and R are the inventory-type code, not a height category: in the dictionary, H means hors rue (an off-street tree, in parks and public places) and R means arbre de rue (a street tree). current.csv has 219,419 R (street) and 116,876 H (off-street) records. In current.csv, every R row has a street name and every H row a park name, which confirms the street versus off-street meaning. north.csv has 8,573 R (street) and 2,585 H (off-street) records.
+
+FACTS (computed from the sources)
+- dictionary.pdf p.2: Invent / INV_TYPE = "Type d’arbre inventorié : H pour Hors rue R pour arbre de Rue" [E1] (H = hors rue, off-street trees in parks and public places; R = arbre de rue, street tree). It is an inventory-type code, not a height class.
+- current.csv: INV_TYPE = R (street trees) 219,419 records; INV_TYPE = H (off-street) 116,876 records; total 336,295 records in this snapshot [E2].
+- current.csv cross-check: Rue is filled for 219,419 of 219,419 R rows and 0 H rows; NOM_PARC is filled for 116,876 H rows and 0 R rows, consistent with R = street, H = parks/off-street.
+- north.csv: Invent = R (street trees) 8,573 records; Invent = H (off-street) 2,585 records; total 11,158 records in this snapshot [E3].
+- north.csv cross-check: Rue is filled for 8,531 of 8,573 R rows and 58 H rows; Nom_parc is filled for 2,527 H rows and 42 R rows, consistent with R = street, H = parks/off-street.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dictionary.pdf, page 2, Dictionnaire des données, field Invent / INV_TYPE: Invent / INV_TYPE: Type d’arbre inventorié : H pour Hors rue R pour arbre de Rue
+[E2] current.csv, column INV_TYPE, value counts over 336,295 data rows: R 219,419, H 116,876
+[E3] north.csv, column Invent, value counts over 11,158 data rows: R 8,573, H 2,585
+====================================================================================================
+[7278acdc-d691-4adc-88fc-7019be3bd9a4] family=montreal_trees (0.0s, 2352 chars)
+Q: Can we assign the Montréal-Nord records to their nearest bus stop using just the coordinates supplied in that borough file?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. north.csv supplies no usable coordinates: its X/Y fields are blank in all 11,158 records and it has no latitude/longitude fields, and the catalogue states that geographic positioning (XY or lat/long) is not available for this borough file. None of the listed sources contains bus-stop locations either, so a nearest-stop assignment cannot be computed from these files.
+
+FACTS (computed from the sources)
+- catalogue.json methodologie: Coord_X = "(coordonnée spatiale) Coordonnée X NAD 83 MTM8." [E1].
+- catalogue.json methodologie: Longitude = "(coordonnée spatiale) Longitude WGS84." [E2].
+- catalogue.json methodologie: Latitude = "(coordonnée spatiale) Latitude WGS84." [E3].
+- dictionary.pdf p.2: Coord_X and Coord_Y each carry 'Projection : Québec Modified Transverse Mercator (NAD83) – Québec MTM Zone 8.', i.e. projected x/y (easting/northing in metres) in NAD83 MTM zone 8, not longitude/latitude; longitude and latitude are separate WGS 84 fields [E4].
+- north.csv: 11,158 data rows; complete X/Y pairs 0 [E5].
+- catalogue.json, resource 'Arbres publics - Montréal-Nord': "Arbres de rue et hors rue de l’arrondissement Montréal-Nord. *Il est à noter que le positionnement géographique (XY ou lat/long) n'est pas disponible." (geographic positioning, XY or lat/long, is not available) [E6].
+
+SOURCE NOTES (definitions, scope, caveats)
+- No bus-stop locations are among the listed sources, and without tree coordinates a nearest-stop assignment cannot be computed from these files; street names and civic numbers would need an external geocoder, which is outside the supplied package.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] catalogue.json, result.methodologie, field `Coord_X`: Coord_X: (coordonnée spatiale) Coordonnée X NAD 83 MTM8.
+[E2] catalogue.json, result.methodologie, field `Longitude`: Longitude: (coordonnée spatiale) Longitude WGS84.
+[E3] catalogue.json, result.methodologie, field `Latitude`: Latitude: (coordonnée spatiale) Latitude WGS84.
+[E4] dictionary.pdf, page 2, fields Coord_X and Coord_Y, Projection: Projection : Québec Modified Transverse Mercator (NAD83) – Québec MTM Zone 8.
+[E5] north.csv, columns X/Y: complete X/Y pairs 0
+[E6] catalogue.json, result.resources[4].description: est à noter que le positionnement géographique (XY ou lat/long) n'est pas disponible.
+====================================================================================================
+[73266d38-1194-4260-9a05-5cd77e0cde03] family=montreal_trees (0.3s, 773 chars)
+Q: Our importer puts blank diameters and values at or below zero into the same bucket. How many of each are actually in the consolidated file? Please keep them separate.
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+current.csv has 140 blank DHP values out of 336,295 records, and 383 present values are at or below zero (383 equal to 0 and 0 negative). Kept separate, that is 140 missing measurements versus 383 recorded zero or negative diameters, not one bucket of 523.
+
+FACTS (computed from the sources)
+- current.csv: 336,295 data rows. DHP blank (empty after trimming): 140; present values equal to zero: 383; negative: 0; so at or below zero: 383; positive: 335,772; non-numeric: 0 (min 0, max 999) [E1].
+- Kept separate for current.csv: blank 140 versus at-or-below-zero 383 (combined bucket would be 523).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] current.csv, column DHP, all 336,295 data rows: DHP: 140 blank, 383 zero, 0 negative
+====================================================================================================
+[73c301d2-20f9-4828-9f3a-56aafd6f5a8f] family=montreal_trees (0.0s, 1306 chars)
+Q: Can you give me a street-versus-off-street split for Outremont by counting INV_TYPE? The rows have street addresses.
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. INV_TYPE is blank in all 7,683 outremont.csv records, so counting it gives no street (R) versus off-street (H) split for this file, even though the dictionary defines it as the inventory type (H = hors rue, R = arbre de rue). The street addresses are not a substitute: 1,552 of the 7,682 filled Rue values name a park ('PARC ...'), so a street name does not prove a street tree.
+
+FACTS (computed from the sources)
+- dictionary.pdf p.2: Invent / INV_TYPE = "Type d’arbre inventorié : H pour Hors rue R pour arbre de Rue" [E1].
+- outremont.csv: INV_TYPE is blank in all 7,683 data rows, so a street versus off-street split by INV_TYPE is not possible from this file (0 R, 0 H) [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- outremont.csv: the Rue column is filled in 7,682 rows, but 1,552 of those name a park (value starts with 'PARC'), so a street name is not proof of a street tree; any split from Rue would be an unofficial proxy, not the INV_TYPE classification.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dictionary.pdf, page 2, Dictionnaire des données, field Invent / INV_TYPE: Invent / INV_TYPE: Type d’arbre inventorié : H pour Hors rue R pour arbre de Rue
+[E2] outremont.csv, column INV_TYPE, all 7,683 data rows: INV_TYPE blank in every row
+====================================================================================================
+[74b88ae4-e699-4ec5-8365-c2f57953b96b] family=montreal_trees (0.5s, 871 chars)
+Q: Does the pair INV_TYPE and EMP_NO identify one row in this consolidated snapshot? I want an actual duplicate check, not a promise about future versions.
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+Yes. In this current.csv snapshot every INV_TYPE/EMP_NO combination occurs exactly once: 336,295 records give 336,295 distinct INV_TYPE/EMP_NO values, with 0 duplicated keys. That is an observed property of this file, not a guarantee for future versions.
+
+FACTS (computed from the sources)
+- current.csv: 336,295 data rows (header excluded); 336,295 distinct INV_TYPE/EMP_NO combinations (identifiers compared as strings) [E1].
+- Duplicate check on current.csv: every INV_TYPE/EMP_NO combination occurs exactly once (0 duplicated keys), so in this snapshot INV_TYPE/EMP_NO identifies one row; that is an observed property of this file, not a guarantee for future versions.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] current.csv, columns INV_TYPE, EMP_NO, all 336,295 data rows: 336,295 rows, 336,295 distinct INV_TYPE/EMP_NO
+====================================================================================================
+[7dd4a2f7-5084-4ff9-afb1-2e9d9c00ca98] family=montreal_trees (2.2s, 2385 chars)
+Q: There are more identifier pairs in the history than rows in today's consolidated file. Is subtracting the two a valid estimate of trees removed?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. history.csv has 375,064 distinct RAD_TYPE/RAD_EMP_NO pairs and current.csv has 336,295 rows, a difference of 38,769, but that net figure mixes 47,611 history pairs absent from current.csv with 8,842 current rows that have no history. The files also cover different boroughs: the catalogue lists LaSalle, Saint-Laurent for the history file, which current.csv does not contain; current.csv includes Lachine, which the history list omits. EMP_NO numbers a tree location (emplacement) and neither file records removals, so a missing pair can reflect scope, renumbering or replanting; subtracting the counts is not a valid estimate of trees removed.
+
+FACTS (computed from the sources)
+- history.csv has 375,064 distinct RAD_TYPE/RAD_EMP_NO pairs (in 811,555 measurement rows) [E1]; current.csv has 336,295 rows [E2]; the raw difference is 38,769.
+- Pair-level comparison: 327,453 pairs are in both files; 47,611 history pairs are absent from current.csv and 8,842 current rows have no history pair, so the difference of counts nets two different groups and is not a count of removals.
+- Borough scope differs: the catalogue lists 14 boroughs for the history file [E3], while current.csv contains 13 ARROND_NOM values; boroughs listed for history but absent from current.csv: LaSalle, Saint-Laurent; boroughs in current.csv not in the history list: Lachine.
+
+SOURCE NOTES (definitions, scope, caveats)
+- catalogue.json methodologie: EMP_NO = "(numérique) Numérotation correspondant à l'identification unique de l’emplacement de l’arbre dans la base de données. Celle-ci est propre aux arbres de rue et hors rue (i.e. un arbre R et un arbre H peuvent porter le même numéro d'emplacement)." [E4]. The identifiers are location numbers and the history file has no status or removal field, so a pair missing from today's file may reflect scope, renumbering or a replanted site; subtracting counts is not a valid removal estimate.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] history.csv, columns RAD_TYPE and RAD_EMP_NO: 375,064 distinct pairs in 811,555 rows
+[E2] current.csv, columns INV_TYPE and EMP_NO: 336,295 rows
+[E3] catalogue.json, result.resources[1].description: history covers 14 boroughs
+[E4] catalogue.json, result.methodologie, field `EMP_NO`: EMP_NO: (numérique) Numérotation correspondant à l'identification unique de l’emplacemen
+====================================================================================================
+[91aa028e-88bf-42ff-ac8c-37b7b44f2b43] family=montreal_trees (0.2s, 2095 chars)
+Q: The history file has a lot more rows than I expected. How many measurements and distinct RAD_TYPE/RAD_EMP_NO pairs are there? Can I call the first number a tree count?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+history.csv has 811,555 measurement rows and 375,064 distinct RAD_TYPE/RAD_EMP_NO pairs. No, the first number is not a tree count: the file is a history of DHP measurements, with about 2.16 measurements per pair (up to 30) and 4,877 rows that exactly duplicate another row, and the dictionary describes EMP_NO as the number of the tree's location (emplacement), so even the pair count is a count of recorded locations rather than individual trees.
+
+FACTS (computed from the sources)
+- history.csv: 811,555 measurement rows (header excluded); 375,064 distinct RAD_TYPE/RAD_EMP_NO combinations (identifiers compared as strings) [E1].
+- history.csv: on average 2.16 measurements per RAD_TYPE/RAD_EMP_NO pair (maximum 30); 4,877 rows are exact duplicates of another full row.
+
+SOURCE NOTES (definitions, scope, caveats)
+- catalogue.json resource 'Historique DHP arbres publics - Fichier consolidé (Arrondissements dans le système corporatif seulement)': "Inventaire de l'évolution de la croissance (Diamètre -Hauteur-Poitrine) des arbres publics - Fichier consolidé des données avec positionnement spatiale des arro..." i.e. a file of DHP growth measurements, one row per measurement [E2].
+- dictionary.pdf p.2: EMP_NO = "Numérotation correspondant à l’emplacement de l’arbre dans la base de données. Elle est propre aux arbres de rue et hors rue." [E3]. RAD_EMP_NO therefore numbers a tree location (emplacement), repeated in each measurement row, so the row count is a number of measurements, not of trees; even distinct pairs are recorded locations, not a verified count of individual trees.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] history.csv, columns RAD_TYPE, RAD_EMP_NO, all 811,555 data rows: 811,555 rows, 375,064 distinct RAD_TYPE/RAD_EMP_NO
+[E2] catalogue.json, result.resources[1].description: Inventaire de l'évolution de la croissance (Diamètre -Hauteur-Poitrine) des arbres pu
+[E3] dictionary.pdf, page 2, Dictionnaire des données, field EMP_NO: EMP_NO: Numérotation correspondant à l’emplacement de l’arbre dans la base de données. E
+====================================================================================================
+[ab426c4d-94cd-439b-ad31-e633554ba83d] family=montreal_trees (0.7s, 1490 chars)
+Q: How many history measurements have a DHP value at or below zero? Does that tell us how many dead trees there were?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+876 of the 811,555 measurement rows in history.csv have a RAD_DHP value at or below zero (876 equal to 0 and 0 negative). No, that does not tell us how many trees were dead: the dictionary defines DHP only as the trunk diameter measured at breast height (1.4 m above the ground), and the file has no status or mortality field (its columns are RAD_TYPE, RAD_EMP_NO, RAD_DHP, RAD_DATE_PRISE, ESSENCE_LATIN), so a zero is a recorded diameter value, not a death record.
+
+FACTS (computed from the sources)
+- history.csv: 811,555 data rows. RAD_DHP blank (empty after trimming): 0; present values equal to zero: 876; negative: 0; so at or below zero: 876; positive: 810,679; non-numeric: 0 (min 0, max 999) [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- A DHP of 0 is a recorded diameter value, not a status. dictionary.pdf p.2: DHP = "Mesure du Diamètre du tronc d’un arbre à la Hauteur de la Poitrine qui équivaut à 1,4 m. à partir du plus haut niveau du sol." [E2]. The dictionary defines no dead/alive status and the listed file has no status column (RAD_TYPE, RAD_EMP_NO, RAD_DHP, RAD_DATE_PRISE, ESSENCE_LATIN), so zero-DHP rows do not count dead trees.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] history.csv, column RAD_DHP, all 811,555 data rows: RAD_DHP: 0 blank, 876 zero, 0 negative
+[E2] dictionary.pdf, page 2, Dictionnaire des données, field DHP: DHP: Mesure du Diamètre du tronc d’un arbre à la Hauteur de la Poitrine qui équivaut
+====================================================================================================
+[c937a180-04c7-4688-99ae-5893afa8fe8e] family=montreal_trees (0.0s, 2369 chars)
+Q: My map stays empty when I use Outremont's Latitude/Longitude fields. Are projected coordinates still available? Give the number of rows with complete Latitude/Longitude pairs and with complete Coord_X/Coord_Y pairs.
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+Yes, projected coordinates are still available: outremont.csv has 0 rows with complete Latitude/Longitude pairs and 7,679 of 7,683 rows with complete Coord_X/Coord_Y pairs. The Coord_X/Coord_Y values are NAD83 MTM zone 8 projected coordinates written with a decimal comma, so parse the comma and reproject them (NAD83 / MTM zone 8 = EPSG:32188) to WGS 84 before mapping.
+
+FACTS (computed from the sources)
+- dictionary.pdf p.2: Coord_X = "Coordonnée x du point central de l’emplacement" [E1].
+- dictionary.pdf p.3: Longitude = "Position géographique longitude (WGS 84)" [E2].
+- dictionary.pdf p.3: Latitude = "Position géographique latitude (WGS 84)" [E3].
+- dictionary.pdf p.2: Coord_X and Coord_Y each carry 'Projection : Québec Modified Transverse Mercator (NAD83) – Québec MTM Zone 8.', i.e. projected x/y (easting/northing in metres) in NAD83 MTM zone 8, not longitude/latitude; longitude and latitude are separate WGS 84 fields [E4].
+- outremont.csv: 7,683 data rows; complete Latitude/Longitude pairs 0; complete Coord_X/Coord_Y pairs 7,679; complete Coord X/Coord Y pairs 7,679 [E5].
+- outremont.csv: Coord_X 294,930.21 to 297,721.58, Coord_Y 5,040,565.19 to 5,043,070.80 (metre-scale MTM values, not degrees). Reprojected from NAD83 / MTM zone 8 (EPSG:32188) to WGS 84, the median point is latitude 45.51729, longitude -73.61177, so the projected pairs can be mapped after reprojection.
+
+SOURCE NOTES (definitions, scope, caveats)
+- outremont.csv carries the projected pair twice ('Coord X'/'Coord Y' and 'Coord_X'/'Coord_Y'); the two copies are identical, written with a decimal comma.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dictionary.pdf, page 2, Dictionnaire des données, field Coord_X: Coord_X: Coordonnée x du point central de l’emplacement
+[E2] dictionary.pdf, page 3, Dictionnaire des données, field Longitude: Longitude: Position géographique longitude (WGS 84)
+[E3] dictionary.pdf, page 3, Dictionnaire des données, field Latitude: Latitude: Position géographique latitude (WGS 84)
+[E4] dictionary.pdf, page 2, fields Coord_X and Coord_Y, Projection: Projection : Québec Modified Transverse Mercator (NAD83) – Québec MTM Zone 8.
+[E5] outremont.csv, columns Latitude/Longitude, Coord_X/Coord_Y, Coord X/Coord Y: complete Latitude/Longitude pairs 0; complete Coord_X/Coord_Y pairs 7,679; complete Coor
+====================================================================================================
+[cd09af7f-4610-459d-9c99-324121cba342] family=montreal_trees (0.0s, 1066 chars)
+Q: Is DHP the height of the tree? I saw 1.4 m in the documentation.
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. DHP is the diameter of the trunk at breast height (Diamètre à Hauteur de Poitrine), not the tree's height: the dictionary defines it as the trunk diameter measured 1.4 m above the highest ground level, so 1.4 m is only the point on the trunk where the diameter is taken. No field in the dictionary records the height of the tree.
+
+FACTS (computed from the sources)
+- dictionary.pdf p.2: DHP = "Mesure du Diamètre du tronc d’un arbre à la Hauteur de la Poitrine qui équivaut à 1,4 m. à partir du plus haut niveau du sol." [E1]. In English: diameter of the trunk at breast height (Diamètre à Hauteur de Poitrine), measured 1.4 m above the highest ground level.
+- So DHP is a trunk diameter, not the tree's height; 1.4 m is only the height on the trunk where the diameter is taken. No field in the dictionary records tree height.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dictionary.pdf, page 2, Dictionnaire des données, field DHP: DHP: Mesure du Diamètre du tronc d’un arbre à la Hauteur de la Poitrine qui équivaut
+====================================================================================================
+[d9a580f4-d7dd-480e-b48c-c941165ef1cf] family=montreal_trees (2.5s, 1974 chars)
+Q: The old coverage table marks LaSalle and Saint-Laurent as included in the unified file. Are their borough codes actually present in the consolidated CSV we received?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. Although coverage.csv marks LaSalle (13) and Saint-Laurent (27) as included in the unified file, current.csv has 0 rows with ARROND 13 or 27. The consolidated file holds 13 borough codes (1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 24, 25) and includes Lachine (24) even though coverage.csv marks it as not included, so the old coverage table does not match this snapshot.
+
+FACTS (computed from the sources)
+- coverage.csv: LaSalle (code 13): street trees georeferenced = 'oui'; off-street trees georeferenced = 'en partie (très peu)'; data source system = 'Système de la Ville GDV'; included in the unified (consolidated) file = 'oui'; date of last data delivery = 'MAJ bi-mensuelle' [E1].
+- current.csv: 0 rows with ARROND = 13 and 0 rows with ARROND_NOM 'LaSalle' [E2].
+- coverage.csv: Saint-Laurent (code 27): street trees georeferenced = 'oui'; off-street trees georeferenced = 'oui'; data source system = 'Système de la Ville GDV'; included in the unified (consolidated) file = 'oui'; date of last data delivery = 'MAJ bi-mensuelle' [E3].
+- current.csv: 0 rows with ARROND = 27 and 0 rows with ARROND_NOM 'Saint-Laurent' [E4].
+- current.csv ARROND codes present: 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 24, 25 (13 boroughs) [E5]. Marked included ('oui') in coverage.csv but absent from current.csv: LaSalle (13), Saint-Laurent (27); present in current.csv but marked not included: Lachine (24).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] coverage.csv, row Numéro=13 (LaSalle): oui; en partie (très peu); Système de la Ville GDV; oui; MAJ bi-mensuelle
+[E2] current.csv, column ARROND = 13 / ARROND_NOM = LaSalle: 0 rows with ARROND 13
+[E3] coverage.csv, row Numéro=27 (Saint-Laurent): oui; oui; Système de la Ville GDV; oui; MAJ bi-mensuelle
+[E4] current.csv, column ARROND = 27 / ARROND_NOM = Saint-Laurent: 0 rows with ARROND 27
+[E5] current.csv, column ARROND, distinct values: 13 codes: 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 24, 25
+====================================================================================================
+[e85a4ad9-f6c9-4748-abb1-23c3f0378726] family=montreal_trees (1.4s, 1648 chars)
+Q: I cannot find an Anjou row in the consolidated inventory. Is zero trees a defensible number for a borough comparison?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. current.csv has 0 rows for Anjou (ARROND 10) because coverage.csv marks Anjou as not included in the unified file (data source SIGMA, last delivery 'données non disponibles'), not because the borough has no trees. Its tree count is unknown, so Anjou should be excluded or flagged as missing in a borough comparison rather than entered as zero.
+
+FACTS (computed from the sources)
+- coverage.csv: Anjou (code 10): street trees georeferenced = 'non'; off-street trees georeferenced = 'non'; data source system = 'SIGMA'; included in the unified (consolidated) file = 'non'; date of last data delivery = 'données non disponibles' [E1].
+- current.csv: 0 rows with ARROND = 10 and 0 rows with ARROND_NOM 'Anjou' [E2].
+- current.csv ARROND codes present: 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 24, 25 (13 boroughs) [E3]. Marked included ('oui') in coverage.csv but absent from current.csv: LaSalle (13), Saint-Laurent (27); present in current.csv but marked not included: Lachine (24).
+
+SOURCE NOTES (definitions, scope, caveats)
+- A borough missing from the consolidated file is not a borough with zero trees: the coverage table marks its data as not included / not available, so its count is unknown (missing), and it should be excluded or flagged in a borough comparison rather than entered as 0.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] coverage.csv, row Numéro=10 (Anjou): non; non; SIGMA; non; données non disponibles
+[E2] current.csv, column ARROND = 10 / ARROND_NOM = Anjou: 0 rows with ARROND 10
+[E3] current.csv, column ARROND, distinct values: 13 codes: 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 24, 25
+====================================================================================================
+[fa8d0b7d-6bb4-484c-8274-e10e3678c3a8] family=montreal_trees (0.0s, 1957 chars)
+Q: For an age estimate, can I use Date_Releve as the planting date when Date_Plantation is blank?
+CONTEXT: Supplied Montréal public-tree snapshots and accompanying metadata, using their recorded dates and schemas. Counts mean data records, excluding headers; preserve identifiers as strings.
+
+ANSWER (composed by the toolkit)
+No. The dictionary defines Date_Releve as the date of the latest DHP (diameter) measurement and Date_Plantation as the planting date 'when available', so Date_Releve records when the tree was last measured, not when it was planted. In current.csv, Date_Plantation is blank in 134,303 of 336,295 records (134,198 of them have a Date_Releve), and where both dates exist Date_Releve falls on the planting day in only 83,120 of 201,957 records (and before planting in 229), so filling the blanks with Date_Releve would make trees look younger than they are; leave those ages unknown instead.
+
+FACTS (computed from the sources)
+- dictionary.pdf p.3: Date_relevé = "La date de la dernière prise du DHP." [E1].
+- dictionary.pdf p.3: Date_plantation = "Date de la plantation de l’arbre, lorsque disponible." [E2].
+- current.csv: Date_Plantation is blank in 134,303 of 336,295 rows; 134,198 of those have a Date_Releve. Where both are present (201,957 rows), Date_Releve equals Date_Plantation on the same day in 83,120 rows and is earlier than the planting date in 229 rows; 26 Date_Releve values have years before 1900 or after 2100 [E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Date_Releve is the date of the latest DHP measurement, so using it as a planting date would date the measurement, not the planting, and would make trees look younger than they are; rows without Date_Plantation should stay unknown for age (or use a separately justified method), not be filled with Date_Releve.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] dictionary.pdf, page 3, Dictionnaire des données, field Date_relevé: Date_relevé: La date de la dernière prise du DHP.
+[E2] dictionary.pdf, page 3, Dictionnaire des données, field Date_plantation: Date_plantation: Date de la plantation de l’arbre, lorsque disponible.
+[E3] current.csv, columns Date_Releve and Date_Plantation: Date_Plantation blank 134,303; Date_Releve blank 140
+
+
+STDERR

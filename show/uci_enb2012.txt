@@ -1,0 +1,476 @@
+====================================================================================================
+[094b1a00-0341-464e-8bc8-0d46eca99ab5] family=uci_enb2012 (0.1s, 2067 chars)
+Q: At X1 = 0.98 and X6 = 2, compare mean Y1 for X7 = 0 with mean Y1 for X7 = 0.10. Can we call this a matched comparison with the same glazing-distribution setting?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+With X1 = 0.98 and X6 = 2, mean Y1 is 15.55 for X7 = 0 (row 2) and 24.38 for X7 = 0.1 (n = 5, rows 50, 98, 146, 194 and 242). That is an increase of 8.83, or 56.76% relative to the X7 = 0 value. No, it is not a matched comparison: X8 (Glazing Area Distribution) is 0 in the X7 = 0 group but 1, 2, 3, 4 and 5 in the X7 = 0.1 group (X8 = 0 never occurs with X7 = 0.1 in the table), so the difference mixes the X7 change with a change in X8.
+
+FACTS (computed from the sources)
+- X1 = 0.98, X6 = 2, X7 = 0: n = 1 configurations; mean Y1 = 15.55 (unrounded 15.55) [E1]. Rows: row 2: Y1=15.55
+- X1 = 0.98, X6 = 2, X7 = 0.1: n = 5 configurations; mean Y1 = 24.38 (unrounded 24.376) [E2]. Rows: row 50: X8=1, Y1=24.58; row 98: X8=2, Y1=24.29; row 146: X8=3, Y1=24.28; row 194: X8=4, Y1=24.38; row 242: X8=5, Y1=24.35
+- Change in mean Y1 from X7 = 0 to X7 = 0.1: 15.55 -> 24.38, difference 8.83, percentage change relative to X7 = 0: 56.76% (unrounded 56.7588%).
+- Not a matched comparison: X8 (Glazing Area Distribution) takes ['0'] in the X7 = 0 group but ['1', '2', '3', '4', '5'] in the X7 = 0.1 group, so the difference in means mixes the change in X7 with a change in X8.
+- In the whole table, X8 = 0 never occurs with X7 = 0.1 (that level only has X8 = 1, 2, 3, 4, 5), so no X7 = 0 row has a partner with the same X8 setting.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, row 2, columns A:J: X1 = 0.98, X6 = 2, X7=0: 1 rows
+[E2] ENB2012_data.xlsx, sheet Φύλλο1, rows 50, 98, 146, 194, 242, columns A:J: X1 = 0.98, X6 = 2, X7=0.1: 5 rows
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[1dcc2703-7442-4618-9ae2-35d2a178236c] family=uci_enb2012 (0.0s, 1562 chars)
+Q: Before treating the CSV as an exact replacement for the workbook, join them by all eight features. How many feature tuples match, and how many Y1 and Y2 cells differ by more than 1e−10?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+Joining the workbook and data.csv on all eight features, 768 feature tuples match one-to-one, with no unmatched or duplicate tuples. 1 Y1 cell differs (worksheet row 32: 6.366 in the workbook vs 6.37 in the CSV) and 0 Y2 cells differ by more than 1e-10, so the CSV is not an exact replacement for the workbook.
+
+FACTS (computed from the sources)
+- Join on all eight features X1..X8: workbook has 768 data rows [E1], CSV has 768 records [E2]; 768 feature tuples match one-to-one (0 workbook-only, 0 CSV-only, duplicate tuples: workbook 0, CSV 0).
+- Y1 cells differing by more than 1e-10: 1 (worksheet row 32 (cell I32) = 6.366 vs CSV line 32 = 6.37, difference 0.004).
+- Y2 cells differing by more than 1e-10: 0.
+- Total differing response cells: 1. So the CSV is not an exact replacement for the workbook.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E4].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 2 to 769, columns A:J: 768 workbook data rows
+[E2] data.csv, 768 records, columns X1..X8, Y1, Y2: 768 CSV records
+[E3] ENB2012_data.xlsx, sheet Φύλλο1, cell I32: Y1 = 6.366
+[E4] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[24e7193a-c829-4015-bb02-c38a492ab016] family=uci_enb2012 (0.0s, 1321 chars)
+Q: For X1 = 0.74, X6 = 2 and X7 = 0.40, which X8 setting gives the smallest Y2, and what is that response? Include ties if present.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+For X1 = 0.74, X6 = 2 and X7 = 0.4, the smallest Y2 is 16.08, at X8 = 3 (row 650), with no tie.
+
+FACTS (computed from the sources)
+- Rows with X1 = 0.74, X6 = 2, X7 = 0.4: n = 5 [E1]. row 554: X8=1, Y1=14.52, Y2=16.94; row 602: X8=2, Y1=14.54, Y2=16.43; row 650: X8=3, Y1=13.97, Y2=16.08; row 698: X8=4, Y1=14.37, Y2=16.61; row 746: X8=5, Y1=14.41, Y2=16.69
+- Smallest Y2 = 16.08 (native 16.08), no tie: row 650 (X8=3, Y1=13.97, Y2=16.08) [E2]. Largest Y2 = 16.94 (native 16.94), no tie: row 554 (X8=1, Y1=14.52, Y2=16.94). Spread (largest minus smallest) = 0.86.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 554, 602, 650, 698, 746, columns A:J: X1 = 0.74, X6 = 2, X7 = 0.4: 5 rows
+[E2] ENB2012_data.xlsx, sheet Φύλλο1, rows 554, 650, columns A:J: Y2 min 16.08, max 16.94 in subset
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[3f9efa94-f7dc-4535-a916-a471b9e420dd] family=uci_enb2012 (0.0s, 1946 chars)
+Q: Could I sum all 768 Y1 values and label the result as the city’s annual heating consumption? What would be wrong with that interpretation?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The arithmetic sum of all 768 Y1 values is 17,131.93, but it cannot be labelled as a city's annual consumption: the rows are Ecotect simulation alternatives of 12 building shapes (each repeated across 4 orientations and 16 glazing area/distribution settings), not bills or an addressed municipal inventory of real buildings. The metadata also gives no unit for Y1 and no time period, so the total has no physical meaning as annual energy.
+
+FACTS (computed from the sources)
+- Arithmetic sum of all 768 Y1 values = 17,131.93 (mean 22.31) [E1], but it is not a city consumption figure: the 768 rows are 12 building shapes (X1 values) x 4 orientations x 16 glazing area/distribution combinations, i.e. alternative simulated variants of the same shapes, not distinct real buildings; and no unit or annual period is defined, so the sum has no physical meaning.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Metadata summary: 'We perform energy analysis using 12 different building shapes simulated in Ecotect ... to obtain 768 building shapes' [E2]; Y1 units = null [E3].
+- SourceGuide: 'The data are simulation alternatives, not bills or an addressed municipal inventory' and no physical energy/area unit may be added [E4].
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E4].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 2 to 769, columns A:J: 768 Y1 values
+[E2] Metadata.json, data.additional_info.summary: Ecotect simulations of 12 shapes, 768 samples
+[E3] Metadata.json, data.variables[name=Y1].units: Y1 units null
+[E4] SourceGuide.txt, paragraph 2: simulation alternatives, not bills or municipal inventory
+====================================================================================================
+[4bae11fa-4bef-4534-a5a5-710394f85ef1] family=uci_enb2012 (0.0s, 1443 chars)
+Q: Keep X1 = 0.74, X6 = 2 and X8 = 1. How does Y1 change when X7 goes from 0.10 to 0.40? Give both Y1 values and percentage change relative to Y1 in the X7 = 0.10 configuration.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+With X1 = 0.74, X6 = 2 and X8 = 1, Y1 is 10.36 at X7 = 0.1 (row 74) and 14.52 at X7 = 0.4 (row 554). That is an increase of 4.16, or 40.15% relative to the X7 = 0.1 value.
+
+FACTS (computed from the sources)
+- X1 = 0.74, X6 = 2, X8 = 1, X7 = 0.1: n = 1 configurations; mean Y1 = 10.36 (unrounded 10.36) [E1]. Rows: row 74: Y1=10.36
+- X1 = 0.74, X6 = 2, X8 = 1, X7 = 0.4: n = 1 configurations; mean Y1 = 14.52 (unrounded 14.52) [E2]. Rows: row 554: Y1=14.52
+- Change in Y1 from X7 = 0.1 to X7 = 0.4: 10.36 -> 14.52, difference 4.16, percentage change relative to X7 = 0.1: 40.15% (unrounded 40.1544%).
+- Matched comparison: both groups contain the same settings of the other features (X2, X3, X4, X5).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, row 74, columns A:J: X1 = 0.74, X6 = 2, X8 = 1, X7=0.1: 1 rows
+[E2] ENB2012_data.xlsx, sheet Φύλλο1, row 554, columns A:J: X1 = 0.74, X6 = 2, X8 = 1, X7=0.4: 1 rows
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[4d96b5e9-bd18-4732-b3f0-3df0f60a1324] family=uci_enb2012 (0.0s, 1378 chars)
+Q: Which orientation codes actually occur in X6? Does the supplied catalogue tell us which one means north?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+X6 takes the codes 2, 3, 4 and 5 (192 rows each). No, the supplied catalogue does not say which code means north: Metadata.json describes X6 only as "Orientation" (integer, no units) with no legend for the codes, and the SourceGuide says not to add an unprovided compass legend.
+
+FACTS (computed from the sources)
+- X6 (Orientation) codes occurring in the 768 workbook rows: 2 (192 rows), 3 (192 rows), 4 (192 rows), 5 (192 rows) [E1].
+- Metadata.json defines X6 only as 'Orientation', type Integer, units null [E2]; it gives no legend mapping the codes to compass directions, so the catalogue does not say which code means north.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: use supplied codes without adding an unprovided compass legend [E3].
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 2 to 769, columns F: X6 codes 2, 3, 4, 5
+[E2] Metadata.json, data.variables[name=X6]: X6: Orientation, Integer, units null
+[E3] SourceGuide.txt, paragraph 2: no compass legend to be added
+====================================================================================================
+[53989afc-5210-405f-98ae-3e289be5c5d2] family=uci_enb2012 (0.0s, 1375 chars)
+Q: For X1 = 0.98, X7 = 0.40 and X8 = 1, what is the spread between the largest and smallest Y1 across orientations?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+For X1 = 0.98, X7 = 0.4 and X8 = 1, Y1 ranges from 32.26 at X6 = 2 and 3 (rows 530, 531) to 32.53 at X6 = 5 (row 533), a spread of 0.27.
+
+FACTS (computed from the sources)
+- Rows with X1 = 0.98, X7 = 0.4, X8 = 1: n = 4 [E1]. row 530: X6=2, Y1=32.26, Y2=33.37; row 531: X6=3, Y1=32.26, Y2=33.34; row 532: X6=4, Y1=32.49, Y2=32.83; row 533: X6=5, Y1=32.53, Y2=33.04
+- Smallest Y1 = 32.26 (native 32.26), tie between 2 rows: row 530 (X6=2, Y1=32.26, Y2=33.37); row 531 (X6=3, Y1=32.26, Y2=33.34) [E2]. Largest Y1 = 32.53 (native 32.53), no tie: row 533 (X6=5, Y1=32.53, Y2=33.04). Spread (largest minus smallest) = 0.27.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 530, 531, 532, 533, columns A:J: X1 = 0.98, X7 = 0.4, X8 = 1: 4 rows
+[E2] ENB2012_data.xlsx, sheet Φύλλο1, rows 530, 531, 533, columns A:J: Y1 min 32.26, max 32.53 in subset
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[5681338e-d065-411c-bd8d-819de2da3453] family=uci_enb2012 (0.0s, 1054 chars)
+Q: Hold every feature except X6 fixed. How many matched groups does that create, and does every group include all four recorded orientations?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+Holding every feature except X6 fixed creates 192 matched groups (each of 4 rows), and every group includes all 4 recorded X6 codes (2, 3, 4 and 5).
+
+FACTS (computed from the sources)
+- Holding X1, X2, X3, X4, X5, X7, X8 fixed gives 192 matched groups [E1]; group sizes: 192 groups of 4 rows. 192 of 192 groups contain all 4 recorded X6 codes (2, 3, 4, 5), so every group includes every orientation code.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 2 to 769, columns A:J: 192 groups over X1, X2, X3, X4, X5, X7, X8
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[5d8c502c-b3a1-44f8-b688-79c0a144fa72] family=uci_enb2012 (0.0s, 1687 chars)
+Q: For X1 = 0.98, X7 = 0.40 and X8 = 1, define a hypothetical score S = (Y1 + Y2) / 2. Which orientation minimises S, and what is the score? Include any ties.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+For X1 = 0.98, X7 = 0.4 and X8 = 1, the smallest hypothetical score S is 32.66, at X6 = 4 (row 532: Y1 = 32.49, Y2 = 32.83), with no tie. The other settings score X6 = 2: 32.82, X6 = 3: 32.80, X6 = 5: 32.79 (S = 0.5 x Y1 + 0.5 x Y2, a question-defined hypothetical score).
+
+FACTS (computed from the sources)
+- Rows with X1 = 0.98, X7 = 0.4, X8 = 1: n = 4 [E1]. row 530: X6=2, Y1=32.26, Y2=33.37; row 531: X6=3, Y1=32.26, Y2=33.34; row 532: X6=4, Y1=32.49, Y2=32.83; row 533: X6=5, Y1=32.53, Y2=33.04
+- Hypothetical score S = 0.5*Y1 + 0.5*Y2 per row: row 530 (X6=2): S = 32.82 (unrounded 32.815); row 531 (X6=3): S = 32.80 (unrounded 32.8); row 532 (X6=4): S = 32.66 (unrounded 32.66); row 533 (X6=5): S = 32.79 (unrounded 32.785)
+- Smallest S = 32.66 (native 32.66), no tie: row 532 (X6=4, Y1=32.49, Y2=32.83) [E2]. Largest S = 32.82 (native 32.815), no tie: row 530 (X6=2, Y1=32.26, Y2=33.37). Spread (largest minus smallest) = 0.16.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 530, 531, 532, 533, columns A:J: X1 = 0.98, X7 = 0.4, X8 = 1: 4 rows
+[E2] ENB2012_data.xlsx, sheet Φύλλο1, rows 530, 532, columns A:J: S min 32.66, max 32.815 in subset
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[6c3d4728-148b-44cc-b895-0fb0468bddec] family=uci_enb2012 (0.0s, 1739 chars)
+Q: Shortlist only worksheet rows 26 and 28. For a hypothetical score αY1 + (1 − α)Y2, with 0 ≤ α ≤ 1 and lower scores preferred, at what α do they tie? Which row is preferred on each side?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+Under the hypothetical score αY1 + (1 − α)Y2, row 26 (Y1 = 6.07, Y2 = 10.9) and row 28 (Y1 = 6.01, Y2 = 10.94) tie at α = 0.40, where both scores equal 8.97. For α below 0.40, row 26 is preferred (it has the lower Y2), and for α above 0.40, row 28 is preferred (it has the lower Y1).
+
+FACTS (computed from the sources)
+- Worksheet Φύλλο1 row 26: X1=0.74, X2=686, X3=245, X4=220.5, X5=3.5, X6=2, X7=0, X8=0, Y1=6.07, Y2=10.9 [E1]
+- Worksheet Φύλλο1 row 28: X1=0.74, X2=686, X3=245, X4=220.5, X5=3.5, X6=4, X7=0, X8=0, Y1=6.01, Y2=10.94 [E2]
+- Score alpha*Y1 + (1-alpha)*Y2: row 26 = 10.9 + alpha*(6.07 - 10.9); row 28 = 10.94 + alpha*(6.01 - 10.94). Tie at alpha = 0.40 (unrounded 0.4), common score 8.97.
+- For alpha below the tie (0 <= alpha < 0.4; both scores equal at the tie itself): row 26 has the lower score (at alpha=0: row 26 10.90 vs row 28 10.94; at alpha=1: 6.07 vs 6.01).
+- For alpha above the tie (0.4 < alpha <= 1; both scores equal at the tie itself): row 28 has the lower score (at alpha=0: row 26 10.90 vs row 28 10.94; at alpha=1: 6.07 vs 6.01).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, cells A26:J26: row 26 values
+[E2] ENB2012_data.xlsx, sheet Φύλλο1, cells A28:J28: row 28 values
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[70c7007e-b1f6-4bc1-8f1b-d194678c3797] family=uci_enb2012 (0.0s, 1576 chars)
+Q: For X1 = 0.74, X7 = 0 and X8 = 0, which orientation has the lowest Y1, and which has the lowest Y2? Give each code and response value rather than naming compass directions.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+For X1 = 0.74, X7 = 0 and X8 = 0, the smallest Y1 is 6.01, at X6 = 4 (row 28). The smallest Y2 is 10.9, at X6 = 2 (row 26).
+
+FACTS (computed from the sources)
+- Rows with X1 = 0.74, X7 = 0, X8 = 0: n = 4 [E1]. row 26: X6=2, Y1=6.07, Y2=10.9; row 27: X6=3, Y1=6.05, Y2=11.19; row 28: X6=4, Y1=6.01, Y2=10.94; row 29: X6=5, Y1=6.04, Y2=11.17
+- Smallest Y1 = 6.01 (native 6.01), no tie: row 28 (X6=4, Y1=6.01, Y2=10.94) [E2]. Largest Y1 = 6.07 (native 6.07), no tie: row 26 (X6=2, Y1=6.07, Y2=10.9). Spread (largest minus smallest) = 0.06.
+- Smallest Y2 = 10.90 (native 10.9), no tie: row 26 (X6=2, Y1=6.07, Y2=10.9) [E3]. Largest Y2 = 11.19 (native 11.19), no tie: row 27 (X6=3, Y1=6.05, Y2=11.19). Spread (largest minus smallest) = 0.29.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E4].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 26, 27, 28, 29, columns A:J: X1 = 0.74, X7 = 0, X8 = 0: 4 rows
+[E2] ENB2012_data.xlsx, sheet Φύλλο1, rows 26, 28, columns A:J: Y1 min 6.01, max 6.07 in subset
+[E3] ENB2012_data.xlsx, sheet Φύλλο1, rows 26, 27, columns A:J: Y2 min 10.9, max 11.19 in subset
+[E4] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[78c765f9-ce5a-4215-9be0-178278627d02] family=uci_enb2012 (0.0s, 1443 chars)
+Q: The interface lists four X7 values and six X8 values. Can I assume all 24 pairs are present? How many distinct pairs actually occur, and when does distribution code 0 occur?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+No, only 16 of the 24 possible (X7, X8) pairs occur (4 X7 values x 6 X8 values). X7 = 0 occurs only with X8 = 0; X7 = 0.1, 0.25 and 0.4 each occur only with X8 = 1, 2, 3, 4 and 5. X8 code 0 occurs only when X7 = 0 (48 rows).
+
+FACTS (computed from the sources)
+- 4 distinct X7 values x 6 distinct X8 values = 24 possible pairs, but only 16 distinct (X7, X8) pairs occur [E1]. Not all pairs are present.
+- Co-occurrence: X7=0: X8 in {0 (48 rows)}; X7=0.1: X8 in {1 (48 rows), 2 (48 rows), 3 (48 rows), 4 (48 rows), 5 (48 rows)}; X7=0.25: X8 in {1 (48 rows), 2 (48 rows), 3 (48 rows), 4 (48 rows), 5 (48 rows)}; X7=0.4: X8 in {1 (48 rows), 2 (48 rows), 3 (48 rows), 4 (48 rows), 5 (48 rows)}
+- X8 (Glazing Area Distribution) code 0 occurs in 48 rows, always with X7 = 0; conversely X7 = 0 occurs only with X8 = 0.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 2 to 769, columns G:H: 16 distinct (X7,X8) pairs
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[7d20894b-e4bc-45eb-8b95-4b6bb4d262f4] family=uci_enb2012 (0.0s, 1041 chars)
+Q: For a hypothetical shortlist requiring Y2 ≤ 11, which workbook row has the smallest Y1? Give the row and both responses.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+Among the 2 rows with Y2 ≤ 11, the smallest Y1 is 6.01, at row 28: Y1 = 6.01, Y2 = 10.94.
+
+FACTS (computed from the sources)
+- Rows with Y2 <= 11: n = 2 [E1]. row 26: X6=2, Y1=6.07, Y2=10.9; row 28: X6=4, Y1=6.01, Y2=10.94
+- Smallest Y1 = 6.01 (native 6.01), no tie: row 28 (X6=4, Y1=6.01, Y2=10.94) [E1]. Largest Y1 = 6.07 (native 6.07), no tie: row 26 (X6=2, Y1=6.07, Y2=10.9). Spread (largest minus smallest) = 0.06.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 26, 28, columns A:J: Y2 <= 11: 2 rows
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[9c6c053b-075a-4f49-ae45-eda77edb0423] family=uci_enb2012 (0.0s, 1088 chars)
+Q: For worksheet row 2, what is X4 as a percentage of X2? Also, how far is X3 + X4 below X2 in the native numeric values?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+In worksheet row 2, X4 is 21.43% of X2 (110.25 / 514.5). X3 + X4 = 294 + 110.25 = 404.25, which is 110.25 below X2 = 514.5 in the native values.
+
+FACTS (computed from the sources)
+- Worksheet Φύλλο1 row 2: X1=0.98, X2=514.5, X3=294, X4=110.25, X5=7, X6=2, X7=0, X8=0, Y1=15.55, Y2=21.33 [E1]
+- Row 2: X4 / X2 = 110.25 / 514.5 = 21.43% (unrounded 21.4286%).
+- Row 2: X3 + X4 = 294 + 110.25 = 404.25; X2 - (X3 + X4) = 514.5 - 404.25 = 110.25 (native 110.25), i.e. below by that amount.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, cells A2:J2: row 2 values
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[a917ea1a-73fa-401d-af5f-dd78aa498f2b] family=uci_enb2012 (0.0s, 1140 chars)
+Q: Before I reuse the geometry fields, check the numerical identity X2 = X3 + 2 × X4 across the data table. How many configurations violate it?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+None: all 768 configurations satisfy X2 = X3 + 2 x X4 exactly (0 violations; for example row 2: 294 + 2 x 110.25 = 514.5 = X2).
+
+FACTS (computed from the sources)
+- Identity X2 = X3 + 2 x X4 checked on all 768 rows: 0 violations (largest absolute deviation 0) [E1]; the identity holds exactly in every configuration. Example row 2: 294 + 2 x 110.25 = 514.5 = X2 514.5.
+
+SOURCE NOTES (definitions, scope, caveats)
+- A numerical identity in the table is not a documented definition: the metadata gives no formula linking the area fields and no units.
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 2 to 769, columns B:D: X2 vs X3 + 2*X4 for all rows
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[ab07606c-d3df-459f-923c-68d87fce8ad4] family=uci_enb2012 (0.0s, 2270 chars)
+Q: What is mean Y1 for X5 = 3.5 versus X5 = 7? Give the sample count behind each mean so the dashboard does not hide the weighting.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+Mean Y1 is 13.34 for X5 = 3.5 (n = 384 configurations) and 31.28 for X5 = 7 (n = 384 configurations). That is an increase of 17.94, or 134.48% relative to the X5 = 3.5 value.
+
+FACTS (computed from the sources)
+- all rows, X5 = 3.5: n = 384 configurations; mean Y1 = 13.34 (unrounded 13.3385) [E1]
+- all rows, X5 = 7: n = 384 configurations; mean Y1 = 31.28 (unrounded 31.2759) [E2]
+- Change in mean Y1 from X5 = 3.5 to X5 = 7: 13.34 -> 31.28, difference 17.94, percentage change relative to X5 = 3.5: 134.48% (unrounded 134.478%).
+- Not a matched comparison: X1 (Relative Compactness) takes ['0.62', '0.64', '0.66', '0.69', '0.71', '0.74'] in the X5 = 3.5 group but ['0.76', '0.79', '0.82', '0.86', '0.9', '0.98'] in the X5 = 7 group; X2 (Surface Area) takes ['686', '710.5', '735', '759.5', '784', '808.5'] in the X5 = 3.5 group but ['514.5', '563.5', '588', '612.5', '637', '661.5'] in the X5 = 7 group; X3 (Wall Area) takes ['245', '269.5', '294', '318.5', '343', '367.5'] in the X5 = 3.5 group but ['294', '318.5', '343', '416.5'] in the X5 = 7 group; X4 (Roof Area) takes ['220.5'] in the X5 = 3.5 group but ['110.25', '122.5', '147'] in the X5 = 7 group, so the difference in means mixes the change in X5 with a change in X1, X2, X3, X4.
+- In the whole table, X1 = 0.62, 0.64, 0.66, 0.69, 0.71, 0.74 never occurs with X5 = 7 (that level only has X1 = 0.76, 0.79, 0.82, 0.86, 0.9, 0.98), so no X5 = 3.5 row has a partner with the same X1 setting.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37 and 372 more, columns A:J: all rows, X5=3.5: 384 rows
+[E2] ENB2012_data.xlsx, sheet Φύλλο1, rows 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 and 372 more, columns A:J: all rows, X5=7: 384 rows
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[b31a0aa5-d8f8-4795-a905-f75bf73f9615] family=uci_enb2012 (0.0s, 1655 chars)
+Q: For each compactness value X1, how many different X2 values are represented? Does this table let us vary compactness while keeping X2 fixed to isolate a compactness-only effect?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+Each of the 12 X1 (Relative Compactness) values is represented with exactly one X2 value (64 rows each), and each X2 value occurs with only one X1 value, so X1 and X2 are in one-to-one correspondence. No, the table never varies X1 while keeping X2 fixed, so an effect of X1 alone cannot be isolated: any X1 difference is confounded with a X2 difference.
+
+FACTS (computed from the sources)
+- Distinct X2 values per X1 value [E1]: X1=0.62: 1 (X2=808.5; 64 rows); X1=0.64: 1 (X2=784; 64 rows); X1=0.66: 1 (X2=759.5; 64 rows); X1=0.69: 1 (X2=735; 64 rows); X1=0.71: 1 (X2=710.5; 64 rows); X1=0.74: 1 (X2=686; 64 rows); X1=0.76: 1 (X2=661.5; 64 rows); X1=0.79: 1 (X2=637; 64 rows); X1=0.82: 1 (X2=612.5; 64 rows); X1=0.86: 1 (X2=588; 64 rows); X1=0.9: 1 (X2=563.5; 64 rows); X1=0.98: 1 (X2=514.5; 64 rows)
+- Each X2 value occurs with 1 X1 value(s) at most. X1 and X2 are in one-to-one correspondence, so the table never varies X1 while holding X2 fixed: a X1-only effect cannot be isolated from X2 (they are perfectly confounded).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 2 to 769, columns A:B: X1 and X2 for all rows
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[b4bd486a-4813-43d8-a17a-c07ad0ca9757] family=uci_enb2012 (0.0s, 2008 chars)
+Q: The catalogue says there are no missing values. Are there any missing cells in the actual A2:J769 data table, and should the blank rows below it or columns K:L be counted as missing observations?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+No, there are no missing cells in the A2:J769 data table: all 7,680 cells hold values, consistent with the catalogue's has_missing_values = "no". No, the blank rows 770 to 1297 and the empty columns K:L lie outside the data table (they only extend the formatted sheet range A1:L1297), so they should not be counted as missing observations.
+
+FACTS (computed from the sources)
+- Workbook sheets: Φύλλο1: used range A1:L1297, 7690 nonempty cells; Φύλλο2: used range A1:A1, 0 nonempty cells; Φύλλο3: used range A1:A1, 0 nonempty cells. The data are on sheet Φύλλο1: header row 1 (X1, X2, X3, X4, X5, X6, X7, X8, Y1, Y2) and 768 nonempty sample rows (rows 2 to 769) x 10 data columns (8 features + 2 responses), range A2:J769 [E1].
+- The formatted/used sheet extent is A1:L1297 (1297 rows, through column L), but rows 770 to 1297 (528 rows) are entirely blank and columns K, L hold 0 values: formatting extent, not observations, so the sample count is 768, not 1296.
+- Missing cells inside A2:J769: 0 (all 7680 cells hold numbers). The blank rows below and the empty extra columns are outside the table and should not be counted as missing observations.
+- Metadata.json: has_missing_values = 'no', num_instances = 768, num_features = 8 [E2], consistent with the table.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, header A1:J1 and data A2:J769: 768 samples x 10 columns
+[E2] Metadata.json, data.has_missing_values; data.num_instances: has_missing_values = no, num_instances = 768
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[bdc783c6-9203-4428-ba01-614ebe7c1070] family=uci_enb2012 (0.0s, 1172 chars)
+Q: In how many supplied configurations is the tabulated Y1 larger than Y2, and what percentage of the sample table is that?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+The tabulated Y1 is larger than Y2 in 100 of the 768 supplied configurations, which is 13.02% of the sample table (in 1 the two are equal and in 667 Y1 is smaller).
+
+FACTS (computed from the sources)
+- Y1 > Y2 (strictly) in 100 of the 768 configurations = 13.02% (unrounded 13.0208%) [E1]; equal in 1; Y1 < Y2 in 667.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Y1 and Y2 are separate simulated responses (heating load and cooling load) whose units the metadata does not define; the count compares tabulated numbers only.
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 59, 67, 68, 103, 107, 115, 116, 156, 164, 165, 205, 210 and 88 more, columns I:J: Y1 > Y2 in 100 of 768 rows
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[c249ed1f-b670-43f2-8f39-99509c9e9d5c] family=uci_enb2012 (0.0s, 1743 chars)
+Q: Check worksheet cell I32 against Y1 in the CSV record with the same eight feature values. What does each file contain, and how far apart are they? Keep three decimals where needed instead of silently replacing either value.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+Workbook cell I32 (Y1 for worksheet row 32) contains 6.366, while the data.csv record with the same eight feature values contains Y1 = 6.370. They are 0.004 apart (the workbook value is lower), the CSV value being the workbook value rounded to two decimals; both should be kept as reported by their own files rather than one silently replacing the other.
+
+FACTS (computed from the sources)
+- Workbook sheet Φύλλο1 cell I32 is Y1 for worksheet row 32 (features X1=0.71, X2=710.5, X3=269.5, X4=220.5, X5=3.5, X6=4, X7=0, X8=0); stored value 6.366 [I32].
+- data.csv record with the same eight feature values (file line 32, data record 31) has Y1 = 6.370 [E2]. Difference workbook minus CSV = 6.366 - 6.370 = -0.004 (absolute 0.004). The CSV value equals the workbook value rounded to two decimals.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: the workbook and CSV are separate native publisher files; match them on the eight-feature tuple and do not silently overwrite one file with values from the other [E3].
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E4].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[I32] ENB2012_data.xlsx, sheet Φύλλο1, cell I32: Y1 stored value 6.366
+[E2] data.csv, line 32 (record matched on X1..X8), column Y1: Y1 = 6.37
+[E3] SourceGuide.txt, paragraph 1: match on eight-feature tuple; do not overwrite
+[E4] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[c40b8c03-8bb6-4e5a-bc52-ae6deffd25e3] family=uci_enb2012 (0.0s, 2037 chars)
+Q: Which worksheet actually contains the data, and how many nonempty samples and data columns does it have? Please do not use the formatted sheet extent as the sample count.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+The data are on worksheet Φύλλο1 (sheets Φύλλο2 and Φύλλο3 are empty): it has 768 nonempty samples in rows 2 to 769 and 10 data columns (X1, X2, X3, X4, X5, X6, X7, X8, Y1 and Y2). The formatted sheet extent A1:L1297 would imply 1,296 sample rows, but rows 770 to 1297 and columns K:L are blank, so the sample count is 768, matching the metadata's num_instances = 768.
+
+FACTS (computed from the sources)
+- Workbook sheets: Φύλλο1: used range A1:L1297, 7690 nonempty cells; Φύλλο2: used range A1:A1, 0 nonempty cells; Φύλλο3: used range A1:A1, 0 nonempty cells. The data are on sheet Φύλλο1: header row 1 (X1, X2, X3, X4, X5, X6, X7, X8, Y1, Y2) and 768 nonempty sample rows (rows 2 to 769) x 10 data columns (8 features + 2 responses), range A2:J769 [E1].
+- The formatted/used sheet extent is A1:L1297 (1297 rows, through column L), but rows 770 to 1297 (528 rows) are entirely blank and columns K, L hold 0 values: formatting extent, not observations, so the sample count is 768, not 1296.
+- Missing cells inside A2:J769: 0 (all 7680 cells hold numbers). The blank rows below and the empty extra columns are outside the table and should not be counted as missing observations.
+- Metadata.json: has_missing_values = 'no', num_instances = 768, num_features = 8 [E2], consistent with the table.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E3].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, header A1:J1 and data A2:J769: 768 samples x 10 columns
+[E2] Metadata.json, data.has_missing_values; data.num_instances: has_missing_values = no, num_instances = 768
+[E3] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[cea935a4-3a8d-44ad-b69e-ab35ab12b091] family=uci_enb2012 (0.0s, 1362 chars)
+Q: A chart draft labels Y1 and Y2 as annual kWh per square metre. Do the supplied catalogue variable definitions actually establish that unit?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+No, the supplied catalogue does not establish that unit: Metadata.json gives units = null for Y1 (Heating Load) and Y2 (Cooling Load) and for every other variable, and the SourceGuide says not to add an unprovided physical energy or area unit, so labels such as annual kWh per square metre are not supported.
+
+FACTS (computed from the sources)
+- Metadata.json variable definitions give units = null for X1, X2, X3, X4, X5, X6, X7, X8, Y1, Y2 [E1]; Y1 is described only as 'Heating Load' and Y2 as 'Cooling Load'. The catalogue therefore does not establish kWh per square metre per year (or any other unit).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: use supplied codes and descriptions without adding an unprovided compass legend or physical energy/area unit [E2].
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Metadata.json, data.variables[*].units: units null for X1, X2, X3, X4, X5, X6, X7, X8, Y1, Y2
+[E2] SourceGuide.txt, paragraph 2: no compass legend or physical energy/area unit to be added
+====================================================================================================
+[f41b77bf-0b32-4e6b-af44-046948e232d3] family=uci_enb2012 (0.0s, 1124 chars)
+Q: Which workbook configurations are Pareto-optimal when minimising both Y1 and Y2? A row is dominated if another has no higher value on both responses and a lower value on at least one. Give physical row numbers and response pairs.
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+2 workbook rows are Pareto-optimal when minimising both Y1 and Y2: worksheet row 28 (Y1 = 6.01, Y2 = 10.94); worksheet row 26 (Y1 = 6.07, Y2 = 10.9); every other configuration is dominated.
+
+FACTS (computed from the sources)
+- Pareto-optimal rows (minimising Y1 and Y2, over all 768 workbook rows): 2 rows [E1]: row 28 (Y1=6.01, Y2=10.94; X1=0.74, X2=686, X3=245, X4=220.5, X5=3.5, X6=4, X7=0, X8=0); row 26 (Y1=6.07, Y2=10.9; X1=0.74, X2=686, X3=245, X4=220.5, X5=3.5, X6=2, X7=0, X8=0).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 26, 28, columns I:J: 2 Pareto-optimal rows (Y1, Y2)
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+====================================================================================================
+[f73f91fd-304f-443f-a1bb-34e790d015d5] family=uci_enb2012 (0.0s, 1531 chars)
+Q: If I group records by the five geometric features X1 to X5, how many distinct templates do I get, and how many configurations belong to each?
+CONTEXT: Supplied ENB2012 workbook, UCI CSV and publisher metadata. Unless comparing files, use the nonempty table on workbook sheet Φύλλο1 at native precision. Codes and worksheet row numbers are exact. Round derived figures to two decimals at the end. Question-defined screening scores are hypothetical.
+
+ANSWER (composed by the toolkit)
+Grouping by X1 to X5 gives 12 distinct templates, each containing 64 configurations (4 X6 orientations x 16 (X7, X8) glazing pairs).
+
+FACTS (computed from the sources)
+- Grouping by X1, X2, X3, X4, X5 gives 12 distinct templates [E1]; 12 templates with 64 configurations each.
+- Templates: (0.62, 808.5, 367.5, 220.5, 3.5): 64 rows; (0.64, 784, 343, 220.5, 3.5): 64 rows; (0.66, 759.5, 318.5, 220.5, 3.5): 64 rows; (0.69, 735, 294, 220.5, 3.5): 64 rows; (0.71, 710.5, 269.5, 220.5, 3.5): 64 rows; (0.74, 686, 245, 220.5, 3.5): 64 rows; (0.76, 661.5, 416.5, 122.5, 7): 64 rows; (0.79, 637, 343, 147, 7): 64 rows; (0.82, 612.5, 318.5, 147, 7): 64 rows; (0.86, 588, 294, 147, 7): 64 rows; (0.9, 563.5, 318.5, 122.5, 7): 64 rows; (0.98, 514.5, 294, 110.25, 7): 64 rows
+- Within each template the configurations differ only by X6, X7, X8 (X6: 4 values, X7: 4 values, X8: 6 values; 16 (X7, X8) pairs).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: Ecotect simulations of residential forms; X1..X8 and Y1 (Heating Load), Y2 (Cooling Load) are used with the supplied codes, no compass legend or physical unit is provided; the data are simulation alternatives, not bills or a municipal inventory; scores in questions are hypothetical [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] ENB2012_data.xlsx, sheet Φύλλο1, rows 2 to 769, columns A:E: 12 distinct X1..X5 templates
+[E2] SourceGuide.txt, paragraph 2: variable definitions; no compass legend or unit; simulation alternatives
+
+
+STDERR

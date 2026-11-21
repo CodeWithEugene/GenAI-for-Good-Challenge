@@ -1,0 +1,111 @@
+====================================================================================================
+[11d58094-1c11-4694-b74e-08de597ed8b4] family=netex_stations (1.2s, 2052 chars)
+Q: Can we call the passenger-station CSV a complete one-to-one copy of the newer XML’s StopPlaces? Match by station GUID and report how many are shared and how many occur on only one side.
+CONTEXT: Frozen SNCF files. Unless comparing editions, use XML edition 20261102 with the supplied equipment-status CSV and station references; 20261018 denotes the other archived edition. Proximity means WGS84 ellipsoidal distance between the equipment’s own coordinates and the named StopPlace centroid, boundary included; omit equipment without coordinates. A requested interval union covers all listed intervals for that station/day. Counts and IDs are exact; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Matching passenger-stations.csv Id_Gare to the station GUID inside each StopPlace id of NeTEx_20261102.xml, 2,792 GUIDs are shared, 0 occur only in the CSV and 8 occur only in the XML (2,792 CSV rows versus 2,800 StopPlaces), so 8 GUIDs are on one side only. The shared GUIDs match one-to-one, but the CSV lacks 8 XML StopPlaces (Digne les Bains, Saléchan - Siradan, Luchon, Fondettes, Loures - Barbazan, Monaco - Monte-Carlo, Pont-de-Claix-L’Étoile, Marignac - Saint-Béat), so it is a subset of the XML's StopPlaces, not a complete copy.
+
+FACTS (computed from the sources)
+- No, the passenger-station CSV is not a complete one-to-one copy of NeTEx_20261102.xml's StopPlaces. Matching Id_Gare to the StopPlace GUID: 2,792 GUIDs shared, 0 only in the CSV, 8 only in the XML (CSV 2,792 rows / 2,792 distinct GUIDs, 0 duplicates [E1]; XML 2,800 StopPlaces [E2]); 8 GUIDs occur on only one side.
+- StopPlaces in the XML with no passenger-stations.csv row: Digne les Bains (FR:04070:LMO:24f9b393-4c2d-4ffc-b0cd-4739d871ab0d:LOC); Saléchan - Siradan (FR:65398:LMO:5cfddae2-9a98-4773-9ec1-795e08407654:LOC); Luchon (FR:31042:LMO:72b86a83-9f07-47f9-af36-2ce15caa1ae4:LOC); Fondettes (FR:37109:LMO:8495fc5d-4278-4c31-bbfc-1e76d77365da:LOC); Loures - Barbazan (FR:65287:LMO:9183fd10-739f-4ffc-a74c-ab9ac457e949:LOC); Monaco - Monte-Carlo (MC:99138:LMO:b1d68c2e-db5c-4112-bae5-62b622cad960:LOC); Pont-de-Claix-L’Étoile (FR:38317:LMO:b71226fd-fcbf-419e-8fcc-f51c8f509c9f:LOC); Marignac - Saint-Béat (FR:31316:LMO:cf894225-b0c5-4af8-a870-82a85af39729:LOC).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Among the shared GUIDs the match is one-to-one (each GUID appears once on each side); the gap is coverage, so the CSV is a subset of the XML station list, not a full copy.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] passenger-stations.csv, column Id_Gare, rows 2-2793: 2792 station rows, 2792 distinct Id_Gare
+[E2] NeTEx_20261102.xml, StopPlace elements (GUID inside id FR:<code>:LMO:<GUID>:LOC): 2800 StopPlaces
+====================================================================================================
+[15328645-571a-404d-8048-fc1eff92d17a] family=netex_stations (0.1s, 1955 chars)
+Q: Magenta’s “ASC.PMR 1013 ASA5” is marked active in the XML. Is that enough to recommend it as a working lift in our frozen snapshot?
+CONTEXT: Frozen SNCF files. Unless comparing editions, use XML edition 20261102 with the supplied equipment-status CSV and station references; 20261018 denotes the other archived edition. Proximity means WGS84 ellipsoidal distance between the equipment’s own coordinates and the named StopPlace centroid, boundary included; omit equipment without coordinates. A requested interval union covers all listed intervals for that station/day. Counts and IDs are exact; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Magenta's lift "ASC.PMR 1013 ASA5" (Voies 52 et 54 / terrasse médiane) carries status="active" in NeTEx_20261102.xml, but every one of the 2,543 equipment items in that file is "active", so the flag marks an inventoried item rather than a working state. The supplied equipment-status.csv gives this lift the state KO, which status-metadata.json defines as "non fonctionnel" (not working), so it should not be recommended as a working lift in the frozen snapshot.
+
+FACTS (computed from the sources)
+- No, not on the XML flag alone: at Magenta, LiftEquipment 'ASC.PMR 1013 ASA5' (location: Voies 52 et 54 / terrasse médiane; id 003f7009-a023-452e-9eb2-5d8067b93abb): XML status="active" [E1]; equipment-status.csv state KO (non fonctionnel, not working) [E2]. Only the CSV operating state says whether it works.
+- In NeTEx_20261102.xml (published 2026-11-01T19:09:33Z) every equipment status attribute counts as: status="active" on 2,543 of 2,543 items, so 'active' marks an inventoried item, not a live working state.
+
+SOURCE NOTES (definitions, scope, caveats)
+- status-metadata.json defines Etat de fonctionnement: OK : fonctionnel, KO : non fonctionnel , Inconnu : état inconnu; the state is computed from technical parameters reported by the equipment and maintenance updates, is updated every hour and is not contractual for availability [E3]. Dataset 'Etat de fonctionnement des équipements d'élévatique en gare', data_processed 2026-11-04T07:30:13+00:00, update_frequency HOURLY.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] NeTEx_20261102.xml, LiftEquipment id=003f7009-a023-452e-9eb2-5d8067b93abb (line 190345): ASC.PMR 1013 ASA5: status=active
+[E2] equipment-status.csv, Id_equipement=003f7009-a023-452e-9eb2-5d8067b93abb (line 1083), Etat de fonctionnement: ASC.PMR 1013 ASA5: KO
+[E3] status-metadata.json, metas.default.description: OK = fonctionnel, KO = non fonctionnel, Inconnu = état inconnu
+====================================================================================================
+[1c02e517-afb6-4790-8cd9-56792cd47f0e] family=netex_stations (0.1s, 1294 chars)
+Q: Massiac - Blesle closes later on a listed holiday Saturday. Does that mean it is open longer? Compare the two Saturday interval lengths and give the difference.
+CONTEXT: Frozen SNCF files. Unless comparing editions, use XML edition 20261102 with the supplied equipment-status CSV and station references; 20261018 denotes the other archived edition. Proximity means WGS84 ellipsoidal distance between the equipment’s own coordinates and the named StopPlace centroid, boundary included; omit equipment without coordinates. A requested interval union covers all listed intervals for that station/day. Counts and IDs are exact; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. On a normal Saturday, Massiac - Blesle is open 06:35-18:50, i.e. 12 h 15 min (12.25 h), while on a public-holiday Saturday it is open 10:40-21:55, i.e. 11 h 15 min (11.25 h). On the holiday it closes 3 h 05 min later but opens 4 h 05 min later, so the holiday opening is 1 h 00 min (60 minutes, 1.00 h) shorter.
+
+FACTS (computed from the sources)
+- Massiac - Blesle, Samedi [E1]: normal day 06:35-18:50: opens 06:35, closes 18:50; open 12 h 15 min = 735 min = 12.25 h; public holiday 10:40-21:55: opens 10:40, closes 21:55; open 11 h 15 min = 675 min = 11.25 h. Holiday minus normal = -60 min = -1.00 h (shorter on the holiday).
+- On the holiday it opens 245 min later and closes 185 min later, so a later closing time does not mean longer opening.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Interval length is the union of all listed intervals for that station and day (closing minus opening, minutes); 'Fermé' means closed. Horaire en jour férié gives the hours when a public holiday falls on that weekday.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] station-hours.csv, Gare=Massiac - Blesle, UIC 0087734871, Jour=Samedi (line 3666), columns Horaire en jour normal and Horaire en jour férié: Samedi: normal 06:35-18:50, holiday 10:40-21:55
+====================================================================================================
+[1dc0217e-65ca-463e-8274-3f8a4417e15e] family=netex_stations (1.2s, 2389 chars)
+Q: The equipment total grew between the two editions. How many equipment IDs were added, how many disappeared, and what is the net change? I do not want to mistake a net count for the number of installations.
+CONTEXT: Frozen SNCF files. Unless comparing editions, use XML edition 20261102 with the supplied equipment-status CSV and station references; 20261018 denotes the other archived edition. Proximity means WGS84 ellipsoidal distance between the equipment’s own coordinates and the named StopPlace centroid, boundary included; omit equipment without coordinates. A requested interval union covers all listed intervals for that station/day. Counts and IDs are exact; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+Between NeTEx_20261018.xml (2,537 equipment IDs) and NeTEx_20261102.xml (2,543), 7 equipment IDs were added and 1 disappeared, so the net change is +6 while 8 IDs changed in total. The added IDs are 7 lifts at Strasbourg (2), Herrlisheim (2), Rémilly (1), Saint-Agne (2); the disappeared ID is escalator 'Esc mec - Définitivement arrêté' at Marseille Saint-Charles. The +6 is a net count of inventory IDs, not a number of installations: it hides 7 additions and 1 removals, and the XML carries no installation date, so an ID appearing in the newer file does not prove newly built equipment.
+
+FACTS (computed from the sources)
+- Equipment ids: NeTEx_20261018.xml has 2,537 [E1], NeTEx_20261102.xml has 2,543 [E2]. Added (in 20261102 only): 7; disappeared (in 20261018 only): 1; present in both: 2,536. Net change = 7 - 1 = +6; gross id turnover = 8.
+- Added ids: lift 'Ascenseur - Quai 5 sout Sud / Voies 8 et 9' at Strasbourg (6a8db7e4-29bd-4927-807a-1f0227de36d5); lift 'Ascenseur - Quai 1 / Voie B' at Herrlisheim (918db26b-5dde-4e2c-ad5e-dff1d0c1e980); lift 'Ascenseur - Quai 1' at Rémilly (9bc7de30-7d88-4606-998d-1f98a07ddd04); lift 'Ascenseur - Quai 1 voie 2 / Côté BV direction Toulouse' at Saint-Agne (a72a7b3c-6dcb-4e34-bec0-7b81b2b58f5d); lift 'Ascenseur - Quai 3 sout Sud / Voies 4, 5 et 30' at Strasbourg (da881130-45ca-4383-b96e-7e3032a17e2e); lift 'Ascenseur - Quai 2 / Voies A et C' at Herrlisheim (e73c5414-6e87-4b22-b1f8-ce6282ff8c15); lift 'Ascenseur - Quai 2 voie 1 / Côté opposé au BV direction Bayonne' at Saint-Agne (ee54abbf-ef00-47a3-b403-c62c2a2ee8f2)
+- Disappeared ids: escalator 'Esc mec - Définitivement arrêté' at Marseille Saint-Charles (eeabf0ed-f141-46b5-8bfd-96b817fde4f6)
+- 8 ids present in both editions changed name or location text (same id, not new equipment).
+
+SOURCE NOTES (definitions, scope, caveats)
+- A net change of +6 hides 7 additions and 1 removals. An id entering the file shows it was added to the published inventory; the XML carries no installation or commissioning date, so these counts are inventory ids, not proof of newly built installations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] NeTEx_20261018.xml, placeEquipments (Lift/Escalator/TravelatorEquipment @id): 2,537 equipment ids
+[E2] NeTEx_20261102.xml, placeEquipments (Lift/Escalator/TravelatorEquipment @id): 2,543 equipment ids
+====================================================================================================
+[201d819f-40ab-4733-a725-23279afe68d2] family=netex_stations (0.1s, 4736 chars)
+Q: Magenta’s station WheelchairAccess flag is true. Combining that with the supplied equipment states and geometry, can we promise an end-to-end working step-free route to each quay? Give a source-specific reason for your conclusion.
+CONTEXT: Frozen SNCF files. Unless comparing editions, use XML edition 20261102 with the supplied equipment-status CSV and station references; 20261018 denotes the other archived edition. Proximity means WGS84 ellipsoidal distance between the equipment’s own coordinates and the named StopPlace centroid, boundary included; omit equipment without coordinates. A requested interval union covers all listed intervals for that station/day. Counts and IDs are exact; round derived figures to two decimals at the end.
+
+ANSWER (composed by the toolkit)
+No. Magenta's WheelchairAccess=true (with StepFreeAccess=true and MobilityImpairedAccess=partial) in NeTEx_20261102.xml is a single station-level flag, not a check of each route. In the supplied equipment-status.csv, 2 of the station's 5 lifts are not working: ASC.PMR 1014 ASA6 (Voies 51 et 53 / terrasse médiane, state KO) and ASC.PMR 1013 ASA5 (Voies 52 et 54 / terrasse médiane, state KO). The geometry cannot close the gap, because all4 quays (Voie 54, Voie 52, Voie 51, Voie 53) carry exactly the StopPlace centroid as their coordinates ("Les coordonnées du quai sont ceux de la gare") and the XML publishes no path links between lifts and quays, so no source shows a working lift reaching each quay.
+
+FACTS (computed from the sources)
+- Magenta StopPlace: WheelchairAccess=true, StepFreeAccess=true, MobilityImpairedAccess=partial [E1]; a station-level flag, not a per-route check.
+- No, an end-to-end working step-free route to each quay cannot be promised: 2 of its 5 lifts are not OK in equipment-status.csv (ASC.PMR 1014 ASA6 [Voies 51 et 53 / terrasse médiane] and ASC.PMR 1013 ASA5 [Voies 52 et 54 / terrasse médiane]); 4 of 4 quays carry the station centroid as their coordinates; the XML publishes no path links between lifts and quays.
+- 5 lifts at Magenta (2 not OK in equipment-status.csv):
+  LiftEquipment 'ASC.PMR 1011 ASA3' (location: Voies 52 et 54 / passerelle intemédiaire; id d0408557-dc41-4dfb-8d17-7bc52f29bc5c): XML status="active"; equipment-status.csv state OK (fonctionnel, working); 138.10 m from the StopPlace centroid
+  LiftEquipment 'ASC.PMR 1010 ASA2' (location: Niveau Supérieur / passerelle Intermédiaire pôle Saint Denis; id 85874eb0-843e-44d6-b2ae-729cc194a0cb): XML status="active"; equipment-status.csv state OK (fonctionnel, working); 161.40 m from the StopPlace centroid
+  LiftEquipment 'ASC.PMR 1014 ASA6' (location: Voies 51 et 53 / terrasse médiane; id ce27072a-9f61-49d4-b705-6d8201b3579a): XML status="active"; equipment-status.csv state KO (non fonctionnel, not working) [E2]; 34.04 m from the StopPlace centroid
+  LiftEquipment 'ASC.PMR 1013 ASA5' (location: Voies 52 et 54 / terrasse médiane; id 003f7009-a023-452e-9eb2-5d8067b93abb): XML status="active"; equipment-status.csv state KO (non fonctionnel, not working) [E3]; 11.07 m from the StopPlace centroid
+  LiftEquipment 'ASC.PMR 1012 ASA4' (location: Accès rue de l'acqueduc / terrasse médiane; id 283cbcc0-83e2-406f-b7ff-4906d6f0f92c): XML status="active"; equipment-status.csv state OK (fonctionnel, working); 5.55 m from the StopPlace centroid
+- Also 42 escalators/travelators (2 not OK); escalators are not step-free for wheelchairs.
+- 4 quays (Voie 54, Voie 52, Voie 51, Voie 53); 4 of them have exactly the StopPlace centroid as coordinates, Description: 'Les coordonnées du quai sont ceux de la gare' [E4]. Quay geometry therefore cannot show which lift reaches which quay.
+- Voie 54: lifts whose location text names it: ASC.PMR 1011 ASA3 = OK; ASC.PMR 1013 ASA5 = KO
+- Voie 52: lifts whose location text names it: ASC.PMR 1011 ASA3 = OK; ASC.PMR 1013 ASA5 = KO
+- Voie 51: lifts whose location text names it: ASC.PMR 1014 ASA6 = KO
+- Voie 53: lifts whose location text names it: ASC.PMR 1014 ASA6 = KO
+
+SOURCE NOTES (definitions, scope, caveats)
+- The NeTEx file holds only StopPlace, Quay and EquipmentPlace data: no SitePathLink, NavigationPath or AccessSpace elements, so no lift-to-quay route connectivity is published. The equipment-status state is an hourly, non-contractual snapshot.
+- status-metadata.json defines Etat de fonctionnement: OK : fonctionnel, KO : non fonctionnel , Inconnu : état inconnu; the state is computed from technical parameters reported by the equipment and maintenance updates, is updated every hour and is not contractual for availability [E5]. Dataset 'Etat de fonctionnement des équipements d'élévatique en gare', data_processed 2026-11-04T07:30:13+00:00, update_frequency HOURLY.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] NeTEx_20261102.xml, StopPlace FR:75110:LMO:b1fb9e27-f0db-46bf-a753-dd21a7e306e3:LOC AccessibilityAssessment (line 189548): WheelchairAccess=true, StepFreeAccess=true
+[E2] equipment-status.csv, Id_equipement=ce27072a-9f61-49d4-b705-6d8201b3579a (line 2211), Etat de fonctionnement: ASC.PMR 1014 ASA6: KO
+[E3] equipment-status.csv, Id_equipement=003f7009-a023-452e-9eb2-5d8067b93abb (line 1083), Etat de fonctionnement: ASC.PMR 1013 ASA5: KO
+[E4] NeTEx_20261102.xml, Quay elements of FR:75110:LMO:b1fb9e27-f0db-46bf-a753-dd21a7e306e3:LOC (lines 190375-190456): 4 of 4 quay centroids = station centroid
+[E5] status-metadata.json, metas.default.description: OK = fonctionnel, KO = non fonctionnel, Inconnu = état inconnu
+
+
+STDERR

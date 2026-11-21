@@ -1,0 +1,522 @@
+====================================================================================================
+[19aaa756-f839-4c0a-b5e9-74e3f468d757] family=helsinki_graph (1.0s, 2225 chars)
+Q: There are quite a few OsmRoad records. Can I call that the number of separate roads? Give me a concrete counterexample from this snapshot.
+CONTEXT: Supplied historical SQLite projection; the road inventory means records with the exact OsmRoad label. Counts mean records unless otherwise requested.
+
+ANSWER (composed by the toolkit)
+No. The 20,666 OsmRoad records are OSM elements, not separate roads: for example, the single street Hämeentie is stored as 159 separate way records and 5,277 records are point nodes rather than road segments (including 2,231 highway=street_lamp nodes), and 91 records are relations.
+
+FACTS (computed from the sources)
+- OsmRoad inventory (exact label): 20666 records [E1]. By OSM element type: node records = 5277, way records = 15298, relation records = 91.
+- Counterexample: the single street "Hämeentie" is stored as 159 separate OsmRoad way records (e.g. osm:way/1041509570, osm:way/1041509571, osm:way/1041509572), so one road is many records [E2].
+- 5277 of the records are OSM nodes (points such as highway=street_lamp 2231, highway=crossing 1871), not road segments; 91 are relations [E3]. So the record count is not a count of separate roads.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Exact label membership matters: Building, OsmBuilding and OsmFeature are different labels, and a node can have several labels." [E4]
+- SourceGuide.md: "It is not a new municipal survey." [E5]
+- Attribution.md: "Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, not the complete upstream Neo4j dump or a current city census." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmRoad, grouped by properties_json.osm_type: 20666 OsmRoad records: way 15298, node 5277, relation 91
+[E2] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmRoad, osm_type=way, properties_json.name=Hämeentie: 159 separate way records named Hämeentie
+[E3] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmRoad, osm_type=node, properties_json.osm_highway: 5277 node records, e.g. highway=street_lamp 2231, highway=crossing 1871
+[E4] SourceGuide.md, paragraph 2: Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+[E5] SourceGuide.md, paragraph 1: It is not a new municipal survey.
+[E6] Attribution.md, paragraph 6: Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, no
+====================================================================================================
+[2a8b8787-8241-471b-8632-719c37740344] family=helsinki_graph (0.0s, 1822 chars)
+Q: The sheet has 27.52 by the roof. Is that the height of our building above ground? What number should I use for its recorded height?
+CONTEXT: CityGML building BID_d3926519-85df-4b0f-9382-b717628195bb, Lautatarhankatu 10, with OSM enrichment. Projected coordinates use EPSG:3879 metres; report geographic coordinates as WGS84 longitude, latitude.
+
+ANSWER (composed by the toolkit)
+No. 27.52 is the stored HighestRoof value (also stored as LowestRoof and BREC_BuildingHeightNN), a roof elevation on the same vertical scale as the stored GroundLevel of 3.39, not the height of Lautatarhankatu 10 above ground. Use the recorded height (measured_height) of 24.13 m, which equals HighestRoof 27.52 minus GroundLevel 3.39.
+
+FACTS (computed from the sources)
+- Recorded building height of Lautatarhankatu 10 (BID_d3926519-85df-4b0f-9382-b717628195bb): measured_height = 24.13 m (unit urn:adv:uom:m); the record description reads "Building, 24.13 m tall, Flat Roof roof, at (25498468.9, 6675083.2)" [E1].
+- Stored roof and ground levels: HighestRoof = 27.52, LowestRoof = 27.52, GroundLevel = 3.39, BREC_BuildingHeightNN = 27.52; HighestRoof - GroundLevel = 24.13 m, which equals measured_height. Envelope z range 3.39 to 27.59 m [E1].
+- The value 27.52 in the question is the stored highestroof, lowestroof, brec_buildingheightnn value: a roof level on the same vertical scale as GroundLevel = 3.39 (an elevation, not a height above ground). Height above ground is the recorded measured_height = 24.13 m [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Source identity, match metadata, reported heights, envelope coordinates and construction/processing dates remain separate values." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=BID_d3926519-85df-4b0f-9382-b717628195bb, properties_json: measured_height, measured_height_uom, highestroof, lowestroof, groundlevel, brec_buildingheightnn, bbox_min_z, bbox_max_z: measured_height=24.13, highestroof=27.52, groundlevel=3.39
+[E2] SourceGuide.md, paragraph 3: Source identity, match metadata, reported heights, envelope coordinates and construction
+====================================================================================================
+[3fb0bfdb-6b77-47a2-a447-648f0f81a17e] family=helsinki_graph (0.6s, 1522 chars)
+Q: I need a headline count for the building inventory. How many Building records do we have, and how many original CityGML IDs under the stated normalisation rule?
+CONTEXT: Supplied SQLite projection; the building inventory means exact Building-labelled nodes. For normalised original CityGML IDs, the reporting convention is source_gml_id when present, otherwise id. Round percentages and mean height to two decimals.
+
+ANSWER (composed by the toolkit)
+The building inventory has 2,980 Building-labelled records, which represent 2,919 distinct original CityGML IDs when source_gml_id is used where present and id otherwise. The difference is 61 records whose normalised ID repeats another record's ID (for example synthesized ids carrying a source_gml_id).
+
+FACTS (computed from the sources)
+- Building inventory (nodes whose labels include exactly 'Building'): 2980 records [E1].
+- Distinct original CityGML IDs, normalised as source_gml_id when present otherwise id: 2919 [E2]. 61 records carry source_gml_id (id_synthesized = true); 61 records repeat an ID already used, e.g. BID_cc9e190f-eb2a-4d7b-8f4d-e46176111183__helsinki_citygml2_lod2_2019_gml__1 -> BID_cc9e190f-eb2a-4d7b-8f4d-e46176111183.
+- Other labels are separate: OsmBuilding = 3157, OsmFeature = 55930 nodes (not Building records).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Exact label membership matters: Building, OsmBuilding and OsmFeature are different labels, and a node can have several labels." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, labels_json contains exact label Building: 2980 Building-labelled nodes
+[E2] helsinki_graph.sqlite, table nodes, labels_json contains exact label Building, properties_json source_gml_id else id: 2919 distinct normalised CityGML IDs
+[E3] SourceGuide.md, paragraph 2: Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+====================================================================================================
+[459ba5de-4725-4d39-81fc-162853319778] family=helsinki_graph (0.0s, 1308 chars)
+Q: Could you break the OsmRoad inventory down into OSM nodes, ways and relations? Keep the three record counts separate.
+CONTEXT: Supplied historical SQLite projection; the road inventory means records with the exact OsmRoad label. Counts mean records unless otherwise requested.
+
+ANSWER (composed by the toolkit)
+The OsmRoad inventory (records with the exact OsmRoad label) has 20,666 records: 5,277 OSM nodes, 15,298 ways and 91 relations.
+
+FACTS (computed from the sources)
+- OsmRoad inventory (exact label): 20666 records [E1]. By OSM element type: node records = 5277, way records = 15298, relation records = 91.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Exact label membership matters: Building, OsmBuilding and OsmFeature are different labels, and a node can have several labels." [E2]
+- SourceGuide.md: "It is not a new municipal survey." [E3]
+- Attribution.md: "Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, not the complete upstream Neo4j dump or a current city census." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmRoad, grouped by properties_json.osm_type: 20666 OsmRoad records: way 15298, node 5277, relation 91
+[E2] SourceGuide.md, paragraph 2: Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+[E3] SourceGuide.md, paragraph 1: It is not a new municipal survey.
+[E4] Attribution.md, paragraph 6: Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, no
+====================================================================================================
+[48fc0042-3f5d-4c6b-9990-6f74fc9ad0b2] family=helsinki_graph (0.0s, 1332 chars)
+Q: How many of the CityGML Building records have at least one OSM enrichment link, and what percentage is that? I don’t want a link count mistaken for a building count.
+CONTEXT: Supplied SQLite projection; the building inventory means exact Building-labelled nodes. For normalised original CityGML IDs, the reporting convention is source_gml_id when present, otherwise id. Round percentages and mean height to two decimals.
+
+ANSWER (composed by the toolkit)
+2,476 of the 2,980 CityGML Building records (83.09%) have at least one OSM enrichment (ENRICHED_BY) link. The join itself has 3,011 links, which is a link count, not a building count, because a building can have several links.
+
+FACTS (computed from the sources)
+- ENRICHED_BY join: 3011 link rows (edges); 2476 distinct CityGML Building records (start nodes); 2484 distinct OSM objects (end nodes) [E1].
+- Buildings with at least one OSM enrichment link = 2476 of 2980 Building records = 83.09%; 504 Building records have none [E1].
+- Links by OSM target label: OsmBuilding = 2712; OsmPOI = 299. Links exceed both object counts because one building can link several OSM objects and one OSM object can be linked from several buildings.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when counting objects." [E2]
+- SourceGuide.md: "The schema does not make every join one-to-one." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table edges, relationship_type=ENRICHED_BY: 3011 edges, 2476 distinct start Buildings, 2484 distinct end OSM nodes
+[E2] SourceGuide.md, paragraph 3: Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when c
+====================================================================================================
+[500b8f3b-c95a-498f-ac8a-94fde998e5f8] family=helsinki_graph (0.2s, 2103 chars)
+Q: Can you give me a normal longitude/latitude pin for the stored centre of this building? The cartesian SRID field has confused me.
+CONTEXT: CityGML building BID_d3926519-85df-4b0f-9382-b717628195bb, Lautatarhankatu 10, with OSM enrichment. Projected coordinates use EPSG:3879 metres; report geographic coordinates as WGS84 longitude, latitude.
+
+ANSWER (composed by the toolkit)
+The stored centre of Lautatarhankatu 10 (center_x 25498468.916, center_y 6675083.217 in EPSG:3879 metres) is at WGS84 longitude 24.972404, latitude 60.188577. The location field's SRID 7203 "cartesian" is Neo4j's generic cartesian point type, not a geographic coordinate system: its numbers are the same EPSG:3879 metres, not degrees, so they must be transformed before use as a pin.
+
+FACTS (computed from the sources)
+- Stored centre of Lautatarhankatu 10 (BID_d3926519-85df-4b0f-9382-b717628195bb): center_x = 25498468.916, center_y = 6675083.217 (EPSG:3879 easting, northing in metres) [E1]. Transformed to WGS84 (pyproj, EPSG:3879 -> EPSG:4326, x/y order): longitude 24.972404, latitude 60.188577 (lon, lat = 24.972404, 60.188577; about 60.18858 N, 24.97240 E).
+- The location property is a Neo4j point with the same numbers [25498468.916, 6675083.217] and crs srid 7203 name "cartesian": that is Neo4j's generic cartesian point type, not a geographic CRS; the numbers are EPSG:3879 metres, not degrees [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- The stored centre equals the midpoint of the building's bbox envelope (bbox_min/max x, y), so it is an envelope centre, not a footprint centroid or entrance.
+- Dataset node crs = urn:ogc:drf:crs:EPSG::3879 [E2].
+- SourceProjection.json coverage.original_properties: "Neo4j points are represented by their API JSON objects." [E3]
+- SourceGuide.md: "Projected coordinates use EPSG:3879 metres; z is in metres." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=BID_d3926519-85df-4b0f-9382-b717628195bb, properties_json: center_x, center_y, location: stored centre E 25498468.916, N 6675083.217 (EPSG:3879); location srid 7203 cartesian
+[E2] helsinki_graph.sqlite, table nodes, label Dataset, properties_json.crs: crs = urn:ogc:drf:crs:EPSG::3879
+[E3] SourceProjection.json, coverage.original_properties: Neo4j points are represented by their API JSON objects.
+[E4] SourceGuide.md, paragraph 4: Projected coordinates use EPSG:3879 metres; z is in metres.
+====================================================================================================
+[509b3d77-2779-4b59-acf8-6651158deb64] family=helsinki_graph (0.0s, 1409 chars)
+Q: The enrichment join gives me 3,011 rows. Could you separate the number of links, CityGML Building records and OSM objects represented in that join?
+CONTEXT: Supplied SQLite projection; the building inventory means exact Building-labelled nodes. For normalised original CityGML IDs, the reporting convention is source_gml_id when present, otherwise id. Round percentages and mean height to two decimals.
+
+ANSWER (composed by the toolkit)
+The 3,011 ENRICHED_BY rows are 3,011 links (2,712 to OsmBuilding and 299 to OsmPOI), and they connect 2,476 distinct CityGML Building records to 2,484 distinct OSM objects. The three counts differ because one building can link several OSM objects and one OSM object can be linked from several buildings.
+
+FACTS (computed from the sources)
+- ENRICHED_BY join: 3011 link rows (edges); 2476 distinct CityGML Building records (start nodes); 2484 distinct OSM objects (end nodes) [E1].
+- Buildings with at least one OSM enrichment link = 2476 of 2980 Building records = 83.09%; 504 Building records have none [E1].
+- Links by OSM target label: OsmBuilding = 2712; OsmPOI = 299. Links exceed both object counts because one building can link several OSM objects and one OSM object can be linked from several buildings.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when counting objects." [E2]
+- SourceGuide.md: "The schema does not make every join one-to-one." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table edges, relationship_type=ENRICHED_BY: 3011 edges, 2476 distinct start Buildings, 2484 distinct end OSM nodes
+[E2] SourceGuide.md, paragraph 3: Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when c
+====================================================================================================
+[6644b254-578e-45bc-958b-82afa3a42abb] family=helsinki_graph (0.0s, 2603 chars)
+Q: For a rough hypothetical screen, assume panels can use 60% of that coordinate-derived roof surface at 200 Wp per square metre of panel. What peak capacity does that give us in kWp? This is not a generation forecast.
+CONTEXT: CityGML building BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf; LoD2 RoofSurface geometry only. Coordinates use EPSG:3879 metres with metre z. Surface area excludes interior holes; tilt is measured above horizontal. Report surface and plan areas to 0.1 m², rounding only at the end.
+
+ANSWER (composed by the toolkit)
+Using 60% of the 148.7 m² coordinate-derived roof surface gives 89.23 m² of panel, and at 200 Wp per m² that is a hypothetical peak capacity of 17.85 kWp (17,845.9 Wp). This is a peak-capacity screen under the stated assumptions, not a generation forecast.
+
+FACTS (computed from the sources)
+- RoofSurface 1 (faceuuid 14a39745-29a8-491e-b9ae-26fffb77e02f, LoD2): area from 3D ring coordinates = 74.3582 m2 (≈ 74.4 m2); horizontal plan projection = 57.0005 m2 (≈ 57.0 m2); tilt above horizontal from the plane normal = 39.95° (≈ 40.0°); stored fields: area = 74.4, roofpitch = 50.0, rooforientation = 166.0; 1 ring(s), 0 interior hole(s) [E1].
+- RoofSurface 2 (faceuuid b9470154-bb15-4253-bdb2-85f01a22d195, LoD2): area from 3D ring coordinates = 74.3575 m2 (≈ 74.4 m2); horizontal plan projection = 56.9995 m2 (≈ 57.0 m2); tilt above horizontal from the plane normal = 39.95° (≈ 40.0°); stored fields: area = 74.4, roofpitch = 50.0, rooforientation = 346.0; 1 ring(s), 0 interior hole(s) [E2].
+- Total RoofSurface surface area from 3D coordinates (2 surfaces, LoD2, holes excluded) = 148.7158 m2, reported to 0.1 m2 = 148.7 m2. Sum of the rounded stored area fields = 148.8 m2 (for comparison only).
+- Hypothetical peak capacity = 3D roof area 148.7158 m2 x 60% usable x 200 Wp/m2 = 89.23 m2 of panel x 200 Wp/m2 = 17,845.9 Wp = 17.85 kWp (≈ 17.8 kWp). This is installed peak capacity under the stated assumptions, not an energy generation (kWh) forecast.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3." [E3]
+- SourceGuide.md: "Keep surface type and LoD explicit to avoid counting the same building through several representations." [E3]
+- SourceGuide.md: "Keep original stored field values even if a requested calculation uses a different explicit definition." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING: RoofSurface 1: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+[E2] helsinki_graph.sqlite, table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING: RoofSurface 2: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+[E3] SourceGuide.md, paragraph 4: A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.
+====================================================================================================
+[6a453029-bb63-428b-99a3-d53c19ba7cd7] family=helsinki_graph (0.0s, 1107 chars)
+Q: What is the average recorded building height? Please leave unknown heights out rather than treating them as zero, and tell me how many records are missing it.
+CONTEXT: Supplied SQLite projection; the building inventory means exact Building-labelled nodes. For normalised original CityGML IDs, the reporting convention is source_gml_id when present, otherwise id. Round percentages and mean height to two decimals.
+
+ANSWER (composed by the toolkit)
+The average recorded building height (measured_height) is 13.59 m across the 2,972 Building records that have a value. 8 of the 2,980 records have no recorded height and were left out rather than counted as zero.
+
+FACTS (computed from the sources)
+- Mean recorded building height (measured_height, unit urn:adv:uom:m) over the 2972 Building records that have it = 13.5935 m ≈ 13.59 m; 8 of 2980 records have no measured_height and are excluded, not counted as zero (range 0.26 to 135.0 m) [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Missing properties are not zero or negative observations." [E2]
+- SourceGuide.md: "Source identity, match metadata, reported heights, envelope coordinates and construction/processing dates remain separate values." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, labels_json contains exact label Building, properties_json.measured_height: 2972 values, mean 13.59 m, 8 missing
+[E2] SourceGuide.md, paragraph 3: Missing properties are not zero or negative observations.
+====================================================================================================
+[714cbc1b-8f9f-40ac-bf99-5ec7b136a61f] family=helsinki_graph (0.0s, 1802 chars)
+Q: For woodland relation 76186, what access is actually tagged? Does that also establish that it is legally protected woodland?
+CONTEXT: Exact OsmVegetation label; OSM relations 64489 and 76186. Requested bounding-box areas mean rectangular envelopes in EPSG:3879 metres, reported in hectares to two decimals.
+
+ANSWER (composed by the toolkit)
+OSM relation 76186 is tagged access=yes (alongside natural=wood and hoitoluokitus_viheralue=C1). No, that does not establish legal protection: an access tag only records OSM access permission, and the record carries no protection-designation tag (such as protect_class or boundary=protected_area), so protected status cannot be concluded from this record.
+
+FACTS (computed from the sources)
+- osm:relation/76186 (labels Entity/OsmFeature/OsmVegetation, name ""): tags natural=wood, access=yes, hoitoluokitus_viheralue=C1, type=multipolygon; matched = false, unmatched_reason = no_pykci_type [E1].
+- Not tagged on osm:relation/76186: fee, opening_hours, operator, covered, capacity, protect_class, protected, boundary, designation, leisure, landuse, amenity. Absent tags are unknowns, not negative observations [E1].
+- Access as tagged on osm:relation/76186: access=yes (an OSM access-permission tag) [E1].
+- No protection-designation tag (protect_class, protected, boundary=protected_area, designation) is recorded on osm:relation/76186; an access tag or a maintenance/class tag is not a legal protection status, so legal protection cannot be established from this OSM record [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Missing properties are not zero or negative observations." [E2]
+- SourceGuide.md: "It is not a new municipal survey." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=osm:relation/76186, properties_json (osm_* and other_tags): tags natural=wood, access=yes, hoitoluokitus_viheralue=C1, type=multipolygon
+[E2] SourceGuide.md, paragraph 3: Missing properties are not zero or negative observations.
+[E3] SourceGuide.md, paragraph 1: It is not a new municipal survey.
+====================================================================================================
+[76114296-9a50-4c3f-b5b6-508671a9a4d3] family=helsinki_graph (0.0s, 1723 chars)
+Q: How far is this parking object from our office centre in a straight line? And can I quote that as the walking distance?
+CONTEXT: OSM relation 14189463, id osm:relation/14189463, in the supplied graph snapshot. Distance to the Lautatarhankatu 10 office means two-dimensional straight-line distance between their stored centres in EPSG:3879, reported to 0.1 m.
+
+ANSWER (composed by the toolkit)
+The straight-line (2D) distance between the stored centres of OSM relation 14189463 (bicycle parking) and Lautatarhankatu 10 in EPSG:3879 is 539.3 m. No, it should not be quoted as a walking distance: it is a geometric distance between two centre points, the projection contains no walking route, and a real walking route along streets and paths would normally be longer.
+
+FACTS (computed from the sources)
+- osm:relation/14189463 (labels Entity/OsmFeature/OsmPOI, name ""): tags amenity=bicycle_parking, bicycle_parking=stands, capacity=20, covered=no, fee=no, type=multipolygon; matched = false, unmatched_reason = no_containing_building [E1].
+- Straight-line 2D distance between the stored centres of osm:relation/14189463 (25498657.802, 6674578.071) and Lautatarhankatu 10 (25498468.916, 6675083.217) in EPSG:3879 = 539.3053 m ≈ 539.3 m [E3][E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- A straight-line distance between stored centres is not a walking distance: the projection holds no routed path between them, and real walking routes follow streets and paths, so they are normally longer.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=osm:relation/14189463, properties_json (osm_* and other_tags): tags amenity=bicycle_parking, bicycle_parking=stands, capacity=20, covered=no, fee=no
+[E2] helsinki_graph.sqlite, table nodes, original_id=BID_d3926519-85df-4b0f-9382-b717628195bb, properties_json center_x, center_y: Lautatarhankatu 10 centre E 25498468.916, N 6675083.217
+[E3] helsinki_graph.sqlite, table nodes, original_id=osm:relation/14189463, properties_json center_x, center_y: centre E 25498657.802, N 6674578.071
+====================================================================================================
+[84a433c1-06b2-4a0e-ad6b-ef618e766cfd] family=helsinki_graph (0.0s, 2969 chars)
+Q: For our report, tilt means the roof plane’s angle above horizontal. What tilt do the two coordinate-derived roof planes have? Can I just copy the stored roofpitch value?
+CONTEXT: CityGML building BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf; LoD2 RoofSurface geometry only. Coordinates use EPSG:3879 metres with metre z. Surface area excludes interior holes; tilt is measured above horizontal. Report surface and plan areas to 0.1 m², rounding only at the end.
+
+ANSWER (composed by the toolkit)
+The two coordinate-derived roof planes each tilt about 40.0° above horizontal (39.95° and 39.95°, from the 3D plane normals). No, the stored roofpitch value (50.0) should not be copied as the tilt: it does not equal the computed angle above horizontal, and it instead matches 90° minus that angle, so it appears to be measured from vertical.
+
+FACTS (computed from the sources)
+- RoofSurface 1 (faceuuid 14a39745-29a8-491e-b9ae-26fffb77e02f, LoD2): area from 3D ring coordinates = 74.3582 m2 (≈ 74.4 m2); horizontal plan projection = 57.0005 m2 (≈ 57.0 m2); tilt above horizontal from the plane normal = 39.95° (≈ 40.0°); stored fields: area = 74.4, roofpitch = 50.0, rooforientation = 166.0; 1 ring(s), 0 interior hole(s) [E1].
+- RoofSurface 2 (faceuuid b9470154-bb15-4253-bdb2-85f01a22d195, LoD2): area from 3D ring coordinates = 74.3575 m2 (≈ 74.4 m2); horizontal plan projection = 56.9995 m2 (≈ 57.0 m2); tilt above horizontal from the plane normal = 39.95° (≈ 40.0°); stored fields: area = 74.4, roofpitch = 50.0, rooforientation = 346.0; 1 ring(s), 0 interior hole(s) [E2].
+- Total RoofSurface surface area from 3D coordinates (2 surfaces, LoD2, holes excluded) = 148.7158 m2, reported to 0.1 m2 = 148.7 m2. Sum of the rounded stored area fields = 148.8 m2 (for comparison only).
+- Plan (horizontal) area of these 2 surfaces = 114.0000 m2 ≈ 114.0 m2. It understates the sloping 3D area by 34.7 m2 = (3D - plan) / 3D = 23.3% of the sloping area (equivalently the sloping area is 30.5% larger than the plan area).
+- Tilt above horizontal (from 3D plane normals): surface 1 = 40.0°; surface 2 = 40.0°. The stored roofpitch value(s) 50.0 do not equal these tilts, so the stored field cannot be copied as tilt above horizontal (90° minus the stored 50.0 = 40.0°, so the stored value appears to use a different reference).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3." [E3]
+- SourceGuide.md: "Keep surface type and LoD explicit to avoid counting the same building through several representations." [E3]
+- SourceGuide.md: "Keep original stored field values even if a requested calculation uses a different explicit definition." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING: RoofSurface 1: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+[E2] helsinki_graph.sqlite, table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING: RoofSurface 2: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+[E3] SourceGuide.md, paragraph 4: A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.
+====================================================================================================
+[932968c4-46a9-496e-bce8-7f3bf19ccabe] family=helsinki_graph (0.0s, 1800 chars)
+Q: We have 12 people cycling to the visit and need parking that is free of charge and covered. Which parts of that brief does this candidate meet or fail, based on what is recorded?
+CONTEXT: OSM relation 14189463, id osm:relation/14189463, in the supplied graph snapshot. Distance to the Lautatarhankatu 10 office means two-dimensional straight-line distance between their stored centres in EPSG:3879, reported to 0.1 m.
+
+ANSWER (composed by the toolkit)
+Based on what is recorded, OSM relation 14189463 meets the capacity need, with a recorded capacity of 20 for 12 people, meets the free-of-charge requirement (fee=no), but fails the covered requirement (covered=no). The capacity is the mapped number of spaces, not live availability and fee=no records that no fee is charged, not that spaces will be available.
+
+FACTS (computed from the sources)
+- osm:relation/14189463 (labels Entity/OsmFeature/OsmPOI, name ""): tags amenity=bicycle_parking, bicycle_parking=stands, capacity=20, covered=no, fee=no, type=multipolygon; matched = false, unmatched_reason = no_containing_building [E1].
+- Not tagged on osm:relation/14189463: access, opening_hours, operator, protect_class, protected, boundary, designation, leisure, natural, landuse. Absent tags are unknowns, not negative observations [E1].
+- Brief check for osm:relation/14189463: capacity: recorded capacity=20 >= 12 needed -> meets on recorded capacity (not live free spaces); free of charge: fee=no -> meets (no fee recorded); covered: covered=no -> fails (recorded as not covered) [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Missing properties are not zero or negative observations." [E2]
+- SourceGuide.md: "It is not a new municipal survey." [E3]
+- SourceGuide.md: "OSM fee=no describes no fee, not live availability." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=osm:relation/14189463, properties_json (osm_* and other_tags): tags amenity=bicycle_parking, bicycle_parking=stands, capacity=20, covered=no, fee=no
+[E2] SourceGuide.md, paragraph 3: Missing properties are not zero or negative observations.
+[E3] SourceGuide.md, paragraph 1: It is not a new municipal survey.
+====================================================================================================
+[9a369e5e-aaa3-422c-85a5-5b45d3012909] family=helsinki_graph (0.0s, 2331 chars)
+Q: For the roof screening, how much roof surface do we actually have? Please calculate it from the 3D coordinates rather than just adding the rounded area fields.
+CONTEXT: CityGML building BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf; LoD2 RoofSurface geometry only. Coordinates use EPSG:3879 metres with metre z. Surface area excludes interior holes; tilt is measured above horizontal. Report surface and plan areas to 0.1 m², rounding only at the end.
+
+ANSWER (composed by the toolkit)
+From the 3D ring coordinates, the two LoD2 roof surfaces (RoofSurface) measure 74.36 m² and 74.36 m², a combined roof surface area of 148.7 m² (148.7158 m² before rounding). Adding the rounded stored area fields instead would give 148.8 m².
+
+FACTS (computed from the sources)
+- RoofSurface 1 (faceuuid 14a39745-29a8-491e-b9ae-26fffb77e02f, LoD2): area from 3D ring coordinates = 74.3582 m2 (≈ 74.4 m2); horizontal plan projection = 57.0005 m2 (≈ 57.0 m2); tilt above horizontal from the plane normal = 39.95° (≈ 40.0°); stored fields: area = 74.4, roofpitch = 50.0, rooforientation = 166.0; 1 ring(s), 0 interior hole(s) [E1].
+- RoofSurface 2 (faceuuid b9470154-bb15-4253-bdb2-85f01a22d195, LoD2): area from 3D ring coordinates = 74.3575 m2 (≈ 74.4 m2); horizontal plan projection = 56.9995 m2 (≈ 57.0 m2); tilt above horizontal from the plane normal = 39.95° (≈ 40.0°); stored fields: area = 74.4, roofpitch = 50.0, rooforientation = 346.0; 1 ring(s), 0 interior hole(s) [E2].
+- Total RoofSurface surface area from 3D coordinates (2 surfaces, LoD2, holes excluded) = 148.7158 m2, reported to 0.1 m2 = 148.7 m2. Sum of the rounded stored area fields = 148.8 m2 (for comparison only).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3." [E3]
+- SourceGuide.md: "Keep surface type and LoD explicit to avoid counting the same building through several representations." [E3]
+- SourceGuide.md: "Keep original stored field values even if a requested calculation uses a different explicit definition." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING: RoofSurface 1: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+[E2] helsinki_graph.sqlite, table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING: RoofSurface 2: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+[E3] SourceGuide.md, paragraph 4: A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.
+====================================================================================================
+[a106b266-075d-4e01-a9f0-9565d5c81f99] family=helsinki_graph (0.0s, 2513 chars)
+Q: If I measure those roof faces from above instead, what area do I get, and how much does that understate their combined sloping surface area in percentage terms?
+CONTEXT: CityGML building BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf; LoD2 RoofSurface geometry only. Coordinates use EPSG:3879 metres with metre z. Surface area excludes interior holes; tilt is measured above horizontal. Report surface and plan areas to 0.1 m², rounding only at the end.
+
+ANSWER (composed by the toolkit)
+Measured from above, the two roof faces have a plan (horizontal) area of 114.0 m², which understates their combined sloping surface area of 148.7 m² by 34.7 m², or 23.3% of the sloping area.
+
+FACTS (computed from the sources)
+- RoofSurface 1 (faceuuid 14a39745-29a8-491e-b9ae-26fffb77e02f, LoD2): area from 3D ring coordinates = 74.3582 m2 (≈ 74.4 m2); horizontal plan projection = 57.0005 m2 (≈ 57.0 m2); tilt above horizontal from the plane normal = 39.95° (≈ 40.0°); stored fields: area = 74.4, roofpitch = 50.0, rooforientation = 166.0; 1 ring(s), 0 interior hole(s) [E1].
+- RoofSurface 2 (faceuuid b9470154-bb15-4253-bdb2-85f01a22d195, LoD2): area from 3D ring coordinates = 74.3575 m2 (≈ 74.4 m2); horizontal plan projection = 56.9995 m2 (≈ 57.0 m2); tilt above horizontal from the plane normal = 39.95° (≈ 40.0°); stored fields: area = 74.4, roofpitch = 50.0, rooforientation = 346.0; 1 ring(s), 0 interior hole(s) [E2].
+- Total RoofSurface surface area from 3D coordinates (2 surfaces, LoD2, holes excluded) = 148.7158 m2, reported to 0.1 m2 = 148.7 m2. Sum of the rounded stored area fields = 148.8 m2 (for comparison only).
+- Plan (horizontal) area of these 2 surfaces = 114.0000 m2 ≈ 114.0 m2. It understates the sloping 3D area by 34.7 m2 = (3D - plan) / 3D = 23.3% of the sloping area (equivalently the sloping area is 30.5% larger than the plan area).
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3." [E3]
+- SourceGuide.md: "Keep surface type and LoD explicit to avoid counting the same building through several representations." [E3]
+- SourceGuide.md: "Keep original stored field values even if a requested calculation uses a different explicit definition." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING: RoofSurface 1: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+[E2] helsinki_graph.sqlite, table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING: RoofSurface 2: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+[E3] SourceGuide.md, paragraph 4: A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.
+====================================================================================================
+[b7a8ef8c-d345-4244-a4ec-52efaa54875c] family=helsinki_graph (0.0s, 1724 chars)
+Q: How many OsmRoad node records are tagged street_lamp in this extract? I only need the snapshot count, not a claim about every working streetlight in Helsinki.
+CONTEXT: Supplied historical SQLite projection; the road inventory means records with the exact OsmRoad label. Counts mean records unless otherwise requested.
+
+ANSWER (composed by the toolkit)
+There are 2,231 OsmRoad node records tagged highway=street_lamp in this extract. That is a snapshot count of mapped OSM records, not a verified count of every working object on the ground.
+
+FACTS (computed from the sources)
+- OsmRoad inventory (exact label): 20666 records [E1]. By OSM element type: node records = 5277, way records = 15298, relation records = 91.
+- OsmRoad node records tagged highway=street_lamp in this snapshot: 2231 [E2]. This counts OSM records in the extract, not verified working objects on the ground.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Exact label membership matters: Building, OsmBuilding and OsmFeature are different labels, and a node can have several labels." [E3]
+- SourceGuide.md: "It is not a new municipal survey." [E4]
+- Attribution.md: "Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, not the complete upstream Neo4j dump or a current city census." [E5]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmRoad, grouped by properties_json.osm_type: 20666 OsmRoad records: way 15298, node 5277, relation 91
+[E2] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmRoad, osm_type=node, properties_json osm_highway=street_lamp: 2231 OsmRoad node records tagged highway=street_lamp
+[E3] SourceGuide.md, paragraph 2: Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+[E4] SourceGuide.md, paragraph 1: It is not a new municipal survey.
+[E5] Attribution.md, paragraph 6: Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, no
+====================================================================================================
+[bf4885d2-a29b-44d3-841f-c0b69a775fc2] family=helsinki_graph (0.0s, 2056 chars)
+Q: Is the OSM object linked to our Lautatarhankatu 10 record an exclusive match to that building, or is it shared? How many CityGML Building records point to it?
+CONTEXT: CityGML building BID_d3926519-85df-4b0f-9382-b717628195bb, Lautatarhankatu 10, with OSM enrichment. Projected coordinates use EPSG:3879 metres; report geographic coordinates as WGS84 longitude, latitude.
+
+ANSWER (composed by the toolkit)
+It is shared, not exclusive: the linked OSM object osm:relation/4126 ("Trooli") is pointed to by 3 CityGML Building records. This building's own link is a 1:n match that is not the primary one (Jaccard overlap 0.21).
+
+FACTS (computed from the sources)
+- Lautatarhankatu 10 (BID_d3926519-85df-4b0f-9382-b717628195bb) is linked by ENRICHED_BY to osm:relation/4126 (OsmFeature/OsmBuilding, name "Trooli"); edge match_type = 1:n, is_primary = False, jaccard = 0.2098, overlap_ratio = 0.9362 [E1].
+- osm:relation/4126 is shared, not exclusive: 3 distinct CityGML Building records point to it [E2]: Lautatarhankatu 10 BID_d3926519-85df-4b0f-9382-b717628195bb (is_primary=False, jaccard=0.2098); Ty�pajankatu 7 BID_0f3c9194-cacd-4b34-930c-731f0175ede6 (is_primary=True, jaccard=0.4451); Ty�pajankatu 9 BID_f7a2ff79-ebb4-49b5-b14e-546cc61f4432 (is_primary=False, jaccard=0.2459).
+- Building-side match metadata: osm_match_type = 1:n, osm_match_count = 1 (OSM objects linked from this building), osm_shared = True, osm_best_jaccard = 0.2098 [E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when counting objects." [E4]
+- SourceGuide.md: "The schema does not make every join one-to-one." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table edges, relationship_type=ENRICHED_BY, start BID_d3926519-85df-4b0f-9382-b717628195bb -> end osm:relation/4126: match_type=1:n, is_primary=False, jaccard=0.2098
+[E2] helsinki_graph.sqlite, table edges, relationship_type=ENRICHED_BY, end_node_id of osm:relation/4126: 3 ENRICHED_BY edges from 3 distinct Building records
+[E3] helsinki_graph.sqlite, table nodes, original_id=BID_d3926519-85df-4b0f-9382-b717628195bb, properties_json: osm_match_type, osm_match_count, osm_shared, osm_best_jaccard: osm_match_type=1:n, osm_shared=True
+[E4] SourceGuide.md, paragraph 3: Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when c
+====================================================================================================
+[c86fc038-81d4-468f-8a56-9febb3f4d6fc] family=helsinki_graph (0.3s, 1966 chars)
+Q: This parking object says matched=false and no_containing_building. Should we delete it as a nonexistent parking location?
+CONTEXT: OSM relation 14189463, id osm:relation/14189463, in the supplied graph snapshot. Distance to the Lautatarhankatu 10 office means two-dimensional straight-line distance between their stored centres in EPSG:3879, reported to 0.1 m.
+
+ANSWER (composed by the toolkit)
+No. matched=false with unmatched_reason=no_containing_building is enrichment match metadata: the matching step did not link this OSM object to a containing CityGML building, which is not evidence that the bicycle parking does not exist. The record still carries its OSM tags (amenity=bicycle_parking, bicycle_parking=stands and capacity=20), so it should be checked on the ground or in current OSM rather than deleted.
+
+FACTS (computed from the sources)
+- osm:relation/14189463 (labels Entity/OsmFeature/OsmPOI, name ""): tags amenity=bicycle_parking, bicycle_parking=stands, capacity=20, covered=no, fee=no, type=multipolygon; matched = false, unmatched_reason = no_containing_building [E1].
+- matched=false with unmatched_reason=no_containing_building is enrichment match metadata: the matching found no containing CityGML building for this OSM object. It does not say the object is absent; the record still carries its OSM tags. 3055 OsmPOI records share this reason [E1]. Do not delete it on this basis; verify on the ground or in current OSM.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Source identity, match metadata, reported heights, envelope coordinates and construction/processing dates remain separate values." [E2]
+- SourceGuide.md: "Missing properties are not zero or negative observations." [E2]
+- Attribution.md: "Source extract: finland-260704.osm.pbf, 4 July 2026, as identified by AuthentiCity." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=osm:relation/14189463, properties_json (osm_* and other_tags): tags amenity=bicycle_parking, bicycle_parking=stands, capacity=20, covered=no, fee=no
+[E2] SourceGuide.md, paragraph 3: Source identity, match metadata, reported heights, envelope coordinates and construction
+[E3] Attribution.md, paragraph 5: Source extract: finland-260704.osm.pbf, 4 July 2026, as identified by AuthentiCity.
+====================================================================================================
+[d04f0ac0-82ea-4bff-9434-c49fe2572435] family=helsinki_graph (0.0s, 1482 chars)
+Q: Was our office building completed in 2016? That date keeps appearing in the export. What completion date is actually recorded?
+CONTEXT: CityGML building BID_d3926519-85df-4b0f-9382-b717628195bb, Lautatarhankatu 10, with OSM enrichment. Projected coordinates use EPSG:3879 metres; report geographic coordinates as WGS84 longitude, latitude.
+
+ANSWER (composed by the toolkit)
+No. The recorded completion date (Valmistunut) for Lautatarhankatu 10 is 2002-05-23. The creation_date (2016-05-23) and integration_date (2016-10-28) are record processing dates, not the completion date, and they are where the 2016 date in the export comes from.
+
+FACTS (computed from the sources)
+- Recorded completion date of Lautatarhankatu 10 (BID_d3926519-85df-4b0f-9382-b717628195bb): Valmistunut (completed) = 2002-05-23 [E1].
+- Other dates on the record are processing dates, not completion: creation_date = 2016-05-23 (CityGML record creation), integration_date = 2016-10-28 (integration step by vcdb_user); building status rakennuksen_tila = voimassa [E1].
+- The year 2016 in the question matches creation_date, integration_date = 2016-05-23, 2016-10-28, not the completion date [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Source identity, match metadata, reported heights, envelope coordinates and construction/processing dates remain separate values." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=BID_d3926519-85df-4b0f-9382-b717628195bb, properties_json: valmistunut, creation_date, integration_date, rakennuksen_tila: valmistunut=2002-05-23, creation_date=2016-05-23, integration_date=2016-10-28, rakennuksen_tila=voimassa
+[E2] SourceGuide.md, paragraph 3: Source identity, match metadata, reported heights, envelope coordinates and construction
+====================================================================================================
+[d786546b-73ee-4896-a77c-05cfed583358] family=helsinki_graph (0.7s, 2214 chars)
+Q: How many records are in the vegetation inventory? I want to make sure nobody presents that as the number of individual trees.
+CONTEXT: Exact OsmVegetation label; OSM relations 64489 and 76186. Requested bounding-box areas mean rectangular envelopes in EPSG:3879 metres, reported in hectares to two decimals.
+
+ANSWER (composed by the toolkit)
+The OsmVegetation inventory has 1,264 records (1,246 ways, 18 relations and 0 nodes), which are mapped vegetation areas (OSM ways and relations) such as scrub, forest and park, not individual trees. Individually mapped trees (natural=tree) are a separate set of 5,161 OsmFurniture records, and even those are mapped OSM objects rather than a tree census.
+
+FACTS (computed from the sources)
+- OsmVegetation inventory (exact label): 1264 records [E1]. By OSM element type: node records = 0, way records = 1246, relation records = 18.
+- OsmVegetation records by natural/landuse/leisure tag value: scrub = 856, forest = 196, park = 103, wood = 67, heath = 40, grass = 2; natural=tree records under OsmVegetation = 0 [E2].
+- Individually mapped trees (natural=tree) sit under a different label: 5161 OsmFurniture node records [E3]. So the OsmVegetation record count is not a tree count.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Exact label membership matters: Building, OsmBuilding and OsmFeature are different labels, and a node can have several labels." [E4]
+- SourceGuide.md: "It is not a new municipal survey." [E5]
+- Attribution.md: "Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, not the complete upstream Neo4j dump or a current city census." [E6]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmVegetation, grouped by properties_json.osm_type: 1264 OsmVegetation records: way 1246, relation 18
+[E2] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmVegetation, properties_json osm_natural/osm_landuse/osm_leisure: scrub 856, forest 196, park 103, wood 67
+[E3] helsinki_graph.sqlite, table nodes, labels_json contains exact label OsmFurniture, properties_json.osm_natural=tree: 5161 natural=tree nodes
+[E4] SourceGuide.md, paragraph 2: Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+[E5] SourceGuide.md, paragraph 1: It is not a new municipal survey.
+[E6] Attribution.md, paragraph 6: Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, no
+====================================================================================================
+[ded0a7ba-148b-419e-92e7-e599850b1da1] family=helsinki_graph (0.0s, 2032 chars)
+Q: Should I describe this as a six-storey or a seven-storey building? The merged record seems to say both.
+CONTEXT: CityGML building BID_d3926519-85df-4b0f-9382-b717628195bb, Lautatarhankatu 10, with OSM enrichment. Projected coordinates use EPSG:3879 metres; report geographic coordinates as WGS84 longitude, latitude.
+
+ANSWER (composed by the toolkit)
+Describe it as a six-storey building: the CityGML attribute Kerroksia (number of storeys) for Lautatarhankatu 10 is 6.0. The value 7 comes from the separate OSM enrichment field osm_building_levels, copied from the linked OSM object osm:relation/4126 ("Trooli"), which is shared by 3 CityGML Building records, so it is an OSM value rather than this building's CityGML storey count.
+
+FACTS (computed from the sources)
+- CityGML attribute Kerroksia (number of storeys) for Lautatarhankatu 10 (BID_d3926519-85df-4b0f-9382-b717628195bb) = 6.0 (i.e. 6 storeys) [E1].
+- OSM enrichment value osm_building_levels (OSM building:levels) = 7; it comes from the linked OSM object, a different source from the CityGML attribute [E1].
+- The OSM object osm:relation/4126 ("Trooli", building:levels = 7) is shared by 3 CityGML Building records, so its level count describes the OSM object, not necessarily this one building [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceProjection.json coverage.original_properties: "Neo4j HTTP JSON serialisation preserves original property names/values, including XML strings, source IDs, geometry coordinate tokens and separate osm_* attributes." [E3]
+- SourceGuide.md: "Source identity, match metadata, reported heights, envelope coordinates and construction/processing dates remain separate values." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=BID_d3926519-85df-4b0f-9382-b717628195bb, properties_json: kerroksia, osm_building_levels: kerroksia=6.0, osm_building_levels=7
+[E2] helsinki_graph.sqlite, table edges, relationship_type=ENRICHED_BY, end_node_id of osm:relation/4126: osm:relation/4126 is linked from 3 Building records
+[E3] SourceProjection.json, coverage.original_properties: Neo4j HTTP JSON serialisation preserves original property names/values, including XML st
+[E4] SourceGuide.md, paragraph 3: Source identity, match metadata, reported heights, envelope coordinates and construction
+====================================================================================================
+[eb209d73-d2fa-4fa5-931e-88af42ce631f] family=helsinki_graph (0.2s, 1717 chars)
+Q: Can I use the Dataset node’s bounding box to fit every Building record on the map? Please check it against the actual records before I do.
+CONTEXT: Supplied SQLite projection; the building inventory means exact Building-labelled nodes. For normalised original CityGML IDs, the reporting convention is source_gml_id when present, otherwise id. Round percentages and mean height to two decimals.
+
+ANSWER (composed by the toolkit)
+No. The Dataset node's bounding box spans only 6.05 m by 8.47 m (x 25497748.5 to 25497754.549, y 6676278.095 to 6676286.565 in EPSG:3879) and fully contains only 1 of the 2,980 Building envelopes. The records actually span x 25497159.751 to 25500291.207 and y 6672444.921 to 6676865.235 (about 3.1 km by 4.4 km), so fit the map to an envelope computed from the Building records instead.
+
+FACTS (computed from the sources)
+- Dataset node bbox (EPSG:3879): x 25497748.5 to 25497754.549, y 6676278.095 to 6676286.565, z 2.681 to 6.163: only 6.05 m x 8.47 m [E1].
+- Actual envelope of all 2980 Building records: x 25497159.751 to 25500291.207, y 6672444.921 to 6676865.235 (3,131.5 m x 4,420.3 m), z -12.074 to 136.562 m [E2].
+- Verdict: No. Only 1 of 2980 Building envelopes lies fully inside the Dataset bbox (1 stored centres fall inside it), so the Dataset bbox cannot frame the records; use the envelope computed from the records instead [E1][E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Source identity, match metadata, reported heights, envelope coordinates and construction/processing dates remain separate values." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, label Dataset, properties_json bbox_min_x..bbox_max_z: Dataset bbox x 25497748.5-25497754.549, y 6676278.095-6676286.565
+[E2] helsinki_graph.sqlite, table nodes, labels_json contains exact label Building, properties_json bbox_min_x/y/z, bbox_max_x/y/z: records span x 25497159.751-25500291.207, y 6672444.921-6676865.235
+[E3] SourceGuide.md, paragraph 3: Source identity, match metadata, reported heights, envelope coordinates and construction
+====================================================================================================
+[eedab589-9360-484b-ad87-5480cc248aaf] family=helsinki_graph (0.0s, 1520 chars)
+Q: Relation 64489 is marked as a park. Can we confidently advertise it as an unrestricted public park just from this record?
+CONTEXT: Exact OsmVegetation label; OSM relations 64489 and 76186. Requested bounding-box areas mean rectangular envelopes in EPSG:3879 metres, reported in hectares to two decimals.
+
+ANSWER (composed by the toolkit)
+No. OSM relation 64489 is tagged operator=Korkeasaaren eläintarha and leisure=park, but it has no access, fee and opening_hours tag, so this record alone cannot establish that it is an unrestricted public park; absent tags are unknowns, not evidence of open access.
+
+FACTS (computed from the sources)
+- osm:relation/64489 (labels Entity/OsmFeature/OsmVegetation, name ""): tags operator=Korkeasaaren eläintarha, leisure=park, type=multipolygon; matched = false, unmatched_reason = no_pykci_type [E1].
+- Not tagged on osm:relation/64489: access, fee, opening_hours, covered, capacity, protect_class, protected, boundary, designation, natural, landuse, amenity. Absent tags are unknowns, not negative observations [E1].
+- Access as tagged on osm:relation/64489: no access tag, and no fee or opening_hours tag, so the record cannot establish unrestricted public access; operator=Korkeasaaren eläintarha [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide.md: "Missing properties are not zero or negative observations." [E2]
+- SourceGuide.md: "It is not a new municipal survey." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=osm:relation/64489, properties_json (osm_* and other_tags): tags operator=Korkeasaaren eläintarha, leisure=park, type=multipolygon
+[E2] SourceGuide.md, paragraph 3: Missing properties are not zero or negative observations.
+[E3] SourceGuide.md, paragraph 1: It is not a new municipal survey.
+====================================================================================================
+[efd50e33-9875-4550-a8a3-32819f631a73] family=helsinki_graph (0.0s, 2413 chars)
+Q: For a quick map-layout check only, what are the bounding-rectangle areas of relations 64489 and 76186 in hectares? Please don’t label them actual green-space areas.
+CONTEXT: Exact OsmVegetation label; OSM relations 64489 and 76186. Requested bounding-box areas mean rectangular envelopes in EPSG:3879 metres, reported in hectares to two decimals.
+
+ANSWER (composed by the toolkit)
+The bounding rectangle of OSM relation 64489 is 821.80 m by 519.53 m in EPSG:3879, which is 42.70 ha. The bounding rectangle of OSM relation 76186 is 248.21 m by 293.83 m in EPSG:3879, which is 7.29 ha. These are rectangular envelopes for map layout only, not the actual mapped (green-space) areas of the features.
+
+FACTS (computed from the sources)
+- osm:relation/64489 (labels Entity/OsmFeature/OsmVegetation, name ""): tags operator=Korkeasaaren eläintarha, leisure=park, type=multipolygon; matched = false, unmatched_reason = no_pykci_type [E1].
+- osm:relation/64489 bounding rectangle (EPSG:3879): 821.80 m x 519.53 m = 426,952.7 m2 = 42.70 ha. This rectangular envelope is not the actual polygon (green-space) area [E2].
+- osm:relation/76186 (labels Entity/OsmFeature/OsmVegetation, name ""): tags natural=wood, access=yes, hoitoluokitus_viheralue=C1, type=multipolygon; matched = false, unmatched_reason = no_pykci_type [E4].
+- osm:relation/76186 bounding rectangle (EPSG:3879): 248.21 m x 293.83 m = 72,930.6 m2 = 7.29 ha. This rectangular envelope is not the actual polygon (green-space) area [E5].
+
+SOURCE NOTES (definitions, scope, caveats)
+- No HAS_FOOTPRINT geometry branch is exported for osm:relation/64489, so its true polygon area cannot be computed from this projection.
+- SourceGuide.md: "Missing exported geometry outside this subset is not evidence of absent real-world geometry." [E3]
+- No HAS_FOOTPRINT geometry branch is exported for osm:relation/76186, so its true polygon area cannot be computed from this projection.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] helsinki_graph.sqlite, table nodes, original_id=osm:relation/64489, properties_json (osm_* and other_tags): tags operator=Korkeasaaren eläintarha, leisure=park, type=multipolygon
+[E2] helsinki_graph.sqlite, table nodes, original_id=osm:relation/64489, properties_json bbox_min_x/y, bbox_max_x/y: envelope 821.80 x 519.53 m
+[E3] SourceGuide.md, paragraph 1: Missing exported geometry outside this subset is not evidence of absent real-world geome
+[E4] helsinki_graph.sqlite, table nodes, original_id=osm:relation/76186, properties_json (osm_* and other_tags): tags natural=wood, access=yes, hoitoluokitus_viheralue=C1, type=multipolygon
+[E5] helsinki_graph.sqlite, table nodes, original_id=osm:relation/76186, properties_json bbox_min_x/y, bbox_max_x/y: envelope 248.21 x 293.83 m
+
+
+STDERR

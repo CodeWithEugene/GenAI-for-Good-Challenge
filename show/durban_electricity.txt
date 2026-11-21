@@ -1,0 +1,407 @@
+====================================================================================================
+[0281d61c-f50b-486a-af46-d9c7602461dd] family=durban_electricity (0.0s, 1065 chars)
+Q: Compare 2007/2008 with 2018/2019. What percentage change is there in customer accounts, and what percentage change in energy sold, using 2007/2008 as the base for each?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+Customer accounts rose by 22.94% from 632,112 accounts in 2007/2008 to 777,143 accounts in 2018/2019 (a change of 22.94% with 2007/2008 as the base). Energy sold fell by 7.58% from 11,163,191,491.69 kWh in 2007/2008 to 10,316,741,850.16 kWh in 2018/2019 (a change of -7.58% with 2007/2008 as the base).
+
+FACTS (computed from the sources)
+- Number of customers (customer accounts): 2007/2008 = 632,112 accounts, 2018/2019 = 777,143 accounts; change = 145,031 accounts; percentage change with 2007/2008 as base = 22.94% [E1].
+- Energy sold: 2007/2008 = 11,163,191,491.69 kWh, 2018/2019 = 10,316,741,850.16 kWh; change = -846,449,641.53 kWh; percentage change with 2007/2008 as base = -7.58% [E2].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells K31 and K42: number of customers (customer accounts) 2007/2008 632,112, 2018/2019 777,143
+[E2] electricity-use-ethekwini.xlsx, sheet Sheet1, cells D31 and D42: energy sold 2007/2008 11,163,191,491.69, 2018/2019 10,316,741,850.16
+====================================================================================================
+[046cefe8-3337-43de-a98e-2de3e9e7bdbb] family=durban_electricity (0.0s, 1256 chars)
+Q: Under the consumption test quoted in the frozen FBE catalogue description alone, how would 149 kWh and exactly 150 kWh in a month be treated? This is a historical rule example, not a current entitlement decision.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+The frozen catalogue description says: "Only indigent households who consume less than 150 kWh per month, are eligible." Under that consumption test alone, 149 kWh meets it because 149 is less than 150, while 150 kWh fails it because 150 is not less than 150. Being indigent is a separate condition, and this is a historical rule example, not a current entitlement decision.
+
+FACTS (computed from the sources)
+- Catalogue FBE description: "Only indigent households who consume less than 150 kWh per month, are eligible." [E1]. Threshold: consumption must be less than 150 kWh per month (strict).
+- 149 kWh in a month: meets the consumption test (149 is less than 150).
+- 150 kWh in a month: fails the consumption test (150 is not less than 150).
+
+SOURCE NOTES (definitions, scope, caveats)
+- The consumption test is only one condition: the description also requires the household to be indigent. This is the historical catalogue wording, not a current entitlement decision.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] CatalogueRecord.json, resources[4].description (Annual Free Basic Electricity Claims (2008/2009 - 2017/2018)): catalogue resource 'Annual Free Basic Electricity Claims (2008/2009 - 2017/2018)'
+====================================================================================================
+[1d73f7b8-7e34-441a-9f9e-3045a48836d1] family=durban_electricity (0.0s, 1337 chars)
+Q: Can I label the final record simply “calendar year 2019”, with a known January-to-December interval?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The final record is labelled 2018/2019, a split-year period spanning parts of 2018 and 2019, and neither workbook nor the data dictionary states the start and end months of a period, so a January-to-December interval is not known. It should not be relabelled as calendar year 2019; keep the source label 2018/2019.
+
+FACTS (computed from the sources)
+- No. The final record (row 42) is labelled '2018/2019' [E1], a split-year period spanning parts of 2018 and 2019, not calendar year 2019. Keep the source label '2018/2019'.
+- Neither workbook nor the data dictionary states the start and end months of a period: the dictionary defines 10 fields (Maximum kVA ... Number of customers) and has no entry for the Year column [E2]. A January-to-December interval is therefore not known from the files.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Catalogue notes say "This data is available from 1978 - 2019" [E3]: a year span, not a month interval.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cell A42: period label '2018/2019' (stored as text)
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, data title column: dictionary lists fields; no entry defines Year
+[E3] CatalogueRecord.json, notes: This data is available from 1978 - 2019
+====================================================================================================
+[285f7282-a4d8-498b-bc20-9cea80403f10] family=durban_electricity (0.0s, 543 chars)
+Q: How did the reported average FBE claims figure change from 16/17 to 17/18? Give the absolute increase and the percentage increase relative to 16/17.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+The reported average FBE claims figure went from 96,541 in 16/17 to 103,378 in 17/18, an absolute increase of 6,837 and a percentage increase of 7.08% relative to 16/17.
+
+FACTS (computed from the sources)
+- 'Average FBE claims per year': 16/17 = 96,541, 17/18 = 103,378; absolute change = 6,837; percentage change relative to 16/17 = 7.08% [E1].
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] annual-free-basic-electricity-claims.xlsx, sheet Sheet1, cells B10 and B11: 16/17 = 96,541, 17/18 = 103,378
+====================================================================================================
+[2f0c8d1a-207d-4fe8-9e5d-9f2ac22471e2] family=durban_electricity (0.0s, 1021 chars)
+Q: What period labels and how many records are supplied in the free-basic-electricity claims workbook? What kind of quantity does its value column say it contains?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+The free-basic-electricity claims workbook supplies 10 records, with period labels 08/09, 09/10, 10/11, 11/12, 12/13, 13/14, 14/15, 15/16, 16/17 and 17/18. Its value column, headed 'Average FBE claims per year', says it contains an average number of FBE claims per year, not a total of claims or a count of households.
+
+FACTS (computed from the sources)
+- FBE claims workbook (sheet Sheet1): 10 records with period labels 08/09, 09/10, 10/11, 11/12, 12/13, 13/14, 14/15, 15/16, 16/17, 17/18 (first 08/09, last 17/18) [E1].
+- Its value column header is 'Average FBE claims per year' [E2]: an average number of FBE claims per year (an averaged claims indicator), not a total of claims and not a count of households.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] annual-free-basic-electricity-claims.xlsx, sheet Sheet1, cell A2:B11: 10 records, 08/09 to 17/18
+[E2] annual-free-basic-electricity-claims.xlsx, sheet Sheet1, cell B1: value column header 'Average FBE claims per year'
+====================================================================================================
+[2fa84d08-411b-43e4-b4ef-73184ab2d52e] family=durban_electricity (0.0s, 1464 chars)
+Q: For a hypothetical retrospective screen, keep periods with reported loss strictly above 7% and at least 700,000 customer accounts. Which period labels qualify?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+4 period labels qualify under the hypothetical screen (percent loss above 7.00% and number of customers (customer accounts) at least 700,000): 2014/2015 (percent loss 7.70%, number of customers 724,477); 2015/2016 (percent loss 10.71%, number of customers 734,005); 2016/2017 (percent loss 7.58%, number of customers 743,331); 2017/2018 (percent loss 7.12%, number of customers 768,064). Excluded because they fail one condition: 2012/2013 (percent loss 5.85%, number of customers 711,095); 2013/2014 (percent loss 6.11%, number of customers 723,593); 2018/2019 (percent loss 6.48%, number of customers 777,143).
+
+FACTS (computed from the sources)
+- Hypothetical screen (percent loss > 7.00% and number of customers (customer accounts) >= 700,000, reported values) over all 41 periods: 4 qualify: 2014/2015 (percent loss 7.70%, number of customers 724,477); 2015/2016 (percent loss 10.71%, number of customers 734,005); 2016/2017 (percent loss 7.58%, number of customers 743,331); 2017/2018 (percent loss 7.12%, number of customers 768,064) [E1].
+- Meet all but one condition (excluded): 2012/2013 (percent loss 5.85%, number of customers 711,095); 2013/2014 (percent loss 6.11%, number of customers 723,593); 2018/2019 (percent loss 6.48%, number of customers 777,143).
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells H2:H42 and K2:K42: screened columns, all 41 periods
+====================================================================================================
+[30a08018-04e6-4e57-9d9f-077ae330da2c] family=durban_electricity (0.0s, 2287 chars)
+Q: Can we recover exact annual kWh simply by multiplying maximum kVA by 8760 and the average monthly load factor in this file? Explain a sufficient limitation.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+No. Maximum kVA is apparent power, so kVA x 8760 hours gives kVAh rather than kWh unless a power factor is applied, and the data dictionary defines the load factor per billing period against that period's own peak demand, so this file's average of monthly load factors is not an annual factor for the single annual maximum kVA. For 2018/2019, 1,708,346.72 kVA x 8760 x 0.7602 = 11,376.48 million kVAh, which overshoots the reported energy purchased of 11,031.57 GWh by 3.13% (energy sold was 10,316.74 GWh), and the load factor is blank for 1978/1979.
+
+FACTS (computed from the sources)
+- No, not exactly. Illustration for 2018/2019: 1,708,346.72 kVA x 8760 h x 0.7602 = 11,376.48 million kVAh (about 11,376.48 'GWh' if misread as kWh), versus reported energy purchased 11,031.57 GWh and energy sold 10,316.74 GWh; the product overshoots purchases by 3.13% [E1].
+- Limitations from the dictionary: maximum kVA is apparent power (kVA), so multiplying by hours gives kVAh, not kWh, unless a power factor is applied; the load factor is a monthly ratio relative to each billing period's own peak demand, and the column is an average of monthly values, not an annual load factor against the single annual maximum kVA. The load factor is blank for 1978/1979.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data dictionary entry 'Maximum kVA': The maximum power value in kilo vault amperes. The maximum power value, usually the average of a set number of minutes, reached during the billing period. [E2]
+- Data dictionary entry 'Average monthly load factor (%)': Monthly load factor. The utilisation rate, or efficiency of electrical energy usage. It is the ratio of total energy used in the billing period divided by the possible total energy used within the period, if used at the peak demand. (value x 100 = percent). [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells B42, J42, D42 and F42: 2018/2019: kVA, load factor, sold, purchased
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Maximum kVA': definition of 'Maximum kVA'
+[E3] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Average monthly load factor (%)': definition of 'Average monthly load factor (%)'
+====================================================================================================
+[34e9567c-d99a-4cda-9b6e-e248ff1ac401] family=durban_electricity (0.0s, 435 chars)
+Q: Which supplied period has the largest reported average FBE claims figure? Give the source label and the value.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+15/16 has the largest reported average FBE claims figure, 125,304 ('Average FBE claims per year').
+
+FACTS (computed from the sources)
+- Largest 'Average FBE claims per year' among 10 periods: 15/16 (row 9) = 125,304 (stored 125304) [E1]. Next: 14/15 = 104,624.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] annual-free-basic-electricity-claims.xlsx, sheet Sheet1, cell B9: 15/16 = 125,304.00
+====================================================================================================
+[505ad393-7830-46d5-ac76-5d9eb921eafd] family=durban_electricity (0.0s, 1262 chars)
+Q: For a hypothetical peak-power estimate in 2018/2019, use P(kW)=S(kVA)×the recorded power factor. What does that formula give?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+Using P = S x PF for 2018/2019, the maximum of 1,708,346.72 kVA times the recorded power factor at system peak of 0.9898 (98.98%) gives 1,690,921.58 kW (about 1,690.92 MW). This is a hypothetical estimate under the question's formula, not a published value.
+
+FACTS (computed from the sources)
+- 2018/2019: P = S x PF = 1,708,346.72 kVA x 0.9898 (power factor at system peak, 98.98%) = 1,690,921.58 kW (= 1,690.92 MW) [E1]. Hypothetical estimate under the question's formula, not a published value.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data dictionary entry 'Power factor at system peak (%)': Power factor at system peak. The ratio of power supplied, to the demand pulled from the supply. Ideal systems have a power factor of 1 which means that the demand exactly equals the power, but in the real world you can see power factors running from as low as 0.6 to 0.999. (value x 100 = percent). [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells B42 and I42: 2018/2019: max kVA 1,708,346.72, power factor 0.9898
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Power factor at system peak (%)': definition of 'Power factor at system peak (%)'
+====================================================================================================
+[605fad4c-9bcf-491d-90f4-204eea7804c1] family=durban_electricity (0.0s, 961 chars)
+Q: The 10/11 claims figure has a fractional value. What is it to two decimals, and does that make it an invalid count of unique households?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+The 10/11 figure is 64,385.72 to two decimals (stored as 64385.722222222226 and displayed as 64,386 by the '#,##0' number format). No, that does not make it invalid: the column is headed 'Average FBE claims per year', so it is an average and fractional values are expected, and it is an averaged claims figure, not a count of unique households in the first place.
+
+FACTS (computed from the sources)
+- 10/11: 'Average FBE claims per year' stored value 64385.722222222226 = 64,385.72 to two decimals (number format '#,##0' displays it as 64,386) [E1].
+- Not invalid: the column is an average ('Average FBE claims per year'), so a fractional value is expected; it is an averaged claims figure, not a count of unique households, so it should not be judged as one.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] annual-free-basic-electricity-claims.xlsx, sheet Sheet1, cell B4: 10/11 stored 64385.722222222226, format #,##0
+====================================================================================================
+[76163b71-e58f-4f82-9914-9d10989d2637] family=durban_electricity (0.0s, 2191 chars)
+Q: Match 17/18 in the FBE workbook to 2017/2018 in the utility series. What percentage is the average FBE claims indicator divided by all customer accounts, and why is that not a proven coverage rate among eligible households?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+Matching FBE 17/18 to utility period 2017/2018, the average FBE claims figure of 103,378 divided by 768,064 customer accounts is 13.46%. That is not a proven coverage rate among eligible households, because the numerator is an average of claims per year rather than a count of distinct eligible households, the denominator is all municipal customer accounts of every type rather than eligible indigent households (the catalogue limits eligibility to indigent households consuming less than 150 kWh per month), and the files contain no count of eligible households.
+
+FACTS (computed from the sources)
+- FBE 17/18 matched to utility period 2017/2018: 103,378 average FBE claims / 768,064 customer accounts x 100 = 13.46% [E1] [E2].
+- Not a proven coverage rate among eligible households: the numerator is an average claims indicator (claims, averaged over the year, not distinct households); the denominator is all municipal customer accounts of every type, not eligible (indigent) households; the files contain no count of eligible households; and matching the short label to the utility period is an assumption, since neither file defines the months of a period.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Catalogue FBE description: "Free basic electricity is aimed at the indigent population of Durban. Only indigent households who consume less than 150 kWh per month, are eligible. This is the list of claims made in eThekwini over the said period." [E3]
+- Data dictionary entry 'Number of customers': Number of eThekwini Municipality customers. Number of eThekwini Municipality customers. [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] annual-free-basic-electricity-claims.xlsx, sheet Sheet1, cell B11: FBE 17/18 = 103,378
+[E2] electricity-use-ethekwini.xlsx, sheet Sheet1, cell K41: 2017/2018 customers = 768,064
+[E3] CatalogueRecord.json, resources[4].description (Annual Free Basic Electricity Claims (2008/2009 - 2017/2018)): catalogue resource 'Annual Free Basic Electricity Claims (2008/2009 - 2017/2018)'
+[E4] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Number of customers': definition of 'Number of customers'
+====================================================================================================
+[7fe12ae7-c3af-47b2-ba34-1cb522e66608] family=durban_electricity (0.0s, 2057 chars)
+Q: From 2014/2015 to 2015/2016, did sales and purchases move in the same direction? Give each percentage change and the change in the reported loss share in percentage points.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+No, they did not move in the same direction from 2014/2015 to 2015/2016: energy sold fell while energy purchased rose. Energy sold fell by 1.99% from 10,186,830,978.35 kWh in 2014/2015 to 9,984,286,923.12 kWh in 2015/2016 (a change of -1.99% with 2014/2015 as the base); the spreadsheet stores this growth as the fraction -0.01988293078146309 in cell E39. Energy purchased rose by 1.32% from 11,036,257,466.64 kWh in 2014/2015 to 11,182,249,956.78 kWh in 2015/2016 (a change of 1.32% with 2014/2015 as the base); the spreadsheet stores this growth as the fraction 0.013228441849447216 in cell G39. The reported loss share rose from 7.70% in 2014/2015 to 10.71% in 2015/2016, a change of 3.01 percentage points.
+
+FACTS (computed from the sources)
+- Energy sold: 2014/2015 = 10,186,830,978.35 kWh, 2015/2016 = 9,984,286,923.12 kWh; change = -202,544,055.22 kWh; percentage change with 2014/2015 as base = -1.99%; the sheet's growth cell E39 stores the fraction -0.01988293078146309, i.e. -1.99% as an ordinary percentage [E1].
+- Energy purchased: 2014/2015 = 11,036,257,466.64 kWh, 2015/2016 = 11,182,249,956.78 kWh; change = 145,992,490.13 kWh; percentage change with 2014/2015 as base = 1.32%; the sheet's growth cell G39 stores the fraction 0.013228441849447216, i.e. 1.32% as an ordinary percentage [E2].
+- Reported percent loss: 2014/2015 = 7.70%, 2015/2016 = 10.71%; change = 3.01 percentage points (stored fractions 0.07696689669133716 and 0.1071) [E3].
+- Not the same direction: energy sold went fell, energy purchased went rose from 2014/2015 to 2015/2016.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells D38, D39 and E39: energy sold 2014/2015 10,186,830,978.35, 2015/2016 9,984,286,923.12
+[E2] electricity-use-ethekwini.xlsx, sheet Sheet1, cells F38, F39 and G39: energy purchased 2014/2015 11,036,257,466.64, 2015/2016 11,182,249,956.78
+[E3] electricity-use-ethekwini.xlsx, sheet Sheet1, cells H38 and H39: percent loss 2014/2015 7.70%, 2015/2016 10.71%
+====================================================================================================
+[8457add5-d359-438e-b95f-4ddbec5bcfcb] family=durban_electricity (0.0s, 1336 chars)
+Q: For 2009/2010, compare the published loss percentage with 100×(purchased−sold)/purchased. What does each give to two decimals? Please retain the source figure if they differ.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+For 2009/2010, the published loss percentage is 5.00% (cell H33 stores 0.05), while 100 x (purchased - sold) / purchased = 100 x (11,495,870,884 - 10,924,656,709) / 11,495,870,884 gives 4.97%. They differ by 0.03 percentage points, so the published source figure of 5.00% is retained as the reported loss.
+
+FACTS (computed from the sources)
+- 2009/2010: energy purchased = 11,495,870,884 kWh, energy sold = 10,924,656,709 kWh; purchased but not sold = 571,214,175 kWh = 571.21 GWh; recomputed 100 x (purchased - sold) / purchased = 4.97% (unrounded 4.9689%); published percent loss = 5.00% (cell H33 stores 0.05) [E1].
+- 2009/2010: the two differ (5.00% published vs 4.97% recomputed, a gap of 0.03 percentage points). Retain the published source figure 5.00% as the reported loss and present the recomputation separately.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data dictionary entry 'Percent loss (%)': Percentage loss in energy sold. Energy purchased less energy sold. (value x 100 = percent). [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells F33, D33 and H33: 2009/2010: purchased, sold, published loss 5.00%
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Percent loss (%)': definition of 'Percent loss (%)'
+====================================================================================================
+[9c31aaef-bf3c-46e3-b77f-b9fd8b88ff36] family=durban_electricity (0.0s, 517 chars)
+Q: Which period has the highest energy sold in this file? Give its value in GWh.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+2007/2008 has the highest recorded energy sold in this file, 11,163,191,491.69 kWh = 11,163.19 GWh.
+
+FACTS (computed from the sources)
+- Highest energy sold across all 41 populated periods: 2007/2008 (row 31) with 11,163,191,491.69 kWh = 11,163.19 GWh (kWh / 1,000,000) [E1]. Next: 2006/2007 with 10,963,525,073 kWh.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells D31 and A31: energy sold 2007/2008 = 11,163,191,491.69 kWh
+====================================================================================================
+[ab945b47-cee4-4ce7-bcca-01441e27bf08] family=durban_electricity (0.0s, 931 chars)
+Q: How much did energy sold grow in 2018/2019 relative to 2017/2018? Report an ordinary percentage rather than the spreadsheet’s stored fraction.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+Energy sold rose by 0.76% from 10,238,624,410.00 kWh in 2017/2018 to 10,316,741,850.16 kWh in 2018/2019 (a change of 0.76% with 2017/2018 as the base); the spreadsheet stores this growth as the fraction 0.007629681198728708 in cell E42.
+
+FACTS (computed from the sources)
+- Energy sold: 2017/2018 = 10,238,624,410.00 kWh, 2018/2019 = 10,316,741,850.16 kWh; change = 78,117,440.16 kWh; percentage change with 2017/2018 as base = 0.76%; the sheet's growth cell E42 stores the fraction 0.007629681198728708 (formula =(D42-D41)/D41), i.e. 0.76% as an ordinary percentage [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- Growth and loss columns store fractions; the dictionary says value x 100 = percent.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells D41, D42 and E42: energy sold 2017/2018 10,238,624,410.00, 2018/2019 10,316,741,850.16
+====================================================================================================
+[acd38301-3366-4e8a-974c-78664fe9ab11] family=durban_electricity (0.0s, 1644 chars)
+Q: For 1978/1979, the power factor and monthly load-factor cells are blank. Are these reported as zero, and what loss percentage is actually reported for that period?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+No. For 1978/1979 the power factor at system peak (cell I2) and average monthly load factor (cell J2) cells are blank: no value is stored, so they are not reported, not reported as zero. For 1978/1979, the published loss percentage is 5.00% (cell H2 stores 0.05), while 100 x (purchased - sold) / purchased = 100 x (4,563,596,600 - 4,335,416,770) / 4,563,596,600 gives 5.00%. The two agree to two decimals.
+
+FACTS (computed from the sources)
+- 1978/1979 (row 2): these cells are blank, i.e. no value is stored, not zero: Power factor at system peak (%) (cell I2); Average monthly load factor (%) (cell J2) [E1]. Blank means not reported; it must not be read or averaged as 0.
+- 1978/1979: energy purchased = 4,563,596,600 kWh, energy sold = 4,335,416,770 kWh; purchased but not sold = 228,179,830 kWh = 228.18 GWh; recomputed 100 x (purchased - sold) / purchased = 5.00% (unrounded 5.0000%); published percent loss = 5.00% (cell H2 stores 0.05) [E2].
+- 1978/1979: published and recomputed loss agree to two decimals (5.00%).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data dictionary entry 'Percent loss (%)': Percentage loss in energy sold. Energy purchased less energy sold. (value x 100 = percent). [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells I2 and J2: 1978/1979: cells empty (no stored value)
+[E2] electricity-use-ethekwini.xlsx, sheet Sheet1, cells F2, D2 and H2: 1978/1979: purchased, sold, published loss 5.00%
+[E3] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Percent loss (%)': definition of 'Percent loss (%)'
+====================================================================================================
+[c57af44e-18cd-4844-9038-d12e8f0d59b7] family=durban_electricity (0.0s, 1255 chars)
+Q: The first period already has a growth figure. What percentage is published for maximum kVA in 1978/1979, and can we independently reconstruct it from a preceding peak record in this workbook?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+The published percent growth of maximum kVA for 1978/1979 is 4.23% (cell C2 stores 0.0423). It cannot be independently reconstructed from this workbook, because 1978/1979 is the first populated record and there is no preceding peak value to compare it with, so it can only be reported as published.
+
+FACTS (computed from the sources)
+- 1978/1979: published percent growth of maximum kVA = 4.23% (cell C2 stores 0.0423) [E1]. 1978/1979 is the first populated record (row 2); the workbook has no earlier period row, so there is no preceding peak value and this growth figure cannot be independently reconstructed from the workbook; it can only be reported as published.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Maximum kVA is power, not energy. Data dictionary entry 'Maximum kVA': The maximum power value in kilo vault amperes. The maximum power value, usually the average of a set number of minutes, reached during the billing period. [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells C2 and A2: 1978/1979 published kVA growth 4.23%; first row
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Maximum kVA': definition of 'Maximum kVA'
+====================================================================================================
+[c667a09c-d10d-4801-a2e3-090bb9ede5ae] family=durban_electricity (0.0s, 1376 chars)
+Q: For 2014/2015 through 2018/2019 combined, what loss percentage follows from total purchases minus total sales, divided by total purchases? How does it compare with a simple average of the five reported loss percentages?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+For 2014/2015 through 2018/2019 combined (5 periods), total purchases of 55,408.33 GWh minus total sales of 51,016.78 GWh, divided by total purchases, give a loss of 7.93%. That is 0.01 percentage points higher than the simple average of the 5 reported loss percentages, 7.92% (7.9258% versus 7.9173% unrounded), because the pooled figure weights each period by its purchases.
+
+FACTS (computed from the sources)
+- 2014/2015 through 2018/2019 (5 periods, rows 38-42): total purchased = 55,408,328,035.81 kWh (55,408.33 GWh); total sold = 51,016,779,201.63 kWh (51,016.78 GWh); pooled loss = 100 x (purchased - sold) / purchased = 7.93% (unrounded 7.9258%) [E1].
+- Reported percent loss by period: 2014/2015 7.70%; 2015/2016 10.71%; 2016/2017 7.58%; 2017/2018 7.12%; 2018/2019 6.48%; simple average of the 5 reported percentages = 7.92% (unrounded 7.9173%) [E2].
+- Comparison: pooled loss 7.93% is 0.01 percentage points higher than the simple average 7.92%. The pooled figure weights each period by its purchases; the simple average weights every period equally.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells F38:F42 and D38:D42: purchased and sold kWh, 2014/2015-2018/2019
+[E2] electricity-use-ethekwini.xlsx, sheet Sheet1, cells H38:H42: reported percent loss 2014/2015-2018/2019
+====================================================================================================
+[d808f079-7d42-4e95-ba5e-810bbf1ee935] family=durban_electricity (0.0s, 1154 chars)
+Q: For 2018/2019, how much purchased energy was not sold? Give the gap in GWh and as a percentage of energy purchased.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+In 2018/2019, energy purchased was 11,031,571,314.33 kWh and energy sold was 10,316,741,850.16 kWh, so 714,829,464.17 kWh = 714.83 GWh of purchased energy was not sold, which is 6.48% of energy purchased, matching the published loss of 6.48%.
+
+FACTS (computed from the sources)
+- 2018/2019: energy purchased = 11,031,571,314.33 kWh, energy sold = 10,316,741,850.16 kWh; purchased but not sold = 714,829,464.17 kWh = 714.83 GWh; recomputed 100 x (purchased - sold) / purchased = 6.48% (unrounded 6.4799%); published percent loss = 6.48% (cell H42 stores 0.0648) [E1].
+- 2018/2019: published and recomputed loss agree to two decimals (6.48%).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data dictionary entry 'Percent loss (%)': Percentage loss in energy sold. Energy purchased less energy sold. (value x 100 = percent). [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells F42, D42 and H42: 2018/2019: purchased, sold, published loss 6.48%
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Percent loss (%)': definition of 'Percent loss (%)'
+====================================================================================================
+[deb66739-7394-48be-8abe-3f1b1c262f55] family=durban_electricity (0.0s, 1221 chars)
+Q: The dashboard says zero peak growth for 1997/1998. Was maximum kVA exactly unchanged? Give both consecutive peak values and the change in kVA.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+No. Maximum kVA went from 1,585,122 kVA in 1996/1997 to 1,585,060 kVA in 1997/1998, a change of -62 kVA (-0.0039%), so it was not exactly unchanged. The published growth for 1997/1998 is 0.00% (cell C21 stores 0.0), a rounded figure rather than an exact zero change.
+
+FACTS (computed from the sources)
+- Maximum kVA 1996/1997 = 1,585,122 kVA, 1997/1998 = 1,585,060 kVA; change = -62 kVA; recomputed growth = -0.0039% (0.00% to two decimals); published growth for 1997/1998 = 0.00% (cell C21 stores 0.0) [E1]. Verdict: not exactly unchanged - the published 0 reflects a change of -62 kVA that rounds to 0.00%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Maximum kVA is power, not energy. Data dictionary entry 'Maximum kVA': The maximum power value in kilo vault amperes. The maximum power value, usually the average of a set number of minutes, reached during the billing period. [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells B20, B21 and C21: max kVA 1996/1997 1,585,122, 1997/1998 1,585,060; growth cell 0.0
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Maximum kVA': definition of 'Maximum kVA'
+====================================================================================================
+[e107d082-c482-4299-b54b-fccd7273f6ba] family=durban_electricity (0.0s, 837 chars)
+Q: The electricity sheet looks longer than its data. How many period records are actually populated, and what are the first and last period labels?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+The electricity sheet has 41 populated period records, in rows 2 to 42 of Sheet1; the first period label is 1978/1979 and the last is 2018/2019. The sheet's recorded used range extends to A1:P53, but rows 43 to 53 hold no values, so they are not records.
+
+FACTS (computed from the sources)
+- The electricity sheet 'Sheet1' has 41 populated period records (rows 2-42 under the header in row 1, columns A-K); first period label 1978/1979, last period label 2018/2019 [E1].
+- The sheet's recorded used range is A1:P53 (max row 53), so rows 43-53 and any columns after K lie inside the range but hold no values; they are not records.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells A2 and A42: period labels 1978/1979 (row 2) to 2018/2019 (row 42)
+====================================================================================================
+[e626d735-baf0-448a-bad5-392285853893] family=durban_electricity (0.0s, 1841 chars)
+Q: For 2018/2019, what is energy sold per reported customer account? Can we present that number as average household electricity use?
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+For 2018/2019, energy sold per reported customer account is 10,316,741,850.16 kWh / 777,143 accounts = 13,275.22 kWh per account. No, it should not be presented as average household electricity use: the count covers all eThekwini Municipality customer accounts of every type, not households (the catalogue says the utility distributes power to all types of users from large sophisticated customers, to rural and informal communities), and energy sold is the total sold to all of them, with no residential split in the files.
+
+FACTS (computed from the sources)
+- 2018/2019: energy sold / number of customers = 10,316,741,850.16 kWh / 777,143 accounts = 13,275.22 kWh per customer account (= 13.28 MWh) [E1].
+- No, it should not be presented as average household electricity use: the customer count covers all eThekwini Municipality customers (accounts of every type, not households), and energy sold is the total sold to all of them; the files give no residential split of either.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Data dictionary entry 'Number of customers': Number of eThekwini Municipality customers. Number of eThekwini Municipality customers. [E2]
+- Catalogue notes: "EThekwini Electricity is the primary licensed electricity distributor for the eThekwini Municipal region; distributing power to all types of users from large sophisticated customers, to rural and informal communities." [E3]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells D42 and K42: 2018/2019: sold 10,316,741,850.16 kWh, 777,143 customers
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Number of customers': definition of 'Number of customers'
+[E3] CatalogueRecord.json, notes (dataset description): distributes power to all types of users
+====================================================================================================
+[f6c07c4f-204b-498f-864b-52a584c1dd63] family=durban_electricity (0.0s, 1039 chars)
+Q: When was the largest recorded maximum kVA, and how large was it? Keep the power unit distinct from energy sold.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+2008/2009 has the largest recorded maximum kVA in this file, 1,897,005 kVA (= 1,897.01 MVA). Maximum kVA is a peak (apparent) power value measured in kVA, not energy; energy sold is a separate quantity measured in kWh.
+
+FACTS (computed from the sources)
+- Highest maximum kVA across all 41 populated periods: 2008/2009 (row 32) with 1,897,005 kVA (= 1,897.01 MVA) [E1]. Next: 2011/2012 with 1,893,125.16 kVA.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Unit: kVA is a peak power (apparent power) value, not energy; energy sold is in kWh. Data dictionary entry 'Maximum kVA': The maximum power value in kilo vault amperes. The maximum power value, usually the average of a set number of minutes, reached during the billing period. [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells B32 and A32: maximum kVA 2008/2009 = 1,897,005 kVA
+[E2] data-dictionary-for-electricity-usage-file.pdf, page 1, entry 'Maximum kVA': definition of 'Maximum kVA'
+====================================================================================================
+[f7150f4c-4be0-4fdd-9a80-3ed1371bf09e] family=durban_electricity (0.0s, 2381 chars)
+Q: Do the supplied files alone let us calculate actual electricity-billing revenue for 2018/2019? Give one concrete missing input rather than inventing a price.
+CONTEXT: Frozen utility workbooks, dictionary and catalogue record. Use their recorded period labels. Counts are exact; round derived figures to two decimals at the end. Any question-defined screening rule is hypothetical.
+
+ANSWER (composed by the toolkit)
+No. The supplied workbooks hold energy, maximum demand, loss and customer-count fields plus FBE claims, but no revenue, tariff or price field, so actual billing revenue for 2018/2019 cannot be calculated; one concrete missing input is the electricity tariff for 2018/2019 (the price per kWh, by customer category). The catalogue lists 'EThekwini electricity use and revenue (1996 - 2019)' (electricity-customers-and-revenue.xlsx) and 'EThekwini Electricity Tariff Booklet 2018_2019.pdf' (electricity-tariff-booklet-2018_2019.pdf), but those files are not supplied.
+
+FACTS (computed from the sources)
+- No. The supplied utility workbook columns are: Year, Maximum kVA, Percent growth, Energy (kWh) sold, Percent energy growth (%), Energy (kWh) purchased, Percent growth (%), Percent loss (%), Power factor at system peak (%), Average monthly load factor (%), Number of customers [E1]; the FBE workbook holds only 'Average FBE claims per year'. There is no revenue, tariff, price or charge field, so energy sold (kWh) cannot be converted into billing revenue. Missing input: the electricity tariffs (price per kWh and fixed/demand charges by customer category) or recorded revenue for the period.
+- The catalogue lists resource 'EThekwini electricity use and revenue (1996 - 2019)' (electricity-customers-and-revenue.xlsx), but that file is not among the supplied files [E2].
+- The catalogue lists resource 'EThekwini Electricity Tariff Booklet 2018_2019.pdf' (electricity-tariff-booklet-2018_2019.pdf), but that file is not among the supplied files [E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SourceGuide: "A resource mentioned in catalogue metadata is not necessarily a supplied file." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] electricity-use-ethekwini.xlsx, sheet Sheet1, cells A1:K1: header row: no revenue, tariff or price column
+[E2] CatalogueRecord.json, resources[2].description (EThekwini electricity use and revenue (1996 - 2019)): catalogue resource 'EThekwini electricity use and revenue (1996 - 2019)'
+[E3] CatalogueRecord.json, resources[5].description (EThekwini Electricity Tariff Booklet 2018_2019.pdf): catalogue resource 'EThekwini Electricity Tariff Booklet 2018_2019.pdf'
+[E4] SourceGuide.txt, inventory note, sentence 5: A resource mentioned in catalogue metadata is not necessarily a supplied file.
+
+
+STDERR

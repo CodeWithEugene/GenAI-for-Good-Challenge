@@ -1,0 +1,218 @@
+====================================================================================================
+[17a24aeb-88ff-4a13-9570-eb4316b7021e] family=grdf_climate (9.3s, 3154 chars)
+Q: In a hypothetical bill, February 2024 use is shown as 125 MWh and the customer is marked P011. Before we apply that profile’s correction ratio, does that combination make sense under the definitions? What would you check first?
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+No, that combination does not make sense under the definitions: P011 covers low-consumption customers using under 4 MWh per year, but the bill shows 125 MWh in a single month, about 31.25 times that annual level. The first thing to check is the customer's profile assignment (and that the MWh unit is right) before applying any P011 correction ratio. In any case the published February 2024 P011 ratio of corrected to raw consumption (1.136) is an aggregate over all P011 customers on the GRDF-France perimeter, not a customer-specific factor.
+
+FACTS (computed from the sources)
+- Definition of P011 (PDF page 4, OCR) [E1]: "P011 = clients a relevé mensuel ou semestriel a faible niveau de consommation (moins de 4 MWh /an), correspondant majoritairement a des usages eau chaude ou cuisson individuelle."
+- Check: the bill's 125 MWh in a single month is 31.25 times the P011 annual level of 4 MWh/year in that definition, so the quantity and the profile are inconsistent: check the profile assignment (and the unit) before applying any P011 ratio.
+- February 2024 P011 indicators (GRDF-France): corrected/raw ratio = 1.136; correction / CAR = 1.128% [E2]. These are profile-wide aggregates, not a customer's own ratio.
+
+SOURCE NOTES (definitions, scope, caveats)
+- All profile definitions (PDF page 4, OCR): P011 = clients a relevé mensuel ou semestriel a faible niveau de consommation (moins de 4 MWh /an), correspondant majoritairement a des usages eau chaude ou cuisson individuelle. | P012 = clients 4 relevé mensuel ou semestriel, avec un niveau de consommation supérieur a 4 MWh/an, usage chauffage supposé prépondérant (clients individuels, petits collectifs ou pros). | P013 4 P019 = clients 4 relevé mensuel, avec un niveau de consommation important (collectif, tertiaire, industrie), segmenté selon leur niveau de dépendance au climat.
+- PDF page 5 (profile ratio definition, OCR of French text) [E3]: "- Consommation corrigée/Consommation brute pour le profil P : ratio représentant la somme des consommations corrigées sur le mois précédent de chaque PCE du profil P sur la somme des consommations mensuelles estimées a climat réel de chaque PCE du profil."
+- PDF page 4 (profile indicators: GRDF-France only, OCR of French text) [E4]: "Les indicateurs par profil sont publiés pour la zone GRDF-France uniquement."
+- SourceGuide [E5]: No live household-level data are supplied.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] correction_climatique_definitions_v2_pdf.pdf, page 4, section Profils, P011: P011 = clients a relevé mensuel ou semestriel a faible niveau de consommation (moins de
+[E2] records.csv, dataset correction_climatique_grdf, mois_annee=2024-02-01, columns ratio_consommation_corrigee_consommation_brute_profil_p011_grdf, ratio_correction_climatique_car_p011_grdf: February 2024 P011: corrected/raw 1.136, correction/CAR 1.128%
+[E3] correction_climatique_definitions_v2_pdf.pdf, page 5: profile ratio definition
+[E4] correction_climatique_definitions_v2_pdf.pdf, page 4: profile indicators: GRDF-France only
+[E5] SourceGuide.txt, line 10: No live household-level data are supplied.
+====================================================================================================
+[29422909-83f4-4887-9623-716219cde8dc] family=grdf_climate (0.0s, 1875 chars)
+Q: Can you reconcile the July 2026 row for me? Subtract raw consumption from corrected consumption, then compare that with the separately published correction. Tell me the numbers and any mismatch without assuming why it happened.
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+For July 2026 (Définitive version), corrected consumption of 5,442 GWh minus raw consumption of 5,386 GWh gives +56 GWh, while the separately published correction is +55 GWh, a mismatch of 1 GWh (the computed difference is larger). The source files do not state a reason for the difference.
+
+FACTS (computed from the sources)
+- July 2026, GRDF-France perimeter (columns *_grdf, GWh): raw (brute) consumption = 5,386 GWh; climate-corrected = 5,442 GWh; published correction_climatique_grdf = +55 GWh [E1]. Version: Définitive, integrated 2026-08-11.
+- Reconciliation: corrected minus raw = 5,442 - 5,386 = +56 GWh, versus published correction +55 GWh: mismatch of +1 GWh (computed minus published); the files give no reason for it.
+- Adjustment as % of raw: published correction +55 / 5,386 = 1.02%; using corrected minus raw (+56) = 1.04%. Corrected/raw = 101.04%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- PDF page 5 (definition of the correction column, OCR of French text) [E2]: "- Correction climatique (GWh) : correction climatique mensuelle (Consommation corrigée — Consommation brute) sur le réseau GRDF a la maille GRDF-France, GRDF-GRTgaz, GRDF- TEREGA et par type de gaz (H ou B mis a 0) pour ces deux derniéres régions."
+- SourceGuide [E3]: Keep the publisher's column names, reference periods and provisional/final version fields.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, dataset correction_climatique_grdf, mois_annee=2026-07-01, columns consommation_brute_grdf, consommation_corrigee_grdf, correction_climatique_grdf, version: July 2026: raw 5386, corrected 5442, correction 55 GWh
+[E2] correction_climatique_definitions_v2_pdf.pdf, page 5: definition of the correction column
+[E3] SourceGuide.txt, line 4: Keep the publisher's column names, reference periods and provisional/final version field
+====================================================================================================
+[377d1f5b-8dfb-4628-b237-c2182daa6d8e] family=grdf_climate (0.0s, 2438 chars)
+Q: Did GRDF change the reference climate around 2024? When did the change take effect, what period is the new reference based on, and why should we mention it in a before-and-after comparison?
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+Yes. GRDF changed the reference climate with effect from January 2024: the climate correction now uses Météo-France's updated reference based on the period 1991-2020, replacing the reference temperature for 1986-2015 used up to December 2023. A before-and-after comparison should mention it because climate-corrected figures on either side of January 2024 are calculated against different reference climates, so part of any change in corrected consumption can come from the change of reference rather than from actual consumption.
+
+FACTS (computed from the sources)
+- Definitions PDF, page 3 (OCR) [E1]: "Remarque : Jusqu’au mois de décembre 2023, le calcul de correction climatique s’appuie sur une température de référence calculée par Météo France sur la période 1986-2015. En 01/2024, nous adoptons la référence climatique mise a jour par Météo France (décalage de la période de calcul de la référence climatique ala période 1991-2020)."
+- So: yes. Up to December 2023 the correction used a Météo-France reference temperature for 1986-2015; from 01/2024 it uses the updated Météo-France reference climate for 1991-2020.
+- Dataset metadata description [E2]: "A partir de janvier 2024, le calcul de la correction climatique s'appuie sur la nouvelle référence climatique, mise à jour par Météo France pour la période 1991-2020."
+
+SOURCE NOTES (definitions, scope, caveats)
+- PDF page 3 (reference climate definition, OCR of French text) [E3]: "Le climat de référence désigne le climat moyen représentatif du climat actuel calculé a partir d'un historique de 30 ans des variables météorologiques d’intérét, redressées du réchauffement climatique si nécessaire."
+- Why it matters: corrected (climate-normalised) figures before and after January 2024 are computed against different reference climates, so part of a before/after change in corrected consumption can come from the change of reference rather than from consumption; a comparison across the break should say so.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] correction_climatique_definitions_v2_pdf.pdf, page 3, Définitions, 'Remarque' paragraph: reference climate changed 01/2024: 1986-2015 -> 1991-2020
+[E2] DatasetMetadata.json, metas.default.description: A partir de janvier 2024, le calcul de la correction climatique s'appuie sur la nouvelle
+[E3] correction_climatique_definitions_v2_pdf.pdf, page 3: reference climate definition
+====================================================================================================
+[720e41c9-ca3e-467d-995b-0e0fb77546a6] family=grdf_climate (0.0s, 2200 chars)
+Q: What was residential gas use per delivery point in Île-de-France in 2023, in kWh? Please show the consumption total and point count you divided, so it doesn’t get mistaken for use per resident.
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+In 2023, residential gas use in Ile-de-France was 10,676.2 kWh per delivery point (10.68 MWh), from 24,748,592.78 MWh of consumption divided by 2,318,107 delivery points. This is consumption per GRDF gas delivery point (connection), not per resident; the table holds no population figures.
+
+FACTS (computed from the sources)
+- ILE-DE-FRANCE 2023, sector Résidentiel (1 row): consumption 24,748,592.780 MWh / 2,318,107 delivery points = 10,676.2 kWh per delivery point = 10.68 MWh per point [E1]. nombre_iris_secretises (IRIS secretised) = 0.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Dataset 'Consommation annuelle de gaz par région et code NAF (depuis 2018)' (publisher GRDF, modified 2026-09-10T13:19:27.685000+00:00) [E2]: Ce jeu de données permet de visualiser l'évolution de la consommation de gaz en MWh et le nombre de points de livraison, par année, par secteur (résidentiel, tertiaire, industriel, agricole ou non affecté), par catégorie de consommation, par code NAF et par maille géographique. La maille géographique est la maille région.
+- The divisor is the number of gas delivery points (nombre_points_de_livraison, i.e. connections/meters on the GRDF network), not residents or dwellings: a figure per delivery point is not consumption per resident, and one point can serve a collective building. The table holds no population counts.
+- SourceGuide [E3]: The annual regional/NAF tables and monthly climate-correction tables have different units and populations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, dataset consommation-annuelle-de-gaz-par-region-et-code-naf, annee_consommation=2023, libelle_region_administrative=ILE-DE-FRANCE, libelle_grand_secteur_activite=Résidentiel, columns consommation_annuelle_en_mwh and nombre_points_de_livraison: ILE-DE-FRANCE 2023 Résidentiel: 24,748,592.780 MWh, 2,318,107 points
+[E2] DatasetMetadata.json, fields nombre_points_de_livraison, consommation_annuelle_en_mwh; metas.default.description: Consommation annuelle de gaz par région et code NAF (depuis 2018)
+[E3] SourceGuide.txt, line 2: The annual regional/NAF tables and monthly climate-correction tables have different unit
+====================================================================================================
+[8d75f85c-6583-401a-b04f-20548606683f] family=grdf_climate (0.0s, 3048 chars)
+Q: Between 2022 and 2023 in Île-de-France, did residential gas use per delivery point change at the same rate as total consumption? Give both percentage changes using 2022 as the baseline.
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+No. Between 2022 and 2023 in Ile-de-France, with 2022 as the baseline, total residential gas consumption fell by 5.54% (from 26,200,821.77 to 24,748,592.78 MWh), while consumption per delivery point fell by 3.98% (from 11,119.3 to 10,676.2 kWh). The two rates differ because the number of delivery points also changed: it fell by 1.62% (from 2,356,345 to 2,318,107).
+
+FACTS (computed from the sources)
+- ILE-DE-FRANCE 2022, sector Résidentiel (1 row): consumption 26,200,821.770 MWh / 2,356,345 delivery points = 11,119.3 kWh per delivery point = 11.12 MWh per point [E1]. nombre_iris_secretises (IRIS secretised) = 0.
+- ILE-DE-FRANCE 2023, sector Résidentiel (1 row): consumption 24,748,592.780 MWh / 2,318,107 delivery points = 10,676.2 kWh per delivery point = 10.68 MWh per point [E2]. nombre_iris_secretises (IRIS secretised) = 0.
+- ILE-DE-FRANCE 2022->2023 (2022 baseline): total consumption -5.54%; delivery points -1.62%; consumption per delivery point -3.98% (11,119.3 -> 10,676.2 kWh). Not the same rate: the number of delivery points also changed.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Dataset 'Consommation annuelle de gaz par région et code NAF (depuis 2018)' (publisher GRDF, modified 2026-09-10T13:19:27.685000+00:00) [E3]: Ce jeu de données permet de visualiser l'évolution de la consommation de gaz en MWh et le nombre de points de livraison, par année, par secteur (résidentiel, tertiaire, industriel, agricole ou non affecté), par catégorie de consommation, par code NAF et par maille géographique. La maille géographique est la maille région.
+- The divisor is the number of gas delivery points (nombre_points_de_livraison, i.e. connections/meters on the GRDF network), not residents or dwellings: a figure per delivery point is not consumption per resident, and one point can serve a collective building. The table holds no population counts.
+- SourceGuide [E4]: The annual regional/NAF tables and monthly climate-correction tables have different units and populations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, dataset consommation-annuelle-de-gaz-par-region-et-code-naf, annee_consommation=2022, libelle_region_administrative=ILE-DE-FRANCE, libelle_grand_secteur_activite=Résidentiel, columns consommation_annuelle_en_mwh and nombre_points_de_livraison: ILE-DE-FRANCE 2022 Résidentiel: 26,200,821.770 MWh, 2,356,345 points
+[E2] records.csv, dataset consommation-annuelle-de-gaz-par-region-et-code-naf, annee_consommation=2023, libelle_region_administrative=ILE-DE-FRANCE, libelle_grand_secteur_activite=Résidentiel, columns consommation_annuelle_en_mwh and nombre_points_de_livraison: ILE-DE-FRANCE 2023 Résidentiel: 24,748,592.780 MWh, 2,318,107 points
+[E3] DatasetMetadata.json, fields nombre_points_de_livraison, consommation_annuelle_en_mwh; metas.default.description: Consommation annuelle de gaz par région et code NAF (depuis 2018)
+[E4] SourceGuide.txt, line 2: The annual regional/NAF tables and monthly climate-correction tables have different unit
+====================================================================================================
+[aa54d895-d321-4366-9da7-fe6e2cd5253f] family=grdf_climate (0.0s, 1451 chars)
+Q: Over 2024 as a whole, what percentage of raw GRDF consumption is the climate-corrected total? Use the annual totals; I don’t want each month given the same weight regardless of consumption.
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+Over 2024 as a whole, the climate-corrected GRDF total of 232,846 GWh is 103.51% of the raw total of 224,951 GWh. This uses the annual sums of the twelve monthly GRDF-France values, so each month counts in proportion to its consumption rather than equally.
+
+FACTS (computed from the sources)
+- 2024 roll-up of 12 monthly rows (GRDF-France perimeter): raw = 224,951 GWh = 224.95 TWh; climate-corrected = 232,846 GWh = 232.85 TWh [E1].
+- 2024: corrected minus raw = +7,895 GWh; sum of the published monthly corrections = +7,894 GWh (the two differ by +1 GWh because some monthly rows do not reconcile exactly).
+- 2024: corrected total as % of raw total (annual totals, consumption-weighted) = 232,846 / 224,951 = 103.51%; for contrast the unweighted mean of the 12 monthly corrected/raw ratios is 100.43%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Versions of the 2024 rows: Définitive, Définitive corrigée.
+- SourceGuide [E2]: Keep the publisher's column names, reference periods and provisional/final version fields.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, dataset correction_climatique_grdf, annee=2024 (mois 1-12), columns consommation_brute_grdf, consommation_corrigee_grdf, correction_climatique_grdf: 2024: raw 224,951, corrected 232,846, correction +7,894 GWh
+[E2] SourceGuide.txt, line 4: Keep the publisher's column names, reference periods and provisional/final version field
+====================================================================================================
+[bacc0272-b174-4cc6-ad62-08abaa7fda46] family=grdf_climate (0.0s, 1866 chars)
+Q: For January 2024, what does GRDF give for raw network consumption and climate-corrected consumption in GWh? How large is the adjustment as a percentage of the raw figure?
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+For January 2024, GRDF gives raw network consumption of 40,429 GWh and climate-corrected consumption of 40,524 GWh on the GRDF-France perimeter. The published climate correction is +94 GWh, i.e. 0.23% of the raw figure (corrected minus raw is +95 GWh, 0.23%).
+
+FACTS (computed from the sources)
+- January 2024, GRDF-France perimeter (columns *_grdf, GWh): raw (brute) consumption = 40,429 GWh; climate-corrected = 40,524 GWh; published correction_climatique_grdf = +94 GWh [E1]. Version: Définitive corrigée, integrated 2024-02-29.
+- Reconciliation: corrected minus raw = 40,524 - 40,429 = +95 GWh, versus published correction +94 GWh: mismatch of +1 GWh (computed minus published); the files give no reason for it.
+- Adjustment as % of raw: published correction +94 / 40,429 = 0.23%; using corrected minus raw (+95) = 0.23%. Corrected/raw = 100.23%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- PDF page 5 (definition of the correction column, OCR of French text) [E2]: "- Correction climatique (GWh) : correction climatique mensuelle (Consommation corrigée — Consommation brute) sur le réseau GRDF a la maille GRDF-France, GRDF-GRTgaz, GRDF- TEREGA et par type de gaz (H ou B mis a 0) pour ces deux derniéres régions."
+- SourceGuide [E3]: Keep the publisher's column names, reference periods and provisional/final version fields.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, dataset correction_climatique_grdf, mois_annee=2024-01-01, columns consommation_brute_grdf, consommation_corrigee_grdf, correction_climatique_grdf, version: January 2024: raw 40429, corrected 40524, correction 94 GWh
+[E2] correction_climatique_definitions_v2_pdf.pdf, page 5: definition of the correction column
+[E3] SourceGuide.txt, line 4: Keep the publisher's column names, reference periods and provisional/final version field
+====================================================================================================
+[d3f45957-5a8b-4fbe-a92d-c04cee8629ac] family=grdf_climate (0.0s, 1592 chars)
+Q: Which month in 2024 has the biggest published climate correction in magnitude? Give the month and signed GWh figure, so I can see whether the adjustment goes up or down.
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+February 2024 has the biggest published climate correction in 2024, at +7,792 GWh. The adjustment is upward: climate-corrected consumption of 35,785 GWh is above raw consumption of 27,993 GWh.
+
+FACTS (computed from the sources)
+- Largest 2024 correction in magnitude: February 2024, correction_climatique_grdf = +7,792 GWh, upward (corrected above raw: the month was milder than the reference climate); raw 27,993 GWh, corrected 35,785 GWh [E1].
+- All 2024 monthly corrections (GWh), by size: February 2024 +7,792; March 2024 +3,617; September 2024 -1,587; April 2024 -1,163; October 2024 +1,103; May 2024 -784; June 2024 -694; December 2024 -388; July 2024 -146; January 2024 +94; August 2024 +83; November 2024 -33.
+
+SOURCE NOTES (definitions, scope, caveats)
+- PDF page 3 (corrected = observed + correction, OCR of French text) [E2]: "- Laconsommation corrigée est égale 4 la consommation observée a laquelle on a ajouté la correction climatique."
+- SourceGuide [E3]: Keep the publisher's column names, reference periods and provisional/final version fields.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, dataset correction_climatique_grdf, mois_annee=2024-02-01, columns consommation_brute_grdf, consommation_corrigee_grdf, correction_climatique_grdf: February 2024: correction +7,792 GWh (raw 27,993, corrected 35,785)
+[E2] correction_climatique_definitions_v2_pdf.pdf, page 3: corrected = observed + correction
+[E3] SourceGuide.txt, line 4: Keep the publisher's column names, reference periods and provisional/final version field
+====================================================================================================
+[e9cec25c-ae08-4198-a601-c4dfd9d7c4ac] family=grdf_climate (0.0s, 1593 chars)
+Q: Could you roll up all twelve months of 2024? Give raw and climate-corrected GRDF consumption in TWh, plus their difference in GWh.
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+Rolling up the twelve months of 2024, raw GRDF consumption was 224.95 TWh (224,951 GWh) and climate-corrected consumption was 232.85 TWh (232,846 GWh). The difference, corrected minus raw, is +7,895 GWh; the published monthly corrections sum to +7,894 GWh because some months do not reconcile exactly.
+
+FACTS (computed from the sources)
+- 2024 roll-up of 12 monthly rows (GRDF-France perimeter): raw = 224,951 GWh = 224.95 TWh; climate-corrected = 232,846 GWh = 232.85 TWh [E1].
+- 2024: corrected minus raw = +7,895 GWh; sum of the published monthly corrections = +7,894 GWh (the two differ by +1 GWh because some monthly rows do not reconcile exactly).
+- 2024: corrected total as % of raw total (annual totals, consumption-weighted) = 232,846 / 224,951 = 103.51%; for contrast the unweighted mean of the 12 monthly corrected/raw ratios is 100.43%.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Versions of the 2024 rows: Définitive, Définitive corrigée.
+- Months where corrected minus raw differs from the published correction: January 2024 (+1 GWh).
+- SourceGuide [E2]: Keep the publisher's column names, reference periods and provisional/final version fields.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, dataset correction_climatique_grdf, annee=2024 (mois 1-12), columns consommation_brute_grdf, consommation_corrigee_grdf, correction_climatique_grdf: 2024: raw 224,951, corrected 232,846, correction +7,894 GWh
+[E2] SourceGuide.txt, line 4: Keep the publisher's column names, reference periods and provisional/final version field
+====================================================================================================
+[ebc720ee-6186-4357-b812-a8ce8669b930] family=grdf_climate (0.0s, 2912 chars)
+Q: How does residential gas use per delivery point compare between Île-de-France and Bretagne in 2023? Give both MWh-per-point figures and the percentage difference with Bretagne as the baseline.
+CONTEXT: GRDF snapshots. Retain each series’ geographical/network scope and customer/profile categories. Energy means in kWh are rounded to one decimal; other derived figures to two decimals; counts are exact. Equivalent units are accepted, with intermediate precision retained.
+
+ANSWER (composed by the toolkit)
+In 2023, residential gas use was 10.68 MWh per delivery point in Ile-de-France (24,748,592.78 MWh over 2,318,107 points) and 7.73 MWh per delivery point in Bretagne (3,911,369.02 MWh over 506,287 points). With Bretagne as the baseline, Ile-de-France is 38.19% higher (2,950.6 kWh per point).
+
+FACTS (computed from the sources)
+- ILE-DE-FRANCE 2023, sector Résidentiel (1 row): consumption 24,748,592.780 MWh / 2,318,107 delivery points = 10,676.2 kWh per delivery point = 10.68 MWh per point [E1]. nombre_iris_secretises (IRIS secretised) = 0.
+- BRETAGNE 2023, sector Résidentiel (1 row): consumption 3,911,369.022 MWh / 506,287 delivery points = 7,725.6 kWh per delivery point = 7.73 MWh per point [E2]. nombre_iris_secretises (IRIS secretised) = 0.
+- 2023: ILE-DE-FRANCE 10.68 MWh per point vs BRETAGNE 7.73 MWh per point; ILE-DE-FRANCE is 38.19% higher than BRETAGNE (BRETAGNE baseline; difference 2.95 MWh = 2,950.6 kWh per point).
+
+SOURCE NOTES (definitions, scope, caveats)
+- Dataset 'Consommation annuelle de gaz par région et code NAF (depuis 2018)' (publisher GRDF, modified 2026-09-10T13:19:27.685000+00:00) [E3]: Ce jeu de données permet de visualiser l'évolution de la consommation de gaz en MWh et le nombre de points de livraison, par année, par secteur (résidentiel, tertiaire, industriel, agricole ou non affecté), par catégorie de consommation, par code NAF et par maille géographique. La maille géographique est la maille région.
+- The divisor is the number of gas delivery points (nombre_points_de_livraison, i.e. connections/meters on the GRDF network), not residents or dwellings: a figure per delivery point is not consumption per resident, and one point can serve a collective building. The table holds no population counts.
+- SourceGuide [E4]: The annual regional/NAF tables and monthly climate-correction tables have different units and populations.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] records.csv, dataset consommation-annuelle-de-gaz-par-region-et-code-naf, annee_consommation=2023, libelle_region_administrative=ILE-DE-FRANCE, libelle_grand_secteur_activite=Résidentiel, columns consommation_annuelle_en_mwh and nombre_points_de_livraison: ILE-DE-FRANCE 2023 Résidentiel: 24,748,592.780 MWh, 2,318,107 points
+[E2] records.csv, dataset consommation-annuelle-de-gaz-par-region-et-code-naf, annee_consommation=2023, libelle_region_administrative=BRETAGNE, libelle_grand_secteur_activite=Résidentiel, columns consommation_annuelle_en_mwh and nombre_points_de_livraison: BRETAGNE 2023 Résidentiel: 3,911,369.022 MWh, 506,287 points
+[E3] DatasetMetadata.json, fields nombre_points_de_livraison, consommation_annuelle_en_mwh; metas.default.description: Consommation annuelle de gaz par région et code NAF (depuis 2018)
+[E4] SourceGuide.txt, line 2: The annual regional/NAF tables and monthly climate-correction tables have different unit
+
+
+STDERR

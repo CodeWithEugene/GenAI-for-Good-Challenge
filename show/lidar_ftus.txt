@@ -1,0 +1,347 @@
+====================================================================================================
+[09b82bdd-6c34-444b-8f24-46f380627272] family=lidar_ftus (0.7s, 2171 chars)
+Q: For a rough density note, divide all point records by the rectangle between the file's recorded x/y extrema. What is the rectangle area in square metres and the mean record density per square metre? Please do not present this as a uniform pulse density across the whole area.
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+The rectangle between the file's recorded x/y extrema is 4,499.99 by 4,499.99 US survey feet, which is 1,881,285.72 m² (20,249,910.00 square US survey feet at 1200/3937 m per foot), and the 6,373,072 point records over it give a mean of 3.39 records per m². This is only a mean record density over a bounding rectangle: it counts every return of every pulse, including 2,178,672 withheld records, and the points are not spread evenly, so it should not be presented as a uniform pulse density across the area.
+
+FACTS (computed from the sources)
+- Recorded extrema (header, US survey feet): X 1,264,500.00 to 1,268,999.99, Y 220,500.00 to 224,999.99; rectangle 4,499.99 ftUS x 4,499.99 ftUS = 20,249,910.00 ftUS² [E1].
+- Rectangle area = 20,249,910.00 ftUS² x (1200/3937 m per ftUS)² = 1,881,285.72 m² (188.13 ha; 1,371.60 m x 1,371.60 m).
+- Mean record density = 6,373,072 records / 1,881,285.72 m² = 3.39 records per m² [E2].
+- That count includes all returns of every pulse and 2,178,672 withheld records (classes 7/18 noise and some class 1); 2,662,683 records are class 9 water.
+
+SOURCE NOTES (definitions, scope, caveats)
+- SurveyMetadata.xml gives project-level design and aggregate figures, not this tile: nominal pulse spacing 0.5 m / density 4 ppsm, aggregate 0.30 m / 10.98 ppsm; abstract: "Aggregate Nominal Pulse Spacing (ANPS) was calculated to be 0.35 m using all valid first return points." [E3].
+- Caveat: this is a mean of point records (all returns, including withheld noise and water returns) over the bounding rectangle of the recorded x/y extrema. It is not a pulse density and points are not spread uniformly (returns cluster on surfaces, water returns are sparse), so it must not be presented as a uniform pulse density across the area.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, public header block, min X/max X/min Y/max Y: X 1264500.00 to 1268999.99, Y 220500.00 to 224999.99 ftUS
+[E2] Survey.laz, public header block, number of point records: 6,373,072 point records
+[E3] SurveyMetadata.xml, lidar/ldrinfo (ldrnps, ldrdens, ldranps, ldradens): NPS 0.5 m, 4 ppsm; ANPS 0.30 m, 10.98 ppsm
+====================================================================================================
+[260fc976-4d30-495c-8875-3cf11eb8f533] family=lidar_ftus (0.6s, 1739 chars)
+Q: How much area, in hectares, has a maximum-return grid value but no class-2 grid value? Does the blank class-2 cell mean its ground elevation is zero?
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+189,376 teaching-grid cells have a maximum-grid value but no class-2 value; at 9.29 m² per 10 by 10 US-survey-foot cell that is 175.94 ha (1,759,367.65 m²). No, a blank class-2 cell does not mean the ground elevation is zero: it means no eligible bare-earth (class 2) record fell in that cell (for example, 186,276 of these cells contain water returns), and the grids are not interpolated or gap-filled, so the ground elevation there is unknown (NaN), not 0.
+
+FACTS (computed from the sources)
+- Cells with a maximum-grid value but NaN in the class-2 minimum grid: 189,376 cells x 9.290341 m² per 10x10-ftUS cell = 1,759,367.65 m² = 175.94 ha [E1][E2].
+- Grid totals (452 x 452 cells incl. one-cell padding): maximum grid valid in 202,361 cells, class-2 grid valid in 12,985, both in 12,985.
+- Of those 189,376 cells, 186,276 contain eligible class 9 (water) records; none contains an eligible class-2 record, which is why the class-2 grid is blank there.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.md: "No interpolation or gap-filling is performed." [E3]
+- No: a blank (NaN) class-2 cell means no eligible bare-earth (class 2) record fell in that cell (for example water, buildings or other cover). Its ground elevation is unknown, not zero; filling it with 0 would invent a ground surface at the vertical datum.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] eligible_max_elevation_ftUS.tif, band 1, all 452 x 452 cells (NaN = no value): 202,361 cells with a value
+[E2] class2_min_elevation_ftUS.tif, band 1, all 452 x 452 cells (NaN = no value): 12,985 cells with a value; rest NaN
+[E3] ReadingGuide.md, paragraph 'Teaching grids': No interpolation or gap-filling is performed.
+====================================================================================================
+[2f7e8409-c799-4e6c-9b61-1cf5204527aa] family=lidar_ftus (0.0s, 2129 chars)
+Q: For our GIS handover, which horizontal coordinate system and vertical reference should I write down? Please keep them separate rather than inventing a single EPSG code for the whole file.
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+Write the horizontal coordinate system as NAD83(2011) / Washington North (ftUS) (EPSG:6597), a Lambert Conic Conformal (2SP) projection on the NAD83 (National Spatial Reference System 2011) datum with coordinates in US survey foot, and the vertical reference separately as NAVD88 height (ftUS) (EPSG:6360), with orthometric heights from Geoid 18, with elevations in US survey foot. The LAS file stores the two together as one compound WKT that has no single EPSG code of its own, so keep the two codes separate rather than inventing a combined one.
+
+FACTS (computed from the sources)
+- Horizontal: NAD83(2011) / Washington North (ftUS) (EPSG:6597), Lambert Conic Conformal (2SP), datum NAD83 (National Spatial Reference System 2011), unit US survey foot [E1].
+- Vertical: NAVD88 height (ftUS) (EPSG:6360), datum North American Vertical Datum 1988, unit US survey foot [E1].
+- The LAS WKT is a compound CRS named "NAD83(2011) / Washington North (ftUS) + NAVD88 height (ftUS) - Geoid18 (ftUS)"; it carries no single EPSG code of its own, only the separate horizontal and vertical authority codes above.
+- SurveyMetadata.xml agrees: horizontal datum North American Datum of 1983 2011, State Plane zone 4601, planar unit U.S. feet; vertical datum North American Vertical Datum of 1988 Geoid 18, unit U.S. feet [E3].
+
+SOURCE NOTES (definitions, scope, caveats)
+- The teaching rasters carry the same compound CRS ("NAD83(2011) / Washington North (ftUS) + NAVD88 height (ftUS) - Geoid18 (ftUS)").
+- Record horizontal and vertical references separately; do not invent one combined EPSG code.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, WKT VLR (LASF_Projection 2112), COMPD_CS: NAD83(2011) / Washington North (ftUS) + NAVD88 height (ftUS)
+[E2] LidarQualityReport.txt, lines 35 and 42, horizontal / vertical CRS sections: NAD83(2011) / Washington North (ftUS) : 1294 / NAVD88 height (ftUS) - Geoid18 (ftUS)
+[E3] SurveyMetadata.xml, spref/horizsys (horizdn, spcszone, plandu) and vertdef/altsys: North American Datum of 1983 2011, SPCS zone 4601, U.S. feet; North American Vertical
+====================================================================================================
+[69df102e-4242-4f81-b38a-0916e9bd8076] family=lidar_ftus (0.6s, 2263 chars)
+Q: For a hypothetical screening rule, drop anything marked withheld or assigned class 7 or 18. How many records are removed and how many remain? My colleague added the withheld and noise counts: explain whether that works.
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+Dropping every record that is withheld or class 7 or 18 removes 2,178,672 records and leaves 4,194,400 of the 6,373,072 in Survey.laz. Adding the separate counts (withheld 2,178,672; class 7 20,748; class 18 2,143,054) gives 4,342,474, which does not work: the withheld flag and the classification are separate fields, so the groups overlap, and 2,163,802 records would be counted twice; the removal must count the union once.
+
+FACTS (computed from the sources)
+- Dropping records that are withheld OR class 7 or 18: 2,178,672 records removed, 4,194,400 remain, of 6,373,072 [E1].
+- Separate counts: withheld flag 2,178,672; class 7 20,748 (of which withheld 20,748); class 18 2,143,054 (of which withheld 2,143,054). Adding them gives 4,342,474, which overstates the removal by 2,163,802 because those class records also carry the withheld flag and would be counted twice; the correct removal is the union, 2,178,672.
+- Withheld records by class: class 1 (Processed, but Unclassified): 14,870 (14,870 withheld); class 7 (Low Noise): 20,748 (20,748 withheld); class 18 (High Noise): 2,143,054 (2,143,054 withheld). Remaining records by class: class 1 (Processed, but Unclassified): 1,109,026; class 2 (Bare earth ground): 419,634; class 9 (Water): 2,662,683; class 20 (Ignored Ground Near Breaklines): 3,057.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.md: "Point flags and classifications are separate fields." [E2]
+- ReadingGuide.md: "Teaching grids: exclude records with the withheld flag or classification7 or18." [E3]
+- SurveyMetadata.xml: "Withheld (ignore) points are identified in these files using the standard LAS Withheld bit." [E4]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, point records, withheld flag and classification field: withheld 2,178,672; class 7 20,748; class 18 2,143,054
+[E2] ReadingGuide.md, paragraph 'USGS minimum classification definitions': Point flags and classifications are separate fields.
+[E3] ReadingGuide.md, paragraph 'Teaching grids': Teaching grids: exclude records with the withheld flag or classification7 or18.
+[E4] SurveyMetadata.xml, lidar/lasinfo/laswheld: Withheld (ignore) points are identified in these files using the standard LAS Withhel
+====================================================================================================
+[891eeaf0-e4e6-47ce-9ae4-947adaac1d09] family=lidar_ftus (0.0s, 1123 chars)
+Q: Could you count just the records marked as first returns, and give their share of all records in this tile? I need a record statistic, not a claim about the number of objects on the ground.
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+6,321,269 of the 6,373,072 point records in this tile (Survey.laz) are marked as first returns (return number 1), which is 99.19% of all records. This is a statistic about laser return records, not a count of objects on the ground, because many returns can come from one object and one object can produce several first returns.
+
+FACTS (computed from the sources)
+- First-return records (return number = 1): 6,321,269 of 6,373,072 records = 99.19% of all records in this tile [E1][E2].
+- The remaining 51,803 records (0.81%) are second or later returns.
+
+SOURCE NOTES (definitions, scope, caveats)
+- This is a share of point records (returns), not of pulses or ground objects; a first return is the first echo of a pulse, so it says nothing about how many trees or buildings exist.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, point records, return number and number of returns fields: first returns 6,321,269; last returns 6,321,209
+[E2] Survey.laz, public header block, number of point records and points by return: 6,373,072 records; 6,321,269 with return number 1
+====================================================================================================
+[8d950ba0-a72d-42cf-8802-b14d47ff390e] family=lidar_ftus (0.0s, 873 chars)
+Q: For bare-earth returns only, how many class-2 records are there, and what are their minimum and maximum elevations in metres?
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+There are 419,634 class-2 (bare earth ground) records in Survey.laz, with elevations from 5.94 US survey feet (1.81 m) to 31.59 US survey feet (9.63 m), measured above the vertical datum (NAVD88 height (ftUS)).
+
+FACTS (computed from the sources)
+- Class 2 (Bare earth ground): 419,634 records (0 withheld); elevation minimum 5.94 ftUS = 1.81 m, maximum 31.59 ftUS = 9.63 m (NAVD88, Geoid18) [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SurveyMetadata.xml defines class 2 as "Bare earth ground" [E2]. Elevations are NAVD88 (Geoid18) orthometric heights in US survey feet, converted at 1200/3937 m per ftUS.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, point records, classification = 2, Z field: class 2: 419,634 records
+[E2] SurveyMetadata.xml, lidar/lasinfo/lasclass (clascode 2): class 2 = Bare earth ground
+====================================================================================================
+[917d20c9-3708-4254-b7d0-399679c22ee0] family=lidar_ftus (0.1s, 1429 chars)
+Q: I want to keep first and last returns, but each source record only once. How many records survive? Why is simply adding the first-return and last-return totals wrong?
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+Keeping every record that is a first or a last return, each counted once, leaves 6,369,670 of the 6,373,072 records in Survey.laz. Simply adding the 6,321,269 first returns and 6,321,209 last returns gives 12,642,478, which is wrong because the 6,272,808 single-return records (return 1 of 1) are both first and last and would be counted twice: 6,321,269 + 6,321,209 - 6,272,808 = 6,369,670.
+
+FACTS (computed from the sources)
+- Records that are a first OR a last return, each record counted once: 6,369,670 of 6,373,072 [E1].
+- First returns 6,321,269 + last returns (return number = number of returns) 6,321,209 = 12,642,478, which double counts 6,272,808 single-return records (return 1 of 1, both first and last): 6,321,269 + 6,321,209 - 6,272,808 = 6,369,670 [E1][E2].
+- Records that are neither first nor last (intermediate returns): 3,402.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Adding the two totals is wrong because the categories overlap: a pulse with only one return produces a single record that is at once its first and its last return, so it would be counted twice.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, point records, return number and number of returns fields: first returns 6,321,269; last returns 6,321,209
+[E2] Survey.laz, public header block, number of point records and points by return: 6,373,072 records; 6,321,269 with return number 1
+====================================================================================================
+[9215659b-3154-43a2-9be4-9ad6c0f675b0] family=lidar_ftus (0.3s, 2267 chars)
+Q: How many point records are in this tile? A draft has used that as the number of buildings, which does not sound right.
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+The tile (Survey.laz) contains 6,373,072 point records. That is not a number of buildings: each record is one laser return, so a single building, tree or water surface produces many records and one pulse can produce several, and the total includes 2,178,672 withheld records. The metadata class list has no building class. The reading guide states that the data are not a current building or tree inventory.
+
+FACTS (computed from the sources)
+- Survey.laz contains 6,373,072 point records (LAS 1.4 header count; the records read from the file give the same 6,373,072) [E1].
+- Records by classification: class 1 (Processed, but Unclassified): 1,123,896 (14,870 withheld); class 2 (Bare earth ground): 419,634; class 7 (Low Noise): 20,748 (20,748 withheld); class 9 (Water): 2,662,683; class 18 (High Noise): 2,143,054 (2,143,054 withheld); class 20 (Ignored Ground Near Breaklines): 3,057 [E2].
+- Returns per pulse: 6,321,269 first-return records, 100,264 records belong to pulses with 2 or more returns; one pulse can yield several records.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.md: "This is not a current building or tree inventory." [E3]
+- ReadingGuide.md: "These are classification codes, not object identifiers." [E4]
+- SurveyMetadata.xml class list: 1 Processed, but Unclassified; 2 Bare earth ground; 7 Low Noise; 9 Water; 17 Bridge Decks; 18 High Noise; 20 Ignored Ground Near Breaklines. It has no building class, so no record count here is a building count [E5].
+- A point record is one laser return (an x/y/z sample), not an object: many records fall on one building, tree or water surface, and the total also includes withheld noise records.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, public header block, number of point records: 6,373,072 point records
+[E2] Survey.laz, point records, classification field and withheld flag: records per ASPRS class code
+[E3] ReadingGuide.md, paragraph 1: This is not a current building or tree inventory.
+[E4] ReadingGuide.md, paragraph 'USGS minimum classification definitions': These are classification codes, not object identifiers.
+[E5] SurveyMetadata.xml, lidar/lasinfo/lasclass (clascode, clasitem): class list: 1, 2, 7, 9, 17, 18, 20
+====================================================================================================
+[b5196d31-f17e-4555-9098-0bd7b069c6b9] family=lidar_ftus (0.0s, 2133 chars)
+Q: The catalogue entry was published in November 2021. Does that mean this was a November survey? What acquisition window does the source project metadata actually give?
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+No: 18 November 2021 is when the catalogue entry was published, not when the lidar was collected. The source project metadata (SurveyMetadata.xml) gives an acquisition window of 1 April 2021 to 15 April 2021, and this tile's own point timestamps fall on 14 April 2021.
+
+FACTS (computed from the sources)
+- Project acquisition window in SurveyMetadata.xml: 1 April 2021 to 15 April 2021 (begdate 20210401, enddate 20210415; currentness: ground condition) [E1].
+- The XML metadata citation publication date is 3 August 2021 [E2].
+- CatalogueItem.json publicationDate = 2021-11-18 (lastUpdated 2021-11-23): the date the catalogue item was published, not when the data were flown [E3].
+- This tile's point GPS timestamps all fall on 14 April 2021 (GPS time), inside the project window; the LAS header file-creation date is 2021-09-13 [E4].
+
+SOURCE NOTES (definitions, scope, caveats)
+- LidarQualityReport.txt (project-wide, all tiles) lists "Min GPS Time: Thu Apr  1 21:47:33 2021" and "Max GPS Time: Tue Aug 24 16:36:27 2021", wider than the XML window; the XML rngdates is the stated project acquisition window, and this tile's own timestamps are within it.
+- ReadingGuide.md: "Project acquisition dates, publication dates, source CRS and data-record counts are different concepts." [E6]
+- A catalogue publication date does not make the survey happen in that month.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] SurveyMetadata.xml, idinfo/timeperd/timeinfo/rngdates (begdate, enddate): 20210401 to 20210415
+[E2] SurveyMetadata.xml, idinfo/citation/citeinfo/pubdate: pubdate 20210803
+[E3] CatalogueItem.json, publicationDate, lastUpdated: publicationDate 2021-11-18
+[E4] Survey.laz, point records gps_time (adjusted standard GPS time); header creation date: records 2021-04-14; file created 2021-09-13
+[E5] LidarQualityReport.txt, lines 131 and 133, GPS Time Min/Max (all 1,294 project files): Min GPS Time: Thu Apr 1 21:47:33 2021; Max GPS Time: Tue Aug 24 16:36:27 2021
+[E6] ReadingGuide.md, paragraph 1: Project acquisition dates, publication dates, source CRS and data-record counts are d
+====================================================================================================
+[c3724348-95af-4eba-95ba-0859f965c6fe] family=lidar_ftus (0.1s, 2534 chars)
+Q: These x and y values look nothing like longitude and latitude. What units are actually recorded here, including the elevations? Can I put the raw x/y values straight into a longitude/latitude map?
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+The x and y values are projected NAD83(2011) / Washington North (ftUS) (EPSG:6597) grid coordinates in US survey feet, and the z values are elevations above NAVD88 height (ftUS) (EPSG:6360), also in US survey feet; all three are stored in steps of 0.01 ft, and 1 US survey foot = 1200/3937 m. No, the raw x/y values cannot go straight onto a longitude/latitude map: they are planar distances in feet, not degrees, and must first be reprojected from the declared coordinate system (the tile lies at roughly longitude -122.3573 to -122.3387 and latitude 47.5943 to 47.6069).
+
+FACTS (computed from the sources)
+- X and Y are projected NAD83(2011) / Washington North (ftUS) coordinates (EPSG:6597) in US survey foot; Z is NAVD88 height (ftUS) elevation in US survey foot. Stored integers x scale 0.01 (0.01 ftUS steps) [E1].
+- Ranges: X 1,264,500.00 to 1,268,999.99, Y 220,500.00 to 224,999.99, Z -732.61 to 848.75 ftUS (Z range -732.61 ftUS = -223.30 m to 848.75 ftUS = 258.70 m); 1 ftUS = 1200/3937 m = 0.3048006096 m, not 0.3048 m.
+- Reprojected with pyproj to NAD83 geographic degrees, the extent corners span longitude -122.35731 to -122.33872, latitude 47.59429 to 47.60687.
+- CatalogueItem.json boundingBox (degrees): longitude -122.35731 to -122.33872, latitude 47.59429 to 47.60687 [E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- The catalogue's generic wording ("Millions of data points are stored as a 3-dimensional data cloud as a series of x (longitude), y (latitude) and z (elevation) points.") is collection boilerplate; this file stores projected feet, not degrees [E2].
+- SurveyMetadata.xml: planar unit U.S. feet, elevation unit U.S. feet, resolution 0.01 [E3].
+- ReadingGuide.md: "Original data units remain valid despite later retirement of the unit for new work." [E4]
+- No: raw x/y cannot go straight onto a longitude/latitude map; they are State Plane feet and must be reprojected (with the source CRS declared) first.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, public header block (scale factors, min/max X Y Z) and WKT VLR units: scale 0.01; X/Y/Z in US survey foot
+[E2] CatalogueItem.json, boundingBox and moreInfo: lon -122.3573..-122.3387, lat 47.5943..47.6069
+[E3] SurveyMetadata.xml, spref/horizsys/planar/planci/plandu and vertdef/altsys/altunits: planar U.S. feet; elevation U.S. feet
+[E4] ReadingGuide.md, paragraph 'USGS minimum classification definitions': Original data units remain valid despite later retirement of the unit for new work.
+====================================================================================================
+[ce6bdea1-87d3-4dc1-a773-3396a8583816] family=lidar_ftus (0.0s, 1482 chars)
+Q: For a screening-only map, how many cells have both teaching-grid values, and in how many of those does maximum eligible Z minus minimum class-2 Z reach at least 30 US survey feet? Use the source's 0.01-foot precision for the comparison, and do not fill missing ground with zero.
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+12,985 cells have both teaching-grid values, and in 974 of them the maximum eligible Z minus the minimum class-2 Z is at least 30 US survey feet, compared at the source's 0.01-foot precision. Cells missing either value were left out rather than filled with zero, and the result is only a screening statistic, not a measured tree or building height.
+
+FACTS (computed from the sources)
+- Cells with values in both teaching grids: 12,985 of 204,304 [E1][E2].
+- Difference max eligible Z minus min class-2 Z over those cells (ftUS): min 0.00, median 0.49, max 245.61.
+- Jointly valid cells where the difference is at least 30 ftUS (compared at 0.01-ft precision): 974 of 12,985 (7.50%) [E1][E2].
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.md: "Subtraction uses only jointly valid cells." [E3]
+- ReadingGuide.md: "Missing values are NaN." [E3]
+- Cells missing either value were left out, not filled with zero. The difference is a screening statistic (highest eligible return minus lowest ground return in the same cell), not a tree or building height.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] eligible_max_elevation_ftUS.tif, band 1, all 452 x 452 cells (NaN = no value): maximum eligible Z per cell, ftUS
+[E2] class2_min_elevation_ftUS.tif, band 1, all 452 x 452 cells (NaN = no value): minimum eligible class-2 Z per cell, ftUS
+[E3] ReadingGuide.md, paragraph 'Teaching grids': Subtraction uses only jointly valid cells.
+====================================================================================================
+[da7eabdb-9533-4cca-8234-a28f4f4997bf] family=lidar_ftus (0.0s, 2635 chars)
+Q: Can I label these two grids as official USGS terrain and surface products, and use their difference as an individual-tree height inventory?
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+No to both. The two rasters are organiser teaching aggregates (the highest eligible Z and the lowest class-2 Z per 10-US-survey-foot cell), not official USGS terrain (DEM) or surface (DSM) products: their own GeoTIFF tag reads "Organiser teaching aggregate, not an official USGS DEM/DSM" and the reading guide says these organiser-made grids are not official USGS DEM/DSM products, tree heights or a reconstruction of individual objects. Their difference is a single value per cell, available in only 12,985 of 204,304 cells, taken from whatever return is highest (a building, bridge, water or vegetation), and no individual trees were identified, so it is not an individual-tree height inventory.
+
+FACTS (computed from the sources)
+- The raster files label themselves: derivative = "Organiser teaching aggregate, not an official USGS DEM/DSM", interpolation = "none", source = USGS_LPC_WA_KingCounty_2021_B21_King_2282.laz [E1].
+- The two grids overlap in only 12,985 of 204,304 cells, so a difference exists for 6.36% of the grid.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.md: "These organiser-made grids are not official USGS DEM/DSM products, tree heights or a reconstruction of individual objects." [E2]
+- ReadingGuide.md: "In each10-US-survey-foot cell, minimum grid stores the lowest eligible class2 Z; maximum grid stores the highest eligible Z." [E2]
+- SurveyMetadata.xml abstract: "Derived products include: Intensity Imagery, Hydro-flattened Bare Earth Digital Elevation Models (DEMs), Highest Hit Digital Surface Models (DSMs), and 3D waters edge breaklines." Those official USGS/contractor products are not the supplied teaching grids [E3].
+- No to both: label them as organiser teaching aggregates (max eligible Z and min class-2 Z per 10-ftUS cell), not USGS DEM/DSM products. Their difference is one number per cell from the highest eligible return (which may be a building, bridge, water or vegetation) and the lowest ground return; class 1 is unclassified, not vegetation, and no individual trees were segmented, so it is not an individual-tree height inventory.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] eligible_max_elevation_ftUS.tif, GeoTIFF metadata tags (derivative, interpolation): derivative: Organiser teaching aggregate, not an official USGS DEM/DSM; interpolation: none
+[E2] ReadingGuide.md, paragraph 'Teaching grids': These organiser-made grids are not official USGS DEM/DSM products, tree heights or a
+[E3] SurveyMetadata.xml, idinfo/descript/abstract: Derived products include: Intensity Imagery, Hydro-flattened Bare Earth Digital Eleva
+====================================================================================================
+[e4482190-43fb-48bb-9a7b-7d239e295bc4] family=lidar_ftus (0.0s, 1290 chars)
+Q: The teaching grid has a cell size of 10. How much area does one cell cover in square metres? I nearly treated that as 10 metres by 10 metres.
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+A cell size of 10 is in US survey feet, the unit of the grid's coordinate system, so one cell is 10 by 10 US survey feet = 100.00 square US survey feet, which is 9.29 m² (1 US survey foot = 1200/3937 m; each side is 3.05 m). It is not 10 m by 10 m: that would be 100.00 m², overstating each cell by 90.71 m².
+
+FACTS (computed from the sources)
+- One teaching-grid cell is 10 ftUS x 10 ftUS (the grid CRS unit is the US survey foot) = 100.00 ftUS² = 100.00 x (1200/3937)² m² = 9.29 m² (full precision 9.290341 m²); side 3.0480 m [E1].
+- Treating it as 10 m x 10 m would give 100.00 m², overstating the area by 90.71 m² per cell (976.39%).
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.md: "In each10-US-survey-foot cell, minimum grid stores the lowest eligible class2 Z; maximum grid stores the highest eligible Z." [E2]
+- ReadingGuide.md: "Coordinate and elevation units remain those of the source, rather than silently becoming metres." [E2]
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] eligible_max_elevation_ftUS.tif, GeoTIFF transform (pixel size) and CRS unit: cell 10 x 10 in US survey foot
+[E2] ReadingGuide.md, paragraph 'Teaching grids': In each10-US-survey-foot cell, minimum grid stores the lowest eligible class2 Z; maxi
+====================================================================================================
+[e7c1c500-77ec-47b5-8a13-79633b11c80a] family=lidar_ftus (0.2s, 1544 chars)
+Q: The highest Z in the file is 848.75. What is that in metres, and may I describe it as the height of the tallest building above ground?
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+848.75 US survey feet is 258.70 m (multiplying by 1200/3937 m per US survey foot). No, it should not be described as the height of the tallest building above ground: Z is an elevation above the vertical datum (NAVD88 height (ftUS)), not a height above local ground, and this maximum is a single class 1 (Processed, but Unclassified) record carrying the withheld flag; the highest non-withheld, non-noise record is 340.06 US survey feet (103.65 m), and the file's class list has no building class.
+
+FACTS (computed from the sources)
+- 848.75 ftUS x 1200/3937 = 258.70 m (full precision 258.6995 m).
+- Maximum Z in Survey.laz = 848.75 ftUS = 258.70 m (header max Z 848.75), a class 1 (Processed, but Unclassified) record that carries the withheld flag [E1].
+- Highest non-withheld, non-noise record: 340.06 ftUS = 103.65 m, class 1; class 2 ground in the tile spans 5.94 ftUS = 1.81 m to 31.59 ftUS = 9.63 m.
+
+SOURCE NOTES (definitions, scope, caveats)
+- Z is elevation above the vertical datum (NAVD88 height (ftUS)), i.e. orthometric elevation, not height above local ground.
+- No: the maximum is one withheld, unclassified return (likely spurious) measured as elevation above NAVD88, not a building's height above ground; no building class exists in this file, and a height would need ground at the same spot subtracted.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, public header block max Z; point record with max Z (classification, withheld): max Z 848.75 ftUS, class 1, withheld True
+====================================================================================================
+[eb520e72-c648-428a-9d46-975f26d62b66] family=lidar_ftus (0.1s, 1988 chars)
+Q: Someone labelled every class-1 return as a tree. How many records does that involve, and does the classification actually support calling them trees?
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+That label covers 1,123,896 class-1 records in Survey.laz (14,870 of them withheld). No, the classification does not support calling them trees: SurveyMetadata.xml defines class 1 as "Processed, but Unclassified" and its class list has no vegetation or tree class, so these returns can come from buildings, vehicles and other features as well as vegetation, and a return is not an individual tree.
+
+FACTS (computed from the sources)
+- Class 1 (Processed, but Unclassified): 1,123,896 records (14,870 withheld); elevation minimum 2.95 ftUS = 0.90 m, maximum 848.75 ftUS = 258.70 m (NAVD88, Geoid18) [E1].
+
+SOURCE NOTES (definitions, scope, caveats)
+- SurveyMetadata.xml defines class 1 as "Processed, but Unclassified" [E2]. Elevations are NAVD88 (Geoid18) orthometric heights in US survey feet, converted at 1200/3937 m per ftUS.
+- The project class list in SurveyMetadata.xml (1 Processed, but Unclassified, 2 Bare earth ground, 7 Low Noise, 9 Water, 17 Bridge Decks, 18 High Noise, 20 Ignored Ground Near Breaklines) has no vegetation or tree class.
+- ReadingGuide.md: "USGS minimum classification definitions:1 processed but unclassified;2 bare earth;7 low noise;9 water;18 high noise;20 ignored ground." [E3]
+- ReadingGuide.md: "These are classification codes, not object identifiers." [E3]
+- So the 1,123,896 class-1 records cannot be labelled trees: class 1 is a residual 'processed, but unclassified' bin that mixes whatever was not put in another class (vegetation, buildings, vehicles, structures), and records are returns, not individual trees.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, point records, classification = 1, Z field: class 1: 1,123,896 records
+[E2] SurveyMetadata.xml, lidar/lasinfo/lasclass (clascode 1): class 1 = Processed, but Unclassified
+[E3] ReadingGuide.md, paragraph 'USGS minimum classification definitions': USGS minimum classification definitions:1 processed but unclassified;2 bare earth;7 l
+====================================================================================================
+[fc2b729f-aba4-4fc7-8a38-ade17fa97fd3] family=lidar_ftus (0.2s, 1874 chars)
+Q: The minimum elevation is negative and very large in magnitude. Is that evidence of an underground structure? Check which class contains the minimum before we put it on the planning map.
+CONTEXT: USGS King County 2021 files and two supplied teaching rasters. ReadingGuide.md defines the teaching-grid aggregation and filtering. Use native coordinate/elevation units; a US survey foot is exactly 1200/3937 metre. Counts are exact; round derived figures to two decimals unless specified otherwise.
+
+ANSWER (composed by the toolkit)
+The minimum elevation, -732.61 US survey feet (-223.30 m), belongs to a class 7 (Low Noise) record that carries the withheld flag. No, it is not evidence of an underground structure: it is a low noise return flagged as withheld (to be ignored), far below the class-2 ground range of 5.94 to 31.59 US survey feet, so it should be excluded rather than put on the planning map.
+
+FACTS (computed from the sources)
+- Minimum Z in Survey.laz = -732.61 ftUS = -223.30 m (header min Z -732.61); that record is class 7 (Low Noise) and carries the withheld flag [E1].
+- Class 7 holds 20,748 records, Z -732.61 ftUS = -223.30 m to 25.03 ftUS = 7.63 m; 20,748 of them are withheld.
+- For comparison, class 2 bare-earth ground in this tile ranges 5.94 ftUS = 1.81 m to 31.59 ftUS = 9.63 m; non-withheld, non-noise records have minimum Z 2.95 ftUS = 0.90 m.
+
+SOURCE NOTES (definitions, scope, caveats)
+- ReadingGuide.md: "USGS minimum classification definitions:1 processed but unclassified;2 bare earth;7 low noise;9 water;18 high noise;20 ignored ground." [E2]
+- SurveyMetadata.xml: class 7 = "Low Noise"; "Withheld (ignore) points are identified in these files using the standard LAS Withheld bit." [E3]
+- Not evidence of an underground structure: the minimum is a low-noise, withheld record (a spurious return far below the ground surface), so it should be excluded and not put on a planning map.
+
+EVIDENCE TAGS (tag: file, location: what it shows)
+[E1] Survey.laz, public header block min Z; point record with min Z (classification, withheld): min Z -732.61 ftUS, class 7, withheld True
+[E2] ReadingGuide.md, paragraph 'USGS minimum classification definitions': USGS minimum classification definitions:1 processed but unclassified;2 bare earth;7 l
+[E3] SurveyMetadata.xml, lidar/lasinfo/laswheld and lasclass 7: class 7 = Low Noise; withheld bit used
+
+
+STDERR
