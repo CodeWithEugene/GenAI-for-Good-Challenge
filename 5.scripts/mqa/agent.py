@@ -133,6 +133,10 @@ def run_calc(code: str) -> tuple[bool, str]:
     return (True, out[:3000]) if out else (False, "Error: the program printed nothing")
 
 
+def _numset(text: str) -> set:
+    return set(re.findall(r"\d[\d,]*(?:\.\d+)?", text))
+
+
 def strip_think(text: str) -> str:
     """Drop reasoning. Text after the last </think> is the reply; an unclosed <think> means no reply."""
     if "</think>" in text:
@@ -216,8 +220,10 @@ def run(tasks: list[dict], generate) -> list[dict]:
                            REVISE_TOKENS, False, "revise")
         for t, text in zip(items, outs):
             answer, tags = parse_answer(text, t["tags"])
-            if answer:
-                res[t["id"]].update(answer=answer, evidence_tags=tags or res[t["id"]]["evidence_tags"])
+            draft = res[t["id"]]["answer"]
+            # a revision may only add: it must keep every number of the draft and not be shorter
+            if answer and _numset(draft) <= _numset(answer) and len(answer) >= 0.9 * len(draft):
+                res[t["id"]].update(answer=answer, evidence_tags=tags or res[t["id"]]["evidence_tags"], revised=True)
     # 4. fallback: thinking ran out of budget or the reply was unusable, so answer once without thinking
     retry = [t for t in tasks if not res[t["id"]].get("answer")]
     items, outs = wave(retry, ANSWER_SYSTEM, lambda t: user_block(t, res[t["id"]]["calc_out"]), FALLBACK_TOKENS, False, "answer_nothink")
