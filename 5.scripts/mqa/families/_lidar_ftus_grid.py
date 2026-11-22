@@ -23,6 +23,10 @@ def _date(s):
         return s
 
 
+def _plural(unit):
+    return re.sub(r"\bfoot\b", "feet", unit)
+
+
 def _grids(C):
     return D.raster(C.path(D.MAXG)), D.raster(C.path(D.MING))
 
@@ -52,9 +56,9 @@ def cell_area(C, G=None):
     C.guide(r"rather than silently becoming metres")
     if re.search(r"us survey foot", unit, re.I):
         C.R.answer(f"A cell size of {s:g} is in US survey feet, the unit of the grid's coordinate system, so one cell "
-                   f"is {s:g} by {s:g} US survey feet = {fmt(a_ft)} square US survey feet, which is "
+                   f"is {s:g} by {s:g} US survey feet = {a_ft:g} square US survey feet, which is "
                    f"{fmt(a_ft * C.m ** 2)} m² (1 US survey foot = 1200/3937 m; each side is {fmt(s * C.m)} m).")
-        C.R.answer(f"It is not {s:g} m by {s:g} m: that would be {fmt(a_ft)} m², overstating each cell by "
+        C.R.answer(f"It is not {s:g} m by {s:g} m: that would be {a_ft:g} m², overstating each cell by "
                    f"{fmt(a_ft - a_ft * C.m ** 2)} m².")
     return a_ft * C.m ** 2
 
@@ -197,12 +201,11 @@ def crs(C):
     C.R.note("Record horizontal and vertical references separately; do not invent one combined EPSG code.")
     if cp["h_epsg"] and cp.get("v_epsg"):
         geoid = D.xml_text(C.path(D.XML), ".//ldrgeoid") if C.ok(D.XML) else ""
-        gpart = f", with orthometric heights from {geoid}" if geoid and geoid.replace(" ", "").lower() not in \
+        gpart = f" (orthometric heights computed with {geoid})" if geoid and geoid.replace(" ", "").lower() not in \
             cp["v_name"].replace(" ", "").lower() else ""
         C.R.answer(f"Write the horizontal coordinate system as {cp['h_name']} (EPSG:{cp['h_epsg']}), a {cp['h_proj']} "
-                   f"projection on the {cp['h_datum']} datum with coordinates in {cp['h_unit']}, and the vertical "
-                   f"reference separately as {cp['v_name']} (EPSG:{cp['v_epsg']}){gpart}, with elevations in "
-                   f"{cp['v_unit']}.")
+                   f"projection on the {cp['h_datum']} datum in {_plural(cp['h_unit'])}, and the vertical reference "
+                   f"separately as {cp['v_name']} (EPSG:{cp['v_epsg']}){gpart}, in {_plural(cp['v_unit'])}.")
         if not cp["epsg"]:
             C.R.answer("The LAS file stores the two together as one compound WKT that has no single EPSG code of its "
                        "own, so keep the two codes separate rather than inventing a combined one.")
@@ -246,7 +249,8 @@ def units(C):
              "reprojected (with the source CRS declared) first.")
     if cp.get("v_unit") and all(re.search(r"us survey foot", u, re.I) for u in (cp["h_unit"], cp["v_unit"])):
         C.R.answer(f"The x and y values are projected {cp['h_name']} (EPSG:{cp['h_epsg']}) grid coordinates in US "
-                   f"survey feet, and the z values are elevations above {cp['v_name']} (EPSG:{cp['v_epsg']}), also in "
+                   f"survey feet, and the z values are elevations in the {cp['v_name']} vertical system "
+                   f"(EPSG:{cp['v_epsg']}, datum {cp['v_datum']}), also in "
                    f"US survey feet; all three are stored in steps of {L['scales'][0]:g} ft, and 1 US survey foot = "
                    f"1200/3937 m.")
         C.R.answer(f"No, the raw x/y values cannot go straight onto a longitude/latitude map: they are planar "
@@ -348,7 +352,7 @@ def zmax(C):
         no_bldg = bool(names) and not any(re.search(r"build", s, re.I) for s in names.values())
         C.R.answer(f"{fmt(v)} US survey feet is {fmt(v * C.m)} m (multiplying by 1200/3937 m per US survey foot).")
         C.R.answer(f"No, it should not be described as the height of the tallest building above ground: Z is an "
-                   f"elevation above the vertical datum ({C.cp['v_name']}), not a height above local ground, and this "
+                   f"elevation above the {C.cp.get('v_datum') or 'vertical'} datum, not a height above local ground, and this "
                    f"maximum is a single class {c}" + (f" ({names[c]})" if c in names else "") + " record"
                    + (" carrying the withheld flag" if L["wh"][i] else "")
                    + f"; the highest non-withheld, non-noise record is {fmt(L['z'][j])} US survey feet "

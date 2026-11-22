@@ -65,7 +65,7 @@ def _answer_subset(c, filters, sub, vary, ys, w):
     def who(rs):
         resp = lambda r: f": Y1 = {C.num(r['Y1'])}, Y2 = {C.num(r['Y2'])}" if full else ""
         if by_row:
-            return "; ".join(f"row {r['row']}{resp(r)}" for r in rs)
+            return C.listing([f"worksheet row {r['row']} (Y1 = {C.num(r['Y1'])}, Y2 = {C.num(r['Y2'])})" for r in rs])
         v = vary[0]
         return (f"{v} = {C.listing([C.num(r[v]) for r in rs])} (row{'s' if len(rs) > 1 else ''} "
                 + ("; " if full else ", ").join(f"{r['row']}{resp(r)}" for r in rs) + ")")

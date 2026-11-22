@@ -307,9 +307,10 @@ def concordance(c):
     for y in ("Y1", "Y2"):
         dd = k["diffs"][y]
         det = "; ".join(f"worksheet row {w['row']}: {C.num(w[y])} in the workbook vs {C.num(cr[y])} in the CSV" for w, cr in dd[:3])
-        parts.append(f"{len(dd)} {y} cell{' differs' if len(dd) == 1 else 's differ'}" + (f" ({det})" if dd and len(dd) <= 3 else ""))
+        parts.append((f"{C.pl(len(dd), f'{y} cell')} {'differs' if len(dd) == 1 else 'differ'}" if dd else f"no {y} cell differs")
+                     + (f" ({det})" if dd and len(dd) <= 3 else ""))
     bad = any(k["diffs"].values())
-    c.R.answer(f"{parts[0]} and {parts[1]} by more than {tol:g}, so "
+    c.R.answer(f"By more than {tol:g}, {parts[0]} and {parts[1]}, so "
                + ("the CSV is not an exact replacement for the workbook." if bad or not clean else
                   "the response values agree within that tolerance."))
     return True
@@ -376,8 +377,8 @@ def y_compare(c):
     c.R.fact(f"{a} > {b} (strictly) in {len(gt)} of the {n} configurations = {fmt(len(gt) / n * 100)}% "
              f"(unrounded {len(gt) / n * 100:.6g}%) [{tag}]; equal in {len(eq)}; {a} < {b} in {n - len(gt) - len(eq)}.")
     c.R.answer(f"The tabulated {a} is larger than {b} in {len(gt)} of the {n} supplied configurations, which is "
-               f"{fmt(len(gt) / n * 100)}% of the sample table (in {len(eq)} the two are equal and in "
-               f"{n - len(gt) - len(eq)} {a} is smaller).")
+               f"{fmt(len(gt) / n * 100)}% of the sample table (in {C.pl(len(eq), 'configuration')} the two are equal "
+               f"and in {n - len(gt) - len(eq)} {a} is smaller).")
     c.R.note("Y1 and Y2 are separate simulated responses (heating load and cooling load) whose units the metadata does not define; "
              "the count compares tabulated numbers only.")
     return True
@@ -412,9 +413,10 @@ def pareto(c):
     if dup:
         c.R.fact("Identical response pairs (neither dominates the other, all kept): " + "; ".join(dup) + ".")
     if len(p) <= 12:
-        c.R.answer(f"{C.pl(len(p), 'workbook row')} {'is' if len(p) == 1 else 'are'} Pareto-optimal when minimising both "
-                   "Y1 and Y2: " + "; ".join(f"worksheet row {r['row']} (Y1 = {C.num(r['Y1'])}, Y2 = {C.num(r['Y2'])})"
-                                            for r in p) + "; every other configuration is dominated.")
+        c.R.answer(("The only Pareto-optimal workbook row" if len(p) == 1 else "The Pareto-optimal workbook rows")
+                   + " when minimising both Y1 and Y2 " + ("is " if len(p) == 1 else "are ")
+                   + C.listing([f"worksheet row {r['row']} (Y1 = {C.num(r['Y1'])}, Y2 = {C.num(r['Y2'])})" for r in p])
+                   + "; every other configuration is dominated.")
     return True
 
 

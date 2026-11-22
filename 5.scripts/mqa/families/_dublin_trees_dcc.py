@@ -106,10 +106,11 @@ def pt_screen(c) -> bool:
         allocate(c, rows)
     elif not (has(c.text, r"street") and has(c.text, r"which|most|rank|largest|top|win")):
         c.R.answer(f"{n_(len(rows))} DCC records meet the Poor-and-tall screening rule (Condition {Q}{c.rules['poor']}"
-                   f"{Q}, Height {and_join(c.rules['tall'])}, excluding Species {Q}{c.rules['spl']}{Q}).")
+                   f"{Q}, Height {', '.join(c.rules['tall'][:-1])} or {c.rules['tall'][-1]}, excluding Species {Q}{c.rules['spl']}{Q}).")
         if has(c.text, r"street"):
-            c.R.answer(f"{n_(n_st)} of those {n_(len(rows))} records have nonblank Street text"
-                       + (" (all of them)." if n_st == len(rows) else f"; {n_(len(rows) - n_st)} do not."))
+            c.R.answer(f"All {n_(n_st)} of those records have nonblank Street text." if n_st == len(rows) else
+                       f"{n_(n_st)} of those {n_(len(rows))} records have nonblank Street text, and "
+                       f"{n_(len(rows) - n_st)} do not.")
     else:
         pt = Counter(street_key(x["Street"]) for x in rows if not blank(x["Street"]))
         allc = Counter(street_key(x["Street"]) for x in c.dcc if not blank(x["Street"]))

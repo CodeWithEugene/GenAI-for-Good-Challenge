@@ -262,8 +262,8 @@ def class_stats(C, code, answer=False):
         label = f" ({name.lower()})" if name else ""
         C.R.answer(f"There are {n(sel.sum())} class-{code}{label} records in Survey.laz, with elevations from "
                    f"{fmt(z.min())} US survey feet ({fmt(z.min() * C.m)} m) to {fmt(z.max())} US survey feet "
-                   f"({fmt(z.max() * C.m)} m), measured above the vertical datum"
-                   + (f" ({C.cp['v_name']})." if C.cp.get("v_name") else "."))
+                   f"({fmt(z.max() * C.m)} m), measured above the "
+                   + (f"{C.cp['v_datum']} datum." if C.cp.get("v_datum") else "vertical datum."))
     return sel
 
 
@@ -284,9 +284,9 @@ def class1(C):
         C.R.answer(f"That label covers {n(sel.sum())} class-1 records in Survey.laz ({n((C.L['wh'] & sel).sum())} of "
                    f"them withheld).")
         C.R.answer(f"No, the classification does not support calling them trees: SurveyMetadata.xml defines class 1 "
-                   f"as \"{name1}\" and its class list has no vegetation or tree class, so these returns can come "
-                   f"from buildings, vehicles and other features as well as vegetation, and a return is not an "
-                   f"individual tree.")
+                   f"as \"{name1}\" and its class list has no vegetation or tree class, so these are returns that "
+                   f"were not assigned to any specific class rather than identified vegetation, and a return is not "
+                   f"an individual tree.")
 
 
 def zmin(C):

@@ -140,7 +140,7 @@ def h_collection(K):
         lo = lambda x: str(x).lower()
         K.say("col", f"No: Collection.json records city_complete = {lo(c.get('city_complete'))} and random_sample = "
               f"{lo(c.get('random_sample'))} (continuation_available = {lo(c.get('continuation_available'))}), and its selection "
-              f"method is \"{c.get('selection_method')}\".")
+              f"method is \"{str(c.get('selection_method', '')).rstrip('.')}\".")
         K.say("col", f"It supports only a label such as \"the first {n} RNB buildings returned for {cf.get('city_name')} "
               f"(INSEE {cf.get('insee_code')}), acquired {c.get('acquired_date')}\", not \"all buildings in {cf.get('city_name')}\" "
               "and not a representative sample of the city.")
@@ -258,7 +258,6 @@ def h_pv(K):
         K.say("pv", f"Using {i}'s projected EPSG:2154 footprint of {fmt(b['area'])} m², {fr * 100:g}% usable gives {fmt(usable)} m², "
               f"so the capacity is {fmt(usable)} m² x {kk:g} kWp/m² = {fmt(cap)} kWp and the annual generation is "
               f"{fmt(cap)} kWp x {yy:g} kWh/kWp = {fmt(cap * yy)} kWh per year.")
-        K.say("pv", "This is only the question's illustrative rule on the 2D footprint; the package contains no measured roof surface.")
     K.R.note("This is the question's hypothetical rule applied to the 2D projected footprint, not a measured roof.")
     K.guide(r"No height|roof")
 

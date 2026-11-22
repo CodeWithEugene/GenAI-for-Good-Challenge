@@ -92,8 +92,8 @@ def counts(b: B, answer=False):
         R.answer(f"We actually downloaded {len(b.bldg)} distinct buildings across the two pages ({_ids(sorted(b.bldg))}).")
         feats = " and ".join(f"{n} in {name}" for name, n, _, _ in per)
         why = (f", because building {_ids(dups)} appears on both pages" if dups else "")
-        R.answer(f"The pages hold {len(b.feats)} features ({feats}){why}, while the numberReturned counters say "
-                 + " and ".join(str(r) for _, _, r, _ in per) + f" (sum {tot_ret}), so the counters do not count the "
+        R.answer(f"The pages hold {len(b.feats)} features ({feats}){why}, while the numberReturned page counters "
+                 "say " + " and ".join(str(r) for _, _, r, _ in per) + f" (sum {tot_ret}), which do not match the "
                  "buildings actually present.")
         if g:
             R.answer("The SourceGuide says page counters are not a substitute for inspecting the actual feature array.")
@@ -164,13 +164,13 @@ def ridge(b: B):
                      "consistent with zero detected ridge lines. Heights are NAP metres (EPSG:7415), so a 0 would put "
                      "the roof at about ground level and dropping it would delete a roof that the LoD 2.2 mesh contains.")
             if rf and hmax is not None and g is not None and a.get("b3_h_dak_70p") is not None and len(b.focus()) == 1:
-                b.R.answer(f"Neither: for building {city.short(f['id'])}, b3_h_nok is null and b3_n_nok = "
-                           f"{a.get('b3_n_nok')}, meaning no ridge line was detected, which is missing information, "
-                           "not a zero roof height.")
+                b.R.answer(f"Neither: for building {city.short(f['id'])} the ridge-height field (b3_h_nok) is null "
+                           f"and the ridge-line count (b3_n_nok) is {a.get('b3_n_nok')}, meaning no ridge line was "
+                           "detected, which is missing information, not a zero roof height.")
                 b.R.answer(f"The building still has {len(rf)} LoD 2.2 roof faces totalling {fmt(area, 1)} m² and "
-                           f"published roof heights b3_h_dak_70p = {fmt(a.get('b3_h_dak_70p'), 2)} m and b3_h_dak_max = "
-                           f"{fmt(hmax, 2)} m NAP (ground b3_h_maaiveld = {fmt(g, 2)} m NAP), so keep the roof and use "
-                           "those heights instead of 0.")
+                           f"published roof heights (70th-percentile {fmt(a.get('b3_h_dak_70p'), 2)} m, maximum "
+                           f"{fmt(hmax, 2)} m NAP, with ground level at {fmt(g, 2)} m NAP), so keep the roof and use "
+                           "those heights instead of recording 0.")
 
 
 def year(b: B):
@@ -229,11 +229,11 @@ def roof_area(b: B):
                 b.R.answer(f"The LoD 2.2 mesh of building {city.short(bid)} has {fmt(a3, nd)} m² of roof surface across "
                            f"{len(rf)} RoofSurface faces.")
                 if verdict == "agree":
-                    b.R.answer(f"That agrees with the published b3_opp_dak_plat {plat} m² + b3_opp_dak_schuin {schuin} m² "
-                               f"= {fmt(s, 2)} m².")
+                    b.R.answer(f"That agrees with the published flat-roof area (b3_opp_dak_plat) {plat} m² plus "
+                               f"sloping-roof area (b3_opp_dak_schuin) {schuin} m² = {fmt(s, 2)} m².")
                 else:
-                    b.R.answer(f"That does not agree with simply adding the published b3_opp_dak_plat {plat} m² and "
-                               f"b3_opp_dak_schuin {schuin} m² (= {fmt(s, 2)} m²): the mesh is {fmt(abs(a3 - s), nd)} m² "
+                    b.R.answer(f"That does not agree with simply adding the published flat-roof area (b3_opp_dak_plat) "
+                               f"{plat} m² and sloping-roof area (b3_opp_dak_schuin) {schuin} m² (= {fmt(s, 2)} m²): the mesh is {fmt(abs(a3 - s), nd)} m² "
                                f"({fmt(abs(a3 - s) / s * 100, 1)}%) {'smaller' if a3 < s else 'larger'}.")
         b.R.fact(f"Top-down (horizontally projected) area of the same roof faces = {fmt(axy, nd)} m² (unrounded "
                  f"{axy:.3f}). Using it would miss {fmt(a3 - axy, nd)} m², i.e. {fmt(miss, 1)}% of the {fmt(a3, nd)} m² "
@@ -339,9 +339,12 @@ def solar(b: B, generation=False):
     if not generation and kwp is not None:
         b.R.answer(f"Counting each building once, {screen} total {fmt(total, nd)} m² of roof area"
                    + (f" ({', '.join(parts)})." if parts else "."))
+        passing = {city.short(f['id']) for items in by_page.values() for f, _, _ in items}
         for sid, x in rejected:
-            b.R.answer(f"Building {sid} has a face at azimuth {fmt(x['sem']['b3_azimut'], 2)}° that is excluded because "
-                       f"its tilt of {fmt(x['sem']['b3_hellingshoek'], 2)}° is outside the range.")
+            if sid in passing:
+                continue
+            b.R.answer(f"Building {sid} contributes nothing: its face at azimuth {fmt(x['sem']['b3_azimut'], 2)}° that is excluded because "
+                       f"its tilt of {fmt(x['sem']['b3_hellingshoek'], 2)}° is outside the tilt range.")
         b.R.answer(f"At {c:g}% panel coverage that is {fmt(panel, nd)} m² of panel, which at {w:g} Wp/m² gives a "
                    f"hypothetical peak capacity of {fmt(kwp, nd)} kWp.")
     if generation and kwp is not None:

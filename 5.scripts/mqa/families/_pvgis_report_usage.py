@@ -79,7 +79,7 @@ def traffic_change(c: Ctx):
     c.R.fact(f"Direction: {'same direction' if same else 'NOT the same direction - requests fell while unique visitors rose' if dh < 0 else 'NOT the same direction - requests rose while unique visitors fell'}.")
     c.cite(r"unique visitors refer to", note=True,
            lead="Definition (footnote): ")
-    h0 = f"{fmt(t['hits0'], 0)} million" + (f" ({t['hits0'] / 1000:g} billion)" if t["hits0"] >= 1000 else "")
+    h0 = f"{t['hits0'] / 1000:g} billion" if t["hits0"] >= 1000 else f"{fmt(t['hits0'], 0)} million"
     c.R.answer(f"Using section {t['s'].section} (PDF page {t['s'].page}), requests (hits) went from {h0} in {t['y0']} to "
                f"{fmt(t['hits'], 0)} million in {t['y']}, a change of {_signed(dh)}%, while unique visitors went from "
                f"{t['vis0']:g} million to {t['vis']:g} million, a change of {_signed(dv)}%.")
@@ -122,7 +122,7 @@ def traffic_conflict(c: Ctx):
     if same_as_prev:
         extra.append(f"the conclusions' {m.group(2)} million visitors equals the {t['y0']} figure")
     c.R.answer("This PDF does not settle which pair is correct, because it never reconciles the two" +
-               (f"; {' and '.join(extra)}, but neither point confirms either pair." if extra else "."))
+               (f"; {' and '.join(extra)}, but these are hints, not a resolution." if extra else "."))
 
 
 def visitors_definition(c: Ctx):
@@ -143,7 +143,7 @@ def visitors_definition(c: Ctx):
         c.R.answer(f"No. Section {t['s'].section} (PDF page {t['s'].page}) reports {t['vis']:g} million unique visitors for {t['y']}, but "
                    f"footnote {dm.group(1)} defines unique visitors as {dm.group(2)}" +
                    (", and the report itself calls this definition debatable" if deb else "") +
-                   ", so the figure counts IP-address views per day, including automated spiders, not different people.")
+                   ", so the figure counts daily IP-address views, not different people.")
         cm = re.search(NUM + r" million unique visitors", concl.text) if concl else None
         if cm and _n(cm.group(1)) != t["vis"]:
             c.R.answer(f"Section {concl.section} also gives a different figure, {cm.group(1)} million unique "
@@ -220,10 +220,9 @@ def emails(c: Ctx):
                 why.append(f"the report says only a fraction of the {yr} emails were sorted by subject")
             if inbox and re.fullmatch(r"\d+", inbox[col]) and int(inbox[col]) > 0:
                 why.append(f"{inbox[col]} emails still sit in '{inbox[0]}'")
-            c.R.answer("No: it is a share of emails sent to the PVGIS functional mailbox, not of all service users, most of "
-                       "whom never email" + (", and " + " and ".join(why) if why else "") + ".")
+            c.R.answer("No: it is a share of emails sent to the PVGIS functional mailbox, not of all service users" + (", and " + " and ".join(why) if why else "") + ".")
     c.R.note("The share is of mailbox emails (requests sent to the functional mailbox), not of all PVGIS users: the service "
-             "had millions of unique visitors, most of whom never email, and sorting by subject was incomplete. It cannot be "
+             "had millions of unique visitors, and sorting by subject was incomplete. It cannot be "
              "read as the share of all users needing help on that topic.")
 
 

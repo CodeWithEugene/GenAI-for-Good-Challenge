@@ -14,6 +14,16 @@ def n(x) -> str:
     return f"{int(x):,}"
 
 
+def and_list(items) -> str:
+    """['a', 'b', 'c'] -> 'a, b and c'."""
+    items = list(items)
+    return ", ".join(items[:-1]) + " and " + items[-1] if len(items) > 1 else "".join(items)
+
+
+def zero_split(zero: int, neg: int) -> str:
+    return "all equal to 0" if not neg else "all negative" if not zero else f"{n(zero)} equal to 0, {n(neg)} negative"
+
+
 def define(c: Ctx, pdf_name: str, cat_name: str | None = None, label: str | None = None) -> str | None:
     """'Dictionary p.N: Field = "..." [tag]' from dictionary.pdf (preferred) or the catalogue field list."""
     label = label or pdf_name
@@ -92,7 +102,7 @@ def _answer_dhp_values(c: Ctx, name: str, d: str | None) -> None:
     df = c.df(name)
     p = dhp_profile(df)
     col_, le0 = p["col"], p["zero"] + p["neg"]
-    split = f"{n(p['zero'])} equal to 0 and {n(p['neg'])} negative"
+    split = zero_split(p["zero"], p["neg"])
     status = [cn for cn in df.columns if re.search(r"etat|état|status|statut|mort|dead", cn, re.I)]
     if c.has(r"dead|mortal|died"):
         h = _height(d)

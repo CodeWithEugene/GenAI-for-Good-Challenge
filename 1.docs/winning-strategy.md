@@ -24,6 +24,8 @@ The goal is first place. On 21 November 2026 first place was 0.9696 (see `resear
 | 2026-11-21 | Submission file capped at 250,000 bytes | Community reports of scoring failures near 256 KiB |
 | 2026-11-21 | Several answer candidates, chosen by code | Sampling 3 extra answers and keeping the one whose figures are all found in the inputs, with no unwarranted refusal, fixed most fact contradictions without a second model |
 | 2026-11-21 | Two files per round: full and safe | The 256 KiB limit is unconfirmed and failed scoring is free, so the full-evidence file is tried first |
+| 2026-11-21 | Round 2: toolkits compose the final answer (`R.answer()`); the model answers only questions without a composed answer | The first leaderboard score (0.7156) was far below what retrieval supported: the expected figures were nearly always in the retrieval, and the 2B model dropped or garbled them. A composed answer copies the computed facts verbatim, in the shape the question asks |
+| 2026-11-22 | New deploy keys after each sandbox recycle | molab recycled the sandbox twice; only small files survive, so SSH keys, venvs, data and the model are rebuilt from the notebook's setup cells |
 
 ## Measurements
 
@@ -42,6 +44,9 @@ The goal is first place. On 21 November 2026 first place was 0.9696 (see `resear
 | 2026-11-21 | run9 | run8 + 3 sampled answer candidates (T 0.7, top-p 0.9, seeds 1-3) chosen by a deterministic scorer; stray Yes/No removed on non-yes/no questions | proxy 0.631; at most 8 calls and 3,356 tokens per question; submission v02 |
 | 2026-11-21 | run10 | run9 with 6 sampled candidates | proxy 0.665; at most 11 calls |
 | 2026-11-21 | run11 | run9 with 8 sampled candidates | proxy 0.683; at most 13 calls and 3,863 tokens per question; submission v04 |
+| 2026-11-21 | leaderboard | first public score, submission BHGoWcLE | 0.715587384 |
+| 2026-11-21 | Round 2 drafts | `run_pipeline.py show` for all 27 Test families in the notebook | 592 of 600 Test questions get a toolkit-composed answer (tombstone 8 of 15, worldcover 27 of 28, every other family all); 0 retrieval failures; every family's tests pass |
+| 2026-11-22 | run14 | commit 3201eeb: toolkit-composed answers for 592 Test questions; model (8 samples + revise) for the other 8 and the 9 Train questions | proxy 0.911 (run11: 0.683); weakest families tombstone 0.63, ifc_esplanaad 0.71, worldcover 0.81; at most 11 calls and 3,547 tokens per question; submission v05 |
 
 The proxy is the share of numbers in the independent expected-answer checklist that appear in the model's answer, halved when the answer refuses without cause. It is not the judge: expected answers carry extra supporting numbers, so a correct short answer can score low. It is only used to compare runs.
 
@@ -57,5 +62,7 @@ The proxy is the share of numbers in the independent expected-answer checklist t
 | `4.submissions/submission_20261121_v03_safe.md` | run10 | 250,000 | 600; 52 answers lost their last sentence | 4ca47d4915c42c6f | not yet submitted |
 | `4.submissions/submission_20261121_v04_full.md` | run11 | 400,215 | 1,652 (2.75 per answer) | | best so far; try first |
 | `4.submissions/submission_20261121_v04_safe.md` | run11 | 249,955 | 600; 57 answers lost their last sentence | | fallback |
+| `4.submissions/submission_20261122_v05_full.md` | run14 | 415,536 | 1,419 (2.37 per answer) | 37997fa5e615dfb6 | best so far; try first |
+| `4.submissions/submission_20261122_v05_safe.md` | run14 | 249,956 | 602; 238 answers lost their last sentence | d55facd174c45fda | fallback only if the full file fails to score |
 
 Failed scoring attempts do not count against the submission limits (staff, discussion 36200), so the full file can be tried first at no cost.

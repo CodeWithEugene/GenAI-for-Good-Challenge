@@ -63,7 +63,7 @@ def release(c: Ctx):
         if vm:
             c.R.answer(f"{vm.group(1)} was released on {d} (PDF page {rel.page}), and the latest data year included in that "
                        f"release is {y}, because its solar radiation and meteorological datasets were extended up to the year "
-                       f"{y} (PDF page {cov.page}).")
+                       f"{y}" + (f" (PDF page {cov.page})." if cov.page != rel.page else "."))
 
 
 def _table2(c: Ctx):

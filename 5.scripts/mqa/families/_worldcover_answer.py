@@ -132,7 +132,7 @@ def _compare(c, feat, ra, rb):
                  f"{ed(rb)} (another class in {ya}), and {loss:,} cells stopped being labelled {L} ({L} in {ya}, "
                  f"another class in {yb}).")
         R.answer(f"Their balance is {gain - loss:+,} cells, which {'matches exactly' if gain - loss == nb - na else 'does not match'}"
-                 f" the net change in {L}-labelled cells from {na:,} in {ya} to {nb:,} in {yb} ({nb - na:+,}).")
+                 f" the net change in cells labelled {L}, from {na:,} in {ya} to {nb:,} in {yb} ({nb - na:+,}).")
         return
     if has(t, r"different label|changed label|across all classes"):
         ch = sum(v[0] for (x, y), v in xt.items() if x != y)
@@ -504,15 +504,17 @@ def _classes(c):
     yesno = has(t, r"^(does|do|is|are|has|have)\b|put zero|\bany\b")
     for i, k in enumerate(codes):
         cells, ar = tb.get(k, (0, 0.0))
-        body = (f"{km(ar, nd)} ({cells:,} cells), which is {pct(ar / a * 100)} of the {km(a, nd)} valid mapped area "
+        body = (f"{km(ar, nd)} ({cells:,} cells), which is {pct(ar / a * 100)} of the {km(a)} valid mapped area "
                 f"including water")
         if yesno and i == 0:
             if cells:
                 c.R.answer(f"Yes, {where} contains {cname(c, k)}: {body}, so the value is not zero.")
             else:
                 c.R.answer(f"No, {where} contains no {cname(c, k)} cells, so the value is zero.")
-        else:
+        elif i == 0:
             c.R.answer(f"In {where}, {cname(c, k)} covers {body}.")
+        else:
+            c.R.answer(f"On the same basis, {cname(c, k)} covers {km(ar, nd)} ({cells:,} cells), {pct(ar / a * 100)}.")
     if partial:
         c.R.answer(f"These figures cover only the {pct(cov['pct'])} of the {feat['name']} boundary inside {r['name']}, "
                    f"not the whole municipality.")

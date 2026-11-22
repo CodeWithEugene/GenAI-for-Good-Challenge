@@ -47,8 +47,8 @@ def answer_both(g, src, pid, pairs, res) -> None:
             return
         g.R.answer(f"The correct directed return from {ent(g, src)} to {plat(g, pid)} on the step-free model takes "
                    f"{say_dur(r)}, so the {bi}-second all-bidirectional result understates it by {say_dur(r - bi)}.")
-        g.R.answer("Only records with is_bidirectional = 1 may be reversed; reversing one-way records creates a "
-                   "shortcut the source does not allow.")
+        g.R.answer("The reading guide says to use directed links and reverse only bidirectional records, so one-way "
+                   "records (is_bidirectional = 0) must not be reversed.")
         return
     if o == r:
         g.R.answer(f"Yes: on the step-free model both directions between {plat(g, pid)} and {ent(g, src)} take "
@@ -69,7 +69,7 @@ def answer_one(g, src, pid, nm, res) -> None:
         if nol is None:
             g.R.answer(f"With all lift links also excluded there is no route at all {route}: the {sft}-second route "
                        f"without stairs depends on {len(lifts)} lift leg{'s' if len(lifts) != 1 else ''} ("
-                       + ", ".join(f"{l[0]} to {l[1]}, {l[2]} s" for l in lifts) + ").")
+                       + "; ".join(f"{l[0]} to {l[1]}, {l[2]} s" for l in lifts) + ").")
         else:
             g.R.answer(f"With all lift links also excluded the route {route} takes {say_dur(nol)}, instead of "
                        f"{say_dur(sft)} on the model without stairs.")

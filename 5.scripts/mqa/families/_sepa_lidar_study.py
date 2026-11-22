@@ -71,11 +71,19 @@ class Ctx:
         self.R.note(f"Analysis.md: {text}" + (f" [{tag}]" if tag else ""))
 
 
-def area_s(px, pa):
-    """'19,654.38 m² (exact 19,654.375 m²)' for a pixel count."""
+def area_s(px, pa, with_px=False, plain=False):
+    """'19,654.38 m² (exact 19,654.375 m²)' for a pixel count; with_px adds ', N pixels'; plain drops the bracket."""
     a = px * pa
     exact = f"{a:,.6f}".rstrip("0").rstrip(".")
-    return f"{fmt(a, 2)} m²" + (f" (exact {exact} m²)" if exact != fmt(a, 2) else "")
+    if plain:
+        return f"{fmt(a, 2)} m²"
+    inner = [f"exactly {exact} m²"] if exact != fmt(a, 2) else []
+    inner += [f"{px:,} pixels"] if with_px else []
+    return f"{fmt(a, 2)} m²" + (f" ({', '.join(inner)})" if inner else "")
+
+
+def money(x):
+    return fmt(x, 0) if float(x).is_integer() else fmt(x, 2)
 
 
 # ---------- raster topics ----------

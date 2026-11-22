@@ -416,7 +416,7 @@ def _rank(g, pid, ents, sf) -> None:
     if len(rows) < 2 or rows[1][0] > secs:
         legs_txt = ", ".join(f"{mode_name(l[3])} {l[2]} s" for l in legs)
         g.R.answer(f"The fastest modelled route without stairs (modes 1, 5, 6 and 7) to {plat(g, pid)} starts at "
-                   f"{ent(g, sid)} and takes {say_dur(secs)} ({legs_txt}).")
+                   f"{ent(g, sid)} and takes {say_dur(secs)}, via {legs_txt}.")
         if near[1] == sid:
             g.R.answer("That entrance is also the closest one in a straight line.")
         else:

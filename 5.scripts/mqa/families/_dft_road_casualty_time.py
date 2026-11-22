@@ -186,8 +186,8 @@ def calendar(c) -> None:
                               "1 = Sunday ... 7 = Saturday") + "].")
         if len(name) == 7 and expect.notna().all():
             where = "the Great Britain collision file" if ids is None else f"the {a} collisions"
-            c.R.answer((f"None: all {len(x):,} collisions in {where} have a day_of_week code that matches the "
-                        "weekday of their day/month/year date, so 0 disagree." if len(bad) == 0 else
+            c.R.answer((f"0 disagree: all {len(x):,} collisions in {where} have a day_of_week code that matches the "
+                        "weekday of their day/month/year calendar date." if len(bad) == 0 else
                         f"{len(bad):,} of the {len(x):,} collisions in {where} have a day_of_week code that "
                         "disagrees with the weekday of their day/month/year date."))
         did = True
@@ -239,15 +239,15 @@ def _record_answer(c, cid, cr, vr) -> None:
     detail = ""
     for f in ("bus_or_coach_passenger", "car_passenger"):
         if f in cr and int(cr[f]) > 0 and not D.label(c.gp, f, cr[f], "casualty").startswith("not listed"):
-            detail = f", recorded as '{D.label(c.gp, f, cr[f], 'casualty')}' in {f}"
+            detail = f"; {f.replace('_', ' ')}: {D.label(c.gp, f, cr[f], 'casualty').lower()}"
     vt = D.label(c.gp, "vehicle_type", vr.vehicle_type, "vehicle")
     age = int(cr.age_of_casualty)
     m = re.search(r"\b(zero|\d+)[- ]year[- ]old", c.t)
     if m and (0 if m.group(1) == "zero" else int(m.group(1))) != age:
         return  # the flagged age is not the casualty's age: leave it to the model
     age_txt = f"aged {age}" if age >= 0 else f"of unknown age (age_of_casualty {age})"
-    c.R.answer(f"In collision {cid}, casualty {cr.casualty_reference} is {age_txt} and their role is "
-               f"{role.lower()} (casualty_class {cr.casualty_class}){detail}, not driver.")
+    c.R.answer(f"In collision {cid}, casualty {cr.casualty_reference} is {age_txt} and is recorded as a "
+               f"{role.lower()}, not the driver (casualty_class {cr.casualty_class}{detail}).")
     c.R.answer(f"The associated vehicle {vr.vehicle_reference} ({vt}) has a recorded driver age (age_of_driver) of "
                f"{int(vr.age_of_driver)}, so the flagged age belongs to the casualty, not the driver, and the record "
                "should not be changed on that basis.")

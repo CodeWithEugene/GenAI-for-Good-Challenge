@@ -163,10 +163,13 @@ def journey(bus: Bus):
                 arr, lgs, mins = delayed[0]
                 d1 = lgs[0]
                 R.answer(f"Yes, you can still reach {nice(ok[0][1][-1]['d_name'])} by {gt.hhmm(dl)}.")
+                lost = [x for x in gt.legs(bus.feeds, b, c, bus.day)
+                        if d1["arr"] + tr <= x["dep"] < d1["arr"] + mins + tr]
+                miss = (f"it would miss the {gt.hhmm(lost[0]['dep'])} {lost[0]['route']} and " if lost else "")
                 R.answer(f"The delayed {gt.hhmm(d1['dep'])} {d1['route']} would reach {nice(d1['d_name'])} at "
-                         f"{gt.hhmm(d1['arr'] + mins)} instead of {gt.hhmm(d1['arr'])}, too late for any onward bus "
-                         f"before the {gt.hhmm(lgs[1]['dep'])} {lgs[1]['route']} under the {tr}-minute transfer rule, "
-                         f"which would only arrive at {gt.hhmm(arr)}.")
+                         f"{gt.hhmm(d1['arr'] + mins)} instead of {gt.hhmm(d1['arr'])}, so under the {tr}-minute "
+                         f"transfer rule {miss}could only connect to the {gt.hhmm(lgs[1]['dep'])} {lgs[1]['route']}, "
+                         f"arriving {nice(lgs[1]['d_name'])} at {gt.hhmm(arr)}.")
                 R.answer(f"Instead use {it_plain(ok[0][1], late)}.")
         else:
             R.fact(f"Verdict: No itinerary reaches the destination by {gt.hhmm(dl)} under the rules.")
@@ -206,7 +209,11 @@ def journey(bus: Bus):
     R.answer(f"Leaving at or after {gt.hhmm(t0)} on {bus.day_txt()}, the earliest scheduled arrival at {dest} is "
              f"{gt.hhmm(best[0][0])}: take {it_plain(uniq[0], {})}.")
     for lgs in uniq[1:3]:
-        R.answer(f"Equally, {it_plain(lgs, {})} gives the same arrival.")
+        if len(lgs) == 2 and len(uniq[0]) == 2 and lgs[1]["trip"] == uniq[0][1]["trip"]:
+            R.answer(f"Equally, you can take {leg_plain(lgs[0])} and connect to the same "
+                     f"{gt.hhmm(lgs[1]['dep'])} {lgs[1]['route']}.")
+        else:
+            R.answer(f"Equally, you can take {it_plain(lgs, {})}, which gives the same arrival.")
     if missed:
         R.answer(f"The {' and '.join(sorted({x['route'] for x in missed}))} departing at "
                  f"{', '.join(sorted({gt.hhmm(x['dep']) for x in missed}))} leave only "

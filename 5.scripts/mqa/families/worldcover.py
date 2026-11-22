@@ -18,7 +18,7 @@ SYNONYMS = {"crop": "farm"}  # everyday wording for cultivated land
 WATER_DEN = (r"(keep|keeping|include|including|exclude|excluding|without|with)\s+(the\s+)?(mapped\s+)?water"
              r"|water\s+(in|from|out of)\s+(the\s+)?(total|denominator)")
 CMP = (r"edition|newer|older|align|resampl|cell-by-cell|newly|stopped being|move[sd]? from|in a year"
-       r"|net change|different label|both (years|maps|editions)|two (map|edition|crop)")
+       r"|net change|different label|both (years|maps|editions)\b|two (maps|editions|crops)\b")
 STAT = r"\barea\b|share|percent|how (much|many)|\bcount|km|figure|total|cells? (are|is) labelled"
 WORDS = {"one": 1, "two": 2, "three": 3}
 
@@ -34,7 +34,7 @@ def class_pattern(name: str) -> str:
             continue
         if w.endswith("land") and len(w) > 7:
             w = w[:-4]
-        if len(w) > 4 and w.endswith("s"):
+        if len(w) > 4 and w.endswith("s") and not w.endswith("ss"):  # 'mangroves' -> 'mangrove', keep 'grass'
             w = w[:-1]
         stems.append(w.replace("-", "[- ]?"))
         if w in SYNONYMS:

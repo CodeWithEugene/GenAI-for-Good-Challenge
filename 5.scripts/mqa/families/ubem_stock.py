@@ -294,7 +294,7 @@ def means(q, R, X) -> bool:
                and d["name"] != gcol and pd.api.types.is_numeric_dtype(df[d["name"]])]
         gm = sub.groupby(sub[gcol].astype(str))[num].mean()
         rel = ((gm.max() - gm.min()) / gm.abs().mean()).sort_values(ascending=False).head(5)
-        diffs = "; ".join(f"mean {c} " + " vs ".join(f"{fmt(gm.loc[k, c])} ({k})" for k in gm.index)
+        diffs = "; ".join(f"{c} averages " + " versus ".join(f"{fmt(gm.loc[k, c])} for {k}" for k in gm.index)
                           for c in rel.index[:3])
         R.fact(f"Other inputs differ between the {gcol} groups: " + "; ".join(
             f"mean {c} " + " vs ".join(f"{k} {fmt(gm.loc[k, c])}" for k in gm.index) for c in rel.index) + ".")

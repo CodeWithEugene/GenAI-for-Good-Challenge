@@ -90,7 +90,7 @@ def pairs(c):
             rows = [r for r in c.recs if C.num(r[var]) == code]
             if rows:
                 ov = sorted({C.num(r[other]) for r in rows}, key=float)
-                code_s.append(f"{var} code {code} occurs only when {other} = {C.listing(ov)} ({len(rows)} rows).")
+                code_s.append(f"{c.d(var)} code {code} occurs only when {other} = {C.listing(ov)} ({len(rows)} rows).")
                 c.R.fact(f"{c.d(var)} code {code} occurs in {len(rows)} rows, always with {other} = {', '.join(ov)}; "
                          f"conversely {other} = {ov[0]} occurs only with {var} = "
                          f"{', '.join(sorted({C.num(r[var]) for r in c.recs if C.num(r[other]) == ov[0]}, key=float))}.")
@@ -132,7 +132,7 @@ def identity(c):
                    f"{C.listing([r['row'] for r, _ in bad[:10]])}{' and others' if len(bad) > 10 else ''}).")
     else:
         r0 = c.recs[0]
-        c.R.answer(f"None: all {len(c.recs)} configurations satisfy {form} exactly (0 violations; for example row "
+        c.R.answer(f"No configuration violates it: all {len(c.recs)} satisfy {form} exactly (for example row "
                    f"{r0['row']}: {C.num(r0[A])} + {C.num(k)} x {C.num(r0[B])} = {C.num(r0[L])} = {L}).")
     return True
 
@@ -158,7 +158,7 @@ def cross_counts(c):
         c.R.answer(f"Each of the {len(ab)} {c.d(a)} values is represented with exactly one {b} value{rows_s}, and each "
                    f"{b} value occurs with only one {a} value, so {a} and {b} are in one-to-one correspondence.")
         c.R.answer(f"{'No, t' if C.yesno(c.t) else 'T'}he table never varies {a} while keeping {b} fixed, so an effect "
-                   f"of {a} alone cannot be isolated: any {a} difference is confounded with a {b} difference.")
+                   f"of {a} alone cannot be isolated: every {a} difference is confounded with a difference in {c.d(b)}.")
     return True
 
 
@@ -201,8 +201,8 @@ def coverage(c):
                   f"({C.listing(wb['missing'][:10])})" + (f", although the catalogue says has_missing_values = \"{hm}\"" if hm else "") + ".")
         c.R.answer(s1)
         if blank_ok and has(c.t, r"blank|below|column|extent"):
-            c.R.answer(f"No, the blank rows {lr + 1} to {wb['max_row']}{cols} lie outside the data table (they only extend "
-                       f"the formatted sheet range {wb['dims']}), so they should not be counted as missing observations.")
+            c.R.answer(f"The blank rows {lr + 1} to {wb['max_row']}{cols} lie outside the data table (they only extend "
+                       f"the formatted sheet range {wb['dims']}), so no, they should not be counted as missing observations.")
     else:
         empty = [s["name"] for s in wb["sheets"] if s["nonempty"] == 0 and s["name"] != c.sheet]
         c.R.answer(f"The data are on worksheet {c.sheet}" + (f" (sheets {C.listing(empty)} are empty)" if empty else "")
@@ -239,7 +239,7 @@ def templates(c):
     if len(sizes) == 1:
         s_ = next(iter(sizes))
         n6, n78 = len(C.distinct(c.recs, "X6")), len(C.pairs_present(c.recs, "X7", "X8"))
-        dec = f" ({n6} X6 orientations x {n78} (X7, X8) glazing pairs)" if rest == ["X6", "X7", "X8"] and n6 * n78 == s_ else ""
+        dec = f" ({n6} orientations in X6 x {n78} glazing area/distribution pairs in X7 and X8)" if rest == ["X6", "X7", "X8"] and n6 * n78 == s_ else ""
         c.R.answer(f"Grouping by {by[0]} to {by[-1]} gives {len(g)} distinct templates, each containing {s_} configurations{dec}.")
     else:
         c.R.answer(f"Grouping by {by[0]} to {by[-1]} gives {len(g)} distinct templates: "

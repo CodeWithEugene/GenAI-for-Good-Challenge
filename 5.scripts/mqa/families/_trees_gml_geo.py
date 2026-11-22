@@ -57,6 +57,8 @@ def circles(q, S, R, gids):
         t = norm(q.question)
         ok = (a.get("kronedurch") or 0) > 0 and (b.get("kronedurch") or 0) > 0
         kinds = f"{a['gisid']} and {b['gisid']}"
+        ka, kb = a.get("kronedurch") or 0, b.get("kronedurch") or 0
+        diams = f"both {ka:g} m" if ka == kb else f"{ka:g} m and {kb:g} m"
         if ok and re.search(r"gap|nearest edge|do .*overlap", t):
             R.answer(f"{'No' if gap > 0 else 'Yes'}. With recorded crown diameters of {a['kronedurch']:g} m and "
                      f"{b['kronedurch']:g} m (radii {r1:g} m and {r2:g} m, sum {fmt(r1 + r2)} m), the centres of "
@@ -64,13 +66,12 @@ def circles(q, S, R, gids):
                      + (f"the circles do not overlap and the gap between their nearest edges is {fmt(gap)} m."
                         if gap > 0 else f"the circles overlap by {fmt(-gap)} m and there is no gap between their edges."))
         elif ok and re.search(r"at least one|double|union", t):
-            R.answer(f"The ground covered by at least one of the crown circles of {kinds} (diameters "
-                     f"{a['kronedurch']:g} m and {b['kronedurch']:g} m, centres {fmt(d)} m apart) is {fmt(a1)} + "
-                     f"{fmt(a2)} − {fmt(lens)} = {fmt(a1 + a2 - lens)} m², counting the shared {fmt(lens)} m² only once; "
-                     f"this is a planning approximation, not a measured canopy.")
+            R.answer(f"The ground covered by at least one of the crown circles of {kinds} (diameters {diams}, centres "
+                     f"{fmt(d)} m apart) is {fmt(a1 + a2 - lens)} m²: the two disc areas ({fmt(a1)} m² and {fmt(a2)} m²) "
+                     f"minus the {fmt(lens)} m² they share, computed before rounding so the shared area is counted only "
+                     f"once. This is a planning approximation, not a measured canopy.")
         elif ok and re.search(r"covered by both|both circles|overlap area|intersect|shared", t):
-            R.answer(f"Treating the crowns of {kinds} as circles with their recorded diameters ({a['kronedurch']:g} m "
-                     f"and {b['kronedurch']:g} m) and centres {fmt(d)} m apart in EPSG:{epsg}, the area covered by both "
+            R.answer(f"Treating the crowns of {kinds} as circles with their recorded diameters ({diams}) and centres {fmt(d)} m apart in EPSG:{epsg}, the area covered by both "
                      f"circles is {fmt(lens)} m²; this is a planning approximation, not a measured canopy.")
     elif len(rs) == 1 and (rs[0].get("kronedurch") or 0) > 0 and re.search(r"disc|area", norm(q.question)):
         r = rs[0]

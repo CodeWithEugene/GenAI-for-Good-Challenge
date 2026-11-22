@@ -13,6 +13,9 @@ from ..core import fmt, has, numbers
 from . import _dft_road_casualty_data as D
 
 
+WORDS = {2: "two", 3: "three", 4: "four", 5: "five"}
+
+
 def pct(a, b) -> str:
     return fmt(a / b * 100, 2) + "%" if b else "n/a"
 
@@ -217,8 +220,12 @@ def _esc_casualty(c, scope, ids, fv, fc, vcode, ccode, clab):
     c.R.answer(f"{len(fc):,} {area(c)} casualty records are explicitly e-scooter-flagged (escooter_flag = {ccode}, "
                f"'{clab}'), across {fc.collision_index.nunique():,} distinct collisions, compared with {len(fv):,} "
                f"e-scooter-flagged vehicle records.")
-    timing = (f"; the vehicle flag and the casualty flag were also introduced at different times ({rv[0][5]} versus "
-              f"{rc[0][5]})" if rv and rc and rv[0][5] and rc[0][5] and rv[0][5] != rc[0][5] else "")
+    timing = ""
+    if rv and rc and rv[0][5] and rc[0][5] and rv[0][5] != rc[0][5]:
+        yv, yc = (re.search(r"\b(?:19|20)\d{2}\b", str(r[0][5])) for r in (rv, rc))
+        timing = ("; the two flags were also introduced at different times (the vehicle flag in "
+                  f"{yv.group(0)}, the casualty flag in {yc.group(0)})" if yv and yc else
+                  f"; the two flags were also introduced at different times ({rv[0][5]} versus {rc[0][5]})")
     c.R.answer("The two totals need not match because a casualty record and a vehicle record are different units: "
                "the vehicle flag marks the vehicle as an e-scooter, while the casualty flag marks an injured person "
                "who was using one, so an uninjured e-scooter rider has no casualty record and one e-scooter can carry "
@@ -252,7 +259,7 @@ def _esc_type(c, scope, k, fc, ccode, ct):
     c.R.answer(f"Filtering all {area(c)} casualties to casualty_type {ct} selects {len(sel):,} rows.")
     if len(rows) > 1:
         why = (f"No, the supplied codebook does not justify calling that an e-scooter total: the data guide gives "
-               f"casualty_type {ct} {len(rows)} specification-dependent labels (" +
+               f"casualty_type {ct} {WORDS.get(len(rows), len(rows))} specification-dependent labels (" +
                "; ".join(f"'{r[4]}', {r[5]}" for r in rows) + ")" +
                (", and the analysis conventions say such entries must not be silently collapsed" if p else ""))
     else:
@@ -343,8 +350,9 @@ def _severity_answer(c, res) -> None:
                        "are not given an adjustment probability.")
         return
     if has(q, r"injury-based|ibrs|uncertain|reliab"):
-        c.R.answer("; ".join(f"In {r['lab']}, {pct(r['nib'], r['n'])} of casualty records ({r['nib']:,} of "
-                             f"{r['n']:,}) used injury-based reporting" for r in res) + ".")
+        c.R.answer("; ".join(f"{'In' if i == 0 else 'in'} {r['lab']}, {pct(r['nib'], r['n'])} of casualty records "
+                             f"({r['nib']:,} of {r['n']:,}) used injury-based reporting"
+                             for i, r in enumerate(res)) + ".")
         if len(res) > 1:
             lo = min(res, key=lambda r: r["nib"] / r["n"])
             hi = max(res, key=lambda r: r["nib"] / r["n"])

@@ -98,8 +98,9 @@ def h_agency(g: G) -> None:
         g.R.fact(f"stops.txt has no stop_timezone column, so every stop time uses the agency time zone "
                  f"{a.agency_timezone}.")
     cal = g.t("calendar.txt")
-    offs = sorted({datetime.strptime(d, "%Y%m%d").replace(hour=12, tzinfo=ZoneInfo(a.agency_timezone)).strftime("%Z, UTC%z")
+    offs = sorted({datetime.strptime(d, "%Y%m%d").replace(hour=12, tzinfo=ZoneInfo(a.agency_timezone)).strftime("%Z (UTC%z)")
                    for d in (cal.start_date.min(), cal.end_date.max())})
+    offs = [re.sub(r"([+-]\d\d)(\d\d)\)$", r"\1:\2)", o) for o in offs]
     g.R.fact(f"Stop times are local clock times in {a.agency_timezone}; over the calendar span "
              f"{cal.start_date.min()}-{cal.end_date.max()} that zone is at {' / '.join(offs)}.")
     if len(g.t("agency.txt")) == 1:

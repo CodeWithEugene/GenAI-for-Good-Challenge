@@ -242,7 +242,9 @@ def h_visit_budget(K):
     K.R.fact(f"Budget = {len(sel)} buildings x €{fmt(per_b)} + {na} address links x €{fmt(per_a)} = €{fmt(per_b * len(sel))} + "
              f"€{fmt(per_a * na)} = €{fmt(tot)} (hypothetical rates from the question).")
     if conds and per_b and per_a:
-        cond = " and ".join(f"{WORD[op]} {x:g} address link{'' if x == 1 else 's'}" for _, op, x in conds)
+        spell = lambda x: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][int(x)] \
+            if x == int(x) and 0 <= x <= 10 else f"{x:g}"
+        cond = " and ".join(f"{WORD[op]} {spell(x)} address link{'' if x == 1 else 's'}" for _, op, x in conds)
         K.say("visit", f"{len(sel)} supplied buildings have {cond}, so there would be {len(sel)} building visits.")
         K.say("visit", f"At €{fmt(per_b)} per building plus €{fmt(per_a)} for each of their {na} address links, the budget is "
               f"{len(sel)} x €{fmt(per_b)} + {na} x €{fmt(per_a)} = €{fmt(per_b * len(sel))} + €{fmt(per_a * na)} = €{fmt(tot)}.")

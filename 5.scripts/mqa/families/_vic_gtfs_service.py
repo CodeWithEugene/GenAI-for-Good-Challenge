@@ -19,6 +19,10 @@ WHEEL_ANS = {"1": "1, meaning the vehicle can accommodate at least one rider in 
              "2": "2, meaning no riders in wheelchairs can be accommodated"}
 
 
+def _and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
 def _sentences(text: str) -> list[str]:
     return [s for s in re.split(r"(?<=[.;])\s+(?=[A-Z])", text) if s.strip()]
 
@@ -231,8 +235,9 @@ def h_route_type(g) -> None:
         n_val = int((ro.route_type == val).sum())
         first = (f"all {len(ro)} route records in routes.txt have route_type {val}" if n_val == len(ro)
                  else f"{n_val} of the {len(ro)} route records in routes.txt have route_type {val}")
-        g.R.answer(f"No: {first}, including {len(kept)} of the {len(rep)} replacement-bus routes (route_short_name "
-                   f"{rep.route_short_name.mode().iloc[0]}, route_id ending in -R), so keeping only route_type={val} "
+        which = f"all {len(rep)}" if len(kept) == len(rep) else f"{len(kept)} of the {len(rep)}"
+        g.R.answer(f"No: {first}, including {which} replacement-bus routes (route_short_name "
+                   f"\"{rep.route_short_name.mode().iloc[0]}\", route_id ending in -R), so keeping only route_type={val} "
                    f"lets {len(kept)} replacement-bus route records slip through.")
         g.R.answer("Replacement buses have to be removed by route_short_name or route_id, not by route_type.")
 
@@ -327,8 +332,8 @@ def h_day_exception(g) -> None:
         svc = (f"only service {rem[0]} remains" if len(rem) == 1 else f"services {', '.join(rem)} remain")
         g.R.answer(f"On {nice_date(d)}, calendar_dates.txt {' and '.join(changes)}, so after exceptions {svc}, giving "
                    f"{len(act):,} active trip IDs.")
-        g.R.answer(f"Using the ordinary {DAYS[d.weekday()].title()} flags and ignoring exceptions would select "
-                   f"{', '.join(sorted(sv['base']))} and give {n_base:,} trip IDs.")
+        g.R.answer(f"Using the ordinary {DAYS[d.weekday()].title()} flags and ignoring exceptions would select services "
+                   f"{_and(sorted(sv['base']))}, giving {n_base:,} trip IDs.")
     _calendar_note(g)
 
 
@@ -365,8 +370,9 @@ def h_end_date(g) -> None:
         g.R.answer(f"The latest end_date in calendar.txt is {end} ({nice_date(dend)}).")
         why = [f"{len(early)} of the {len(cal)} service_ids end earlier" if len(early) else "",
                f"calendar_dates.txt removes services on {len(rem)} service-dates" if len(rem) else ""]
-        g.R.answer("No, that does not mean every route runs on every date up to then: each service runs only on its "
-                   "flagged weekdays inside its own window" + "".join(f", {w}" for w in why if w) + ".")
+        g.R.answer("No, that does not mean every route runs on every date up to then: "
+                   + _and(["each service runs only on its flagged weekdays inside its own window"] + [w for w in why if w])
+                   + ".")
         if len(miss):
             who = (f"{len(mrep)} replacement-bus routes" if len(mrep) else "") + (
                 (" and " if len(mrep) else "") + ", ".join(r.route_long_name or r.route_short_name for r in other.itertuples())
@@ -424,11 +430,12 @@ def _overnight_answer(g, t, d, first, dest, a0, a1) -> None:
     off = loc.strftime("%z")
     zone = f"{loc.tzname()}, UTC{off[:3]}:{off[3:]}"
     dname = g.stops.loc[dest.stop_id].stop_name
-    row = f"arrival_time {dest.arrival_time} at stop {dest.stop_id} ({dname}) on service day {nice_date(d)}"
+    row = f"arrival_time {dest.arrival_time} at stop {dest.stop_id}, {dname}, on service day {nice_date(d)}"
     nd = (loc.date() - d).days
     if re.search(r"\butc\b", g.text):
-        g.R.answer(f"The destination row ({row}) is {loc.strftime('%H:%M:%S')} local {g.tz} time ({zone}) on "
-                   f"{nice_date(loc.date())}, which is {utc.strftime('%H:%M:%S')} UTC on {nice_date(utc.date())}.")
+        g.R.answer(f"The destination row, {row}, corresponds to {utc.strftime('%H:%M:%S')} UTC on "
+                   f"{nice_date(utc.date())}.")
+        g.R.answer(f"That is {loc.strftime('%H:%M:%S')} local {g.tz} time ({zone}) on {nice_date(loc.date())}.")
     elif re.search(r"end-to-end|how long|duration", g.text):
         fname = g.stops.loc[first.stop_id].stop_name
         g.R.answer(f"Trip {t.trip_id} departs stop {first.stop_id} ({fname}) at {first.departure_time} and arrives at stop "

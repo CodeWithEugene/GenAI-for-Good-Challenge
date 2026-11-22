@@ -215,7 +215,7 @@ def compare(c, feat, ra_, rb_):
                      f"in {ya}, other class in {yb}) = {loss:,} cells; net = {gain - loss:,} cells. {c.legend[k]}-labelled cell "
                      f"totals inside the boundary: {ya} {na:,}, {yb} {nb:,}, difference {nb - na:,}; the balance "
                      f"{'matches exactly' if gain - loss == nb - na else 'does not match'} {tags}.")
-    if not done or has(t, r"larger|smaller|\bmore\b|\bless\b|increase|decrease|differ|gain|grew|how much"):
+    if not done or has(t, r"larger|smaller|\bmore\b|\bless\b|increase|decrease|\bdiffers?\b|difference|gain|grew|how much"):
         for k in codes:
             aa = D.tab(ra_["path"], c.gjp, feat["i"])["in"].get(k, (0, 0.0))
             bb = D.tab(rb_["path"], c.gjp, feat["i"])["in"].get(k, (0, 0.0))
@@ -223,8 +223,8 @@ def compare(c, feat, ra_, rb_):
             c.R.fact(f"{feat['name']}, mapped {c.cname(k)}: {ya} edition {km2(aa[1], nd)} ({aa[0]:,} cells); {yb} edition "
                      f"{km2(bb[1], nd)} ({bb[0]:,} cells); the {yb} figure is {km2(d, nd)} {'larger' if d >= 0 else 'smaller'}"
                      f" = {fmt(d / aa[1] * 100, 2)}% of the {ya} figure (computed from unrounded areas) {tags}.")
-    c.R.fact(f"Interpretation: the {ya} ({ma['version']}, algorithm {ma['tags'].get('algorithm_version')}) and {yb} "
-             f"({mb['version']}, algorithm {mb['tags'].get('algorithm_version')}) editions were made with different "
+    c.R.fact(f"Interpretation: the {ya} (algorithm {ma['tags'].get('algorithm_version')}) and {yb} "
+             f"(algorithm {mb['tags'].get('algorithm_version')}) editions were made with different "
              f"classification algorithms, so these differences are map-label differences, not proof of real land-cover change.")
     from . import _worldcover_docs as W
     W.cite(c, "ProductNotes.txt", r"Different classification algorithms")

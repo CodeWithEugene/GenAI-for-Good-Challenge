@@ -169,7 +169,7 @@ def max_height(c) -> bool:
                        "Site_name; the only location text is Tree_locn "
                        + and_join(f"{Q}{x['Tree_locn'].strip()}{Q} (Tree_code {x['Tree_code']})" for x in rows) + ".")
             c.R.answer("No, they cannot be placed reliably on a map from this export alone: it has no coordinates "
-                       "and the remaining text is only a house-number fragment without a street or site name.")
+                       "and the remaining Tree_locn text is only a short fragment with no street or site name.")
     m = re.search(r"\b(\d+\.\d+)\b", c.text)
     if m:
         c.R.fact(f"Not justified to silently change {mx:g} to {m.group(1)}: no source documents a decimal-place error "

@@ -184,7 +184,7 @@ def netfloorarea(R, path, wb):
              f"{v.get('D')} of type {v.get('E')}, but none of the model's {len(sp)} IfcSpace entities has an "
              f"IfcElementQuantity, and the export header shows 'IFC Base Quantities: "
              f"{M.export_option(path, 'IFC Base Quantities')}'.")
-    R.answer(f"The area is supplied only as the custom property AR_Ruum.120_Pindala, a {prop_type(path, s, '120')} "
+    R.answer(f"The area is supplied only as the custom property AR_Ruum.120_Pindala, an {prop_type(path, s, '120')} "
              f"text value with a decimal comma (for example '{M.ar(s, '120')}' on space {s['name']}).")
     return True
 
@@ -378,7 +378,8 @@ def heated(R, path):
     sp = M.spaces(path)
     c = Counter(repr(M.ar(s, "720")) for s in sp)
     key = M.ar_key(sp[0], "720")
-    R.answer(f"{c.get('True', 0)} of the {len(sp)} spaces are marked heated (AR_Ruum.{key} = True) and "
+    lead = f"All {len(sp)}" if c.get("True", 0) == len(sp) else f"{c.get('True', 0)} of the {len(sp)}"
+    R.answer(f"{lead} spaces are marked heated (AR_Ruum.{key} = True) and "
              f"{c.get('False', 0)} are explicitly unheated (False).")
     R.answer("No, this is not evidence of metered heating use: the field is a design flag stating whether a space is "
              "a heated area, and the files contain no meter or consumption data.")
