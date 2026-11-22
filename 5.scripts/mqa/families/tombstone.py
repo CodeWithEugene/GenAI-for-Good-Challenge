@@ -8,13 +8,11 @@ from functools import lru_cache
 
 from ..core import Question, Retrieval, Sources, fmt, has, norm, numbers
 from . import _tombstone_ocr as T
-from ._tombstone_text import (S1, _index_lines, hydrants, index_facts, index_footnote,  # noqa: F401
-                              index_lookup, key_colours, key_symbols, notes_facts)
+from ._tombstone_text import (S1, _good, _index_lines, _list, _names, _quote, hydrants,  # noqa: F401
+                              index_facts, index_footnote, index_lookup, key_colours, key_symbols, notes_facts)
 
 S2, AN, SG = "tombstone-2.jpg", "Analysis.md", "SourceGuide.md"
 ORDINALS = ("First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth")
-STOP = {"For", "The", "Near", "Find", "Can", "Could", "What", "Which", "Are", "Is", "Give", "Please", "Suppose",
-        "How", "Would", "Does", "Do", "I", "If", "On", "In", "Of", "And", "Is", "Quick", "Someone", "Using"}
 
 
 def match(q: Question) -> bool:
@@ -26,45 +24,6 @@ def _ok(v, n, tot):
     return f"{v} (OCR agreement {n}/{tot} variants)"
 
 
-def _good(v, frac):
-    """An OCR vote (value, votes, variants) that has a value agreed by at least frac of the variants."""
-    return bool(v and v[0] and v[2] and v[1] >= frac * v[2])
-
-
-def _list(items):
-    items = list(items)
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
-
-
-def _sentences(S, name):
-    if not S.has(name):
-        return []
-    txt = re.sub(r"\s+", " ", S.text(name))
-    return [s.strip() for s in re.split(r"(?<=[.;])\s+", txt) if s.strip()]
-
-
-def _quote(S, R, name, pattern, label, max_n=3):
-    """Quote the guide sentences matching pattern as one note with one evidence locator."""
-    sents = _sentences(S, name)
-    hits = [i for i, s in enumerate(sents) if re.search(pattern, s, re.I)][:max_n]
-    if hits:
-        tag = R.ev(S.sid(name), f"sentence{'s' if len(hits) > 1 else ''} {', '.join(str(i + 1) for i in hits)}", label)
-        R.note(f"{name} [{tag}]: " + " ".join(sents[i] for i in hits))
-
-
-def _names(question):
-    """Quoted and capitalised multi-word names in the question (feature names to look up)."""
-    out = [m for m in re.findall(r"[“\"]([^”\"]+)[”\"]", question)]
-    for m in re.finditer(r"(?:[A-Z][A-Za-z.'’]*\.?(?:\s+|$|(?=[,?;:]))){1,4}", question):
-        words = [w for w in m.group().split() if w.strip(".,") not in STOP]
-        if words:
-            out.append(" ".join(words).strip(" .,"))
-    seen, res = set(), []
-    for n in out:
-        if n.lower() not in seen and len(n) > 2:
-            seen.add(n.lower())
-            res.append(n)
-    return res
 
 
 # ---------- sheet-2 map features ----------
@@ -75,6 +34,12 @@ def locate(S, name):
     if not rg or not parts:
         return None
     return {"region": rg, "score": score, "box": T.union(parts), "parts": parts}
+
+
+def _ordinal(word):
+    """An OCR'd street word folded to the ordinal street name it most resembles (ratio >= 0.75), else None."""
+    best = max(ORDINALS, key=lambda o: T.difflib.SequenceMatcher(None, o.upper(), word.upper()).ratio())
+    return best if T.difflib.SequenceMatcher(None, best.upper(), word.upper()).ratio() >= 0.75 else None
 
 
 @lru_cache(maxsize=2)
@@ -88,9 +53,11 @@ def _streets(p1, p2):
             m = re.match(r"\W*([A-Z][a-z]+(?:-[a-z]+)?)\s*,", ln)
             if m and m.group(1) not in names:
                 names.append(m.group(1))
-            r = re.search(r"\b([A-Z][a-z]+)\s+to\s+([A-Z][a-z]+)\s+2\b", ln)
-            if r and r.group(1) in ORDINALS and r.group(2) in ORDINALS:
-                ranges.append((r.group(1), r.group(2)))
+            r = re.search(r"\b([A-Za-z]{4,8})\s+t[o0]\s+([A-Za-z]{4,8})\W{0,3}\s*2\b", ln)
+            if r:
+                a, b = (_ordinal(r.group(1)), _ordinal(r.group(2)))
+                if a and b and ORDINALS.index(a) < ORDINALS.index(b):
+                    ranges.append((a, b))
     horiz = T.street_lines(p2, [n for n in names if n not in ORDINALS])
     vert_x = T.vertical_streets(p2, min(horiz.values()), max(horiz.values())) if len(horiz) >= 2 else ()
     vert = {}
@@ -111,10 +78,9 @@ def cell_of(S, box):
     south = min(((y, n) for n, y in horiz.items() if y > cy), default=None)
     west = max(((x, n) for n, x in vert.items() if x < cx), default=None)
     east = min(((x, n) for n, x in vert.items() if x > cx), default=None)
-    W, H = T.gray(p2).size
-    cell = (west[0] + 150 if west else 0, north[0] + 150 if north else 0,
-            east[0] - 150 if east else W, south[0] - 150 if south else H)
-    num, nbox = T.block_number(p2, cell)
+    num = nbox = None
+    if west and east and north and south:  # only a closed street cell gives a trustworthy block number
+        num, nbox = T.block_number(p2, (west[0] + 150, north[0] + 150, east[0] - 150, south[0] - 150))
     return {"north": north and north[1], "south": south and south[1], "west": west and west[1],
             "east": east and east[1], "block": num, "block_box": nbox}
 
@@ -233,17 +199,15 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
 
     if has(t, r"huachuca|hydrant|water works") and not has(t, r"\bmains?\b|pipe sizes"):
         w = notes_facts(S, R, ("water",))
-        hv, htxt = w["hyd"]
-        if (w["hua"] >= w["n"] / 3 and w["fam"] >= w["n"] / 3 and _good(w["pipe"], 1 / 3)
-                and (hv or "leading readings" in htxt)):
+        hv, htxt, alts = w["hyd"]
+        if w["hua"] >= w["n"] / 3 and w["fam"] >= w["n"] / 3 and _good(w["pipe"], 1 / 3) and alts:
             hyd = (f"{hv} hydrants" if hv else
-                   "a hydrant count whose hand lettering OCR reads two ways (" + htxt.split("readings ")[1].split(";")[0]
-                   + "), so check the image")
+                   f"{' or '.join(alts)} hydrants (the first digit of the hand-lettered count is ambiguous in the scan)")
             res = []
             if _good(w["miles"], 1 / 3):
                 res.append(f"a reservoir {w['miles'][0]} miles away")
-            if _good(w["feet"], 1 / 3):
-                res.append(f"{fmt(int(w['feet'][0]), 0)} ft above Allen Street")
+            if _good(w["feet"], 1 / 3) and w["street"]:
+                res.append(f"{fmt(int(w['feet'][0]), 0)} ft above {w['street']} Street")
             R.answer(f"The sheet-1 water note says the supply came from the Huachuca Water Co's works"
                      + (f", with {' and '.join(res)}" if res else "")
                      + f", that water was conveyed in {w['pipe'][0]}-inch pipes to the town limits, and that there "
@@ -255,34 +219,49 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
     if has(t, r"main|pipe sizes?|supply note"):
         p = S.path(S2)
         sizes = []
+        sm = re.search(r"\bon\s+([A-Z][a-z]+(?:-[a-z]+)?)\s+Street", q.question)
+        st = f"{sm.group(1)} Street" if sm else "the street"
         for rg in ("m6", "m7"):
             tx = T.block_texts(p, rg, script=True)
             v = T.vote(tx, r"(\S{1,2})\s?[\"”″'’°*]+\s*\S?\s*(?:m\S*|\S?ain|\S?AIN)\b", leading=True)
             co = T.vote(tx, r"\b([A-Za-z])\W{0,2}[wW]\W{0,2}\s?[CcEeGgTt][oOaAuUQ0]", numeric=False)
             side = "north" if rg == "m6" else "south"
-            tag = R.ev(S.sid(S2), f"sheet 2, pipe label on the {side} side of Fremont Street, pixels "
+            tag = R.ev(S.sid(S2), f"sheet 2, pipe label on the {side} side of {st}, pixels "
                        f"{T.region_box(p, rg)}", f"'{co[0]}.W.Co.' main, {v[0]} inch")
             sizes.append(v if _good(v, 1 / 4) and v[0] != "0" else None)
-            R.fact(f"Sheet 2, Fremont Street, {side} pipe line label [{tag}]: company initial read as '{co[0]}' "
-                   f"({co[1]}/{co[2]}) + 'W. Co.' (H.W. Co. = Huachuca Water Co., C.W. Co. = City Water Co. per "
-                   f"the sheet-1 water note); main size {_ok(*v)} inches.")
+            size = f"main size {_ok(*v)} inches" if sizes[-1] else "main size not reliably OCR-read"
+            comp = f"company initial read as '{co[0]}' ({co[1]}/{co[2]})" if co[0] else "company initials not read"
+            R.fact(f"Sheet 2, {st}, {side} pipe line label [{tag}]: {comp}; {size}.")
         w = notes_facts(S, R, ("water",))
         R.note("The pipe size in the sheet-1 note describes the Huachuca supply pipes from the reservoir to the "
                "town limits; mains inside town on the detail sheet can be smaller and belong to two companies, so "
                "different sizes are not necessarily inconsistent with the note.")
-        if all(sizes) and _good(w["pipe"], 1 / 3):
-            R.answer(f"On sheet 2, Fremont Street carries a {sizes[0][0]}-inch main on its north side and a "
-                     f"{sizes[1][0]}-inch main on its south side, labelled for the two water companies.")
-            R.answer(f"That is not necessarily inconsistent with the {w['pipe'][0]}-inch supply note, which describes "
-                     f"the Huachuca supply pipes from the reservoir to the town limits, not the mains inside town.")
+        if _good(w["pipe"], 1 / 3):
+            if all(sizes):
+                R.answer(f"On sheet 2, {st} carries a {sizes[0][0]}-inch main on its north side and a "
+                         f"{sizes[1][0]}-inch main on its south side, labelled for the two water companies.")
+            else:
+                R.answer(f"The hand-lettered sizes of the two company mains on {st} (sheet 2) cannot be read "
+                         "reliably from this scan, so check them on the image.")
+            supplier = "the Huachuca supply pipes" if w["hua"] >= w["n"] / 3 else "the supply pipes"
+            R.answer(f"Either way this is not necessarily inconsistent with the {w['pipe'][0]}-inch supply note, which "
+                     f"describes {supplier} from the reservoir to the town limits, not the distribution mains inside "
+                     f"town, which belong to two different companies.")
         done = True
 
     if has(t, r"stor(e)?y|fill|roof") and not has(t, r"miner|material|construction"):
         key, _ = key_colours(S, R)
         key_symbols(S, R)
-        for nm in names:
-            if not is_street(S, nm):
-                describe_building(S, R, nm, key)
+        blds = [(nm, describe_building(S, R, nm, key)) for nm in names if not is_street(S, nm)]
+        if len(blds) == 1 and blds[0][1] and blds[0][1].get("colours"):
+            nm, loc = blds[0]
+            col, share = next(iter(loc["colours"].items()))
+            if share >= 0.8 and col.upper() in key and key[col.upper()][1] >= 5:
+                R.answer(f"The {nm} is filled {col}, which this map's key defines as {key[col.upper()][0].lower()} "
+                         f"construction, so the fill encodes the building material, not its use.")
+                R.answer("Its storey number and roof symbol are too small to read reliably from this scan, so check "
+                         "them on the image against the key, where the number gives the stories and the x, solid dot "
+                         "and open circle marks give the roof covering.")
         done = True
 
     if has(t, r"miner"):
@@ -294,6 +273,13 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
             x0, y0, x1, y1 = loc["box"]
             near = (x0 - 300, y0 - 350, x1 + 300, y1 + 350)
             comps = T.components(p, near, "yellow", min_area=150, max_area=4000)
+            # keep the row of outlines the label stands beside: centres close to the label across its length,
+            # and of similar size (a stray strip or a split piece is much smaller or larger than a cabin)
+            lcx = (x0 + x1) / 2
+            comps = [c for c in comps if abs((c[0] + c[2]) / 2 - lcx) <= 250 and y0 - 150 <= (c[1] + c[3]) / 2 <= y1 + 100]
+            if comps:
+                med = sorted(c[4] for c in comps)[len(comps) // 2]
+                comps = [c for c in comps if 0.5 * med <= c[4] <= 2.0 * med]
             letters = sorted({w[0].strip(".,") for w in T.region_words(p, loc["region"])
                               if re.fullmatch(r"[A-H][.,]?", w[0]) and w[2] > x0 - 300 and w[4] < x1 + 400})
             tag = R.ev(S.sid(S2), f"sheet 2, label 'Miners Cabins' at pixels x{x0}-{x1}, y{y0}-{y1}, and the small "
@@ -334,7 +320,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
             if not is_street(S, nm):
                 loc = describe_building(S, R, nm, key, want_marks=False)
                 if loc:
-                    x0, y0, x1, y1 = loc["box"]
+                    x0, y0, x1, y1 = map(int, loc["box"])
                     cx, tall = (x0 + x1) // 2, (y1 - y0) > (x1 - x0)
                     # sample the lot the label runs along, beyond the label's ends (fronts and rears included)
                     band = (cx - 30, y0 - 450, cx + 30, y1 + 50) if tall else (x0 - 450, (y0 + y1) // 2 - 30,
@@ -348,16 +334,20 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                     c = location_fact(S, R, nm, loc)
                     mats = [(k, key[k.upper()][0].lower()) for k, v in shares.items()
                             if v >= 0.08 and k.upper() in key]
-                    if mats and c["block"] and c["block"].isdigit() and all(c[s] for s in ("north", "south", "west", "east")):
+                    if mats and c["north"]:
                         if len(mats) > 1:
                             R.answer(f"{nm}'s fill is mixed rather than one material: its building parts are "
                                      + _list(f"{col} ({mat})" for col, mat in mats)
                                      + " according to the key, so it should be described as a combined category.")
                         else:
                             R.answer(f"{nm}'s fill is {mats[0][0]}, which the key gives as {mats[0][1]}.")
-                        R.answer(f"It stands on the south side of {c['north']} Street, east of {c['west']} Street, in "
-                                 f"block {c['block']}, the block bounded by {c['north']}, {c['west']}, {c['east']} and "
-                                 f"{c['south']}.")
+                        where = f"It stands on the south side of {c['north']} Street"
+                        if c["west"]:
+                            where += f", east of {c['west']} Street"
+                        if c["block"] and c["block"].isdigit() and all(c[s] for s in ("south", "west", "east")):
+                            where += (f", in block {c['block']}, the block bounded by {c['north']}, {c['west']}, "
+                                      f"{c['east']} and {c['south']}")
+                        R.answer(where + ".")
         _quote(S, R, AN, r"combined|uncertain", "preserve combined categories")
         done = True
 
@@ -414,11 +404,16 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         found = index_facts(S, R, [nm for nm in names if nm in ORDINALS or re.search(r"street", nm, re.I)] or names)
         R.note("An asterisked entry shows only one side of that street on the cited sheet, so neither entry alone "
                "promises both sides; only sheets 1 and 2 are supplied in this packet.")
-        if foot and n >= 2 and re.search(r"one\s*side", foot, re.I) and found:
-            nm, res = next(iter(found.items()))
-            nm = re.sub(r"\s+Streets?$", "", nm)
-            stars = [sh for sh, st, _, _ in res if st]
-            if len(stars) >= 2:
+        if foot and n >= 2 and re.search(r"one\s*side", foot, re.I):
+            street = [nm for nm in names if re.search(r"street", nm, re.I) or nm in ORDINALS]
+            nm = re.sub(r"\s+Streets?$", "", street[0]) if street else None
+            stars = []
+            if found:
+                stars = [sh for sh, st, _, _ in next(iter(found.values())) if st]
+            if len(stars) < 2:  # index digits not read: use the sheets the question itself cites with asterisks
+                m = re.search(r"sheets?\s+(\d)\s+and\s+(\d)", q.question, re.I)
+                stars = [m.group(1), m.group(2)] if m and has(t, r"asterisk") else stars
+            if len(stars) >= 2 and nm:
                 R.answer(f"The asterisks follow the index footnote: '* {foot[0].upper() + foot[1:]}', so each starred "
                          f"entry for {nm} Street (sheets {_list(stars)}) shows only one side of the street on that sheet.")
                 missing = [s for s in stars if s not in ("1", "2")]

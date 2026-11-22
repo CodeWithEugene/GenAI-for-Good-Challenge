@@ -104,7 +104,7 @@ def block_number(path, cell):
     for sc in (0.2, 0.3):
         for w in _ocr_words(crop, sc, 0.0, 0, 11, x0, y0, min_conf=50):
             if (re.fullmatch(r"\d{1,3}", w[0]) or (re.fullmatch(r"[A-Z]", w[0]) and w[1] >= 70)) \
-                    and (w[5] - w[3]) >= 50:
+                    and (w[5] - w[3]) >= 60 and w[1] >= 60:
                 cands.append((w[0].isdigit(), (w[5] - w[3]), w[0], w[2:6]))
     if not cands:
         return None, None

@@ -54,6 +54,16 @@ def n(x):
     return f"{int(x):,}"
 
 
+def _vdatum(C):
+    """Vertical datum name without a doubled 'datum' word, e.g. 'North American Vertical Datum 1988'."""
+    d = C.cp.get("v_datum") or "vertical"
+    return d if re.search(r"datum", d, re.I) else f"{d} datum"
+
+
+def _unit_pl(C):
+    return re.sub(r"\bfoot\b", "feet", C.cp.get("v_unit") or C.cp.get("h_unit") or "native units")
+
+
 def ft_m(C, v):
     return f"{fmt(v)} ftUS = {fmt(v * C.m)} m"
 
@@ -262,8 +272,9 @@ def class_stats(C, code, answer=False):
         label = f" ({name.lower()})" if name else ""
         C.R.answer(f"There are {n(sel.sum())} class-{code}{label} records in Survey.laz, with elevations from "
                    f"{fmt(z.min())} US survey feet ({fmt(z.min() * C.m)} m) to {fmt(z.max())} US survey feet "
-                   f"({fmt(z.max() * C.m)} m), measured above the "
-                   + (f"{C.cp['v_datum']} datum." if C.cp.get("v_datum") else "vertical datum."))
+                   f"({fmt(z.max() * C.m)} m), "
+                   + (f"given as {C.cp['v_name']} elevations above the {_vdatum(C)} in {_unit_pl(C)}."
+                      if C.cp.get("v_name") else "given as elevations above the vertical datum."))
     return sel
 
 

@@ -32,7 +32,7 @@ def _meta(c):
 
 def _notes_sentence(c, pattern):
     sid, meta = _meta(c)
-    sent = next((s.strip() for s in re.split(r"(?<=\.)\s+", meta.get("notes", "")) if re.search(pattern, s, re.I)), None)
+    sent = next((s.strip() for s in re.split(r"(?<=\.)\s+(?=[A-Z])", meta.get("notes", "")) if re.search(pattern, s, re.I)), None)
     return sid, sent
 
 
@@ -64,9 +64,14 @@ def do_header(c):
     c.R.answer(f"The survey.laz header declares {h['count']:,} point records (LAS {h['version']}, point format "
                f"{h['point_format']}).")
     if has(c.t, r"coordinate|\bcrs\b"):
-        c.R.answer("No, the header itself gives no embedded coordinate reference system: it has no CRS record (its only "
-                   "variable-length record is " + ("; ".join(h["vlrs"]) or "none") + "), and Analysis.md says EPSG:27700 is "
-                   "assigned from the supplied download provenance rather than read from the header."
+        vl = ("its only variable-length record is the LASzip compression record"
+              if h["vlrs"] and all("laszip" in v.lower() for v in h["vlrs"])
+              else f"it has {len(h['vlrs'])} variable-length records, none of them a CRS")
+        an = D.path(c.sid[D.ANALYSIS]).read_text(encoding="utf-8") if c.sid[D.ANALYSIS] else ""
+        m = re.search(r"EPSG:\d+", an)
+        c.R.answer(f"No, the header itself gives no embedded coordinate reference system ({vl}), and Analysis.md says "
+                   f"{m.group() if m else 'the CRS'} is assigned from the supplied download provenance rather than read "
+                   f"from the header."
                    if h["crs"] is None else f"Yes, the header embeds a coordinate reference system: {h['crs']}.")
     if h["crs"] is None:
         c.an_note("does not embed a CRS", "the LAZ header does not embed a CRS; for this exercise its supplied EPSG:27700 "

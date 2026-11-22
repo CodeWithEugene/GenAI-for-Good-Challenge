@@ -141,7 +141,7 @@ def flat_labels(S, R, path, label=None, cats=(), wb=None):
     dash = sum(v == "-" for v in vals)
     blank = sum(v == "" for v in vals)
     distinct = sorted({v for v in vals if v not in ("", "-")}, key=lambda v: (len(v), v))
-    t = R.ev(sid, f"AR_Ruum.{key} on every IfcSpace", f"{len(distinct)} distinct flat labels, {dash} '-'")
+    t = R.ev(sid, f"AR_Ruum.{key} on every IfcSpace", f"{len(sp)} IfcSpace; {len(distinct)} distinct flat labels, {dash} '-'")
     if label is None:
         R.fact(f"IfcSpace count = {len(sp)}. Distinct nonblank AR_Ruum.{key} values excluding '-' = "
                f"{len(distinct)} ({distinct[0]} to {distinct[-1]}); {dash} spaces carry the '-' placeholder, "

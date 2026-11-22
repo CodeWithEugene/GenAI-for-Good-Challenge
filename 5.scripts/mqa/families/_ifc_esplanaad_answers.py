@@ -22,6 +22,13 @@ def _a(x) -> str:
     return f"{fmt(v)} m²" if v is not None else f"invalid '{x}'"
 
 
+def _noun(text: str, n: str, cap: bool = True) -> str:
+    """How the question names a space, e.g. 'corridor 119' -> 'Corridor 119'; default 'Space <n>'."""
+    m = re.search(r"\b(room|corridor|space)s?\s+(?:[\w-]+\s*(?:,|and)\s*)*" + re.escape(n) + r"(?![\w-])", text)
+    word = m.group(1) if m else "space"
+    return f"{word.capitalize() if cap else word} {n}"
+
+
 def _join(items) -> str:
     items = list(items)
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
@@ -45,7 +52,7 @@ def rate_budget(R, path, names, text):
     n, r, bud = names[0], float(rate.group(1)), buds[0]
     area = M.body(path, n)["fp"].area
     cost = area * r
-    R.answer(f"Space {n}'s modelled horizontal footprint is {fmt(area)} m², so at €{rate.group(1)} per m² the "
+    R.answer(f"{_noun(text, n)}'s modelled horizontal footprint is {fmt(area)} m², so at €{rate.group(1)} per m² the "
              f"estimated charge is €{fmt(cost)}.")
     if bud >= cost:
         R.answer(f"Yes, a €{fmt(bud, 0)} budget is sufficient under that rule, leaving €{fmt(bud - cost)}.")
@@ -54,7 +61,7 @@ def rate_budget(R, path, names, text):
     return True
 
 
-def bbox_overstate(R, path, names):
+def bbox_overstate(R, path, names, text=""):
     n = names[0]
     g = M.body(path, n)
     fa, ba = g["fp"].area, M.bbox_area(g["bbox"])
@@ -62,11 +69,11 @@ def bbox_overstate(R, path, names):
         return False
     over = ba - fa
     if over > 0.005:
-        R.answer(f"Yes. Space {n}'s model-world axis-aligned bounding rectangle is {fmt(ba)} m², while its modelled "
+        R.answer(f"Yes. {_noun(text, n)}'s model-world axis-aligned bounding rectangle is {fmt(ba)} m², while its modelled "
                  f"horizontal footprint is {fmt(fa)} m², so using the rectangle would overstate the floor area by "
                  f"{fmt(over)} m², or {fmt(over / fa * 100)}% of the footprint.")
     else:
-        R.answer(f"No. Space {n}'s bounding rectangle ({fmt(ba)} m²) matches its modelled horizontal footprint "
+        R.answer(f"No. {_noun(text, n)}'s bounding rectangle ({fmt(ba)} m²) matches its modelled horizontal footprint "
                  f"({fmt(fa)} m²), an overstatement of {fmt(over / fa * 100)}%.")
     return True
 
@@ -162,7 +169,7 @@ def copied_example(R, path, names, wb, text):
         return False
     fa = M.body(path, n)["fp"].area
     R.answer(f"No. The {ex:g} is the example ('Näide') value for requirement {v.get('B')} in the workbook's {SHEET} "
-             f"sheet (cell F{r}), not a recorded area; space {n}'s recorded AR_Ruum.120_Pindala label in the IFC is "
+             f"sheet (cell F{r}), not a recorded area; {_noun(text, n, cap=False)}'s recorded AR_Ruum.120_Pindala label in the IFC is "
              f"'{lab}' ({_a(lab)}), and its modelled horizontal footprint is {fmt(fa)} m².")
     R.answer("The IFC export should answer this inventory question; the requirements workbook only specifies what "
              "the model must contain.")
@@ -418,7 +425,7 @@ def compose(R, S, path, wb, text, names, sts, flat, cats):
     if names and has(r"€"):
         return rate_budget(R, path, names, text)
     if names and has(r"bounding|rectangle"):
-        return bbox_overstate(R, path, names)
+        return bbox_overstate(R, path, names, text)
     if len(names) >= 2 and has(r"touch|separat|distance"):
         return separation(R, path, names, text)
     if has(r"unit error"):

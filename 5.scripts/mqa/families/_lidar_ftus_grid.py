@@ -346,13 +346,14 @@ def zmax(C):
     C.R.note("No: the maximum is one withheld, unclassified return (likely spurious) measured as elevation above "
              "NAVD88, not a building's height above ground; no building class exists in this file, and a height "
              "would need ground at the same spot subtracted.")
+    from .lidar_ftus import _vdatum
     zi = float(L["z"][i])
     v = stated[0] if stated else zi
     if abs(v - zi) < 0.005 and C.cp.get("v_name"):
         no_bldg = bool(names) and not any(re.search(r"build", s, re.I) for s in names.values())
         C.R.answer(f"{fmt(v)} US survey feet is {fmt(v * C.m)} m (multiplying by 1200/3937 m per US survey foot).")
         C.R.answer(f"No, it should not be described as the height of the tallest building above ground: Z is an "
-                   f"elevation above the {C.cp.get('v_datum') or 'vertical'} datum, not a height above local ground, and this "
+                   f"elevation above the {_vdatum(C)} in US survey feet, not a height above local ground, and this "
                    f"maximum is a single class {c}" + (f" ({names[c]})" if c in names else "") + " record"
                    + (" carrying the withheld flag" if L["wh"][i] else "")
                    + f"; the highest non-withheld, non-noise record is {fmt(L['z'][j])} US survey feet "

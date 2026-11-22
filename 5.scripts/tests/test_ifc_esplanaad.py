@@ -40,6 +40,29 @@ def test_units_and_storeys_are_read_not_assumed():
     assert sum(s["spaces"] for s in sts) == len(M.spaces(p))
 
 
+def test_answer_names_space_as_the_question_does():
+    from mqa.families._ifc_esplanaad_answers import _noun
+    assert _noun("charge per m² of corridor 119's footprint", "119") == "Corridor 119"
+    assert _noun("do rooms 3-1 and 3-3 touch", "3-3", cap=False) == "room 3-3"
+    assert _noun("no noun here 7", "7") == "Space 7"
+
+
+def _composed(question):
+    from mqa.families import ifc_esplanaad
+    wb = next(k for k, v in manifest().items() if v["Original_File"] == "Lisa-1-UBN-hoonete-andmesisu-nouded.xlsx")
+    R = Retrieval()
+    ifc_esplanaad.retrieve(Question("x", "c", "d", question, "", (SID, wb)), Sources([SID, wb]), R)
+    return R.draft()
+
+
+def test_composed_heated_and_netfloorarea_wording():
+    d = _composed("For the supplied space inventory, how many spaces are marked heated, and how many are "
+                  "explicitly unheated?")
+    assert d and "heated" in d and "None" not in d
+    d = _composed("Does the export actually supply a typed NetFloorArea quantity?")
+    assert d.startswith(("No.", "Yes.")) and " a IfcLabel" not in d
+
+
 def test_retrieve_does_not_crash_on_unknown_question():
     from mqa.families import ifc_esplanaad
     R = Retrieval()

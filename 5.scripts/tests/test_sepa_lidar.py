@@ -72,6 +72,31 @@ def test_point_header_and_class_totals_agree():
     assert abs(D.max_z_record(sid)["z"] - D.las_header(sid)["maxs"][2]) < 0.0011
 
 
+def test_answer_number_formatting():
+    from mqa.families._sepa_lidar_study import area_s, exact_s, money
+    assert exact_s(81307.125 - 81306.89000000188) == "0.235"
+    assert area_s(43, 0.0625, with_px=True) == "2.69 m² (exactly 2.6875 m², 43 pixels)"
+    assert area_s(314470, 0.0625, plain=True) == "19,654.38 m²"
+    assert money(23000.0) == "23,000" and money(17538.88) == "17,538.88"
+
+
+def test_header_and_flight_answers_are_plain():
+    D = _D()
+    meta = D.family_sid(D.META)
+    if not meta:
+        pytest.skip("publisher metadata absent")
+    from mqa.families import sepa_lidar
+    sids = tuple(s for s in (D.family_sid(f) for f in (D.LAZ, D.DSM, D.DTM, D.ANALYSIS)) if s) + (meta,)
+    for text, want in (("How many point records does the LAZ header declare, and does it embed a coordinate "
+                        "reference system?", "LASzip compression record"),
+                       ("When was this survey flown? Is the LAZ header date the flight date?", "between")):
+        q = Question("t", "c", "d", text, "", sids)
+        R = Retrieval()
+        sepa_lidar.retrieve(q, Sources(q.source_ids), R)
+        assert want in (R.draft() if want != "between" else R.render()), R.render()
+        assert "encoded/" not in R.draft()
+
+
 def test_retrieval_routes_without_crashing():
     out = _ask("Which of the six study areas has the highest share of raw differences >=6 m?")
     assert "Ranking of all" in out

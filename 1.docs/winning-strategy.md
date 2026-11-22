@@ -47,6 +47,7 @@ The goal is first place. On 21 November 2026 first place was 0.9696 (see `resear
 | 2026-11-21 | leaderboard | first public score, submission BHGoWcLE | 0.715587384 |
 | 2026-11-21 | Round 2 drafts | `run_pipeline.py show` for all 27 Test families in the notebook | 592 of 600 Test questions get a toolkit-composed answer (tombstone 8 of 15, worldcover 27 of 28, every other family all); 0 retrieval failures; every family's tests pass |
 | 2026-11-22 | run14 | commit 3201eeb: toolkit-composed answers for 592 Test questions; model (8 samples + revise) for the other 8 and the 9 Train questions | proxy 0.911 (run11: 0.683); weakest families tombstone 0.63, ifc_esplanaad 0.71, worldcover 0.81; at most 11 calls and 3,547 tokens per question; submission v05 |
+| 2026-11-22 | leaderboard | submission wPBx3EYp, v05_full (415,536 bytes) | 0.903628472 (was 0.7156); the 415 KB file scored, so the 256 KiB limit does not apply and safe files are no longer needed |
 
 The proxy is the share of numbers in the independent expected-answer checklist that appear in the model's answer, halved when the answer refuses without cause. It is not the judge: expected answers carry extra supporting numbers, so a correct short answer can score low. It is only used to compare runs.
 
@@ -62,7 +63,7 @@ The proxy is the share of numbers in the independent expected-answer checklist t
 | `4.submissions/submission_20261121_v03_safe.md` | run10 | 250,000 | 600; 52 answers lost their last sentence | 4ca47d4915c42c6f | not yet submitted |
 | `4.submissions/submission_20261121_v04_full.md` | run11 | 400,215 | 1,652 (2.75 per answer) | | best so far; try first |
 | `4.submissions/submission_20261121_v04_safe.md` | run11 | 249,955 | 600; 57 answers lost their last sentence | | fallback |
-| `4.submissions/submission_20261122_v05_full.md` | run14 | 415,536 | 1,419 (2.37 per answer) | 37997fa5e615dfb6 | best so far; try first |
-| `4.submissions/submission_20261122_v05_safe.md` | run14 | 249,956 | 602; 238 answers lost their last sentence | d55facd174c45fda | fallback only if the full file fails to score |
+| `4.submissions/submission_20261122_v05_full.md` | run14 | 415,536 | 1,419 (2.37 per answer) | 37997fa5e615dfb6 | 0.903628472 (wPBx3EYp) |
+| `4.submissions/submission_20261122_v05_safe.md` | run14 | 249,956 | 602; 238 answers lost their last sentence | d55facd174c45fda | not needed: the full file scored |
 
 Failed scoring attempts do not count against the submission limits (staff, discussion 36200), so the full file can be tried first at no cost.

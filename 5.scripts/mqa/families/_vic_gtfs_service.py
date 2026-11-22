@@ -333,7 +333,8 @@ def h_day_exception(g) -> None:
         g.R.answer(f"On {nice_date(d)}, calendar_dates.txt {' and '.join(changes)}, so after exceptions {svc}, giving "
                    f"{len(act):,} active trip IDs.")
         g.R.answer(f"Using the ordinary {DAYS[d.weekday()].title()} flags and ignoring exceptions would select services "
-                   f"{_and(sorted(sv['base']))}, giving {n_base:,} trip IDs.")
+                   f"{_and(sorted(sv['base']))}, giving {n_base:,} trip IDs ({n_base - len(act):,} more than the "
+                   f"{len(act):,} actually active).")
     _calendar_note(g)
 
 

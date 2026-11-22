@@ -168,9 +168,9 @@ def ridge(b: B):
                            f"and the ridge-line count (b3_n_nok) is {a.get('b3_n_nok')}, meaning no ridge line was "
                            "detected, which is missing information, not a zero roof height.")
                 b.R.answer(f"The building still has {len(rf)} LoD 2.2 roof faces totalling {fmt(area, 1)} m² and "
-                           f"published roof heights (70th-percentile {fmt(a.get('b3_h_dak_70p'), 2)} m, maximum "
-                           f"{fmt(hmax, 2)} m NAP, with ground level at {fmt(g, 2)} m NAP), so keep the roof and use "
-                           "those heights instead of recording 0.")
+                           f"published roof heights b3_h_dak_70p = {fmt(a.get('b3_h_dak_70p'), 2)} m (70th percentile) "
+                           f"and b3_h_dak_max = {fmt(hmax, 2)} m NAP (maximum), with ground level b3_h_maaiveld = "
+                           f"{fmt(g, 2)} m NAP, so keep the roof and use those heights instead of recording 0.")
 
 
 def year(b: B):
@@ -343,8 +343,9 @@ def solar(b: B, generation=False):
         for sid, x in rejected:
             if sid in passing:
                 continue
-            b.R.answer(f"Building {sid} contributes nothing: its face at azimuth {fmt(x['sem']['b3_azimut'], 2)}° that is excluded because "
-                       f"its tilt of {fmt(x['sem']['b3_hellingshoek'], 2)}° is outside the tilt range.")
+            b.R.answer(f"Building {sid} contributes nothing: its face at azimuth {fmt(x['sem']['b3_azimut'], 2)}° is "
+                       f"excluded because its tilt of {fmt(x['sem']['b3_hellingshoek'], 2)}° is outside the "
+                       f"{tilt[0]:g}–{tilt[1]:g}° tilt range.")
         b.R.answer(f"At {c:g}% panel coverage that is {fmt(panel, nd)} m² of panel, which at {w:g} Wp/m² gives a "
                    f"hypothetical peak capacity of {fmt(kwp, nd)} kWp.")
     if generation and kwp is not None:

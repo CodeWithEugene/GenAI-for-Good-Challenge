@@ -29,7 +29,7 @@ def hydrants(p, tx):
             if re.fullmatch(r"\d{1,3}", v):
                 c[v] += 1
     if not c:
-        return None, "hydrant count not OCR-read"
+        return None, "hydrant count not OCR-read", []
     top2 = c.most_common(2)
     boxes = T.token_boxes(p, "notes", r"^[HA]\w*[dt]\w*a|^Hy")
     crop = T.Counter()
@@ -39,9 +39,10 @@ def hydrants(p, tx):
     ctop = crop.most_common(1)[0] if crop else None
     if ctop and ctop[1] >= 3 and ctop[0] in dict(top2):
         return ctop[0], (f"{ctop[0]} hydrants (block-OCR readings {reads}; digits-only crop of the number reads "
-                         f"{ctop[0]} in {ctop[1]} of {sum(crop.values())})")
+                         f"{ctop[0]} in {ctop[1]} of {sum(crop.values())})"), [ctop[0]]
     return None, (f"hydrant count uncertain from OCR: leading readings {reads}; digits-only crop readings "
-                  f"{dict(crop.most_common(3)) or 'none'}. State both possibilities, do not pick one")
+                  f"{dict(crop.most_common(3)) or 'none'}. State both possibilities, do not pick one"), \
+        [v for v, _ in top2]
 
 
 def notes_facts(S, R, which):
@@ -58,15 +59,22 @@ def notes_facts(S, R, which):
         hyd = hydrants(p, tx)
         hua = T.count_hits(tx, r"hu?[ai]?\w?ach\w*ca|hu.chuca")
         fam = T.count_hits(tx, r"fam|tamily|tantly|ranily|tasmily")
+        # the street the reservoir height is measured from: OCR'd word, matched to the index's street names
+        above = T.vote(tx, r"&\s+\S{3,6}\s+\S*(?:ab|ah|wh|ch|th)\S*[ov]\S*e\W+([A-Za-z]{3,8})", numeric=False)
+        names = {n for _, _, lines in _index_lines(p) for ln in lines
+                 for n in re.findall(r"^\W*([A-Z][a-z]+(?:-[a-z]+)?)\s*,", ln)}
+        street = max(names, key=lambda n: T.word_score(n.upper(), above[0]), default=None) if above[0] else None
+        if street and T.word_score(street.upper(), above[0]) < 0.6:
+            street = None
         R.fact(f"Sheet 1 'Water Facilities' note, OCR of the hand lettering [{tag}]: water from the Huachuca Water "
                f"Co's works (name read in {hua}/{len(tx)} variants); reservoir {_ok(*miles)} miles away and "
-               f"{_ok(*feet)} ft above Allen Street; water conveyed in {_ok(*pipe)}-inch pipes to the town limits; "
+               f"{_ok(*feet)} ft above {street + ' Street' if street else 'a street (name not read)'}; water conveyed in {_ok(*pipe)}-inch pipes to the town limits; "
                f"hydrants: {hyd[1]}.")
         R.fact(f"Same note, separate sentence: the City Water Works Co's pipes are 'for family use only' "
                f"(read in {fam}/{len(tx)} variants) [{tag}]. So the stated fire-service supply (pipes, hydrants) is "
                f"the Huachuca Water Co's system; the City Water Works pipe is described as domestic supply, not "
                f"part of that fire provision.")
-        vals = {"miles": miles, "feet": feet, "pipe": pipe, "hyd": hyd, "hua": hua, "fam": fam, "n": len(tx)}
+        vals = {"street": street, "miles": miles, "feet": feet, "pipe": pipe, "hyd": hyd, "hua": hua, "fam": fam, "n": len(tx)}
     if "fire" in which:
         carts = T.vote(tx, r"^\W*(\S{1,2})\s+.{0,30}?[HFA]l?[o0]se\s*[CG]", leading=True)
         hose = T.vote(tx, r"[CG]\w{0,3}[rt]\w{0,2}s\W+(\S{4,5})\s")
@@ -220,3 +228,51 @@ def index_facts(S, R, names):
     return found
 
 
+
+
+# ---------- question and guide-text helpers (moved from tombstone) ----------
+
+STOP = {"For", "The", "Near", "Find", "Can", "Could", "What", "Which", "Are", "Is", "Give", "Please", "Suppose",
+        "How", "Would", "Does", "Do", "I", "If", "On", "In", "Of", "And", "Is", "Quick", "Someone", "Using"}
+
+
+def _good(v, frac):
+    """An OCR vote (value, votes, variants) that has a value agreed by at least frac of the variants."""
+    return bool(v and v[0] and v[2] and v[1] >= frac * v[2])
+
+
+def _list(items):
+    items = list(items)
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _sentences(S, name):
+    if not S.has(name):
+        return []
+    txt = re.sub(r"\s+", " ", S.text(name))
+    return [s.strip() for s in re.split(r"(?<=[.;])\s+", txt) if s.strip()]
+
+
+def _quote(S, R, name, pattern, label, max_n=3):
+    """Quote the guide sentences matching pattern as one note with one evidence locator."""
+    sents = _sentences(S, name)
+    hits = [i for i, s in enumerate(sents) if re.search(pattern, s, re.I)][:max_n]
+    if hits:
+        tag = R.ev(S.sid(name), f"sentence{'s' if len(hits) > 1 else ''} {', '.join(str(i + 1) for i in hits)}", label)
+        R.note(f"{name} [{tag}]: " + " ".join(sents[i] for i in hits))
+
+
+def _names(question):
+    """Quoted and capitalised multi-word names in the question (feature names to look up)."""
+    out = [m for m in re.findall(r"[“\"]([^”\"]+)[”\"]", question)]
+    for m in re.finditer(r"(?:[A-Z][A-Za-z.'’]*\.?(?:\s+|$|(?=[,?;:]))){1,4}", question):
+        words = [w for w in m.group().split() if w.strip(".,") not in STOP]
+        if words:
+            out.append(" ".join(words).strip(" .,"))
+    seen, res = set(), []
+    for n in out:
+        k = re.sub(r"[^a-z ]", "", n.lower()).strip()
+        if len(n) > 2 and k and not any(s == k or s.startswith(k + " ") or k.startswith(s + " ") for s in seen):
+            seen.add(k)
+            res.append(n)
+    return res

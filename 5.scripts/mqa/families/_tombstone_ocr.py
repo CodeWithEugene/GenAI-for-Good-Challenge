@@ -21,6 +21,7 @@ from PIL import Image, ImageOps
 from scipy import ndimage
 
 import functools
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -45,7 +46,9 @@ def disk_cached(fn):
             ver = str(pytesseract.get_tesseract_version())
         except Exception:  # noqa: BLE001
             ver = "unknown"
-        f = CACHE / f"{fn.__name__}_{Path(path).name}_{'_'.join(map(str, args))}_{ver}.json"
+        # the settings hash invalidates cached OCR whenever regions, scales or page-layout modes change
+        cfg = hashlib.md5(repr((REGIONS, _SCALES, _PSMS)).encode()).hexdigest()[:8]
+        f = CACHE / f"{fn.__name__}_{Path(path).name}_{'_'.join(map(str, args))}_{ver}_{cfg}.json"
         try:
             return _tuplify(json.loads(f.read_text()))
         except (OSError, ValueError):
@@ -116,8 +119,9 @@ def prep(img: Image.Image, scale=1.0, slant=0.0, thr=None) -> Image.Image:
     return ImageOps.expand(img, 12, fill=255)
 
 
-_PSMS = {"keycol": (6, 4), "keysym": (6, 4), "index_s": (6, 4)}
-_SCALES = {"keysym": (2.0, 3.0, 4.0), "keycol": (1.5, 2.0, 3.0), "index_s": (1.0, 1.5, 2.0), "copyright": (2.0, 3.0, 4.0), "m6": (1.5, 2.0, 3.0), "m7": (1.5, 2.0, 3.0)}
+_PSMS = {"keycol": (6, 4), "keysym": (6, 4), "index_s": (6, 4), "index_l": (6, 4), "index_r": (6, 4)}
+_SCALES = {"keysym": (2.0, 3.0, 4.0), "keycol": (1.5, 2.0, 3.0), "index_s": (1.0, 1.5, 2.0),
+           "index_l": (0.8, 1.0, 1.4, 2.0), "index_r": (0.8, 1.0, 1.4, 2.0),"copyright": (2.0, 3.0, 4.0), "m6": (1.5, 2.0, 3.0), "m7": (1.5, 2.0, 3.0)}
 
 
 @disk_cached
