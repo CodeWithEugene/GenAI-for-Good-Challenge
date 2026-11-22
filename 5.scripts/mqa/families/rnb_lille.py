@@ -258,6 +258,7 @@ def h_pv(K):
         K.say("pv", f"Using {i}'s projected EPSG:2154 footprint of {fmt(b['area'])} m², {fr * 100:g}% usable gives {fmt(usable)} m², "
               f"so the capacity is {fmt(usable)} m² x {kk:g} kWp/m² = {fmt(cap)} kWp and the annual generation is "
               f"{fmt(cap)} kWp x {yy:g} kWh/kWp = {fmt(cap * yy)} kWh per year.")
+        K.say("pv", "This is only the question's illustrative rule on the 2D footprint; the package contains no roof data.")
     K.R.note("This is the question's hypothetical rule applied to the 2D projected footprint, not a measured roof.")
     K.guide(r"No height|roof")
 

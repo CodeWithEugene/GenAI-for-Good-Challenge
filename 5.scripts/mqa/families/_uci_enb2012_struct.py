@@ -132,8 +132,9 @@ def identity(c):
                    f"{C.listing([r['row'] for r, _ in bad[:10]])}{' and others' if len(bad) > 10 else ''}).")
     else:
         r0 = c.recs[0]
-        c.R.answer(f"No configuration violates it: all {len(c.recs)} satisfy {form} exactly (for example row "
-                   f"{r0['row']}: {C.num(r0[A])} + {C.num(k)} x {C.num(r0[B])} = {C.num(r0[L])} = {L}).")
+        c.R.answer(f"No configuration violates it: all {len(c.recs)} satisfy {form} exactly, 0 violations (for example row "
+                   f"{r0['row']}: {C.num(r0[A])} + {C.num(k)} x {C.num(r0[B])} = {C.num(r0[L])} = {L}). This is a numerical "
+                   f"identity in the table, not a documented definition: the metadata gives no formula or units.")
     return True
 
 

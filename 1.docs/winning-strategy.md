@@ -48,6 +48,9 @@ The goal is first place. On 21 November 2026 first place was 0.9696 (see `resear
 | 2026-11-21 | Round 2 drafts | `run_pipeline.py show` for all 27 Test families in the notebook | 592 of 600 Test questions get a toolkit-composed answer (tombstone 8 of 15, worldcover 27 of 28, every other family all); 0 retrieval failures; every family's tests pass |
 | 2026-11-22 | run14 | commit 3201eeb: toolkit-composed answers for 592 Test questions; model (8 samples + revise) for the other 8 and the 9 Train questions | proxy 0.911 (run11: 0.683); weakest families tombstone 0.63, ifc_esplanaad 0.71, worldcover 0.81; at most 11 calls and 3,547 tokens per question; submission v05 |
 | 2026-11-22 | leaderboard | submission wPBx3EYp, v05_full (415,536 bytes) | 0.903628472 (was 0.7156); the 415 KB file scored, so the 256 KiB limit does not apply and safe files are no longer needed |
+| 2026-11-22 | tests, tasks | commit efd58de (v06 fix round) after a third sandbox recycle | 173 tests pass; 0 retrieval errors; 598 of 600 Test questions composed (run14: 592); only tombstone 117d1775 and 997501b5 go to the model |
+| 2026-11-22 | run15 | efd58de, same model settings as run14 | proxy 0.912; e356b57c fixed (58.46%, was 29.78%), 4400acff, bc3e5a83 and dc0d0f68 now complete; two answers had lost content in the 9103bbc wording round (rnb_lille 8532ae9f roof caveat, uci_enb2012 a917ea1a "0 violations") |
+| 2026-11-22 | run16 | run15 + both restored (patched in the notebook, not yet committed) | proxy 0.913; at most 11 calls and 3,473 tokens per question; submission v06 |
 
 The proxy is the share of numbers in the independent expected-answer checklist that appear in the model's answer, halved when the answer refuses without cause. It is not the judge: expected answers carry extra supporting numbers, so a correct short answer can score low. It is only used to compare runs.
 
@@ -65,5 +68,6 @@ The proxy is the share of numbers in the independent expected-answer checklist t
 | `4.submissions/submission_20261121_v04_safe.md` | run11 | 249,955 | 600; 57 answers lost their last sentence | | fallback |
 | `4.submissions/submission_20261122_v05_full.md` | run14 | 415,536 | 1,419 (2.37 per answer) | 37997fa5e615dfb6 | 0.903628472 (wPBx3EYp) |
 | `4.submissions/submission_20261122_v05_safe.md` | run14 | 249,956 | 602; 238 answers lost their last sentence | d55facd174c45fda | not needed: the full file scored |
+| `4.submissions/submission_20261122_v06_full.md` | run16 | 415,332 | 1,414 (2.36 per answer) | 69be5c4b0c8ce88e | not yet submitted; upload next |
 
 Failed scoring attempts do not count against the submission limits (staff, discussion 36200), so the full file can be tried first at no cost.
