@@ -55,3 +55,19 @@ def test_retrieve_unknown_question_does_not_crash():
     R = Retrieval()
     netex_stations.retrieve(q, Sources(q.source_ids), R)
     assert R.facts
+
+
+def test_edition_diff_answer_lists_and_locates_every_changed_id():
+    from mqa.families import netex_stations
+    from mqa.families._netex_stations_data import netex
+    assert (netex_stations._n(1, "removal"), netex_stations._n(2, "removal")) == ("1 removal", "2 removals")
+    names = ["NeTEx_20261018.xml", "NeTEx_20261102.xml"]
+    q = Question("x", "c", "transport", "How many equipment IDs were added and how many disappeared?", "",
+                 tuple(_sid(n) for n in names))
+    R = Retrieval()
+    netex_stations.retrieve(q, Sources(q.source_ids), R)
+    a, b = (set(netex(_p(n))["equip"]) for n in names)
+    changed = a ^ b
+    assert 0 < len(changed) <= 20  # the answer lists ids only up to 20 per side
+    locators = " ".join(e[2] for e in R.evidence)
+    assert all(i in R.draft() and i in locators for i in changed)

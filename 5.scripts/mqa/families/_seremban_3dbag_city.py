@@ -24,7 +24,8 @@ def decode(pg: dict, feat: dict) -> np.ndarray:
 
 
 def features(pages: list[tuple[str, str]]) -> list[dict]:
-    """[{file, index, id, building (CityObject), parts [CityObject], verts}] in page order, duplicates kept."""
+    """[{file, index, id, building (CityObject), parts [CityObject], types [CityObject type], verts}] in page
+    order, duplicates kept."""
     out = []
     for fname, path in pages:
         pg = page(path)
@@ -33,7 +34,8 @@ def features(pages: list[tuple[str, str]]) -> list[dict]:
             bid = ft.get("id") or next((k for k, o in objs.items() if o.get("type") == "Building"), None)
             b = objs.get(bid, {})
             parts = [objs[c] for c in b.get("children", []) if c in objs]
-            out.append({"file": fname, "index": i, "id": bid, "building": b, "parts": parts, "verts": decode(pg, ft)})
+            out.append({"file": fname, "index": i, "id": bid, "building": b, "parts": parts,
+                        "types": [o.get("type") for o in objs.values()], "verts": decode(pg, ft)})
     return out
 
 
@@ -62,7 +64,7 @@ def solid(feat: dict, lod: str):
 
 
 def faces(feat: dict, lod: str) -> list[dict]:
-    """Faces of the exterior shell (shell 0) at lod: {rings: [ndarray], sem: dict, i: face index}."""
+    """Faces of the exterior shell (shell 0) at lod: {rings, sem: dict, i: face index, s: semantics surface index}."""
     g, _ = solid(feat, lod)
     if g is None:
         return []
@@ -71,8 +73,8 @@ def faces(feat: dict, lod: str) -> list[dict]:
     V = feat["verts"]
     out = []
     for i, face in enumerate(g["boundaries"][0]):
-        s = surfs[vals[i]] if i < len(vals) and vals[i] is not None else {}
-        out.append({"rings": [V[r] for r in face], "sem": s, "i": i})
+        si = vals[i] if i < len(vals) else None
+        out.append({"rings": [V[r] for r in face], "sem": surfs[si] if si is not None else {}, "i": i, "s": si})
     return out
 
 

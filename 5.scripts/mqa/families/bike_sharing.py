@@ -50,6 +50,11 @@ class Ctx:
     def ev_meta(self, path, claim):
         return self.ev(META, path, claim)
 
+    def ev_min_cnt(self):
+        """Evidence that hour.csv records no zero-rental hour (or how many it does): (tag, minimum cnt, zero rows)."""
+        lo, z = int(self.h.cnt.min()), int((self.h.cnt == 0).sum())
+        return self.ev(HOUR, f"cnt column, all {len(self.h):,} rows", f"minimum cnt {lo}, {z} rows with cnt 0"), lo, z
+
     def day(self, iso):
         r = self.d[self.d.dteday == iso]
         return r.iloc[0] if len(r) else None
@@ -63,13 +68,15 @@ def h_period(c: Ctx):
     c.R.fact(f"day.csv covers {d.dteday.min()} to {d.dteday.max()}: {len(d)} daily records, one per date "
              f"({d.dteday.nunique()} distinct dates) [{e1}].")
     parts = [f"yr={y}: {g.dteday.min()} to {g.dteday.max()}, {len(g)} daily records" for y, g in d.groupby("yr")]
-    e2 = c.ev(DAY, "yr and dteday columns", "; ".join(parts)[:90])
+    e2 = c.ev(DAY, "yr and dteday columns", "; ".join(parts))
     c.R.fact("Year codes in the data: " + "; ".join(parts) + f" [{e2}].")
     doc = c.rf.get("yr", "")
     if doc:
         c.R.fact(f"Readme defines yr as '{doc}' [{c.ev_readme('yr', 'yr : ' + doc)}].")
+    e4 = c.ev(HOUR, f"dteday column, instant {h.instant.min()} to {h.instant.max()}",
+              f"{h.dteday.min()} to {h.dteday.max()}, {len(h):,} rows, {h.dteday.nunique()} distinct dates")
     c.R.fact(f"hour.csv covers {h.dteday.min()} hr {h.hr.iloc[0]} to {h.dteday.max()} hr {h.hr.iloc[-1]}: "
-             f"{len(h):,} hourly records over {h.dteday.nunique()} dates.")
+             f"{len(h):,} hourly records over {h.dteday.nunique()} dates [{e4}].")
     ymaps = []
     for y, g in d.groupby("yr"):
         ys = set(g.dteday.str[:4])
@@ -128,7 +135,8 @@ def h_missing_global(c: Ctx):
     c.R.fact(f"Dates with the fewest hourly rows: {worst}.")
     bh, bd = B.blank_cells(c.path[HOUR]), B.blank_cells(c.path[DAY])
     e3 = c.ev(HOUR, "all columns, all rows", f"{bh} blank cells")
-    c.R.fact(f"Blank cells: hour.csv {bh}, day.csv {bd} [{e3}]. Absent hours are missing rows, not blank cells.")
+    e4 = c.ev(DAY, "all columns, all rows", f"{bd} blank cells")
+    c.R.fact(f"Blank cells: hour.csv {bh} [{e3}], day.csv {bd} [{e4}]. Absent hours are missing rows, not blank cells.")
     if s["absent"]:
         c.R.answer(f"No: {s['dates']} dates x 24 gives {s['expected']:,} possible date-hour pairs, but hour.csv has "
                    f"{s['rows']:,} rows, so {s['absent']} date-hour pairs are absent, on {s['affected']} affected dates.")
@@ -341,7 +349,14 @@ def h_weather(c: Ctx):
         c.R.answer(f"hour.csv has {n:,} recorded hourly rows with weathersit {k}{eg}, and {stat}.")
     few = f"only {n} examples are too few for a reliable estimate, " if n < 30 else ""
     if has(c.q.question, r"limit|evidence|reliab|conclude|prove|caveat"):
-        c.R.answer(f"As evidence this is limited: {few}they cover recorded hours only, and an association with the "
+        _, lo, z = c.ev_min_cnt()
+        s = B.missing_summary(c.d, c.h)
+        gap = ""
+        if z == 0 and s["absent"]:  # a zero-rental hour could only be an absent row, never a recorded one
+            c.ev(HOUR, "dteday and hr columns grouped by date", f"{s['absent']} absent date-hour pairs on {s['affected']} dates")
+            gap = (f" (no row in hour.csv has cnt 0, the minimum is {lo}, and {s['absent']} date-hours have no row, so "
+                   "the recorded rows cannot show an hour without rentals)")
+        c.R.answer(f"As evidence this is limited: {few}they cover recorded hours only{gap}, and an association with the "
                    "weather label does not show what the weather causes.")
     return True
 

@@ -47,7 +47,8 @@ def street_share(q, S, R):
                          else sh < lim - 1e-9)
         rows.append((s, hits[s], n, sh, ok))
     elig = sorted([r for r in rows if r[4]], key=lambda r: -r[3])
-    tag = D.ev_layer(S, R, "strassenbaeume", "strname and gattung", f"street counts and {genus} counts by strname")
+    tag = D.ev_layer(S, R, "strassenbaeume", "strname and gattung", f"{genus} records / all records by strname, "
+                     f"{len(elig)} eligible streets: " + "; ".join(f"{s} {k}/{n} = {fmt(sh)}%" for s, k, n, sh, _ in elig))
     rule = f"at least {min_n:g} street-tree records" + (f" and {genus} share {cap.group(1)} {cap.group(2)}%" if cap else "")
     if not elig:
         R.fact(f"No street meets the rule ({rule}) [{tag}].")
@@ -65,7 +66,10 @@ def street_share(q, S, R):
         win = "; ".join(f"{s} with {k} {genus} of {n} street-tree records = {fmt(sh)}%" for s, k, n, sh, _ in best)
         R.answer(f"Among the {len(elig)} streets with at least {min_n:g} returned street-tree records{cond}, the highest "
                  f"{genus} share is on {win}. " + (f"These {len(best)} streets are tied." if len(best) > 1 else
-                                                   "There is no tie."))
+                                                   "There is no tie"
+                                                   + (f": the next highest eligible share is {elig[1][0]} with "
+                                                      f"{elig[1][1]} of {elig[1][2]} = {fmt(elig[1][3])}%."
+                                                      if len(elig) > 1 else ".")))
 
 
 def street_most(q, S, R):
@@ -102,7 +106,7 @@ def _coverage_notes(S, R, short=False):
         R.note(f"SourceGuide.txt: \"{g[0]}\" [{g[1]}]")
     if not short and S.has("publisher_csw.xml"):
         ab = D.csw_facts(S.path("publisher_csw.xml"))["abstract"]
-        tag = R.ev(S.sid("publisher_csw.xml"), "gmd:identificationInfo/gmd:abstract", ab[:88])
+        tag = R.ev(S.sid("publisher_csw.xml"), "gmd:identificationInfo/gmd:abstract", ab)
         R.note(f"Publisher abstract: \"{ab}\" (= the data cover street trees and only part of the trees in green "
                f"spaces/parks) [{tag}].")
 
@@ -135,14 +139,15 @@ def distinct_trees(q, S, R):
         same = all(i == ids[0] for i in ids)
         all_same = all_same and same and len(ids) == 3
         tot += len(ids[0])
-        where = {"GML": ("gml", "@numberReturned and wfs:member gisid"), "GeoJSON": ("geojson", "features[].properties.gisid"),
-                 "GeoPackage": ("gpkg", f"table {lay}, column gisid")}
+        where = {"GML": ("gml", "@numberReturned and wfs:member gisid"),
+                 "GeoJSON": ("geojson", "numberReturned and features[].properties.gisid"),
+                 "GeoPackage": ("gpkg", f"table {lay}, row count and column gisid")}
         locs = []
-        for i, (k, v) in enumerate(fs.items()):
+        for k, v in fs.items():
             ext, loc = where[k]
-            # one locator per layer keeps evidence short; the other formats are named in the fact text
-            locs.append(f"{k} {v['n']}" + (f" [{R.ev(S.sid(D.fname(lay, ext)), loc, f'{v['n']} {lay} features')}]"
-                                           if i == 0 else ""))
+            claim = (f"{v['n']} {lay} features" + (f", numberReturned {v['returned']}" if v.get("returned") is not None else "")
+                     + f", {len(v['ids'])} distinct gisids" + (", the same set in every format" if same and len(ids) > 1 else ""))
+            locs.append(f"{k} {v['n']} [{R.ev(S.sid(D.fname(lay, ext)), loc, claim)}]")
         R.fact(f"{D.LABEL[lay]} layer: " + ", ".join(locs) + f" features; gisid sets "
                f"{'identical across formats' if same else 'DIFFER between formats'} -> {len(ids[0])} distinct trees.")
     shared = {r["gisid"] for r in D.layer_records(S, "anlagenbaeume")} & {r["gisid"] for r in D.layer_records(S, "strassenbaeume")}
@@ -162,12 +167,14 @@ def distinct_trees(q, S, R):
 def licence(q, S, R):
     if S.has("publisher_csw.xml"):
         use = D.csw_facts(S.path("publisher_csw.xml"))["use"]
-        tag = R.ev(S.sid("publisher_csw.xml"), "gmd:resourceConstraints/gmd:MD_LegalConstraints/"
-                   "gmd:otherConstraints (useConstraints)", "Datenlizenz Deutschland - Zero - Version 2.0")
+        # cite the otherConstraints element that holds the licence id, name and url (else the first one)
+        i = next((k for k, u in enumerate(use) if u.startswith("{")), 0)
+        tag = R.ev(S.sid("publisher_csw.xml"), "gmd:resourceConstraints/gmd:MD_LegalConstraints (with gmd:useConstraints)/"
+                   f"gmd:otherConstraints[{i + 1}]/gco:CharacterString", use[i] if use else "")
         R.fact(f"Publisher CSW metadata use constraints: \"{' / '.join(use)}\" [{tag}].")
     if S.has("capabilities.xml"):
         fees = D.capabilities_facts(S.path("capabilities.xml"))["fees"]
-        tag = R.ev(S.sid("capabilities.xml"), "ows:ServiceIdentification/ows:Fees", fees[:88])
+        tag = R.ev(S.sid("capabilities.xml"), "ows:ServiceIdentification/ows:Fees", fees)
         R.fact(f"WFS capabilities ows:Fees: \"{fees}\" [{tag}].")
     lic = next((json.loads(u) for u in (D.csw_facts(S.path("publisher_csw.xml"))["use"] if S.has("publisher_csw.xml")
                                           else []) if u.startswith("{")), None)
@@ -178,7 +185,7 @@ def licence(q, S, R):
                  "tree records, not the licence of a map background or software package.")
         R.fact(f"Licence: {lic.get('name')} (id {lic.get('id')}), link {lic.get('url')}. It is the publisher's data "
                f"licence for the tree-register data, not the licence of a map background or software package.")
-    g = D.guide(S, R, r"No map tiles")
+    g = D.guide(S, R, r"data licence:")
     if g:
         R.note(f"SourceGuide.txt: \"{g[0]}\" [{g[1]}]")
 

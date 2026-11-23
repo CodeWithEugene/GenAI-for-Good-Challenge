@@ -71,3 +71,17 @@ def test_unknown_question_falls_back_to_overview(q0):
     R = Retrieval()
     fam.retrieve(dataclasses.replace(q0, question="Tell me about this dataset."), Sources(q0.source_ids), R)
     assert R.facts and R.evidence and "SourceGuide.txt" in R.render()
+
+
+def test_hybrid_example_carries_the_mark_and_both_layers_are_cited(q0):
+    S = Sources(q0.source_ids)
+    R = Retrieval()
+    fam.retrieve(dataclasses.replace(q0, question="How many distinct art_bot labels? Is that a species count?"), S, R)
+    hyb = [c for _, _, _, c in R.evidence if "hybrid-marked" in c]
+    assert all(" x " in c for c in hyb) and ("hybrid mark" in R.draft()) == bool(hyb)
+    c = D.layer_records(S, "anlagenbaeume")[0]
+    for text in (f"points within 20 metres of {c['gisid']}", "smallest distance between a park and a street tree, positive crown"):
+        R = Retrieval()
+        fam.retrieve(dataclasses.replace(q0, question=text), S, R)
+        files = {S.name(s) for _, s, loc, _ in R.evidence if loc.startswith("all ")}
+        assert files == {D.src_file(S, lay) for lay in D.LAYERS}

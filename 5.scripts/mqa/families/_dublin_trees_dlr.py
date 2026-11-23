@@ -16,12 +16,15 @@ def _num(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
+def _notes(c, tail: str = "") -> None:
+    """Quote the DLR portal notes (2019, partial representation, information purposes only) in full."""
+    if c.meta(DLR_META) and c.S.has(DLR_META):
+        t = c.ev(DLR_META, "result.notes", c.meta_notes(DLR_META))
+        c.R.note(f"DLR_metadata.json notes: \"{c.meta_notes(DLR_META)}\" [{t}]{tail}")
+
+
 def _codes_note(c) -> None:
-    md = c.meta(DLR_META)
-    if md and c.S.has(DLR_META):
-        t = c.ev(DLR_META, "result.notes", c.meta_notes(DLR_META)[:85])
-        c.R.note(f"DLR_metadata.json notes: \"{c.meta_notes(DLR_META)}\" [{t}]. It gives no code list for the "
-                 "integer Height, Spread, Trunk or Age fields.")
+    _notes(c, ". It gives no code list for the integer Height, Spread, Trunk or Age fields.")
     c.guide_note(ANALYSIS, r"undocumented class-code")
 
 
@@ -105,9 +108,8 @@ def tree_code(c) -> bool:
         c.R.fact(f"No DLR record has Tree_code {code}.")
         return True
     for x in rows:
-        tag = c.ev(DLR, f"Tree_code = {code} (_id {x['_id']})",
-                   f"Act_height {x['Act_height']}, Height {x['Height']}, Age {x['Age']}")
         flds = "; ".join(f"{k} {Q}{v}{Q}" if isinstance(v, str) else f"{k} {v}" for k, v in x.items() if k != "_id")
+        tag = c.ev(DLR, f"Tree_code = {code} (_id {x['_id']})", flds)
         c.R.fact(f"DLR Tree_code {code}: {flds} [{tag}].")
         if x["Age"] == 0:
             same = [y["Act_height"] for y in c.dlr if y["Age"] == 0 and _num(y["Act_height"])]
@@ -125,8 +127,10 @@ def tree_code(c) -> bool:
                            f"{num(x['Act_height'])}"
                            + (f", and the data is a {_dlr_year(c)} inventory rather than a current record"
                               if _dlr_year(c) else "") + ".")
-    if has(c.text, r"garden|owner|public|access|council"):
+    owner = has(c.text, r"garden|owner|public|access|council")
+    if owner:
         fields = list(c.dlr[0].keys())
+        c.ev(DLR, "record keys (all records)", "fields: " + ", ".join(fields) + "; no ownership or access field")
         c.R.fact(f"No: inclusion does not establish council ownership or current public access. The record's own "
                  f"Tree_locn text is {Q}{rows[0]['Tree_locn']}{Q}, and the export has no ownership, land-status or "
                  f"access field (fields: {', '.join(fields)}).")
@@ -136,7 +140,10 @@ def tree_code(c) -> bool:
                        f"{code}'s own location text reads {Q}{rows[0]['Tree_locn'].strip()}{Q}, the export has no "
                        "ownership or access field, and the DLR metadata describes the dataset as only a partial "
                        "representation for information purposes, not a current census.")
-    _codes_note(c)
+    if owner and not has(c.text, r"\bage\b|height"):
+        _notes(c)  # the class-code convention is irrelevant to an ownership question
+    else:
+        _codes_note(c)
     return True
 
 
@@ -164,6 +171,10 @@ def max_height(c) -> bool:
         c.R.fact("Not reliably mappable from this export alone: their Location and Site_name are blank, Tree_locn "
                  f"holds only a fragment, and the export has no coordinate fields ({', '.join(fields)}).")
         c.guide_note(GUIDE, r"no coordinates")
+        for x in rows:
+            c.ev(DLR, f"Tree_code = {x['Tree_code']} (_id {x['_id']})", "; ".join(
+                f"{k} {Q}{x[k]}{Q}" for k in ("Tree_locn", "Site_name", "Location")) + f"; Act_height {x['Act_height']:g}")
+        c.ev(DLR, "record keys (all records)", "fields: " + ", ".join(fields) + "; no coordinate field")
         if all(blank(x["Location"]) and blank(x["Site_name"]) for x in rows):
             c.R.answer(f"The records at the maximum Act_height ({num(mx)}; Tree_code {codes}) have blank Location and "
                        "Site_name; the only location text is Tree_locn "
@@ -212,10 +223,7 @@ def exclusion(c) -> bool:
                    "certify the remaining records as living trees, the DLR metadata calls the data a partial "
                    "representation" + (f", and it still includes entries such as {Q}{left[0][0]}{Q} ({num(left[0][1])})"
                                        if left else "") + ".")
-    md = c.meta(DLR_META)
-    if md and c.S.has(DLR_META):
-        t = c.ev(DLR_META, "result.notes", "partial representation of the actual tree count")
-        c.R.note(f"DLR_metadata.json notes: \"{c.meta_notes(DLR_META)}\" [{t}]")
+    _notes(c)
     return True
 
 
@@ -362,6 +370,9 @@ def labels_cross(c) -> bool:
              + (f"; this includes {len(blanks)} blank/space-only label used by {sum(cn[b] for b in blanks)} records, "
                 f"so {len(cn) - len(blanks)} nonblank labels" if blanks else "") + ".")
     odd = [k for k in cn if re.search(r"spp|unknown|mixed|stump|vacant|suitable", k, re.I)]
+    if c.dcc and has(c.text, r"biodiversity|rank"):
+        c.ev(DLR, "Common_nam labels naming a genus group (spp), Mixed, Unknown, Stump, Vacant or Suitable location",
+             f"{len(odd)} labels, e.g. " + "; ".join(sorted(odd, key=lambda s: -cn[s])[:6]))
     c.R.fact(f"DLR labels include {len(odd)} genus-level, mixed, unknown or non-tree entries, e.g. "
              + "; ".join(sorted(odd, key=lambda s: -cn[s])[:6]) + ".")
     c.R.answer(f"DLR has {num(len(cn))} distinct non-null Common_nam labels"
@@ -372,15 +383,13 @@ def labels_cross(c) -> bool:
         big = "DCC" if nd > len(cn) else "DLR"
         c.R.answer(f"No, {big}'s larger label count is not enough to rank the two areas' biodiversity: the exports "
                    "use different naming schemes, many labels are genus-level, mixed, unknown or non-tree entries "
-                   "rather than species, both inventories are partial, and a label count ignores abundance.")
+                   "rather than species, the DLR metadata describes its dataset as only a partial representation, "
+                   "and a label count ignores abundance.")
     if c.dcc:
         c.R.fact("Not enough to rank biodiversity: the two label systems differ (DCC mostly scientific names, DLR "
-                 "common names), labels are not all species, both exports are partial inventories of different "
-                 "years and areas, and a label count ignores abundance and evenness.")
-        md = c.meta(DLR_META)
-        if md and c.S.has(DLR_META):
-            t = c.ev(DLR_META, "result.notes", "partial representation of the actual tree count")
-            c.R.note(f"DLR_metadata.json notes: \"{c.meta_notes(DLR_META)}\" [{t}]")
+                 "common names), labels are not all species, the DLR metadata calls its dataset a partial "
+                 "representation, and a label count ignores abundance and evenness.")
+        _notes(c)
     return True
 
 

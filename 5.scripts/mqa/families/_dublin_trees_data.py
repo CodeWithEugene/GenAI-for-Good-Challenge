@@ -164,7 +164,7 @@ class Ctx:
         hit = sentence(load_text(sid), pattern) if sid else None
         if hit:
             n, s = hit
-            tag = self.ev(name, f"paragraph {n}", s[:85])
+            tag = self.ev(name, f"paragraph {n}", s)
             self.R.note(f"{prefix}{name} says: \"{s}\" [{tag}]")
 
 

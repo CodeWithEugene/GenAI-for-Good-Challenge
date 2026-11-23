@@ -90,3 +90,18 @@ def test_unknown_question_does_not_crash(ctx):
         R = Retrieval()
         mod.retrieve(replace(q, question=text, context="", domain=dom), S, R)
         assert R.facts
+
+
+def test_evidence_covers_counters_and_shared_stops(ctx):
+    mod, q, S = ctx
+    R = Retrieval()
+    mod.retrieve(replace(q, question="How many different buildings did we download? The object and page counters "
+                         "do not agree.", context="", domain="buildings_energy"), S, R)
+    locs = [e[2] for e in R.evidence]
+    assert any("CityObjects" in x for x in locs) and any(x.endswith(".id") for x in locs)
+    assert "CityObjects in all" in R.draft()
+    R = Retrieval()
+    mod.retrieve(replace(q, question="How many different stop IDs is that, and is it the number of physical stops?",
+                         context="", domain="transport"), S, R)
+    claims = " | ".join(e[3] for e in R.evidence)
+    assert "shared stop_ids" in claims and "parent_station empty" in claims and "share stop_lat" in claims

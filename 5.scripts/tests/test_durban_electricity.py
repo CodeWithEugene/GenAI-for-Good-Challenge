@@ -49,6 +49,14 @@ def test_loss_recomputed_differs_from_published():
 def test_screen_parses_thousands_and_strictness():
     out = _ask("Keep periods with reported loss strictly above 7% and at least 700,000 customer accounts.")
     assert "4 qualify" in out and "1998/1999 (" not in out.split("Meet all")[0]
+    assert out.split("Meet all")[1].count("/") == 6  # every near miss listed, not the last three
+
+
+def test_stored_zero_growth_and_empty_tail():
+    out = _ask("The dashboard says zero peak growth for 1997/1998. Was maximum kVA exactly unchanged?")
+    assert "stores 0)" in out and "rounds" not in out and "inconsistent" in out
+    assert "hold no values" in _ask("The sheet looks longer than its data. How many records are populated?")
+    assert "MVA" not in _ask("When was the largest recorded maximum kVA?")
 
 
 def test_pooled_loss_vs_simple_average():

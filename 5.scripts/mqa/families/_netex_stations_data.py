@@ -11,6 +11,7 @@ _GEOD = Geod(ellps="WGS84")
 NS = "{http://www.netex.org.uk/netex}"
 EQUIP_TAGS = ("LiftEquipment", "EscalatorEquipment", "TravelatorEquipment")
 _ID = re.compile(r'<\w+ id="([^"]+)"')
+_TAG = re.compile(r"<([A-Za-z][\w.-]*)")
 GUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
@@ -40,7 +41,9 @@ def _access(el):
 
 @lru_cache(maxsize=4)
 def netex(path):
-    """{'timestamp', 'stops': {guid: stop}, 'equip': {equipment id: equipment}} for one XML edition.
+    """{'timestamp', 'stops': {guid: stop}, 'equip': {equipment id: equipment}, 'tags'} for one XML edition.
+
+    tags = every element name used anywhere in the file (not only inside StopPlace).
 
     stop = {id, guid, name, lon, lat, access, line, quays: [...], equip: [ids]}
     equipment = {id, type, name, desc, status, lon, lat, place, stop_guid, stop_name, line}
@@ -50,6 +53,7 @@ def netex(path):
     lines = {}
     with open(path, encoding="utf-8") as f:
         for i, ln in enumerate(f, 1):
+            tags.update(_TAG.findall(ln))
             m = _ID.search(ln)
             if m:
                 lines.setdefault(m.group(1), i)
@@ -77,7 +81,6 @@ def netex(path):
                               "stop_guid": guid, "stop_name": st["name"], "line": lines.get(eid)}
                 st["equip"].append(eid)
         stops[guid] = st
-        tags.update(etree.QName(x).localname for x in el.iter() if isinstance(x.tag, str))
         el.clear()
     return {"timestamp": ts, "stops": stops, "equip": equip, "tags": tags}
 

@@ -62,3 +62,17 @@ def test_retrieval_answers_key_questions():
 
 def test_unknown_question_falls_back_to_overview():
     assert "daily rows" in _render("Tell me about this dataset.")
+
+
+def test_denominator_verdict_leads_and_absent_date_has_locators():
+    q = Question("t", "c", "transport", "At hour 17 on working days, should the mean use the number of recorded rows "
+                 "or every working date? Treat an absent hour as zero in the second.", "", _src())
+    R = Retrieval()
+    bike_sharing.retrieve(q, Sources(q.source_ids), R)
+    assert R.draft().startswith("Use the recorded rows")
+    assert any("no row with hr=17" in e[3] for e in R.evidence) and any("workingday = 1" in e[3] for e in R.evidence)
+
+
+def test_closure_reason_cites_minimum_cnt_not_the_event_note():
+    t = _render("Which supplied date has the lowest daily cnt? Are the missing hourly rows proof the service was closed?")
+    assert "cannot distinguish closure" in t and "minimum cnt" in t and "Event and Anomaly" not in t

@@ -157,8 +157,6 @@ def journey(bus: Bus):
         if ok:
             R.fact(f"Verdict: Yes, arrival by {gt.hhmm(dl)} is still possible. Latest-leaving valid connection: "
                    + _it_txt(bus, ok[0][0], ok[0][1], late))
-            for arr, lgs in ok[1:3]:
-                R.fact("Earlier valid alternative: " + _it_txt(bus, arr, lgs, late))
             if deadline and len(delayed) == 1 and delayed[0][0] > dl and len(delayed[0][1]) == 2:
                 arr, lgs, mins = delayed[0]
                 d1 = lgs[0]
@@ -198,7 +196,8 @@ def journey(bus: Bus):
         missed = [x for x in gt.legs(bus.feeds, b, c, bus.day) if l1["arr"] <= x["dep"] < l1["arr"] + tr]
         for x in missed:
             R.fact(f"Not usable: {x['route']} {gt.hhmm(x['dep'])} from {x['o_name']} leaves only "
-                   f"{x['dep'] - l1['arr']} min after the {gt.hhmm(l1['arr'])} arrival (< {tr} min).")
+                   f"{x['dep'] - l1['arr']} min after the {gt.hhmm(l1['arr'])} arrival (< {tr} min) "
+                   f"[{bus.leg_ev(x)}].")
     uniq, keys = [], set()
     for arr, lgs in best:
         k = tuple(lg["trip"] for lg in lgs)

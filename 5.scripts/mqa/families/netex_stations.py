@@ -1,6 +1,6 @@
 """SNCF Gares & Connexions station family: NeTEx accessibility XML editions plus station CSVs.
 
-NeTEx: StopPlace id = FR:<INSEE>:LMO:<station GUID>:LOC; equipment (Lift/Escalator/Travelator) sits in
+NeTEx: StopPlace id = <country>:<code>:LMO:<station GUID>:LOC (mostly FR:); equipment (Lift/Escalator/Travelator) sits in
 StopPlace/equipmentPlaces/EquipmentPlace (own Centroid) with an XML status attribute. The station GUID is
 Id_Gare in passenger-stations.csv and equipment-status.csv; equipment ids equal Id_equipement.
 station-hours.csv keys on a 10-digit UIC (passenger-stations Code_UIC without the leading zeros).
@@ -23,6 +23,11 @@ STATE = {"OK": "OK (fonctionnel, working)", "KO": "KO (non fonctionnel, not work
 def match(q: Question) -> bool:
     S = Sources(q.source_ids)
     return any(XML_RE.search(n) for n in S.names()) or any(S.has(n) for n in CSVS)
+
+
+def _n(v, word):
+    """Count with a correctly pluralised noun: (1, 'removal') -> '1 removal'."""
+    return f"{v:,} {word}{'' if v == 1 else 's'}"
 
 
 def _path(S, name):
@@ -128,7 +133,8 @@ def station_coverage(q, S, R, xml_name):
     dups = len(ids) - len(cs)
     shared, c_only, x_only = cs & xs, sorted(cs - xs), sorted(xs - cs)
     t1 = R.ev(st_sid, f"column Id_Gare, rows 2-{rows[-1]['_line']}", f"{len(rows)} station rows, {len(cs)} distinct Id_Gare")
-    t2 = R.ev(xml_sid, "StopPlace elements (GUID inside id FR:<code>:LMO:<GUID>:LOC)", f"{len(xs)} StopPlaces")
+    t2 = R.ev(xml_sid, "StopPlace elements (station GUID embedded in @id, e.g. "
+              f"{next(iter(n['stops'].values()))['id']})", f"{len(xs)} StopPlaces")
     verdict = "Yes" if not c_only and not x_only and not dups else "No"
     R.fact(f"{verdict}, the passenger-station CSV is {'' if verdict == 'Yes' else 'not '}a complete one-to-one copy of "
            f"{xml_name}'s StopPlaces. Matching Id_Gare to the StopPlace GUID: {len(shared):,} GUIDs shared, "
@@ -137,10 +143,16 @@ def station_coverage(q, S, R, xml_name):
            f"{len(c_only) + len(x_only):,} GUIDs occur on only one side.")
     if x_only:
         lst = "; ".join(f"{n['stops'][g]['name']} ({n['stops'][g]['id']})" for g in x_only[:12])
-        R.fact(f"StopPlaces in the XML with no passenger-stations.csv row: {lst}.")
+        tx = R.ev(xml_sid, "StopPlace ids " + "; ".join(f"{n['stops'][g]['id']} (line {n['stops'][g]['line']})" for g in x_only),
+                  f"{_n(len(x_only), 'StopPlace')} whose GUID is not an Id_Gare in passenger-stations.csv: "
+                  + ", ".join(n["stops"][g]["name"] for g in x_only))
+        R.fact(f"StopPlaces in the XML with no passenger-stations.csv row [{tx}]: {lst}.")
     if c_only:
-        R.fact("CSV stations absent from the XML: " + "; ".join(
-            f"{r['Nom_Gare']} ({r['Id_Gare']}, line {r['_line']})" for r in rows if r["Id_Gare"] in set(c_only[:12])))
+        cr = [r for r in rows if r["Id_Gare"] in set(c_only)]
+        tc = R.ev(st_sid, "Id_Gare " + "; ".join(f"{r['Id_Gare']} (line {r['_line']})" for r in cr),
+                  f"{_n(len(c_only), 'Id_Gare value')} matching no StopPlace GUID in {xml_name}")
+        R.fact(f"CSV stations absent from the XML [{tc}]: " + "; ".join(
+            f"{r['Nom_Gare']} ({r['Id_Gare']}, line {r['_line']})" for r in cr[:12]))
     if shared and not dups:
         R.note("Among the shared GUIDs the match is one-to-one (each GUID appears once on each side); the gap is coverage, "
                "so the CSV is a subset of the XML station list, not a full copy.")
@@ -171,38 +183,35 @@ def equipment_diff(q, S, R):
     R.fact(f"Equipment ids: {n_old} has {len(A):,} [{to}], {n_new} has {len(B):,} [{tn}]. Added (in {e_new} only): "
            f"{len(added)}; disappeared (in {e_old} only): {len(gone)}; present in both: {len(A & B):,}. "
            f"Net change = {len(added)} - {len(gone)} = {len(B) - len(A):+d}; gross id turnover = {len(added) + len(gone)}.")
-    for label, ids, src in (("Added", added, b), ("Disappeared", gone, a)):
-        if ids:
-            R.fact(f"{label} ids: " + "; ".join(
-                f"{KIND[src['equip'][i]['type']]} '{src['equip'][i]['name']}' at {src['equip'][i]['stop_name']} ({i})"
-                for i in ids[:15]))
     renamed = [i for i in A & B if (a["equip"][i]["name"], a["equip"][i]["desc"]) != (b["equip"][i]["name"], b["equip"][i]["desc"])]
     if renamed:
         R.fact(f"{len(renamed)} ids present in both editions changed name or location text (same id, not new equipment).")
-    R.note(f"A net change of {len(B) - len(A):+d} hides {len(added)} additions and {len(gone)} removals. An id entering the "
+    R.note(f"A net change of {len(B) - len(A):+d} hides {_n(len(added), 'addition')} and {_n(len(gone), 'removal')}. An id entering the "
            "file shows it was added to the published inventory; the XML carries no installation or commissioning date, "
            "so these counts are inventory ids, not proof of newly built installations.")
-    R.answer(f"Between {n_old} ({len(A):,} equipment IDs) and {n_new} ({len(B):,}), {len(added):,} equipment IDs were added "
-             f"and {len(gone):,} disappeared, so the net change is {len(B) - len(A):+,d} while {len(added) + len(gone):,} IDs "
-             "changed in total.")
-    parts = []
-    for label, ids, src in (("added", added, b), ("disappeared", gone, a)):
+    R.answer(f"Between {n_old} ({len(A):,} equipment IDs) and {n_new} ({len(B):,}), {len(added):,} equipment "
+             f"ID{' was' if len(added) == 1 else 's were'} added and {len(gone):,} disappeared, so the net change is "
+             f"{len(B) - len(A):+,d} while {_n(len(added) + len(gone), 'ID')} differ{'s' if len(added) + len(gone) == 1 else ''} "
+             "between the editions.")
+    for label, ids, src, n_in, n_out in (("added", added, b, n_new, n_old), ("disappeared", gone, a, n_old, n_new)):
         if not ids:
             continue
-        if len(ids) <= 3:
-            parts.append(f"the {label} {'ID is' if len(ids) == 1 else 'IDs are'} " + "; ".join(
-                f"{KIND[src['equip'][i]['type']]} '{src['equip'][i]['name']}' at {src['equip'][i]['stop_name']}" for i in ids))
-        else:
-            kinds, sts = {}, {}
-            for i in ids:
-                kinds[KIND[src["equip"][i]["type"]]] = kinds.get(KIND[src["equip"][i]["type"]], 0) + 1
-                sts[src["equip"][i]["stop_name"]] = sts.get(src["equip"][i]["stop_name"], 0) + 1
-            parts.append(f"the {label} IDs are " + ", ".join(f"{v} {k}{'s' if v > 1 else ''}" for k, v in kinds.items())
-                         + (" at " + ", ".join(f"{s} ({v})" for s, v in sts.items()) if len(sts) <= 8 else ""))
-    if parts:
-        R.answer(parts[0][0].upper() + parts[0][1:] + ("; " + "; ".join(parts[1:]) if parts[1:] else "") + ".")
+        eq = [src["equip"][i] for i in ids]
+        tag = R.ev(S.sid(n_in), "; ".join(f"{e['type']} id={e['id']} (line {e['line']}, StopPlace {e['stop_name']})" for e in eq),
+                   f"{_n(len(ids), 'equipment id')} present in {n_in} and absent from {n_out}")
+        R.fact(f"{label.title()} ids [{tag}]: " + "; ".join(
+            f"{KIND[e['type']]} '{e['name']}' at {e['stop_name']} ({e['id']})" for e in eq))
+        groups, kinds = {}, {}
+        for e in eq:
+            kinds[KIND[e["type"]]] = kinds.get(KIND[e["type"]], 0) + 1
+            groups.setdefault(e["stop_name"], []).append(
+                KIND[e["type"]] + (f" '{e['name']}'," if len(ids) <= 3 else "") + f" {e['id']}")
+        # shortcut: above 20 ids the answer gives counts by type only (the evidence line still locates every id)
+        R.answer(f"The {_n(len(ids), label + ' ID')}, by station: " + "; ".join(f"{s} ({', '.join(v)})" for s, v in groups.items())
+                 + "." if len(ids) <= 20 else
+                 f"The {len(ids):,} {label} IDs are " + ", ".join(_n(v, k) for k, v in kinds.items()) + ".")
     R.answer(f"The {len(B) - len(A):+,d} is a net count of inventory IDs, not a number of installations: it hides "
-             f"{len(added):,} additions and {len(gone):,} removals, and the XML carries no installation date, so an ID "
+             f"{_n(len(added), 'addition')} and {_n(len(gone), 'removal')}, and the XML carries no installation date, so an ID "
              "appearing in the newer file does not prove newly built equipment.")
 
 
@@ -223,8 +232,10 @@ def equipment_check(q, S, R, xml_name, station):
                + _equip_line(e, xml_sid, R, st_sid, rows)
                + (". Only the CSV operating state says whether it works." if not working else "."))
     sm = ", ".join(f'status="{k}" on {v:,}' for k, v in statuses.items())
+    ts = R.ev(xml_sid, "status attribute of every Lift/Escalator/TravelatorEquipment element",
+              f"{sm} of {len(n['equip']):,} equipment items")
     R.fact(f"In {xml_name} (published {n['timestamp']}) every equipment status attribute counts as: {sm} of "
-           f"{len(n['equip']):,} items, so 'active' marks an inventoried item, not a live working state.")
+           f"{len(n['equip']):,} items [{ts}], so 'active' marks an inventoried item, not a live working state.")
     _metadata_notes(S, R)
     if len(hits) != 1 or not rows.get(hits[0]["id"]):
         return
@@ -259,14 +270,20 @@ def station_access(q, S, R, xml_name, station):
     lifts = [e for e in eq if e["type"] == "LiftEquipment"]
     ko = [e for e in lifts if rows.get(e["id"], {}).get("Etat de fonctionnement") != "OK"]
     same = [qq for qq in st["quays"] if (qq["lon"], qq["lat"]) == (st["lon"], st["lat"])]
-    links = sorted(t for t in n.get("tags", ()) if re.search(r"PathLink|NavigationPath|AccessSpace|PathJunction", t))
+    links = sorted(t for t in n["tags"] if re.search(r"PathLink|NavigationPath|AccessSpace|PathJunction", t, re.I))
+    tl = R.ev(xml_sid, f"StopPlace {st['id']} equipmentPlaces: LiftEquipment ids "
+              + ", ".join(f"{e['id']} (line {e['line']})" for e in lifts),
+              f"{_n(len(lifts), 'lift')} among {_n(len(eq), 'equipment item')}: " + ", ".join(e["name"] for e in lifts))
+    tp = R.ev(xml_sid, "element names used anywhere in the file",
+              f"{_n(len(links), 'path-link or access-space element type')} (PathLink, NavigationPath, AccessSpace, "
+              f"PathJunction) among the file's {len(n['tags'])} element types" + (f": {', '.join(links)}" if links else ""))
     reasons = ([f"{len(ko)} of its {len(lifts)} lifts are not OK in equipment-status.csv ("
                 + " and ".join(f"{e['name']} [{e['desc']}]" for e in ko) + ")"] if ko else []) + \
               ([f"{len(same)} of {len(st['quays'])} quays carry the station centroid as their coordinates"] if same else []) + \
               ([] if links else ["the XML publishes no path links between lifts and quays"])
     R.fact(("No, an end-to-end working step-free route to each quay cannot be promised: " + "; ".join(reasons) + "."
             if reasons else "The sources show no blocking lift state or geometry gap for this station."))
-    R.fact(f"{len(lifts)} lifts at {st['name']} ({len(ko)} not OK in equipment-status.csv):\n  " + "\n  ".join(
+    R.fact(f"{len(lifts)} lifts at {st['name']} [{tl}] ({len(ko)} not OK in equipment-status.csv):\n  " + "\n  ".join(
         _equip_line(e, xml_sid, R, st_sid, rows, (st["lon"], st["lat"]), cite_all=False) for e in lifts))
     others = [e for e in eq if e["type"] != "LiftEquipment"]
     if others:
@@ -288,7 +305,7 @@ def station_access(q, S, R, xml_name, station):
     R.note("The NeTEx file holds only StopPlace, Quay and EquipmentPlace data: "
            + (f"path elements present: {links}." if links else "no SitePathLink, NavigationPath or AccessSpace elements, so "
               "no lift-to-quay route connectivity is published.")
-           + " The equipment-status state is an hourly, non-contractual snapshot.")
+           + f" [{tp}]" + " The equipment-status state is an hourly, non-contractual snapshot.")
     _metadata_notes(S, R)
     if not reasons or not st["quays"]:
         return
@@ -302,7 +319,7 @@ def station_access(q, S, R, xml_name, station):
     geo = []
     if same:
         descs = sorted({qq["desc"] for qq in same if qq["desc"]})
-        geo.append(f"{'all' if len(same) == len(st['quays']) else f'{len(same)} of the'}{len(st['quays'])} quays ("
+        geo.append(f"{'all' if len(same) == len(st['quays']) else f'{len(same)} of the'} {len(st['quays'])} quays ("
                    + ", ".join(qq["name"] for qq in st["quays"]) + ") carry exactly the StopPlace centroid as their "
                    "coordinates" + (f" (\"{descs[0]}\")" if descs else ""))
     if not links:

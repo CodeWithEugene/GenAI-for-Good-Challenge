@@ -47,6 +47,18 @@ def stops(b):
     ex = ex[ex.map(len) > 1]
     eg = f" e.g. {ex.index[0][0]}: {', '.join(ex.iloc[0][:4])}" if len(ex) else ""
     pcol = "parent_station" in al.columns and (al.parent_station.str.strip() != "").any()
+    if len(names) == 2 and not pcol and xy < u.stop_id.nunique():
+        b.ev(names[-1], f"stops.txt, stop_id values also present in {names[0]} stops.txt (e.g. {min(shared)})",
+             f"{len(shared):,} shared stop_ids; {len(al):,} - {len(shared):,} = {u.stop_id.nunique():,} distinct stop_ids")
+        for n, d in fr.items():
+            b.ev(n, "stops.txt, columns stop_lat, stop_lon and parent_station",
+                 f"{d[['stop_lat', 'stop_lon']].drop_duplicates().shape[0]:,} distinct coordinate pairs in this file "
+                 f"({xy:,} across both files); parent_station empty in all {len(d):,} rows")
+        n, grp = max(((n, d.groupby(["stop_name", "stop_lat", "stop_lon"]).stop_id.apply(list)) for n, d in fr.items()),
+                     key=lambda t: t[1].map(len).max())
+        ids, (nm, lat, lon) = max(grp, key=len), grp.map(len).idxmax()
+        b.ev(n, f"stops.txt, rows with stop_id {', '.join(ids[:12])}",
+             f"{len(ids)} stop_ids named {nm} share stop_lat {lat}, stop_lon {lon}")
     b.R.fact(f"Verdict: No, {u.stop_id.nunique():,} is a count of stop_id records, not physical stops. Many ids are "
              f"directional or bay variants sharing one name and point ({xy:,} distinct coordinate pairs, "
              f"{u.stop_name.nunique():,} distinct names;{eg}); parent_station is "
@@ -133,7 +145,8 @@ def fares(b):
 def access(b):
     cols = {n: (list(gt.feed(p)["trips"].columns), list(gt.feed(p)["stops"].columns)) for n, p in b.feeds.items()}
     for n, (tc, sc) in cols.items():
-        tag = b.ev(n, "trips.txt and stops.txt header rows", f"trips: {', '.join(tc)}"[:90])
+        tag = b.ev(n, "trips.txt and stops.txt header rows",
+                   f"trips.txt: {', '.join(tc)}; stops.txt: {', '.join(sc)}")
         b.R.fact(f"{n}: trips.txt columns {', '.join(tc)}; stops.txt columns {', '.join(sc)} [{tag}].")
     found = any("wheelchair" in c for tc, sc in cols.values() for c in tc + sc)
     b.R.fact("Verdict: No, we cannot promise it. Neither archive has wheelchair_accessible (trips.txt) or "

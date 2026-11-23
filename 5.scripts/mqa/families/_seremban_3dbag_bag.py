@@ -92,9 +92,26 @@ def counts(b: B, answer=False):
         R.answer(f"We actually downloaded {len(b.bldg)} distinct buildings across the two pages ({_ids(sorted(b.bldg))}).")
         feats = " and ".join(f"{n} in {name}" for name, n, _, _ in per)
         why = (f", because building {_ids(dups)} appears on both pages" if dups else "")
+        for i, f in dups.items():
+            cs = [f] + f["copies"]
+            for c in cs:
+                b.ev(c["file"], f"features[{c['index']}].id", f"id {i}, also at " + "; ".join(
+                    f"{o['file']} features[{o['index']}]" for o in cs if o is not c))
         R.answer(f"The pages hold {len(b.feats)} features ({feats}){why}, while the numberReturned page counters "
-                 "say " + " and ".join(str(r) for _, _, r, _ in per) + f" (sum {tot_ret}), which do not match the "
-                 "buildings actually present.")
+                 "say " + " and ".join(str(r) for _, _, r, _ in per) + f" (sum {tot_ret}) and numberMatched "
+                 + " and ".join(str(m) for _, _, _, m in per) + ", which do not match the buildings actually present.")
+        nobj = {}
+        for name, _ in b.pages:
+            ty = [t for f in b.feats if f["file"] == name for t in f["types"]]
+            nobj[name] = len(ty)
+            b.ev(name, "features[*].CityObjects", f"{len(ty)} CityObjects: " + ", ".join(
+                f"{ty.count(t)} {t}" for t in dict.fromkeys(ty)))
+        ty = [t for f in b.feats for t in f["types"]]
+        if len(ty) > len(b.feats) and ty.count("Building") == len(b.feats):
+            kids = " and ".join(t for t in dict.fromkeys(ty) if t != "Building")
+            R.answer(f"The object count is higher again: each feature holds a Building plus {kids} child objects, giving "
+                     f"{len(ty)} CityObjects in all (" + " and ".join(f"{n} in {name}" for name, n in nobj.items())
+                     + f"), and the {kids} children are not separate buildings.")
         if g:
             R.answer("The SourceGuide says page counters are not a substitute for inspecting the actual feature array.")
 
@@ -137,7 +154,7 @@ def attrs(b: B, keys, why=""):
             return "null" if v is None else (f"{v:.3f}".rstrip("0").rstrip(".") if isinstance(v, float) else str(v))
         vals = ", ".join(f"{k} = {show(a.get(k))}" for k in keys)
         tag = b.ev(f["file"], b.loc(f, "attributes " + ", ".join(keys)),
-                   ", ".join(f"{k} = {show(a.get(k))}" for k in keys[:3]))
+                   vals)
         b.R.fact(f"Building {bid} ({f['file']}): {vals} [{tag}]{why}")
         yield f, a
 
@@ -210,6 +227,9 @@ def roof_area(b: B):
                  f"{fmt(a3, nd)} m² (unrounded {a3:.3f}; {per}) [{tag}].")
         a = f["building"].get("attributes", {})
         plat, schuin = a.get("b3_opp_dak_plat"), a.get("b3_opp_dak_schuin")
+        topdown = has(b.qt, r"top-down|projected|plan area|footprint|from above")
+        if topdown:  # the published flat/sloping attributes belong to the mesh-versus-attributes question
+            plat = schuin = None
         if plat is not None and schuin is not None:
             s = plat + schuin
             t2 = b.ev(f["file"], b.loc(f, "attributes b3_opp_dak_plat and b3_opp_dak_schuin"),
@@ -220,11 +240,15 @@ def roof_area(b: B):
                      f"({fmt((a3 - s) / s * 100, 1)}% of the attribute sum).")
         miss = (a3 - axy) / a3 * 100 if a3 else 0.0
         if len(b.focus()) == 1 and rf:
-            if has(b.qt, r"top-down|projected|plan area|footprint|from above"):
+            if topdown:
+                b.ev(f["file"], b.loc(f, f"{city.short(bid)}-{pi} LoD 2.2 Solid, RoofSurface faces {idx[0]}-{idx[-1]}, "
+                                         "horizontal (x, y) projection of the decoded rings"),
+                     f"top-down roof area {fmt(axy, nd)} m² (unrounded {axy:.3f})")
                 b.R.answer(f"The top-down (horizontally projected) area of building {city.short(bid)}'s LoD 2.2 roof "
                            f"faces is {fmt(axy, nd)} m², against {fmt(a3, nd)} m² of sloped 3D roof surface.")
                 b.R.answer(f"Using the top-down area would miss {fmt(a3 - axy, nd)} m², i.e. {fmt(miss, 1)}% of the "
-                           "roof surface.")
+                           f"roof surface (put the other way, the sloped surface is {fmt((a3 - axy) / axy * 100, 1)}% "
+                           "larger than the top-down area).")
             elif plat is not None and schuin is not None:
                 b.R.answer(f"The LoD 2.2 mesh of building {city.short(bid)} has {fmt(a3, nd)} m² of roof surface across "
                            f"{len(rf)} RoofSurface faces.")
@@ -327,10 +351,10 @@ def solar(b: B, generation=False):
         kwp = panel * w / 1000
         b.R.fact(f"Panel area = {fmt(total, nd)} m² x {c:g}% = {fmt(panel, nd)} m²; hypothetical peak capacity = "
                  f"{fmt(panel, nd)} m² x {w:g} Wp/m² = {fmt(kwp, nd)} kWp (unrounded {kwp:.4f}).")
-    rejected = [(city.short(i), x) for i, f in b.bldg.items() for x in city.roof_faces(f)
+    rejected = [(city.short(i), x, f) for i, f in b.bldg.items() for x in city.roof_faces(f)
                 if x["sem"].get("b3_hellingshoek") is not None and az[0] <= x["sem"]["b3_azimut"] <= az[1]
                 and not tilt[0] <= x["sem"]["b3_hellingshoek"] <= tilt[1]]
-    for sid, x in rejected:
+    for sid, x, _ in rejected:
         b.R.note(f"{sid} face {x['i']} faces azimuth {fmt(x['sem']['b3_azimut'], 2)}° but its tilt "
                  f"{fmt(x['sem']['b3_hellingshoek'], 2)}° is outside the tilt range, so it is excluded.")
     parts = [f"{city.short(f['id'])} {fmt(a, nd)} m²" for items in by_page.values() for f, _, a in items]
@@ -340,9 +364,13 @@ def solar(b: B, generation=False):
         b.R.answer(f"Counting each building once, {screen} total {fmt(total, nd)} m² of roof area"
                    + (f" ({', '.join(parts)})." if parts else "."))
         passing = {city.short(f['id']) for items in by_page.values() for f, _, _ in items}
-        for sid, x in rejected:
+        for sid, x, f in rejected:
             if sid in passing:
                 continue
+            b.ev(f["file"], b.loc(f, f"{sid}-{city.solid(f, '2.2')[1]} LoD 2.2 Solid, face {x['i']}, semantics surface "
+                                     f"{x['s']} attributes b3_hellingshoek and b3_azimut"),
+                 f"b3_hellingshoek {fmt(x['sem']['b3_hellingshoek'], 2)}°, b3_azimut {fmt(x['sem']['b3_azimut'], 2)}°: "
+                 "tilt outside the screen, face excluded")
             b.R.answer(f"Building {sid} contributes nothing: its face at azimuth {fmt(x['sem']['b3_azimut'], 2)}° is "
                        f"excluded because its tilt of {fmt(x['sem']['b3_hellingshoek'], 2)}° is outside the "
                        f"{tilt[0]:g}–{tilt[1]:g}° tilt range.")

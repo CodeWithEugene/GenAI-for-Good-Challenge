@@ -43,18 +43,18 @@ def named_streets(c) -> list[str]:
 def _street_fact(c, key, counts, label=""):
     spell = Counter(x["Street"] for x in c.dcc if street_key(x["Street"]) == key)
     parts = "; ".join(f"{Q}{s}{Q} {n}" for s, n in spell.most_common())
-    tag = c.ev(DCC, f"Street, case-insensitive trimmed match = {key}", f"{counts[key]} records ({parts})"[:88])
+    tag = c.ev(DCC, f"Street, case-insensitive trimmed match = {key}", f"{counts[key]} records ({parts})")
     exact = spell.get(key, 0)
     c.R.fact(f"{label}{key}: {counts[key]} records after trimming spaces and ignoring letter case, made of literal "
              f"spellings {parts} [{tag}]. A literal search for exactly {Q}{key}{Q} finds {exact}, i.e. "
              f"{counts[key] - exact} fewer (the other-case spellings).")
     first = key.split()[0]
-    near = Counter(street_key(x["Street"]) for x in c.dcc if not blank(x["Street"])
+    near = Counter(x["Street"] for x in c.dcc if not blank(x["Street"])  # labels exactly as stored
                    and street_key(x["Street"]) != key and street_key(x["Street"]).startswith(first + " "))
-    near = [(s, n) for s, n in near.most_common(5)]
+    near = near.most_common(5)
     if near:
-        c.R.fact(f"Other labels starting with {first} are NOT merged into {key} (abbreviations/other spellings stay "
-                 f"separate): " + "; ".join(f"{s} {n}" for s, n in near) + ".")
+        c.R.fact(f"Other stored labels starting with {first} are NOT merged into {key} (abbreviations/other "
+                 f"spellings stay separate): " + "; ".join(f"{Q}{s}{Q} {n}" for s, n in near) + ".")
     return spell, exact, near
 
 
@@ -75,8 +75,10 @@ def streets(c) -> bool:
             c.R.answer(f"{k} has the most DCC records after trimming spaces and ignoring letter case, with a total of "
                        f"{n_(n)}.")
             others = [(s, v) for s, v in spell.items() if s != k]
-            alt = next(((s, v) for s, v in near if s.startswith(k[:len(k.split()[0]) + 4])), None)
+            alt = next(((s, v) for s, v in near if street_key(s).startswith(k[:len(k.split()[0]) + 4])), None)
             if others and k in c.raw.upper():
+                if alt:
+                    c.ev(DCC, f"Street = {Q}{alt[0]}{Q} (exact stored label)", f"{alt[1]} records")
                 c.R.answer(f"Searching only the exact label {Q}{k}{Q} finds {n_(exact)}, because "
                            + and_join(f"{n_(v)} {'record is' if v == 1 else 'records are'} spelled {Q}{s}{Q}"
                                       for s, v in others)
@@ -108,6 +110,8 @@ def pt_screen(c) -> bool:
         c.R.answer(f"{n_(len(rows))} DCC records meet the Poor-and-tall screening rule (Condition {Q}{c.rules['poor']}"
                    f"{Q}, Height {', '.join(c.rules['tall'][:-1])} or {c.rules['tall'][-1]}, excluding Species {Q}{c.rules['spl']}{Q}).")
         if has(c.text, r"street"):
+            c.ev(DCC, _pt_locator(c) + " AND Street non-null and non-empty after trimming spaces",
+                 f"{n_st} records ({len(rows) - n_st} null or blank)")
             c.R.answer(f"All {n_(n_st)} of those records have nonblank Street text." if n_st == len(rows) else
                        f"{n_(n_st)} of those {n_(len(rows))} records have nonblank Street text, and "
                        f"{n_(len(rows) - n_st)} do not.")
@@ -131,6 +135,8 @@ def pt_screen(c) -> bool:
             if big == k1:
                 c.R.answer(f"Yes, {big} is also the street with the largest overall inventory ({n_(nb)} records).")
             elif rank:
+                c.ev(DCC, f"Poor-and-tall records grouped by normalised Street = {big}",
+                     f"{pt[big]} qualifying records (rank {rank})")
                 c.R.answer(f"No, the street with the largest overall inventory, {big} ({n_(nb)} records), has only "
                            f"{n_(pt[big])} Poor-and-tall records and ranks {ordinal(rank)}.")
     c.guide_note(ANALYSIS, r"organiser-defined inspection screen")
@@ -144,7 +150,7 @@ def allocate(c, rows) -> None:
     pt = Counter(street_key(x["Street"]) for x in rows if not blank(x["Street"]))
     cov = {s: pt.get(street_key(s), 0) for s in costs}
     tag = c.ev(COSTS, "columns street, hypothetical_cost_credits (all rows)",
-               "; ".join(f"{s} {costs[s]:g}" for s in costs)[:88])
+               "; ".join(f"{s} {costs[s]:g}" for s in costs))
     c.R.fact("Per costed street (cost in credits [" + tag + "], Poor-and-tall records with that normalised Street): "
              + "; ".join(f"{s}: {costs[s]:g} credits, {cov[s]} records" for s in costs) + ".")
     if budget is None:
@@ -203,6 +209,8 @@ def labels(c) -> bool:
     if has(c.text, r"percent|share|%|proportion"):
         for _, field, lab, k in found:
             known = sum(x[field] is not None for x in c.dcc)
+            c.ev(DCC, "all records", f"{n} records")
+            c.ev(DCC, f"{field} is not null", f"{known} records ({n - known} null)")
             c.R.answer(f"{n_(k)} DCC records have {field} {Q}{lab}{Q}, which is {fmt(pct(k, n))}% of all {n_(n)} DCC "
                        f"rows (denominator: every row).")
             c.R.answer(f"Using only the {n_(known)} rows with a recorded (non-null) {field} as the denominator, the "
@@ -328,7 +336,7 @@ def schema(c) -> bool:
     if c.dcc and has(c.text, r"x/y|latitude|longitude|coordinat|easting|northing"):
         fields = list(c.dcc[0].keys())
         geo = [f for f in fields if re.search(r"^(x|y|lat|lon|lng|easting|northing|geom)", f, re.I)]
-        tag = c.ev(DCC, "record keys (all records)", "fields: " + ", ".join(fields)[:80])
+        tag = c.ev(DCC, "record keys (all records)", "fields: " + ", ".join(fields))
         c.R.fact(f"{'No' if not geo else 'Yes'}: the supplied DCC export has fields {', '.join(fields)} [{tag}]; "
                  f"{'no X/Y or latitude/longitude columns' if not geo else 'coordinate fields ' + ', '.join(geo)}.")
         md = c.meta(DCC_META)
@@ -405,17 +413,19 @@ def ids(c) -> bool:
         rows = [x for x in c.dcc if x["ID"] == t]
         sts = len({street_key(x["Street"]) for x in rows if not blank(x["Street"])})
         sp = len({x["Species"] for x in rows if x["Species"]})
-        bn = len({x["BuildingNumber"] for x in rows})
-        tag = c.ev(DCC, f"ID = {Q}{t}{Q} (exact string)", f"{len(rows)} records")
+        bn = len({x["BuildingNumber"] for x in rows if x["BuildingNumber"] is not None})
+        bnull = sum(x["BuildingNumber"] is None for x in rows)
+        tag = c.ev(DCC, f"ID = {Q}{t}{Q} (exact string)", f"{len(rows)} records; {bn} distinct non-null "
+                   f"BuildingNumber values ({bnull} rows null); {sp} distinct Species labels")
         c.R.fact(f"Rows whose ID is exactly the string {Q}{t}{Q}: {len(rows)} [{tag}]. They span {sts} normalised "
-                 f"street(s), {bn} BuildingNumber values and {sp} different Species labels, so they are many distinct "
+                 f"street(s), {bn} non-null BuildingNumber values ({bnull} rows null) and {sp} different Species labels, so they are many distinct "
                  "records, not one tree; the ID is "
                  "a text value (it looks like a spreadsheet scientific-notation rendering), not a usable unique key.")
         c.R.answer(f"{n_(len(rows))} DCC rows have the exact ID string {Q}{t}{Q}.")
         if has(c.text, r"number|zero|one (confirmed )?tree|should") and (bn > 1 or sp > 1):
             c.R.answer(f"No, it should be kept as the literal text, not turned into the number zero, and the rows are "
-                       f"not one confirmed tree: they cover {n_(bn)} different BuildingNumber values and {n_(sp)} "
-                       "different Species labels, and Analysis.md says to preserve literal IDs.")
+                       f"not one confirmed tree: they cover {n_(bn)} different BuildingNumber values (the other "
+                       f"{n_(bnull)} rows have none) and {n_(sp)} different Species labels, and Analysis.md says to preserve literal IDs.")
     c.guide_note(ANALYSIS, r"preserve literal ids")
     return True
 
@@ -427,9 +437,12 @@ def species_distinct(c) -> bool:
     nn = sum(x["Species"] is None for x in c.dcc)
     tag = c.ev(DCC, "Species (distinct non-null values)", f"{len(sp)} distinct labels; {nn} null")
     c.R.fact(f"DCC distinct non-null Species labels: {len(sp)} [{tag}]; rows with no Species label (null): {nn}.")
-    odd = [s for s in sp if re.search(r"\bsp\.|unknown|suitable|shrubbery|vacant|stump|mixed", s, re.I)]
+    odd = [s for s in sp if re.search(r"\bsp\b\.?|unknown|suitable|shrubbery|vacant|stump|mixed", s, re.I)]
     c.R.answer(f"DCC has {n_(len(sp))} distinct non-null Species labels, and {n_(nn)} rows have no Species label "
                "(null).")
+    if odd and has(c.text, r"biolog|species count|necessarily|biodiversity|rank"):
+        c.ev(DCC, "Species labels ending in sp or sp. (genus only), or naming Unknown or a non-tree entry",
+             f"{len(odd)} labels, e.g. " + "; ".join(sorted(odd, key=lambda s: -sp[s])[:6]))
     if not c.dlr and has(c.text, r"biolog|species count|necessarily") and odd:
         c.R.answer(f"No, that is not necessarily a count of biological species: {n_(len(odd))} of the labels are "
                    "genus-only, unknown or non-tree entries such as "
@@ -444,15 +457,18 @@ def dates(c) -> bool:
         return False
     fields = list(c.dcc[0].keys())
     df = [f for f in fields if re.search(r"date|time|year|survey|inspect", f, re.I)]
-    tag = c.ev(DCC, "record keys (all records)", "no date field: " + ", ".join(fields)[:70])
+    tag = c.ev(DCC, "record keys (all records)", "no date field: " + ", ".join(fields))
     c.R.fact(f"{'No' if not df else 'Yes'}: DCC record fields are {', '.join(fields)} [{tag}]; "
              f"{'there is no per-record observation, survey or inspection date' if not df else 'date fields ' + ', '.join(df)}.")
     md = c.meta(DCC_META)
     if md:
         res = (md.get("resources") or [{}])[0]
-        t = c.ev(DCC_META, "result.issued, result.metadata_modified, result['Date Range'], resources[0].last_modified",
-                 f"issued {md.get('issued')}; Date Range {md.get('Date Range')}")
-        c.R.fact(f"Portal metadata dates: issued {md.get('issued')}, Date Range {md.get('Date Range')}, resource "
+        t = c.ev(DCC_META, "result.issued, result.updated, result.metadata_modified, result['Date Range'], "
+                 "result.resources[0].last_modified",
+                 f"issued {md.get('issued')}; updated {md.get('updated')}; metadata_modified "
+                 f"{md.get('metadata_modified', '')[:10]}; Date Range {md.get('Date Range')}; resources[0] "
+                 f"last_modified {res.get('last_modified', '')[:10]}")
+        c.R.fact(f"Portal metadata dates: issued {md.get('issued')}, updated {md.get('updated')}, Date Range {md.get('Date Range')}, resource "
                  f"last_modified {res.get('last_modified', '')[:10]}, metadata_modified "
                  f"{md.get('metadata_modified', '')[:10]} [{t}]. These are file/catalogue dates, so they cannot confirm "
                  "any tree's condition at a later date.")
@@ -464,7 +480,7 @@ def dates(c) -> bool:
         c.R.answer("No, the supplied DCC rows have no per-record observation, survey or inspection date, so they "
                    f"cannot confirm any tree's condition {'in ' + when.group(1) if when else 'at a later date'}.")
         if md and has(c.text, r"update|portal|file"):
-            c.R.answer(f"No, the portal's dates (issued {md.get('issued')}, resource last modified "
+            c.R.answer(f"No, the portal's dates (issued {md.get('issued')}, updated {md.get('updated')}, resource last modified "
                        f"{res.get('last_modified', '')[:10]}) cannot stand in: SourceGuide.md says metadata resource "
                        "and update dates are not per-tree observation dates.")
     return True

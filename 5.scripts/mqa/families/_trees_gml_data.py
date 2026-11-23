@@ -235,6 +235,19 @@ def xsd_doc(S, layer: str, field: str) -> str:
     return xsd_fields(S.path(f)).get(field, ("", ""))[1] if S.has(f) else ""
 
 
+def ev_xsd_sequence(S, R, layer: str, absent: str, what: str) -> str | None:
+    """Evidence for 'the feature type has no <what> field': None when a field name or annotation matches absent."""
+    f = fname(layer, "schema.xsd")
+    if not S.has(f):
+        return None
+    fields = xsd_fields(S.path(f))
+    if any(re.search(absent, f"{k} {v[1]}", re.I) for k, v in fields.items()):
+        return None
+    ct = etree.parse(str(S.path(f))).find(".//xsd:complexType[@name]", NS).get("name")
+    return R.ev(S.sid(f), f"xsd:complexType name={ct}, xsd:sequence, all {len(fields)} xsd:element children",
+                f"{len(fields)} elements ({', '.join(fields)}); none is a {what} field")
+
+
 def guide(S, R, pattern: str, claim: str | None = None) -> tuple[str, str] | None:
     """(sentence, tag) of the first SourceGuide.txt sentence matching pattern."""
     if not S.has("SourceGuide.txt"):
@@ -243,7 +256,7 @@ def guide(S, R, pattern: str, claim: str | None = None) -> tuple[str, str] | Non
     for i, p in enumerate(paras, 1):
         for s in re.split(r"(?<=[.])\s+(?=[A-Z])", p.strip()):
             if re.search(pattern, s, re.I):
-                tag = R.ev(S.sid("SourceGuide.txt"), f"paragraph {i}", claim or s[:88])
+                tag = R.ev(S.sid("SourceGuide.txt"), f"paragraph {i}", claim or s.strip())
                 return s.strip(), tag
     return None
 

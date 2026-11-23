@@ -82,18 +82,22 @@ def h_records(D):
             or has_(D.t, FBE_WORDS):
         return False
     E, rows = D.E, D.E.rows
-    tag = D.ev_cells([f"A{rows[0].row}", f"A{rows[-1].row}"],
-                     f"period labels {rows[0].label} (row {rows[0].row}) to {rows[-1].label} (row {rows[-1].row})")
+    tag = D.ev_cells([f"A{rows[0].row}:A{rows[-1].row}"], f"{len(rows)} period labels, {rows[0].label} (row "
+                     f"{rows[0].row}) to {rows[-1].label} (row {rows[-1].row})")
     last_col = max(E.header)
     D.R.fact(f"The electricity sheet '{E.sheet}' has {len(rows)} populated period records (rows {rows[0].row}-"
              f"{rows[-1].row} under the header in row 1, columns A-{last_col}); first period label {rows[0].label}, "
              f"last period label {rows[-1].label} [{tag}].")
-    D.R.fact(f"The sheet's recorded used range is {E.dims} (max row {E.max_row}), so rows {rows[-1].row + 1}-"
-             f"{E.max_row} and any columns after {last_col} lie inside the range but hold no values; they are not records.")
+    empty = E.max_row > rows[-1].row and not E.tail  # rows below the last record exist and are all empty
+    if empty:
+        tg = D.R.ev(D.S.sid(ELEC), f"sheet {E.sheet}, used range {E.dims}, rows {rows[-1].row + 1}:{E.max_row}",
+                    f"rows {rows[-1].row + 1}-{E.max_row} are inside the used range and hold no stored values")
+        D.R.fact(f"The sheet's recorded used range is {E.dims} (max row {E.max_row}), so rows {rows[-1].row + 1}-"
+                 f"{E.max_row} lie inside the range but hold no values; they are not records [{tg}].")
     D.R.answer(f"The electricity sheet has {len(rows)} populated period records, in rows {rows[0].row} to "
                f"{rows[-1].row} of {E.sheet}; the first period label is {rows[0].label} and the last is "
                f"{rows[-1].label}.")
-    if E.max_row > rows[-1].row:
+    if empty:
         D.R.answer(f"The sheet's recorded used range extends to {E.dims}, but rows {rows[-1].row + 1} to {E.max_row} "
                    f"hold no values, so they are not records.")
     return True
@@ -159,7 +163,7 @@ def h_kva_growth(D):
     labs = D.periods or ([D.labels[0]] if has_(D.t, r"first period") else [])
     for lab in labs:
         r = D.E.by_label(lab)
-        g, cur, p = pval(D, r, "kva_g"), pval(D, r, "kva"), D.E.prev(r)
+        g, cur, p = D.E.v(r, "kva_g"), pval(D, r, "kva"), D.E.prev(r)  # g as stored (an integer 0 stays 0)
         gtxt = f"{fmt(pct(g))}% (cell {D.E.cell(r, 'kva_g')} stores {g!r})" if g is not None else "blank"
         if p is None:
             tag = D.ev_cells([D.E.cell(r, "kva_g"), f"A{r.row}"], f"{lab} published kVA growth {fmt(pct(g))}%; first row")
@@ -180,7 +184,7 @@ def h_kva_growth(D):
         same = "exactly unchanged" if diff == 0 else ("not exactly unchanged" if g == 0 else "")
         D.R.fact(f"Maximum kVA {p.label} = {num(pv)} kVA, {lab} = {num(cur)} kVA; change = {num(diff)} kVA; recomputed "
                  f"growth = {fmt(rec, 4)}% ({fmt(rec)}% to two decimals); published growth for {lab} = {gtxt} [{tag}]."
-                 + (f" Verdict: {same} - the published 0 reflects a change of {num(diff)} kVA that rounds to 0.00%."
+                 + (f" Verdict: {same} - the stored 0 is inconsistent with the computed change of {num(diff)} kVA."
                     if g == 0 and diff != 0 else ""))
         if g is None:
             continue
@@ -192,7 +196,8 @@ def h_kva_growth(D):
             else:
                 D.R.answer(f"No. {moved}, so it was not exactly unchanged.")
                 D.R.answer(f"The published growth for {lab} is {fmt(pct(g))}% (cell {D.E.cell(r, 'kva_g')} stores "
-                           f"{g!r})" + (", a rounded figure rather than an exact zero change." if g == 0 else "."))
+                           f"{g!r})" + (f", which is inconsistent with the {num(diff)} kVA change between the two maximum "
+                                        f"kVA cells." if g == 0 else "."))
         else:
             D.R.answer(f"{moved}; the published growth for {lab} is {fmt(pct(g))}% (cell {D.E.cell(r, 'kva_g')} "
                        f"stores {g!r}) and the recomputed growth is {fmt(rec)}%.")
@@ -349,8 +354,7 @@ def h_extreme(D):
     name, unit, frac = METRICS[key][1:]
     v = pval(D, top, key)
     shown = D.val_str(top, key)
-    extra = f" = {fmt(v / 1e6)} GWh (kWh / 1,000,000)" if unit == "kWh" else (
-        f" (= {fmt(v / 1000)} MVA)" if unit == "kVA" else "")
+    extra = f" = {fmt(v / 1e6)} GWh (kWh / 1,000,000)" if unit == "kWh" else ""
     tag = D.ev_cells([D.E.cell(top, key), f"A{top.row}"], f"{name} {top.label} = {num(v)} {unit}")
     D.R.fact(f"{'Lowest' if lo else 'Highest'} {name} across all {len(rows)} populated periods: {top.label} "
              f"(row {top.row}) with {shown}{extra} [{tag}]. Next: {nxt.label} with {D.val_str(nxt, key)}.")
@@ -403,7 +407,7 @@ def h_screen(D):
              + ("; ".join(f"{r.label} ({show(r)})" for r in keep) or "none") + f" [{tag}].")
     near = [r for r in D.E.rows if r not in keep and sum(
         (lambda v: v is not None and test[op](pct(v) if METRICS[k][3] else v, t_))(pval(D, r, k))
-        for k, op, t_, *_ in conds) == len(conds) - 1][-3:]
+        for k, op, t_, *_ in conds) == len(conds) - 1]
     if near:
         D.R.fact("Meet all but one condition (excluded): " + "; ".join(f"{r.label} ({show(r)})" for r in near) + ".")
     thresholds = re.findall(r"(?<![\d/.,])\d[\d,]*(?:\.\d+)?(?![\d/])", D.t)

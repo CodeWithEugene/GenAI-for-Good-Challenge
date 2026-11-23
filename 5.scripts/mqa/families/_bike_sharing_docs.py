@@ -175,7 +175,7 @@ def h_season(c):
         c.R.fact("Code by code: " + "; ".join(f"{k}: Readme '{a.get(k)}' vs metadata '{b.get(k)}'" for k in sorted(a)) + ".")
     d = c.d
     starts = d[d.season != d.season.shift()]
-    e = c.ev(DAY, "season and dteday columns", "season code changes on " + ", ".join(starts.dteday.iloc[1:5]))
+    e = c.ev(DAY, "season and dteday columns", "season code changes: " + "; ".join(f"{r.dteday} -> {r.season}" for r in starts.iloc[1:].itertuples()))
     c.R.fact("In day.csv the season code changes on: " + "; ".join(f"{r.dteday} -> {r.season}" for r in starts.itertuples())
              + f" [{e}]. Season 1 holds months " + ", ".join(map(str, sorted(d[d.season == 1].mnth.unique()))) + ".")
     c.R.note("The codes are the same numbers in both documents; only the legend words differ. Season 1 covers roughly "

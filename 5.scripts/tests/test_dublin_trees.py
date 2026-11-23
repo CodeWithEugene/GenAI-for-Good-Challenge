@@ -105,3 +105,21 @@ def test_match_does_not_claim_other_analysis_files():
              and "tree-dcc" not in r["Source_URL"]]
     if other:
         assert not dublin_trees.match(Question("t", "c", "d", "", "", (other[0],)))
+
+
+def test_audit_fixes_genus_labels_null_building_numbers_and_whole_quotes():
+    import re
+    d = _raw("DCC.json")
+    sp = {x["Species"] for x in d if x["Species"]}
+    bare = [s for s in sp if re.search(r"\bsp$", s)]  # "sp" with no full stop must count as genus-only
+    out = _ask("How many distinct non-null Species labels are in DCC? Would that necessarily be a count of "
+               "biological species?", "DCC.json", "Analysis.md")
+    n = int(re.search(r"(\d+) of the labels are genus-only", out).group(1))
+    assert bare and n >= len(bare) + sum(s.endswith("sp.") for s in sp)
+    rows = [x for x in d if x["ID"] == "0.00E+00"]
+    bn = {x["BuildingNumber"] for x in rows} - {None}
+    out = _ask("How many rows have the exact ID 0.00E+00? Should we treat the rows as one confirmed tree?",
+               "DCC.json", "Analysis.md")
+    assert f"{len(bn)} distinct non-null BuildingNumber values" in out
+    ev = out.split("EVIDENCE TAGS")[1]
+    assert "Preserve literal IDs, JSON nulls and source categories." in ev  # guide quote not cut

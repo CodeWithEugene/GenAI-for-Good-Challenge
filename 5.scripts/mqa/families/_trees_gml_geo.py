@@ -117,6 +117,12 @@ def radius(q, S, R, gids):
     near = sorted([(d, r) for d, r in ds if abs(d - rad) < 0.5], key=lambda t: t[0])
     tag = D.ev_rec(S, R, c, "gml:pos", f"centre {c['gisid']} E {c['x']:.2f} N {c['y']:.2f}")
     ct = _crs_ev(S, R)
+    for lay in D.LAYERS:  # one line per layer: every position was tested, and which features fall inside
+        ins = [(d, r) for d, r in inside if r["layer"] == lay]
+        out = min(((d, r) for d, r in ds if r["layer"] == lay and d > rad + 1e-9), key=lambda t: t[0], default=None)
+        D.ev_layer(S, R, lay, "gml:pos", f"{len(ins)} of {len(D.layer_records(S, lay))} {lay} points within {rad:g} m of "
+                   f"{c['gisid']}" + (": " + ", ".join(f"{r['gisid']} {d:.2f} m" for d, r in ins) if ins else "")
+                   + (f"; nearest outside {out[1]['gisid']} {out[0]:.2f} m" if out else ""))
     R.fact(f"Returned tree points within {rad:g} m (planar, inclusive: distance <= {rad:g} m) of {c['gisid']} "
            f"[{tag}][{ct}], both layers: {len(inside)} including the centre tree "
            f"({by['anlagenbaeume']} park + {by['strassenbaeume']} street); {len(inside) - 1} excluding the centre.")
@@ -139,6 +145,13 @@ def nearest_pair(q, S, R):
     i0 = order[0]
     ties = [i for i in order if d[i] - d[i0] < 1e-9]
     ct = _crs_ev(S, R)
+    drop = {}
+    for lay, kept in (("anlagenbaeume", pa), ("strassenbaeume", ps)):
+        L = D.layer_records(S, lay)
+        drop[lay] = [r["gisid"] for r in L if not any(r is k for k in kept)] if positive else []
+        D.ev_layer(S, R, lay, "gml:pos and kronedurch", f"{len(kept)} of {len(L)} {lay} records compared"
+                   + (f"; {len(drop[lay])} without kronedurch > 0 removed"
+                      + (f" ({', '.join(drop[lay][:10])})" if drop[lay] else "") if positive else ""))
     for i in ties:
         a, b = pa[i], ps[j[i]]
         dd = math.hypot(a["x"] - b["x"], a["y"] - b["y"])
@@ -153,7 +166,10 @@ def nearest_pair(q, S, R):
         dd = math.hypot(a["x"] - b["x"], a["y"] - b["y"])
         R.answer(f"{'Among records with a positive crown diameter, the' if positive else 'The'} closest park-street "
                  f"pair is park tree {a['gisid']} and street tree {b['gisid']}, with a planar centre-to-centre distance "
-                 f"of {fmt(dd)} m in the projected CRS.")
+                 f"of {fmt(dd)} m in the projected CRS."
+                 + (f" The positive-crown filter removes {len(drop['anlagenbaeume'])} park and "
+                    f"{len(drop['strassenbaeume'])} street records, so {len(pa)} park and {len(ps)} street records were "
+                    f"compared." if positive else f" All {len(pa)} park and {len(ps)} street records were compared."))
     nxt = order[len(ties)]
     R.fact(f"Next closest pair: park {pa[nxt]['gisid']} / street {ps[j[nxt]]['gisid']} at {d[nxt]:.2f} m.")
     if positive:

@@ -66,3 +66,21 @@ def test_budget_and_postage_parse_question_numbers():
 
 def test_unknown_question_falls_back():
     assert "building records" in _ask("Tell me something about this extract.")
+
+
+def test_half_cent_areas_also_print_three_decimals():
+    from mqa.families._rnb_lille_data import m2
+    assert m2(4002.485000043) == "4,002.49 m² (4,002.485 m² at three decimals)"
+    assert m2(362.884999999) == "362.88 m² (362.885 m² at three decimals)"
+    assert m2(987.18) == "987.18 m²" and m2(6.9321) == "6.93 m²"
+
+
+def test_hole_answer_arithmetic_is_consistent():
+    import re
+    from mqa.families._rnb_lille_data import load
+    b = next(b for b in load(Sources(_sids()))["blds"].values() if b["holes"])
+    out = _ask(f"The outline for {b['id']} has an internal hole. By how many square metres would its footprint be overstated?")
+    ans = out.split("\n")[1]
+    filled, net = (float(x.replace(",", "")) for x in re.findall(r"([\d,]+\.\d{3}) m² with the hole", ans))
+    hole = float(re.search(r"\(([\d,]+\.\d{3}) m² at three decimals\)|by ([\d,.]+) m²", ans).group(1) or 0) or filled - net
+    assert abs(filled - net - hole) < 1e-9 and "(interior ring)" in out

@@ -26,6 +26,7 @@ The goal is first place. On 21 November 2026 first place was 0.9696 (see `resear
 | 2026-11-21 | Two files per round: full and safe | The 256 KiB limit is unconfirmed and failed scoring is free, so the full-evidence file is tried first |
 | 2026-11-21 | Round 2: toolkits compose the final answer (`R.answer()`); the model answers only questions without a composed answer | The first leaderboard score (0.7156) was far below what retrieval supported: the expected figures were nearly always in the retrieval, and the 2B model dropped or garbled them. A composed answer copies the computed facts verbatim, in the shape the question asks |
 | 2026-11-22 | New deploy keys after each sandbox recycle | molab recycled the sandbox twice; only small files survive, so SSH keys, venvs, data and the model are rebuilt from the notebook's setup cells |
+| 2026-11-23 | The writer cites every evidence line the toolkit registered, untruncated, with the original filename in the locator | The number-overlap pick (built for model answers under the 250 KB cap) dropped 462 of 1,876 registered lines in 317 answers, mostly the guide and dictionary lines behind a verdict, and cut 297 claims at 70 characters. Evidence is 20% of each correct element |
 
 ## Measurements
 
@@ -69,5 +70,6 @@ The proxy is the share of numbers in the independent expected-answer checklist t
 | `4.submissions/submission_20261122_v05_full.md` | run14 | 415,536 | 1,419 (2.37 per answer) | 37997fa5e615dfb6 | 0.903628472 (wPBx3EYp) |
 | `4.submissions/submission_20261122_v05_safe.md` | run14 | 249,956 | 602; 238 answers lost their last sentence | d55facd174c45fda | not needed: the full file scored |
 | `4.submissions/submission_20261122_v06_full.md` | run16 | 415,332 | 1,414 (2.36 per answer) | 69be5c4b0c8ce88e | not yet submitted; upload next |
+| `4.submissions/submission_20261123_v07_full.md` | run16 answers, full evidence | 514,562 | 1,875 (3.12 per answer) | | not yet submitted; upload instead of v06 (same answers, complete evidence) |
 
 Failed scoring attempts do not count against the submission limits (staff, discussion 36200), so the full file can be tried first at no cost.

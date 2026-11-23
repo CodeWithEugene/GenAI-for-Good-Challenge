@@ -59,6 +59,7 @@ class Elec:
     cols: dict        # metric key -> column letter; growth columns as '<key>_g'
     rows: tuple       # populated period rows, in sheet order
     formulas: dict    # cell -> formula text
+    tail: tuple = ()  # cells holding a value below the last populated period row
 
     def cell(self, r: Row, key: str) -> str:
         return f"{self.cols[key]}{r.row}"
@@ -94,7 +95,8 @@ def load_elec(path) -> Elec:
             rows.append(Row(str(lab).strip(), cells[0].row, vals))
     formulas = {c.coordinate: c.value for row in wf.iter_rows() for c in row
                 if isinstance(c.value, str) and c.value.startswith("=")}
-    return Elec(ws.title, ws.dimensions, ws.max_row, header, cols, tuple(rows), formulas)
+    tail = tuple(c.coordinate for row in ws.iter_rows(min_row=rows[-1].row + 1) for c in row if c.value is not None)
+    return Elec(ws.title, ws.dimensions, ws.max_row, header, cols, tuple(rows), formulas, tail)
 
 
 @lru_cache(maxsize=None)

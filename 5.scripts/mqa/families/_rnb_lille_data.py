@@ -15,7 +15,7 @@ from pyproj import Transformer
 from shapely.geometry import Point, Polygon, shape
 from shapely.ops import transform
 
-from ..core import Sources, norm
+from ..core import Sources, fmt, norm
 
 REC, DET, GEO, COL, GUIDE = "Records.json", "BuildingDetails.json", "Buildings.geojson", "Collection.json", "SourceGuide.txt"
 ID_RE = re.compile(r"\b[0-9A-Z]{12}\b")
@@ -81,16 +81,29 @@ def load(S: Sources) -> dict:
     return _load(p(REC), p(DET), p(GEO))
 
 
-def guide_sentences(S: Sources) -> list[tuple[int, str]]:
-    """(paragraph number, sentence) pairs of SourceGuide.txt."""
+def m2(x) -> str:
+    """'12.35 m²', plus the three-decimal value when x sits on a half-cent rounding boundary.
+
+    Source coordinates snap to a 0.1 m grid, so areas often end in exactly 5 at the third decimal.
+    """
+    s = f"{fmt(x)} m²"
+    return s + f" ({fmt(x, 3)} m² at three decimals)" if abs(abs(x) * 100 % 1 - 0.5) < 1e-4 else s
+
+
+def area_ev(K, b):
+    return K.ev(GEO, f"feature id={b['id']}, geometry ({b['stype']})", f"{b['id']} footprint in EPSG:2154 = {m2(b['area'])}")
+
+
+def guide_sentences(S: Sources) -> list[tuple[int, int, str]]:
+    """(paragraph number, sentence number in it, sentence) triples of SourceGuide.txt."""
     try:
         paras = [p for p in re.split(r"\n\s*\n", S.text(GUIDE)) if p.strip()]
     except KeyError:  # guide absent or ambiguous in this source set
         return []
     out = []
     for i, p in enumerate(paras, 1):
-        for s in re.split(r"(?<=\.)\s+", p.strip()):
-            out.append((i, re.sub(r"\s+", " ", s).strip()))
+        for j, s in enumerate(re.split(r"(?<=\.)\s+", p.strip()), 1):
+            out.append((i, j, re.sub(r"\s+", " ", s).strip()))
     return out
 
 

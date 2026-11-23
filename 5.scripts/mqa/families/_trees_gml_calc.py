@@ -90,15 +90,21 @@ def labels(q, S, R):
     gde = {r["gattung_deutsch"] for r in recs if r.get("gattung_deutsch")}
     cult = sorted(b for b in bot if "'" in b or "(R)" in b)
     spec = sorted(b for b in bot if re.search(r"\bspec\.?$", b))
-    hyb = sorted(b for b in bot if re.search(r"\bx\b|acerifolia|intermedia|euchlora|carnea", b))
-    t1 = D.ev_layer(S, R, "anlagenbaeume", "art_bot and gattung", "park art_bot and gattung labels")
-    t2 = D.ev_layer(S, R, "strassenbaeume", "art_bot and gattung", "street art_bot and gattung labels")
+    hyb = sorted(b for b in bot if re.search(r"\s[x×]\s", b))  # hybrid mark written in the label itself
+    t1, t2 = (D.ev_layer(S, R, lay, "art_bot and gattung", "{} distinct art_bot and {} distinct gattung labels in this "
+                         "layer; {} art_bot and {} gattung across both layers".format(
+                             *(len({r[k] for r in D.layer_records(S, lay) if r.get(k)}) for k in ("art_bot", "gattung")),
+                             len(bot), len(gat))) for lay in D.LAYERS)
+    for kind, group in (("cultivar or trade-name", cult), ("genus-only 'spec.'", spec), ("hybrid-marked (' x ')", hyb)):
+        if group:
+            D.ev_rec(S, R, next(r for r in recs if r.get("art_bot") == group[0]), "art_bot",
+                     f"art_bot = {group[0]}: one of {len(group)} {kind} labels")
     R.fact(f"Distinct native labels across both layers ({len(recs)} records, exact non-null strings): art_bot = {len(bot)} "
            f"distinct labels; gattung = {len(gat)} distinct genus labels [{t1}][{t2}]. (gattung_deutsch has {len(gde)} "
            f"distinct non-null labels.)")
     R.fact(f"The art_bot labels are not all species: {len(cult)} are cultivar or trade-name labels (e.g. "
-           f"{', '.join(cult[:3])}), {len(spec)} are genus-only 'spec.' labels (e.g. {', '.join(spec[:3])}), and some are "
-           f"hybrids (e.g. {', '.join(hyb[:2])}). So {len(bot)} is a count of distinct botanical labels (Baumart), "
+           f"{', '.join(cult[:3])}), {len(spec)} are genus-only 'spec.' labels (e.g. {', '.join(spec[:3])}), and {len(hyb)} carry "
+           f"the hybrid mark ' x ' ({', '.join(hyb[:2]) or 'none'}). So {len(bot)} is a count of distinct botanical labels (Baumart), "
            f"not of biological species.")
     R.answer(f"Across the two layers there are {len(bot)} distinct native art_bot labels and {len(gat)} distinct "
              f"gattung labels.")
@@ -107,7 +113,7 @@ def labels(q, S, R):
                  f"documented as '{D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}' (botanical tree type), and its labels "
                  f"include {len(cult)} cultivar or trade-name labels (e.g. {cult[0] if cult else 'none'}) and "
                  f"{len(spec)} genus-only 'spec.' labels (e.g. {spec[0] if spec else 'none'})"
-                 + (f", plus hybrids such as {hyb[0]}" if hyb else "") + ", so it counts distinct botanical labels, "
+                 + (f", plus {len(hyb)} written with the hybrid mark ' x ' (e.g. {hyb[0]})" if hyb else "") + ", so it counts distinct botanical labels, "
                  "not species.")
     xt = D.ev_xsd(S, R, "anlagenbaeume", "art_bot", f"art_bot = {D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}")
     R.note(f"XSD: art_bot is documented as '{D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}' (tree type, botanical) and gattung "
@@ -246,22 +252,26 @@ def fid_join(q, S, R):
 
 def zeros(q, S, R):
     hits = [r for r in D.all_records(S) if r.get("kronedurch") == 0 and r.get("baumhoehe") == 0]
-    g0 = D.guide(S, R, r"reinterpret zero", "Do not reinterpret zero measurements as a removal event")
+    g0 = D.guide(S, R, r"reinterpret zero")
+    absent = r"status|zustand|entfern|gef(ä|ae)llt|f(ä|ae)llung|remov|felled"
     if len(hits) == 1:
         r = hits[0]
+        xs = D.ev_xsd_sequence(S, R, r["layer"], absent, "removal or status")
         R.answer(f"The record is gisid {r['gisid']} ({'park' if r['layer'] == 'anlagenbaeume' else 'street'} tree, "
                  f"{r.get('namenr') or r.get('strname')}, {r.get('art_bot')}), with kronedurch and baumhoehe both "
                  f"stored as 0. No, these fields alone do not establish that the tree was removed: the record is still "
-                 f"returned in the register, the schema has no removal or status field"
-                 + (", and the source guide says not to reinterpret zero measurements as a removal event." if g0 else "."))
+                 f"returned in the register"
+                 + (f", the schema's {len(D.xsd_fields(S.path(D.fname(r['layer'], 'schema.xsd'))))} elements include no "
+                    f"removal or status field" if xs else "")
+                 + (f", and the source guide says: \"{g0[0]}\"" if g0 else "."))
     for r in hits:
         tag = D.ev_rec(S, R, r, "kronedurch and baumhoehe", f"{r['gisid']}: kronedurch=0, baumhoehe=0")
         R.fact(f"Record with kronedurch = 0 and baumhoehe = 0: gisid {r['gisid']} ({D.LABEL[r['layer']]}, "
                f"{r.get('namenr')}, {r.get('art_bot')}; stammumfg = {r.get('stammumfg')} cm, pflanzjahr = "
                f"{r.get('pflanzjahr')}, standalter = {r.get('standalter')}) [{tag}].")
-    g = D.guide(S, R, r"reinterpret zero", "Do not reinterpret zero measurements as a removal event")
+    g = D.guide(S, R, r"reinterpret zero")
     R.fact("No: zero crown diameter and height alone do not establish that the tree was removed. The record is still "
-           "returned as a current register feature, and the schema has no removal, felling or status field."
+           "returned as a current register feature."
            + (f" SourceGuide.txt: \"{g[0]}\" [{g[1]}]" if g else ""))
 
 
@@ -275,7 +285,9 @@ def planting_nulls(q, S, R):
         withage = [r for r in npj if r.get("standalter") is not None]
         tot.update(n=len(L), npj=len(npj), nag=nag, both=both, withage=len(withage))
         tag = D.ev_layer(S, R, lay, "pflanzjahr and standalter null (element absent)",
-                         f"{len(npj)} null pflanzjahr, {nag} null standalter")
+                         f"{len(npj)} null pflanzjahr, {nag} null standalter, {len(withage)} null pflanzjahr with a stored "
+                         f"standalter" + (": " + ", ".join(f"{r['gisid']} standalter {r['standalter']:g}" for r in withage)
+                                          if withage else ""))
         R.fact(f"{D.LABEL[lay]} layer ({len(L)} records): pflanzjahr null in {len(npj)}; standalter null in {nag}; both "
                f"null in {both}; pflanzjahr null but standalter stored in {len(withage)}"
                + (f" (stored ages: {dict(Counter(r['standalter'] for r in withage))}; gisids "
@@ -286,10 +298,10 @@ def planting_nulls(q, S, R):
     g0 = D.guide(S, R, r"silently fill nulls")
     t = norm(q.question)
     if re.search(r"still have|age value|make .*known|stored age make", t):
-        ages = sorted({r["standalter"] for lay in D.LAYERS for r in D.layer_records(S, lay)
-                       if r.get("pflanzjahr") is None and r.get("standalter") is not None})
+        wa = [r for r in D.all_records(S) if r.get("pflanzjahr") is None and r.get("standalter") is not None]
+        ages = sorted({r["standalter"] for r in wa})
         R.answer(f"{tot['withage']} records have a missing planting year (pflanzjahr null) but a stored age "
-                 f"(standalter)" + (f", and the stored age is {ages[0]:g} in every case" if len(ages) == 1 else "")
+                 f"(standalter)" + (f" (gisids {', '.join(r['gisid'] for r in wa)})" if 0 < len(wa) <= 10 else "") + (f", and the stored age is {ages[0]:g} in every case" if len(ages) == 1 else "")
                  + ". No, a stored age does not make their native planting-year field known: pflanzjahr remains null"
                  + (" and the source guide says not to silently fill nulls." if g0 else "."))
     else:

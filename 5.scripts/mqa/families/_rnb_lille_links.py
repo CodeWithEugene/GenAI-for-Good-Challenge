@@ -5,7 +5,7 @@ import re
 from collections import Counter, defaultdict
 
 from ..core import fmt, has, numbers
-from ._rnb_lille_data import DET, check, conditions, euros, fold
+from ._rnb_lille_data import DET, area_ev, check, conditions, euros, fold, m2
 
 
 WORD = {">": "more than", ">=": "at least", "<": "fewer than", "<=": "at most", "==": "exactly"}
@@ -164,7 +164,8 @@ def h_plots(K):
                  f"{P[0]['id']}, bdg_cover_ratio {P[0]['bdg_cover_ratio']} = {fmt(P[0]['bdg_cover_ratio'] * 100)}% of the building.")
         K.R.fact(f"{i} plots by bdg_cover_ratio: " + "; ".join(f"{p['id']} {fmt(p['bdg_cover_ratio'] * 100)}%" for p in P) + ".")
         t, r0 = K.q.question, P[0]["bdg_cover_ratio"]
-        if has(t, r"owner|ownership|fiscal|belong"):
+        owner = has(t, r"owner|ownership|fiscal|belong")
+        if owner:
             K.say("plots", f"No: the {len(P)} parcel links for {i} are geometric cadastral intersections, and SourceGuide.txt states "
                   "they are not ownership or fiscal assignments; the package has no owner field, so the owner cannot be identified.")
         elif has(t, r"how many parcel|largest share|which parcel"):
@@ -184,17 +185,21 @@ def h_plots(K):
                          f"of {i}'s building geometry lies on it [{e2}].")
         if b["poly"] and has(K.q.question, r"sum|bookkeep|outside|left|remain|total"):
             out = b["area"] * (1 - tot)
-            e3 = K.ev("Buildings.geojson", f"feature id={i}, geometry", f"{i} footprint {fmt(b['area'])} m² in EPSG:2154")
+            e3 = K.ev("Buildings.geojson", f"feature id={i}, geometry", f"{i} footprint {m2(b['area'])} in EPSG:2154")
             K.R.fact(f"Bookkeeping (pieces assumed non-overlapping, ratios as given): sum of the {len(P)} ratios = {tot:.6f} = "
                      f"{fmt(tot * 100)}% coverage; projected footprint {fmt(b['area'])} m² (EPSG:2154) x (1 - {tot:.6f}) = "
                      f"{fmt(out)} m² left outside the returned parcels [{e3}].")
-            if not pid and not has(t, r"owner|ownership|fiscal|belong"):
+            if not pid and not owner:
+                for p in P:
+                    K.ev(DET, f"[rnb_id={i}].plots[id={p['id']}].bdg_cover_ratio", f"bdg_cover_ratio = {p['bdg_cover_ratio']}")
                 K.say("plots", f"Treating the {len(P)} returned parcel pieces of {i} as non-overlapping, their bdg_cover_ratio values "
-                      f"sum to {fmt(tot * 100)}% coverage, which leaves {fmt(out)} m² of its {fmt(b['area'])} m² projected "
-                      "EPSG:2154 footprint outside them.")
-    K.guide(r"bdg_cover_ratio")
-    if has(K.q.question, r"owner|ownership|fiscal|belong|parcel"):
+                      f"sum to {tot:.6f} = {fmt(tot * 100)}% coverage, which leaves (1 - {tot:.6f}) x {fmt(b['area'], 3)} m² = "
+                      f"{m2(out)} of its {m2(b['area'])} projected EPSG:2154 footprint outside them.")
+    if has(K.q.question, r"owner|ownership|fiscal|belong"):
+        K.guide(r"plots lists")  # quote the sentences the ownership answer relies on, not the ratio definition
         K.guide(r"not ownership")
+    else:
+        K.guide(r"bdg_cover_ratio")
     if has(K.q.question, r"owner|ownership|fiscal|belong"):
         K.R.note("No owner field exists in Records.json, BuildingDetails.json or Buildings.geojson; parcel links are geometric "
                  "intersections, so the owner cannot be identified from this package.")
@@ -222,8 +227,13 @@ def h_filter(K):
         f"{b['id']} (area {fmt(b['area'])} m², {len(b['addrs'])} addresses, {len(b['plots'] or [])} parcels)" for b in sel) + ".")
     human = [f"footprint area {WORD[op]} {x:g} m²" if k == "area" else f"{WORD[op]} {x:g} {k} links" for k, op, x in conds]
     K.say("filter", f"{len(sel)} supplied buildings satisfy all {len(conds)} conditions ({_ids(human)})"
-          + (": " + _ids([f"{b['id']} ({fmt(b['area'])} m², {len(b['addrs'])} address links, {len(b['plots'] or [])} parcel links)"
+          + (": " + _ids([f"{b['id']} ({m2(b['area'])}, {len(b['addrs'])} address links, {len(b['plots'] or [])} parcel links)"
                           for b in sel]) + "." if sel else "."))
+    for b in sel:
+        K.ev(DET, f"[rnb_id={b['id']}].addresses and [rnb_id={b['id']}].plots",
+             f"{b['id']}: {len(b['addrs'])} addresses, {len(b['plots'] or [])} plots")
+        if b["poly"]:
+            area_ev(K, b)
     for k, op, x in conds:
         K.R.fact(f"Condition '{k} {op} {x:g}' alone is met by {len(_select(K, [(k, op, x)]))} buildings.")
 

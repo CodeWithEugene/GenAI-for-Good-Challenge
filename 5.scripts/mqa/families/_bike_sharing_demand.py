@@ -77,6 +77,23 @@ def h_budget(c):
     return True
 
 
+def _rows(n) -> str:
+    return f"{n} hourly row{'s' if n != 1 else ''}"
+
+
+def _no_proof(c, cov) -> str:
+    """Why absent hourly rows prove nothing about closure, from the columns and the cnt values actually present."""
+    for name, t in ((DAY, c.d), (HOUR, c.h)):
+        c.ev(name, "header row", "columns: " + ", ".join(t.columns) + " (no service-status or closure column)")
+    _, lo, z = c.ev_min_cnt()
+    n = len(cov["absent"])
+    zero = (f"no row in hour.csv has cnt 0 (the minimum is {lo})" if z == 0
+            else f"hour.csv records zero-rental hours as rows with cnt 0 ({z:,} such rows)")
+    return (f"the files contain no service-status or closure column, the other {n} hour label{'s' if n != 1 else ''} "
+            f"of that date simply have no row, and {zero}, so an absent row cannot distinguish closure, zero rentals "
+            "or an unrecorded hour")
+
+
 def h_extreme_day(c):
     if not has(c.q.question, r"which (supplied |single |calendar )?(date|day)\b|(highest|lowest|busiest|quietest|peak) (recorded )?daily"):
         return False
@@ -90,13 +107,15 @@ def h_extreme_day(c):
                  f"{r.cnt:,} rentals (casual {r.casual:,}, registered {r.registered:,}) [{e}].")
         c.R.fact(f"Casual share = {r.casual:,} / {r.cnt:,} = {fmt(r.casual / r.cnt * 100, c.nd)}%; registered share = "
                  f"{fmt(r.registered / r.cnt * 100, c.nd)}%." if r.cnt else "cnt is 0.")
-        eh = c.ev(HOUR, f"dteday={r.dteday}, hr column", f"{cov['rows']} hourly rows")
-        c.R.fact(f"{r.dteday} in hour.csv: {cov['rows']} hourly row(s), hour label(s) {B.ranges(cov['hours'])}; "
-                 f"{len(cov['absent'])} hour labels absent [{eh}].")
+        if cov["rows"]:
+            a, b = cov["inst"]
+            eh = c.ev(HOUR, f"dteday={r.dteday}, instant {a if a == b else f'{a} to {b}'}, hr and cnt columns",
+                      f"{_rows(cov['rows'])}, hr {B.ranges(cov['hours'])}, cnt {cov['cnt']:,}"
+                      + (f"; hr {B.ranges(cov['absent'])} have no row" if cov["absent"] else ""))
+            c.R.fact(f"{r.dteday} in hour.csv: {_rows(cov['rows'])}, hour label(s) {B.ranges(cov['hours'])}; "
+                     f"{len(cov['absent'])} hour labels absent [{eh}].")
         if cov["absent"] and re.search(r"clos|proof|shut|missing", c.t):
-            c.R.fact("No, the missing hourly rows are not proof of closure: the files have no service-status or "
-                     f"closure field, an absent row is only an unrecorded hour, and {r.cnt} rentals were still recorded that day.")
-        _readme_event(c, r.dteday)
+            c.R.fact(f"No, the missing hourly rows are not proof of closure: {_no_proof(c, cov)}.")
     if re.search(r"unique|visitor|people|customer|person", c.t):
         c.R.note(f"Readme: cnt = '{c.rf.get('cnt', '')}', casual = '{c.rf.get('casual', '')}' [{c.ev_readme('cnt', 'cnt counts rental bikes')}]. "
                  "There is no customer identifier, so counts are rentals, not unique visitors.")
@@ -117,9 +136,8 @@ def h_extreme_day(c):
             c.R.answer(f"hour.csv has {cov['rows']} hourly row{'s' if cov['rows'] != 1 else ''} for that date "
                        f"(hour label{'s' if cov['rows'] != 1 else ''} {B.ranges(cov['hours'])}).")
         if cov["absent"] and re.search(r"clos|proof|shut", c.t):
-            c.R.answer(f"No, the {len(cov['absent'])} missing hourly rows are not proof that the service was closed: the "
-                       "files contain no service-status or closure field, an absent row is only an unrecorded hour, and "
-                       f"{int(r.cnt):,} rentals were still recorded that day.")
+            c.R.answer(f"No, the {len(cov['absent'])} missing hourly rows are not proof that the service was closed: "
+                       f"{_no_proof(c, cov)}.")
         if re.search(r"unique|visitor|people|customer|person", c.t):
             doc = f" (the Readme defines cnt as the '{c.rf['cnt']}')" if c.rf.get("cnt") else ""
             c.R.answer(f"These are counts of rentals{doc} and the files have no customer identifier, so they are not "
@@ -143,22 +161,31 @@ def h_hour_denominators(c):
     c.R.fact(f"Mean over recorded rows: {s:,} / {len(rows)} = {fmt(s / len(rows), c.nd)}.")
     c.R.fact(f"Mean over every {lab.split(' (')[0][:-1]} date, treating an absent hour {c.hour} as zero: {s:,} / {len(dates)} = "
              f"{fmt(s / len(dates), c.nd)}.")
-    c.R.fact(f"Dates lacking an hour-{c.hour} row: {', '.join(lack) or 'none'}.")
+    tags = []
+    for x in lack[:5]:  # locators for the dates that make the denominators differ
+        cov, dr = B.day_coverage(c.h, x), c.d[c.d.dteday == x].iloc[0]
+        tags.append(c.ev(HOUR, f"dteday={x}, hr column", f"{_rows(cov['rows'])}"
+                         + (f", hr {B.ranges(cov['hours'])}" if cov["rows"] else "") + f"; no row with hr={c.hour}"))
+        tags.append(c.ev(DAY, f"dteday={x}, instant {dr.instant}, {col} column", f"{col} = {dr[col]}"))
+    c.R.fact(f"Dates lacking an hour-{c.hour} row: {', '.join(lack) or 'none'}" + (f" [{', '.join(tags)}]." if tags else "."))
     c.R.note("The two means answer different questions: the recorded-row mean is the average of hours actually recorded; "
              "the per-date mean assumes an absent hour had zero rentals, which the sources do not state, so it is an "
              "explicit assumption (absent rows are unrecorded hours, not recorded zeros).")
     if col == "workingday" and len(rows) and len(dates):
         grp = "working" if val == 1 else "non-working"
-        c.R.answer(f"At hour {c.hour} on {grp} days there are {len(rows)} recorded hourly rows (total cnt {s:,}) and "
-                   f"{len(dates)} {grp} dates, so the mean over recorded rows is {s:,} / {len(rows)} = "
-                   f"{fmt(s / len(rows), c.nd)} rentals, while the mean over every {grp} date, treating an absent hour "
-                   f"as zero, is {s:,} / {len(dates)} = {fmt(s / len(dates), c.nd)}.")
+        both = (f"at hour {c.hour} on {grp} days there are {len(rows)} recorded hourly rows (total cnt {s:,}) and "
+                f"{len(dates)} {grp} dates, so the mean over recorded rows is {s:,} / {len(rows)} = "
+                f"{fmt(s / len(rows), c.nd)} rentals, while the mean over every {grp} date, treating an absent hour "
+                f"as zero, is {s:,} / {len(dates)} = {fmt(s / len(dates), c.nd)}.")
         if lack:
+            c.R.answer("Use the recorded rows for the mean of observed demand; the per-date figure holds only under "
+                       "the hypothetical that an absent hour had zero rentals, which the sources do not state.")
+            c.R.answer(both[0].upper() + both[1:])
             c.R.answer(f"The denominators differ because {len(lack)} {grp} date{'s' if len(lack) != 1 else ''} "
                        f"({', '.join(B.long_date(x) for x in lack[:5])}) {'has' if len(lack) == 1 else 'have'} no "
-                       f"hour-{c.hour} row; the recorded-row mean averages the hours actually observed, whereas the "
-                       "per-date mean assumes the unrecorded hour had zero rentals, which the sources do not state.")
+                       f"hour-{c.hour} row.")
         else:
+            c.R.answer(both[0].upper() + both[1:])
             c.R.answer(f"No {grp} date lacks an hour-{c.hour} row, so both denominators and both means are the same.")
     return True
 

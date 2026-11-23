@@ -13,9 +13,9 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mqa import families  # noqa: E402
-from mqa.core import load_questions  # noqa: E402
+from mqa.core import load_questions, manifest  # noqa: E402
 
-MAX_BYTES = 250_000  # the scorer has failed on files near 256 KiB (Zindi discussion 35946)
+MAX_BYTES = 1_000_000  # a 415 KB file scored on 22 November, so the reported 256 KiB limit does not apply
 
 
 def cmd_tasks(args):
@@ -75,9 +75,20 @@ def pick_evidence(answer, retrieved, all_tags, model_tags, cap=5):
     return chosen[:cap] or all_tags[:2]
 
 
-def _ev_line(ev, claim_cap=70):
+def _tags(t, r):
+    """A toolkit-composed answer cites everything its toolkit registered: the number-overlap pick dropped
+    the guide and dictionary lines that support the reason behind a verdict."""
+    if r.get("source") == "toolkit":
+        return t["tags"]
+    return pick_evidence(r["answer"], t["retrieved"], t["tags"], r["evidence_tags"])
+
+
+def _ev_line(ev, claim_cap=240):
     sid, loc, claim = ev
     claim = claim if len(claim) <= claim_cap else claim[:claim_cap - 1].rstrip() + "…"
+    name = manifest().get(sid, {}).get("Original_File", "")
+    if name and name.lower() not in loc.lower():  # reference evidence names the original file
+        loc = f"{name}, {loc}"
     return f"- {sid} | {loc} | {claim}"
 
 
@@ -91,7 +102,7 @@ def cmd_submit(args):
         answer = r["answer"].strip() or "The supplied sources do not provide enough information to answer this question."
         assert not re.search(r"^## ", answer, re.M) and "\n" not in answer
         answers[qid] = answer
-        tags = pick_evidence(answer, t["retrieved"], t["tags"], r["evidence_tags"])
+        tags = _tags(t, r)
         ev_lines[qid] = [_ev_line(t["evidence"][tag]) for tag in tags] or ["- none | none | no supporting source location found"]
 
     # fit the byte budget: every answer in full with its best evidence line, then add further lines round-robin
@@ -106,7 +117,7 @@ def cmd_submit(args):
             break
         for q in order:
             t, r = tasks[q], results[q]
-            tags = pick_evidence(answers[q], t["retrieved"], t["tags"], r["evidence_tags"])
+            tags = _tags(t, r)
             ev_lines[q] = [_ev_line(t["evidence"][tag], cap) for tag in tags] or ev_lines[q]
         size = len(render(keep).encode("utf-8"))
     trimmed = 0
@@ -123,7 +134,7 @@ def cmd_submit(args):
     assert size <= args.max_bytes, f"cannot fit {args.max_bytes} bytes"
     if trimmed:
         print(f"note: trimmed the last sentence of the longest answers {trimmed} times to fit the byte budget")
-    for depth in range(2, 6):
+    for depth in range(2, 13):
         for q in order:
             if len(ev_lines[q]) >= depth:
                 extra = len(ev_lines[q][depth - 1].encode("utf-8")) + 1
