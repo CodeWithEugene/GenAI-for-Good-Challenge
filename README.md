@@ -265,9 +265,12 @@ See [LICENSE.md](LICENSE.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](
   solution.md           pipeline design, model and budget, rule compliance
   winning-strategy.md   decision log, run measurements, submissions
   operations/marimo-gpu-workflow.md   how the molab notebook is driven
+  models.md             models, approaches, every team submission and score, lessons learnt
+  expected/             independent expected answer checklists per family, for offline scoring
 2.data          Zindi files and extracted sources (not in git)
-3.models        local model copies (not in git, no longer used)
+3.models        molab notebook, weights and secrets guide (weights themselves not in git)
 4.submissions   generated submission files
+  runs/                 run logs and tasks_test.jsonl that rebuild each submission
 5.scripts       pipeline code
   mqa/core.py           data paths, Sources, Retrieval, rounding helpers
   mqa/families/         one retrieval toolkit per source family (30) plus generic.py
