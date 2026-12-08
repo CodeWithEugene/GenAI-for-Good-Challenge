@@ -1,12 +1,11 @@
 .env
 .DS_Store
-2.data/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-
 .venv/
 outputs/
 .claude/
 dev/
-3.models/*/
+# model weights are too big for GitHub, see 3.models/README.md
+*.safetensors

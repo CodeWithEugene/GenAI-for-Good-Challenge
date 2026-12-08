@@ -34,12 +34,22 @@ def _(shx, subprocess):
     def tail(name, n=15):
         return shx(f'tail -n {n} /marimo/logs/{name}.log')
     print(bg('setup', CLEAN + "uv venv /marimo/venv --python 3.12 && " + CLEAN + "uv pip install --python /marimo/venv/bin/python vllm==0.34.0 pillow huggingface_hub && " + CLEAN + "/marimo/venv/bin/hf download Qwen/Qwen3.5-2B --revision 15852e8c16360a2fea060d615a32b45270f8a8fc --local-dir /marimo/models/Qwen3.5-2B"))
-    return CLEAN, os, tail
+    return CLEAN, bg, os, tail
 
 
 @app.cell
 def _(tail):
     print(tail('setup'))
+    return
+
+
+@app.cell
+def _(CLEAN, bg):
+    # Retrieval venv. Run sync() first so /marimo/repo exists. Commit the freeze file to pin versions.
+    print(bg('rsetup', "apt-get update -qq && apt-get install -y -qq tesseract-ocr poppler-utils && "
+             + CLEAN + "uv venv /marimo/rvenv --python 3.13 && "
+             + CLEAN + "uv pip install --python /marimo/rvenv/bin/python -r /marimo/repo/5.scripts/requirements.txt && "
+             + CLEAN + "uv pip freeze --python /marimo/rvenv/bin/python > /marimo/logs/rvenv-freeze.txt"))
     return
 
 

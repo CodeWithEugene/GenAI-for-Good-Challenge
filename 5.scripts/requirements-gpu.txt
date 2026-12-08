@@ -1,0 +1,5 @@
+# Model stage (run_gpu.py). Python 3.12 venv (/marimo/venv in molab).
+# vLLM pins its own torch. Run 16 recorded torch 2.14.0+cu130.
+vllm==0.34.0
+pillow
+huggingface_hub

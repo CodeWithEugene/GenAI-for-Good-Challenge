@@ -1,0 +1,23 @@
+# Retrieval, toolkits, submission writer and tests. Python 3.13 venv (/marimo/rvenv in molab).
+# System packages also needed: tesseract-ocr and poppler-utils.
+# Pinned versions were read from the molab venv on 8 December 2026.
+# shortcut: the rest were lost in a sandbox recycle, pin them from /marimo/logs/rvenv-freeze.txt after the next setup.
+beautifulsoup4==4.15.0
+geopandas
+ifcopenshell
+laspy[lazrs]==2.7.0
+lxml==6.1.3
+numpy==2.5.5
+odfpy
+openpyxl
+pandas
+pdfplumber
+pillow==13.0.0
+pypdf
+pypdfium2
+pyproj
+pytesseract
+pytest
+rasterio
+scipy
+shapely

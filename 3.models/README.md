@@ -42,7 +42,30 @@ pip install -U huggingface_hub
 hf download Qwen/Qwen3.5-2B --revision 15852e8c16360a2fea060d615a32b45270f8a8fc --local-dir 3.models/Qwen3.5-2B
 ```
 
-`3.models/Qwen3.5-2B/` is in `.gitignore`, so the weights stay out of git. If the `hf` CLI stalls on the large file, run it again, it resumes where it stopped.
+`*.safetensors` files are in `.gitignore`, so the weights stay out of git even inside this folder. If the `hf` CLI stalls on the large file, run it again, it resumes where it stopped.
+
+## Python environments
+
+There are two, because vLLM and the retrieval packages want different Python versions.
+
+| Venv | Python | Installs from | Used by |
+| --- | --- | --- | --- |
+| `/marimo/rvenv` | 3.13 | `5.scripts/requirements.txt` plus `tesseract-ocr` and `poppler-utils` | `run_pipeline.py` (retrieval, submit, show) and the tests |
+| `/marimo/venv` | 3.12 | `5.scripts/requirements-gpu.txt` | `run_gpu.py` |
+
+In molab, run the notebook's setup cell for `/marimo/venv`, call `sync()` to clone the repo, then run the `rsetup` cell for `/marimo/rvenv`. Logs end with `EXIT=0` in `/marimo/logs/setup.log` and `/marimo/logs/rsetup.log`.
+
+Only some versions in `requirements.txt` are pinned, because a sandbox recycle deleted the rest before they were recorded. After the next `rsetup`, copy the exact versions from `/marimo/logs/rvenv-freeze.txt` into `requirements.txt` and commit it.
+
+On your own machine the same files work.
+
+```bash
+python3.13 -m venv .venv && .venv/bin/pip install -r 5.scripts/requirements.txt
+```
+
+```bash
+.venv/bin/python -m pytest 5.scripts/tests
+```
 
 ### Mac development copy
 
