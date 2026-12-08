@@ -9,3 +9,7 @@ outputs/
 dev/
 # model weights are too big for GitHub, see 3.models/README.md
 *.safetensors
+
+# challenge data comes from Zindi, see 2.data/README.md
+2.data/*
+!2.data/README.md

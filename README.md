@@ -115,7 +115,7 @@ The official rules review also states that data used for model fine tuning must 
 
 ## Downloaded data
 
-All seven files published by the live Zindi competition API were downloaded into `2.data`.
+All seven files published on the Zindi data page go into `2.data`. Follow `2.data/README.md` to download, extract and check them.
 
 | File | Bytes | Purpose |
 | --- | --- | --- |
@@ -127,7 +127,7 @@ All seven files published by the live Zindi competition API were downloaded into
 | `AllowedDatasets.csv` | 32,414 | Approved datasets and permitted use |
 | `SRC_535ab8cab643__3dbag_page_a.json` | 458,716,627 | Source archive published under a misleading JSON filename |
 
-The large file is a valid ZIP archive despite its `.json` suffix. It has already been extracted into `2.data/sources`.
+The large file is a valid ZIP archive despite its `.json` suffix. Extract it into `2.data/sources`.
 
 Verification completed successfully.
 
@@ -267,7 +267,7 @@ See [LICENSE.md](LICENSE.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](
   operations/marimo-gpu-workflow.md   how the molab notebook is driven
   models.md             models, approaches, every team submission and score, lessons learnt
   expected/             independent expected answer checklists per family, for offline scoring
-2.data          Zindi files and extracted sources (not in git)
+2.data          download guide (README.md), Zindi files and sources are not in git
 3.models        molab notebook, weights and secrets guide (weights themselves not in git)
 4.submissions   generated submission files
   runs/                 run logs and tasks_test.jsonl that rebuild each submission
@@ -294,7 +294,7 @@ python -m pytest 5.scripts/tests
 
 Keep credentials in the local `.env` file. Never commit that file, authentication tokens, generated secrets, or private account information.
 
-The local `2.data` directory is also ignored because it contains large files and source material with separate licences and redistribution conditions.
+Everything in `2.data` except its README is ignored because it contains large files and source material with separate licences and redistribution conditions.
 
 ## Primary sources
 
