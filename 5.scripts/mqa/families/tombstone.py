@@ -325,6 +325,11 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                          f"Street: both lie in {blk} on sheet 2.")
                 R.answer(f"That block is bounded by {c['north']} Street to the north, {c['south']} Street to the south, "
                          f"{c['west']} Street to the west and {c['east']} Street to the east.")
+            elif same and c["north"] and c["south"]:  # cross streets unread: still answer the side question
+                R.answer(f"{locs[0][0]} and {locs[1][0]} are in the same block, not on opposite sides of {c['north']} "
+                         f"Street: both lie between {c['north']} Street to the north and {c['south']} Street to the "
+                         f"south on sheet 2. The block number and the north-south cross streets could not be read "
+                         f"reliably from this scan.")
         index_facts(S, R, [n for n, _ in locs])
         done = True
 

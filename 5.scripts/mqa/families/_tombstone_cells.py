@@ -158,7 +158,7 @@ def _storeys(v):
 def storey_answer(S, R, names, two_q, differ):
     """Facts, evidence and composed answer for 'what storey counts do the labelled parts show?' (sheet 2)."""
     p = S.path(S2)
-    ok, wanted = {}, [nm for nm in names if nm.upper() in STOREY_WINDOWS]
+    ok, seen, wanted = {}, {}, [nm for nm in names if nm.upper() in STOREY_WINDOWS]
     for nm in wanted:
         r = storey_read(p, nm)
         if not r:
@@ -168,6 +168,7 @@ def storey_answer(S, R, names, two_q, differ):
         tag = R.ev(S.sid(S2), f"sheet 2, storey number lettered beside the label '{nm}', pixels x{b[0]}-{b[2]}, "
                    f"y{b[1]}-{b[3]}", f"{nm}: marked {v}")
         R.fact(f"{nm} storey number [{tag}], digits-only OCR of the lettered number: {v} (top read {share:.0%} of {n} reads).")
+        seen[nm] = v
         if share >= 0.6 and n >= 6:
             ok[nm] = v
     if len(wanted) < 2:
@@ -184,6 +185,14 @@ def storey_answer(S, R, names, two_q, differ):
             R.answer(f"No: {_list(other)} is not two-storey, so labelling both parts as two-storey would be wrong; "
                      f"use each number as lettered.")
     elif differ:
-        R.answer("No: the two parts carry different storey numbers on the map, so they cannot both be recorded as "
-                 "two-storey. The hand-lettered numbers are too small to read reliably from this scan, so check "
-                 "each on the image against the key, where the number written in a building is its stories.")
+        if seen:  # a lower-confidence read is still the best evidence the scan gives; say it is tentative
+            unread = [nm for nm in wanted if nm not in seen]
+            R.answer("On sheet 2, " + _list(f"the {nm} appears to be marked {v} ({_storeys(v)})" for nm, v in seen.items())
+                     + (f", while the {_list(unread)} number cannot be read reliably from this scan" if unread else "") + ".")
+        if seen:
+            R.answer("No: the two parts carry different storey numbers, so they cannot both be labelled two-storey; "
+                     "the number written in a building is its stories, per the key.")
+        else:
+            R.answer("No: the two parts carry different storey numbers on the map, so they cannot both be recorded as "
+                     "two-storey. The hand-lettered numbers are too small to read reliably from this scan, so check "
+                     "each on the image against the key, where the number written in a building is its stories.")
