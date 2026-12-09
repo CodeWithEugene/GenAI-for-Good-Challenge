@@ -303,6 +303,8 @@ def line_change(q, R, X) -> bool:
         named = [c for c in D.columns_in(q.question, df.columns) if c in diff]
         focus = named[0] if named else None
         others = [c for c in diff if c != focus][:5]
+        for c in ([focus] if focus else []) + others:
+            R.ev(X["csv"], f"lines {a} and {b}, column {c}", f"{c}: line {a} = {D.val(ra[c])}, line {b} = {D.val(rb[c])}")
         lead = (f"No, the entire change cannot be attributed to the different {focus} ({D.val(ra[focus])} on line {a} "
                 f"vs {D.val(rb[focus])} on line {b})" if focus else "No, the change cannot be attributed to one parameter")
         R.answer(f"{lead}: {len(diff)} of the {len(inputs)} ReadMe input parameters differ between the two simulation rows, "

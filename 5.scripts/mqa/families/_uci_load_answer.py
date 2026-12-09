@@ -116,7 +116,8 @@ def _tariff(x, bands):
              for p, a, b, n, e, cost in out]
     x.R.answer(f"The total charge for {c} on the rows labelled {d}, using the literal labels without shifting and "
                f"excluding tax and fixed charges, is €{fmt(total)}.")
-    x.R.answer(f"Energy is each kW value divided by 4; {_join(parts)}, out of {fmt(D.kwh(v))} kWh for the date.")
+    x.R.answer(f"Energy is each kW value divided by 4; {_join(parts)}, out of {fmt(D.kwh(v))} kWh for the date; "
+               "the total is rounded once at the end.")
 
 
 def _cap(x, cap):
@@ -208,13 +209,11 @@ def _compare(x):
     ea, eb = (D.kwh(D.day(x.df, d)[c]) for d in (a, b))
     pct = (eb - ea) / ea * 100
     if has(x.t, r"proof|prove|retrofit|caus"):
-        g = x.df[x.df["date"].str[:7].isin({a[:7], b[:7]})].groupby("date")[c].sum() / 4
-        rng = "; ".join(f"in {m} it ranged from {fmt(g[g.index.str[:7] == m].min())} to "
-                        f"{fmt(g[g.index.str[:7] == m].max())} kWh" for m in sorted({a[:7], b[:7]}))
         x.R.answer(f"No. {c} used {fmt(ea)} kWh on the rows labelled {a} ({D.weekday(a)}) and {fmt(eb)} kWh on {b} "
                    f"({D.weekday(b)}), a change of {fmt(pct)}%, but two single dates cannot show that a retrofit worked.")
         x.R.answer("The file contains only quarter-hour power values, with no record of any intervention, weather, "
-                   f"occupancy or operating changes, the weekdays differ, and daily energy varies widely ({rng}).")
+                   "occupancy or operating changes, the weekdays differ, and a single day's energy can differ widely "
+                   "from another's for reasons unrelated to any retrofit.")
         return
     x.R.answer(f"{c} used {fmt(ea)} kWh on the rows labelled {a} and {fmt(eb)} kWh on the rows labelled {b} "
                f"(sum of kW values / 4), a change of {fmt(eb - ea)} kWh, or {fmt(pct)}% relative to the {a} value.")
@@ -392,7 +391,7 @@ def _missing(x):
     for c in x.all:
         p = D.positive_profile(x.df, c)
         if p and p["leading_zeros"]:
-            lead.append(f"{c} until {p['first']}")
+            lead.append(f"{c} before its first positive value at {p['first']}")
     eg = f" (for example the leading zero blocks of {_join(lead)})" if lead else ""
     x.R.answer("No. 'No missing values' only means there are no blank cells: the publisher fills zeros for clients "
                "created after 2011 and for the 01:00 to 02:00 hour of the March clock-change day.")

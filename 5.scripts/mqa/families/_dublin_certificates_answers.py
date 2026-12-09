@@ -56,7 +56,7 @@ def compose_monthly(q, S, R):
         total = s["totals_row"] if s["totals_row"] is not None else None
         if total is None:
             return
-        cat = (" and the catalogue (legacy-metadata.json) says the dataset contains gas and electricity readings, "
+        cat = ("; the catalogue (legacy-metadata.json) says the dataset contains gas and electricity readings, "
                "with electricity split between blocks" if meta and re.search(r"gas and electricity", meta["notes"])
                else "")
         R.answer(f"No. The {years[0]} total in {MONTHLY} ({_n(total)}) carries no unit, no energy carrier (gas or "
@@ -135,7 +135,7 @@ def compose_monthly(q, S, R):
         if s["totals_row"] is None or s["blank"]:
             return
         agree = s["totals_row"] == s["sum"]
-        R.answer(f"Adding the twelve monthly values for {y} in {MONTHLY} gives {_n(s['sum'])}, which "
+        R.answer(f"{'Yes' if agree else 'No'}. Adding the twelve monthly values for {y} in {MONTHLY} gives {_n(s['sum'])}, which "
                  + (f"agrees exactly with the Totals row ({_n(s['totals_row'])})." if agree else
                     f"does not agree with the Totals row ({_n(s['totals_row'])}); the difference is "
                     f"{_n(s['sum'] - s['totals_row'])}."))
@@ -327,7 +327,7 @@ def _counts(S, R, snaps, common, text):
     prev = sum(1 for r in extra if r["Previous Rating"].strip())
     reasons = ["the files hold no construction, acquisition or opening dates"]
     if prev:
-        reasons.append(f"{prev} of the {len(extra)} carry a Previous Rating, i.e. an earlier certificate")
+        reasons.append(f"{prev} of the {len(extra)} carry a Previous Rating (an earlier certificate rating)")
     if S.has("certificate-metadata.json"):
         notes = json.loads(S.text("certificate-metadata.json"))["result"]["notes"]
         m = re.search(r"for all [^.]*", notes)
@@ -350,7 +350,7 @@ def _totals(R, snaps, years, common, kind, text):
     extra = [r for r in snaps[b][2] if r["Building"] not in D.by_name(snaps[a][2])]
     verdict = ""
     if has(text, r"gone up|go up|increase|risen|rise"):
-        verdict = ("Yes. " if cc > 0 and ca > 0 else "No, not like for like. " if cc <= 0 < ca else
+        verdict = ("Yes. " if cc > 0 and ca > 0 else "Only the raw all-rows total went up; like for like it did not. " if cc <= 0 < ca else
                    "Yes, like for like. " if ca <= 0 < cc else "No. ")
     R.answer(f"{verdict}Using every listed row, the {KIND[kind]} proxy went from {fmt(tot['all', a])} kWh/yr "
              f"({len(snaps[a][2])} rows, {a}) to {fmt(tot['all', b])} kWh/yr ({len(snaps[b][2])} rows, {b}), "

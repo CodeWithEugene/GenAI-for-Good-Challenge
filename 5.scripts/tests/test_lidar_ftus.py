@@ -67,5 +67,12 @@ def test_screen_union_not_sum():
     assert "removed" in out and "counted twice" in out
 
 
+def test_class2_answer_leads_with_metres():
+    out = _ask("For bare-earth returns only, how many class-2 records are there, and what are their minimum "
+               "and maximum elevations in metres?")
+    ans = out.split("FACTS")[0]
+    assert " m to " in ans and "US survey feet as recorded" in ans
+
+
 def test_unknown_question_falls_back():
     assert "Survey.laz" in _ask("Tell me something about this dataset.")

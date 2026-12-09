@@ -79,10 +79,12 @@ def _repair(d, q, R):
 
 
 def _hotspots(d, q, R):
+    e, es = _early_findings(d)
     m, t = d.find(r"(\d+) high-risk locations in\s+(\w+) represent (\d+)% of the\s+deaths and (\d+)% of the injuries",
-                  lambda m: f"{m[1]} high-risk locations = {m[3]}% of deaths, {m[4]}% of injuries")
+                  lambda m: f"{m[1]} high-risk locations in {m[2]} = {m[3]}% of deaths, {m[4]}% of injuries{es}")
     if not m:
         return False
+    when = f", from its {e[2]}-{e[3]} early findings" if e else ""
     R.fact(f"Report: {m[1]} high-risk locations in {m[2]} represent {m[3]}% of the deaths and {m[4]}% of the injuries "
            f"across the city [{t}].")
     qt = norm(q.question)
@@ -100,7 +102,7 @@ def _hotspots(d, q, R):
     if deaths and inj:
         nd, ni = _num(deaths[1]) * _num(m[3]) / 100, _num(inj[1]) * _num(m[4]) / 100
         R.answer(f"Scenario estimates: if the report's shares for its {m[1]} high-risk {m[2]} locations ({m[3]}% of deaths "
-                 f"and {m[4]}% of injuries) applied to {fmt(_num(deaths[1]), 0)} road deaths and {fmt(_num(inj[1]), 0)} "
+                 f"and {m[4]}% of injuries{when}) applied to {fmt(_num(deaths[1]), 0)} road deaths and {fmt(_num(inj[1]), 0)} "
                  f"injuries, about {fmt(nd, 0)} deaths and {fmt(ni, 0)} injuries would fall at those sites.")
         R.answer("These are hypothetical scenario figures built on the report's shares, not numbers reported for any real "
                  "period.")
@@ -108,15 +110,16 @@ def _hotspots(d, q, R):
 
 
 def _early_findings(d):
-    return d.find(r"Early findings from the analysis of\s+RTCs in (\w+) from (\d{4})-(\d{4})",
-                  lambda m: f"early findings, RTCs in {m[1]} {m[2]}-{m[3]}")
+    """(match, scope text for an evidence claim): the box heading that fixes place and period of the bullets."""
+    e, _ = K.search(d.path, d.pm, r"Early findings from the analysis of\s+RTCs in (\w+) from (\d{4})-(\d{4})")
+    return e, (f" (early findings, RTCs in {e[1]} {e[2]}-{e[3]})" if e else "")
 
 
 def _pedestrians(d, q, R):
-    m, t = d.find(r"(\d+)% of RTC deaths are\s+pedestrians", lambda m: f"{m[1]}% of RTC deaths are pedestrians")
+    e, es = _early_findings(d)
+    m, t = d.find(r"(\d+)% of RTC deaths are\s+pedestrians", lambda m: f"{m[1]}% of RTC deaths are pedestrians{es}")
     if not m:
         return False
-    e, _ = _early_findings(d)
     scope = f"in {e[1]} from {e[2]} to {e[3]}" if e else ""
     R.fact(f"The {m[1]}% is from the report's early findings on road traffic crashes {scope}: \"{m[1]}% of RTC deaths are "
            f"pedestrians\" [{t}]." + (f" It is a {e[1]} city figure for that period, not a national figure." if e else ""))
@@ -130,7 +133,8 @@ def _pedestrians(d, q, R):
         R.note(f"Do not mix with a different measure: for {p[2]} in {p[1]}, {p[4]} percent of crashes (not deaths) involved "
                f"a pedestrian [{t2}].")
     if e:
-        place = re.search(r"in ([A-Z]\w+)", q.question.split(m[1] + "%")[-1][:60]) if m[1] + "%" in q.question else None
+        # the place the question's own claim attaches to the figure: text right after its first mention
+        place = re.search(r"in ([A-Z]\w+)", q.question.split(m[1] + "%", 1)[1][:60]) if m[1] + "%" in q.question else None
         wrong = f", not in {place[1]} as a whole" if place and place[1] != e[1] else ""
         R.answer(f"The {m[1]}% figure is in the report, but it comes from early findings on road traffic crashes in {e[1]} "
                  f"from {e[2]} to {e[3]}: {m[1]}% of road-traffic-crash deaths there were pedestrians{wrong}.")
@@ -276,7 +280,9 @@ def _figure(d, q, R, n):
     if leg:
         ticks = ", ".join(f"{lab} ({col})" for lab, _, col, _ in leg["ticks"])
         hi = leg["ticks"][0] if leg["ticks"] else None
-        R.fact(f"Legend title (OCR): '{leg['title']}', i.e. the number of fatal crashes per kilometre of road per year. "
+        tg = R.ev(d.sid, d.loc([page["n"]]) + f", Figure {n} colour legend (OCR)",
+                  f"legend title '{leg['title']}'" + (f"; {hi[2]} end labelled {hi[0]}" if hi else ""))
+        R.fact(f"Legend title (OCR) [{tg}]: '{leg['title']}', i.e. the number of fatal crashes per kilometre of road per year. "
                f"Colour bar from {leg['top_colour']} (top) to {leg['bottom_colour']} (bottom); tick labels {ticks}."
                + (f" The {hi[2]} end is labelled '{hi[0]}', the highest band: more than {hi[0].lstrip('>')} fatal crashes "
                   f"per km annually, i.e. the riskiest road segments." if hi and hi[0].startswith(">") else ""))
@@ -358,11 +364,11 @@ def _information(d, q, R):
 
 
 def _matatu_stop(d, q, R):
+    e, es = _early_findings(d)
     m, t = d.find(r"(\d+)% of deaths are within (\d+)\s+meters of a matatu \(minibus\)\s+stop",
-                  lambda m: f"{m[1]}% of deaths within {m[2]} m of a matatu stop")
+                  lambda m: f"{m[1]}% of deaths within {m[2]} m of a matatu stop{es}")
     if not m:
         return False
-    e, _ = _early_findings(d)
     scope = f" ({e[1]}, {e[2]}-{e[3]} early findings)" if e else ""
     R.fact(f"The report says \"{m[1]}% of deaths are within {m[2]} meters of a matatu (minibus) stop\"{scope} [{t}]. "
            f"Slide wording: \"{m[1]}% of road-crash deaths{scope} occurred within {m[2]} m of a matatu stop\". "

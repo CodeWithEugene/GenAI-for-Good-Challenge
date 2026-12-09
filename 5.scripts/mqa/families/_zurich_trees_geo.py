@@ -374,7 +374,7 @@ def h_position(q, S, R, ctx):
            f"6-decimal lon/lat coordinate rounding of a tiny circle [{t}].")
     trunk = [c for c in reg.columns if re.search(r"stamm|umfang|trunk", c, re.I)]
     if m:
-        R.answer(f"The circles in the position drawing are CAD symbols with a fixed radius of {m.group(1)} cm, drawn at each tree "
+        R.answer(f"The circles in the position drawing are CAD symbols with a fixed radius of {m.group(1)} cm ({fmt(float(m.group(1)) / 100)} m), drawn at each tree "
                  f"position for CAD export, according to the register metadata; measured from the {len(p2)} supplied polygons "
                  f"in EPSG:2056 they come out at about {fmt(rad.min())} to {fmt(rad.max())} m because of coordinate rounding.")
         R.answer(f"{no(q.question)}It is not a measured trunk radius: the symbol is the same for every tree"

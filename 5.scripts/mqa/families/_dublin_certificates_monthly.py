@@ -35,6 +35,8 @@ def monthly(q, S, R, gnote, pct):
     if has(text, r"highest|peak|largest") and len(years) >= 2:
         pks = [summ[y]["peak"] for y in years]
         same = len({D.month_index(p[0]) for p in pks}) == 1
+        for y, p in zip(years, pks):
+            R.ev(sid, f"column {y}, row {p[0]} (line {p[1]})", f"{y} peak month {p[0]} = {_n(p[2])}")
         R.fact(("Same peak month: " if same else "No, the peak month moved: ")
                + "; ".join(f"{y} peak {p[0]} = {_n(p[2])}" for y, p in zip(years, pks)) + ".")
     m = re.search(r"(" + "|".join(D.MONTHS) + r")\s+(?:through|to|until|-)\s+(" + "|".join(D.MONTHS) + r")", text)

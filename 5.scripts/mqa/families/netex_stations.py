@@ -76,7 +76,8 @@ def _metadata_notes(S, R):
     m = meta["metas"]["default"]
     desc = re.sub(r"<[^>]+>", " ", m["description"]).replace("\xa0", " ")
     states = re.search(r"OK\s*:.*?état inconnu", desc, re.I)
-    tag = R.ev(sid, "metas.default.description", "OK = fonctionnel, KO = non fonctionnel, Inconnu = état inconnu")
+    tag = R.ev(sid, "metas.default.description", "OK = fonctionnel, KO = non fonctionnel, Inconnu = état inconnu"
+               + ("; state updated every hour, not contractual for availability" if "toutes les heures" in desc else ""))
     R.note(f"status-metadata.json defines Etat de fonctionnement: {states.group() if states else 'see description'}; "
            "the state is computed from technical parameters reported by the equipment and maintenance updates, "
            "is updated every hour and is not contractual for availability [" + tag + "]. "
@@ -86,12 +87,17 @@ def _metadata_notes(S, R):
 
 def _state_def(S, state):
     """Definition of an Etat de fonctionnement code in status-metadata.json ('KO' -> 'non fonctionnel'), else None."""
-    _, p = _path(S, "status-metadata.json")
-    if not p or not state:
-        return None
-    desc = re.sub(r"<[^>]+>", " ", json.loads(p.read_text(encoding="utf-8"))["metas"]["default"]["description"])
-    m = re.search(rf"\b{re.escape(state)}\s*:\s*(\w+(?:\s+\w+)?)", desc.replace("\xa0", " "), re.I)
+    m = re.search(rf"\b{re.escape(state)}\s*:\s*(\w+(?:\s+\w+)?)", _meta_desc(S), re.I) if state else None
     return m.group(1) if m else None
+
+
+def _meta_desc(S):
+    """Plain-text dataset description of status-metadata.json ('' when the file is absent)."""
+    _, p = _path(S, "status-metadata.json")
+    if not p:
+        return ""
+    desc = json.loads(p.read_text(encoding="utf-8"))["metas"]["default"]["description"]
+    return re.sub(r"<[^>]+>", " ", desc).replace("\xa0", " ")
 
 
 def _equip_line(e, xml_sid, R, st_sid, rows, centre=None, cite_all=True):
@@ -250,11 +256,13 @@ def equipment_check(q, S, R, xml_name, station):
             "attribute rather than the operating state")
     R.answer(f"{'No' if state.upper() != 'OK' else 'Not on its own'}. {e['stop_name']}'s {KIND[e['type']]} \"{e['name']}\" "
              f"({e['desc']}) carries status=\"{e['status']}\" in {xml_name}, but {flag}.")
-    R.answer(f"The supplied equipment-status.csv gives this {KIND[e['type']]} the state {state}"
+    R.answer(f"The supplied equipment-status.csv gives this {KIND[e['type']]} (id {e['id']}, {e['stop_name']}) the state {state}"
              + (f", which status-metadata.json defines as \"{meaning}\" ({gloss})" if meaning else f" ({gloss})")
              + (f", so it should not be recommended as a working {KIND[e['type']]} in the frozen snapshot."
                 if state.upper() != "OK" else
-                f", so the snapshot does support it as working, on the strength of the CSV state rather than the XML flag."))
+                f", so the snapshot does support it as working, on the strength of the CSV state rather than the XML flag.")
+             + (" The metadata adds that this state is updated every hour and is not contractual for availability."
+                if "toutes les heures" in _meta_desc(S) and "pas contractuel" in _meta_desc(S) else ""))
 
 
 def station_access(q, S, R, xml_name, station):
@@ -263,7 +271,8 @@ def station_access(q, S, R, xml_name, station):
     st_sid, rows = _status_rows(S)
     acc = st["access"]
     ta = R.ev(xml_sid, f"StopPlace {st['id']} AccessibilityAssessment (line {st['line']})",
-              f"WheelchairAccess={acc.get('WheelchairAccess')}, StepFreeAccess={acc.get('StepFreeAccess')}")
+              f"WheelchairAccess={acc.get('WheelchairAccess')}, StepFreeAccess={acc.get('StepFreeAccess')}, "
+              f"MobilityImpairedAccess={acc.get('MobilityImpairedAccess')}")
     R.fact(f"{st['name']} StopPlace: WheelchairAccess={acc.get('WheelchairAccess')}, StepFreeAccess={acc.get('StepFreeAccess')}, "
            f"MobilityImpairedAccess={acc.get('MobilityImpairedAccess')} [{ta}]; a station-level flag, not a per-route check.")
     eq = [n["equip"][i] for i in st["equip"]]
@@ -290,9 +299,11 @@ def station_access(q, S, R, xml_name, station):
         oko = sum(1 for e in others if rows.get(e["id"], {}).get("Etat de fonctionnement") != "OK")
         R.fact(f"Also {len(others)} escalators/travelators ({oko} not OK); escalators are not step-free for wheelchairs.")
     if st["quays"]:
-        tq = R.ev(xml_sid, f"Quay elements of {st['id']} (lines {st['quays'][0]['line']}-{st['quays'][-1]['line']})",
-                  f"{len(same)} of {len(st['quays'])} quay centroids = station centroid")
         descs = sorted({qq["desc"] for qq in same if qq["desc"]})
+        tq = R.ev(xml_sid, f"Quay elements of {st['id']} (lines {st['quays'][0]['line']}-{st['quays'][-1]['line']}), "
+                  "Centroid and Description",
+                  f"{len(same)} of {len(st['quays'])} quay centroids = station centroid ({st['lat']}, {st['lon']})"
+                  + (f"; Description: {descs[0]}" if descs else ""))
         R.fact(f"{len(st['quays'])} quays ({', '.join(qq['name'] for qq in st['quays'])}); {len(same)} of them have exactly "
                f"the StopPlace centroid as coordinates" + (f", Description: '{descs[0]}'" if descs else "")
                + f" [{tq}]. Quay geometry therefore cannot show which lift reaches which quay.")
@@ -425,8 +436,8 @@ def _hours_answer(q, name, day, res, cols):
     lead = ""
     if re.search(r"open(ed)? longer|longer", norm(q.question)):
         lead = "Yes. " if diff > 0 else "No. "
-    out.append(f"{lead}On a normal {en}, {name} is open {ra}, i.e. {_hm(ma)} ({fmt(ma / 60)} h), while on a public-holiday "
-               f"{en} it is open {rb}, i.e. {_hm(mb)} ({fmt(mb / 60)} h).")
+    out.append(f"{lead}On a normal {en}, {name} is open {ra}, i.e. {_hm(ma)} ({ma} min, {fmt(ma / 60)} h), while on a public-holiday "
+               f"{en} it is open {rb}, i.e. {_hm(mb)} ({mb} min, {fmt(mb / 60)} h).")
     o, c = min(s for s, _ in b) - min(s for s, _ in a), max(e for _, e in b) - max(e for _, e in a)
     shifts = []
     if c:

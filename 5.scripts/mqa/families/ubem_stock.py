@@ -284,6 +284,8 @@ def means(q, R, X) -> bool:
                f"{'lower' if g.loc[a, 'mean'] < g.loc[b, 'mean'] else 'higher'}.")
     if re.search(r"all[- ]row|whole|equal|weight|overall", t):
         allm, eq = sub[col].mean(), g["mean"].mean()
+        R.ev(X["csv"], f"column {col}, all data rows, lines 2-{len(df) + 1:,}",
+             f"all-row mean {fmt(allm)} over {len(sub):,} rows; equal-weight of group means {fmt(eq)}")
         R.fact(f"All-row mean {col} ({len(sub):,} rows, each row weighted equally) = {fmt(allm)} (unrounded {float(allm)!r}). "
                f"Equal weighting of the {len(g)} group means = ({' + '.join(fmt(x) for x in g['mean'])}) / {len(g)} = "
                f"{fmt(eq)}. Difference all-row minus equal-weight = {fmt(allm - eq)}; they differ because the groups have "
@@ -296,6 +298,9 @@ def means(q, R, X) -> bool:
         rel = ((gm.max() - gm.min()) / gm.abs().mean()).sort_values(ascending=False).head(5)
         diffs = "; ".join(f"{c} averages " + " versus ".join(f"{fmt(gm.loc[k, c])} for {k}" for k in gm.index)
                           for c in rel.index[:3])
+        R.ev(X["csv"], f"columns {', '.join(rel.index[:3])}, grouped by {gcol}" + (f", filter {scope}" if w else ""),
+             "group means " + "; ".join(f"{c.split('_')[0]} " + "/".join(fmt(gm.loc[k, c]) for k in gm.index)
+                                        for c in rel.index[:3]))
         R.fact(f"Other inputs differ between the {gcol} groups: " + "; ".join(
             f"mean {c} " + " vs ".join(f"{k} {fmt(gm.loc[k, c])}" for k in gm.index) for c in rel.index) + ".")
         if gcol == "Renewable_Energy_Usage":

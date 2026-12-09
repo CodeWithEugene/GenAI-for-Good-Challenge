@@ -110,14 +110,16 @@ def diff(C):
     m = re.search(r"(at least|reach\w*|>=|exceed\w*|more than|greater than|above|over)\s*(?:at least\s*)?([\d.]+)", t)
     thr = float(m.group(2)) if m else None
     incl = not m or bool(re.match(r"at least|reach|>=", m.group(1)))
-    ta = _grid_ev(C, D.MAXG, "maximum eligible Z per cell, ftUS")
-    tb = _grid_ev(C, D.MING, "minimum eligible class-2 Z per cell, ftUS")
-    C.R.fact(f"Cells with values in both teaching grids: {n(both.sum())} of {n(a.size)} [{ta}][{tb}].")
     d = np.round(a[both] * 100).astype(np.int64) - np.round(b[both] * 100).astype(np.int64)  # 0.01-ft precision
+    k = int((d >= round(thr * 100)).sum() if incl else (d > round(thr * 100)).sum()) if thr is not None else None
+    ta = _grid_ev(C, D.MAXG, f"max eligible Z per cell: {n((~np.isnan(a)).sum())} cells with a value; "
+                  f"{n(both.sum())} also have a class-2 value")
+    tb = _grid_ev(C, D.MING, f"min class-2 Z per cell: {n((~np.isnan(b)).sum())} cells with a value"
+                  + (f"; max minus min {'>=' if incl else '>'} {thr:g} ftUS in {n(k)}" if k is not None else ""))
+    C.R.fact(f"Cells with values in both teaching grids: {n(both.sum())} of {n(a.size)} [{ta}][{tb}].")
     C.R.fact(f"Difference max eligible Z minus min class-2 Z over those cells (ftUS): min {fmt(d.min() / 100)}, "
              f"median {fmt(np.median(d) / 100)}, max {fmt(d.max() / 100)}.")
     if thr is not None:
-        k = int((d >= round(thr * 100)).sum() if incl else (d > round(thr * 100)).sum())
         C.R.fact(f"Jointly valid cells where the difference {'is at least' if incl else 'exceeds'} {thr:g} ftUS "
                  f"(compared at 0.01-ft precision): {n(k)} of {n(both.sum())} ({fmt(k / both.sum() * 100)}%) [{ta}][{tb}].")
         C.R.answer(f"{n(both.sum())} cells have both teaching-grid values, and in {n(k)} of them the maximum eligible "
@@ -146,11 +148,14 @@ def official(C):
         C.R.note(f"SurveyMetadata.xml abstract: \"{s}\" Those official USGS/contractor products are not the supplied "
                  f"teaching grids [{t2}].")
     both = ~np.isnan(A["a"]) & ~np.isnan(B["a"])
+    _grid_ev(C, D.MAXG, f"{n((~np.isnan(A['a'])).sum())} of {n(A['a'].size)} cells with a value; "
+             f"{n(both.sum())} also have a class-2 value")
+    _grid_ev(C, D.MING, f"{n((~np.isnan(B['a'])).sum())} of {n(B['a'].size)} cells with a value")
     C.R.fact(f"The two grids overlap in only {n(both.sum())} of {n(A['a'].size)} cells, so a difference exists for "
              f"{fmt(both.mean() * 100)}% of the grid.")
     C.R.note("No to both: label them as organiser teaching aggregates (max eligible Z and min class-2 Z per "
              "10-ftUS cell), not USGS DEM/DSM products. Their difference is one number per cell from the highest "
-             "eligible return (which may be a building, bridge, water or vegetation) and the lowest ground return; "
+             "eligible return (which may be a building, water or vegetation) and the lowest ground return; "
              "class 1 is unclassified, not vegetation, and no individual trees were segmented, so it is not an "
              "individual-tree height inventory.")
     deriv = tg.get("derivative", "")
@@ -166,7 +171,7 @@ def official(C):
                    "lowest class-2 Z per 10-US-survey-foot cell), not official USGS terrain (DEM) or surface (DSM) "
                    "products: " + " and ".join(why) + ".")
         C.R.answer(f"Their difference is a single value per cell, available in only {n(both.sum())} of "
-                   f"{n(A['a'].size)} cells, taken from whatever return is highest (a building, bridge, water or "
+                   f"{n(A['a'].size)} cells, taken from whatever return is highest (a building, water or "
                    f"vegetation), and no individual trees were identified, so it is not an individual-tree height "
                    f"inventory.")
 
@@ -351,6 +356,13 @@ def zmax(C):
     v = stated[0] if stated else zi
     if abs(v - zi) < 0.005 and C.cp.get("v_name"):
         no_bldg = bool(names) and not any(re.search(r"build", s, re.I) for s in names.values())
+        C.ev(D.LAZ, "point records, highest Z among non-withheld, non-noise records",
+             f"{fmt(L['z'][j])} ftUS, class {int(L['cls'][j])}")
+        if C.ok(D.XML):
+            px = C.path(D.XML)
+            C.ev(D.XML, "vertdef/altsys (altdatum, altunits)",
+                 f"{D.xml_text(px, './/altdatum')}; {D.xml_text(px, './/altunits')}"[:85])
+            C.ev(D.XML, "lidar/lasinfo/lasclass (clascode, clasitem)", "class list: " + ", ".join(map(str, names)))
         C.R.answer(f"{fmt(v)} US survey feet is {fmt(v * C.m)} m (multiplying by 1200/3937 m per US survey foot).")
         C.R.answer(f"No, it should not be described as the height of the tallest building above ground: Z is an "
                    f"elevation above the {_vdatum(C)} in US survey feet, not a height above local ground, and this "

@@ -95,7 +95,8 @@ def row(df, line: int):
 def val(x) -> str:
     """Full-precision source value as text."""
     if isinstance(x, float) and x.is_integer() and abs(x) < 1e15:
-        return repr(x).rstrip("0").rstrip(".") if "e" not in repr(x) else repr(x)
+        r = repr(float(x))  # float(): numpy scalars would repr as 'np.float64(0.0)'
+        return r.rstrip("0").rstrip(".") if "e" not in r else r
     return str(x)
 
 

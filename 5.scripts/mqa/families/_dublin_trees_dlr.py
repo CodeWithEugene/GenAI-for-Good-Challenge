@@ -418,8 +418,9 @@ def combined_height(c) -> bool:
     c.guide_note(ANALYSIS, r"not midpoint imputation")
     top = max(c.rules["bands"], key=c.rules["bands"].get)
     c.R.answer("No, the inputs are not already comparable: DCC Height holds text bands whose midpoints would have to "
-               f"be imputed, and the open-ended top band {Q}{top}{Q} has no midpoint, while DLR Height is an integer "
-               "class code with no documented meaning (DLR's numeric height field is Act_height).")
+               f"be imputed, and the open-ended top band {Q}{top}{Q} has no midpoint, while DLR Height is an "
+               "undocumented integer class code with no documented meaning (DLR's numeric height field is "
+               "Act_height, and the guide gives no code list for Height, Spread, Trunk or Age).")
     if md1 and md2:
         c.R.answer(f"The two inventories also differ in council, period (DCC Date Range {md1.get('Date Range')}, DLR "
                    f"{Q}{md2.get('title')}{Q}) and partial coverage, so a single combined mean would mix incompatible "

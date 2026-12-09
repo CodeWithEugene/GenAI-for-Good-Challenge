@@ -47,6 +47,8 @@ def test_parsers():
     assert D.lines_in("the first data record") == [2]
     assert D.num_after("a hypothetical 160.5 m² room", r"m²") == 160.5
     assert D.num_before("boiler efficiency 0.8.", r"efficiency") == 0.8
+    import numpy as np
+    assert D.val(np.float64(0.0)) == "0" and D.val(np.float64(1233.25)) == "1233.25" and D.val(7.0) == "7"
 
 
 def test_group_means_independent_sum(D):

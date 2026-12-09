@@ -9,6 +9,7 @@ from shapely.geometry import box
 
 from ..core import fmt, has
 from . import _worldcover_data as D
+from . import _worldcover_docs as W
 
 NON_VEG = r"built|bare|snow|water"  # legend classes that are not vegetation
 
@@ -61,6 +62,7 @@ def coverage_facts(c, feat, r, force=False) -> float:
     if cov["pct"] < 99.99:
         c.R.fact(f"All {feat['name']} statistics from {r['name']} describe only the mapped part (about "
                  f"{fmt(cov['pct'], 0)}% of the municipality), not the whole municipality.")
+        W.cite(c, "ReadingGuide.md", r"supplies the .* tile only")
     return cov["pct"]
 
 
@@ -90,6 +92,8 @@ def tile_facts(c, feat, r):
              f"(boundary reaches lat {y0:.4f}, lon {x0:.4f} to {x1:.4f}; window bottom edge lat {rb[1]:.4f}) [{eb}] [{er}].")
     c.R.fact(f"Additional 2021 tile needed on the same 3x3-degree grid: {span or 'none found'}. The gap is to the "
              f"{' and '.join(sides)}, not the {'west' if 'west' not in sides else 'south'}.")
+    W.cite(c, "ProductNotes.txt", r"spans \d+[EW] to \d+[EW]")
+    W.cite(c, "ProductNotes.txt", r"adjacent tile")
 
 
 def _valid(tb: dict, nodata) -> tuple[int, float]:
@@ -122,7 +126,8 @@ def single(c, feat, r, green=False):
             line = (f"{lab}: {c.cname(k)} = {cells:,} cells, area {km2(ar, nd)} (WGS84 geodesic), "
                     f"{fmt(ar / a * 100, 2)}% of the valid mapped area ({km2(a, nd)}, water included) [{ev}]")
             if c.excl_water and k != c.water:
-                line += (f"; excluding Permanent water ({nw:,} cells, {km2(aw, nd)}) the denominator is {km2(a - aw, nd)} "
+                ew = _ev_raster(c, r, feat, [c.water], f"{c.cname(c.water)}: {nw:,} cells, {km2(aw, 2)}")
+                line += (f" [{ew}]; excluding Permanent water ({nw:,} cells, {km2(aw, nd)}) the denominator is {km2(a - aw, nd)} "
                          f"and the share is {fmt(ar / (a - aw) * 100, 2)}% (difference "
                          f"{fmt(ar / (a - aw) * 100 - ar / a * 100, 2)} percentage points)")
             if cells == 0:
@@ -146,7 +151,8 @@ def single(c, feat, r, green=False):
         nat = [k for k in veg if k not in crop]
         a_nat = sum(tb[k][1] for k in nat)
         a_all = sum(tb[k][1] for k in veg)
-        ev = _ev_raster(c, r, feat, veg, f"vegetated classes {km2(a_all, nd)}, of which cropland {km2(a_all - a_nat, nd)}")
+        ev = _ev_raster(c, r, feat, veg, f"natural {km2(a_nat, nd)} ({fmt(a_nat / a * 100, 2)}%) + cropland "
+                                         f"{km2(a_all - a_nat, nd)} = {km2(a_all, nd)} ({fmt(a_all / a * 100, 2)}%)")
         parts = "; ".join(f"{c.cname(k)} {km2(tb[k][1], nd)} ({fmt(tb[k][1] / a * 100, 2)}%)" for k in veg)
         c.R.fact(f"{lab}: there is no single 'green' class. Vegetation classes excluding cropland (farms): "
                  f"{km2(a_nat, nd)} = {fmt(a_nat / a * 100, 2)}% of the valid mapped area ({km2(a, nd)}); including "
@@ -173,9 +179,10 @@ def compare(c, feat, ra_, rb_):
     n = sum(v[0] for v in xt.values())
     a = sum(v[1] for v in xt.values())
     ya, yb = ma["year"], mb["year"]
-    ev_a = _ev_raster(c, ra_, feat, [], f"{ya} {ma['version']} edition, valid cells inside the boundary")
-    ev_b = _ev_raster(c, rb_, feat, [], f"{yb} {mb['version']} edition, valid cells inside the boundary")
-    tags = f"[{ev_a}] [{ev_b}]"
+    def evs(ka, kb, claim_a, claim_b) -> str:
+        """One evidence line per edition, each stating the value it supports."""
+        return f"[{_ev_raster(c, ra_, feat, ka, claim_a)}] [{_ev_raster(c, rb_, feat, kb, claim_b)}]"
+
     done = False
     codes = c.classes or [min(c.legend)]
     if has(t, r"resampl|align|grid|cell-by-cell"):
@@ -183,6 +190,13 @@ def compare(c, feat, ra_, rb_):
         same = ma["transform"] == mb["transform"] and ma["shape"] == mb["shape"] and ma["crs"] == mb["crs"]
         tr, (h, w) = ma["transform"], ma["shape"]
         wins = _windows(c, (ra_, rb_))
+
+        def grid(r) -> str:
+            m = r["meta"]
+            return c.R.ev(r["sid"], "TIFF transform, CRS and raster shape",
+                          f"{m['year']}: {m['shape'][1]} x {m['shape'][0]} cells, {m['crs']}, cell 1/"
+                          f"{round(1 / m['transform'].a)} degree; same grid as the other crop = {same}")
+        tags = f"[{grid(ra_)}] [{grid(rb_)}]"
         c.R.fact(f"Grid check: both crops have CRS {ma['crs']}, {w} x {h} cells, cell size {tr.a:.10f} degrees "
                  f"(1/{round(1 / tr.a)}), origin lon {tr.c:.6f}, lat {tr.f:.6f}; identical = {same}. {wins}"
                  f"{'They are already cell-aligned, so no resampling is needed for a cell-by-cell comparison.' if same else 'They are not aligned.'} {tags}")
@@ -193,6 +207,8 @@ def compare(c, feat, ra_, rb_):
         done = True
         ch = [(k, v) for k, v in xt.items() if k[0] != k[1]]
         cn, ca = sum(v[0] for _, v in ch), sum(v[1] for _, v in ch)
+        tags = evs([], [], f"{ya} {ma['version']} edition: {n:,} valid cells inside the boundary",
+                   f"{yb} {mb['version']} edition: {cn:,} of {n:,} cells ({fmt(cn / n * 100, 2)}%) differ from {ya}")
         c.R.fact(f"{feat['name']}: of {n:,} jointly valid cells ({km2(a)}), {cn:,} have a different label in {yb} than in "
                  f"{ya} = {fmt(cn / n * 100, 2)}% of cells ({km2(ca)}, {fmt(ca / a * 100, 2)}% of the jointly valid area); "
                  f"{n - cn:,} cells ({fmt((n - cn) / n * 100, 2)}%) keep the same label {tags}.")
@@ -200,6 +216,8 @@ def compare(c, feat, ra_, rb_):
         done = True
         k1, k2 = c.classes[:2]
         cells, ar = xt.get((k1, k2), (0, 0.0))
+        tags = evs([k1], [k2], f"{c.cname(k1)} in {ya}; {cells:,} of these cells are {c.cname(k2)} in {yb}",
+                   f"{c.cname(k2)} in {yb}; {cells:,} cells were {c.cname(k1)} in {ya}, {km2(ar, 2)}")
         c.R.fact(f"{feat['name']}: {cells:,} jointly valid cells are labelled {c.cname(k1)} in {ya} and {c.cname(k2)} in {yb}; "
                  f"area {km2(ar, nd)} ({km2(ar, 2)} to two decimals), {fmt(cells / n * 100, 2)}% of the {n:,} jointly "
                  f"valid cells. This is a change of map label between editions, not verified land conversion {tags}.")
@@ -210,6 +228,8 @@ def compare(c, feat, ra_, rb_):
             loss = sum(v[0] for (x, y), v in xt.items() if x == k and y != k)
             na = D.tab(ra_["path"], c.gjp, feat["i"])["in"].get(k, (0, 0))[0]
             nb = D.tab(rb_["path"], c.gjp, feat["i"])["in"].get(k, (0, 0))[0]
+            tags = evs([k], [k], f"{c.cname(k)} in {ya}: {na:,} cells; {loss:,} stopped being labelled in {yb}",
+                       f"{c.cname(k)} in {yb}: {nb:,} cells; {gain:,} newly labelled vs {ya}")
             c.R.fact(f"{feat['name']}, {c.cname(k)} label flows {ya}->{yb} (jointly valid cells): newly labelled "
                      f"(other class in {ya}, {c.legend[k]} in {yb}) = {gain:,} cells; stopped being labelled ({c.legend[k]} "
                      f"in {ya}, other class in {yb}) = {loss:,} cells; net = {gain - loss:,} cells. {c.legend[k]}-labelled cell "
@@ -220,13 +240,14 @@ def compare(c, feat, ra_, rb_):
             aa = D.tab(ra_["path"], c.gjp, feat["i"])["in"].get(k, (0, 0.0))
             bb = D.tab(rb_["path"], c.gjp, feat["i"])["in"].get(k, (0, 0.0))
             d = bb[1] - aa[1]
+            tags = evs([k], [k], f"{c.cname(k)} in {ya}: {aa[0]:,} cells, {km2(aa[1], 2)}",
+                       f"{c.cname(k)} in {yb}: {bb[0]:,} cells, {km2(bb[1], 2)}")
             c.R.fact(f"{feat['name']}, mapped {c.cname(k)}: {ya} edition {km2(aa[1], nd)} ({aa[0]:,} cells); {yb} edition "
                      f"{km2(bb[1], nd)} ({bb[0]:,} cells); the {yb} figure is {km2(d, nd)} {'larger' if d >= 0 else 'smaller'}"
                      f" = {fmt(d / aa[1] * 100, 2)}% of the {ya} figure (computed from unrounded areas) {tags}.")
     c.R.fact(f"Interpretation: the {ya} (algorithm {ma['tags'].get('algorithm_version')}) and {yb} "
              f"(algorithm {mb['tags'].get('algorithm_version')}) editions were made with different "
              f"classification algorithms, so these differences are map-label differences, not proof of real land-cover change.")
-    from . import _worldcover_docs as W
     W.cite(c, "ProductNotes.txt", r"Different classification algorithms")
 
 

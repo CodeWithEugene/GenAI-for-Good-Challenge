@@ -16,7 +16,10 @@ DAY, HOUR, README, META = "day.csv", "hour.csv", "Readme.txt", "publisher_metada
 def h_station(c):
     if not has(c.q.question, r"station|nearest|dock|availab|gps|coordinates|trip"):
         return False
-    e = c.ev(HOUR, "header row", "columns: " + ", ".join(c.h.columns)[:80])
+    nost = not any(re.search(r"station|lat|lon|dock|avail", col, re.I) for col in list(c.h.columns) + list(c.d.columns))
+    tail = " (no station, location or availability column)" if nost else ""
+    e = c.ev(HOUR, "header row", "columns: " + ", ".join(c.h.columns) + tail)
+    c.ev(DAY, "header row", "columns: " + ", ".join(c.d.columns) + tail)
     c.R.fact(f"No. hour.csv columns are only: {', '.join(c.h.columns)} [{e}]; day.csv has the same without hr. There is no "
              "station identifier, station location, bike or dock availability, or trip origin/destination field.")
     line = B.sentence(c.rt, "aggregated")
@@ -26,7 +29,7 @@ def h_station(c):
     c.R.fact("Still needed: a station list with coordinates; bike availability per station at the requested time (live "
              "or historical status feed); the resident's location and a walking route/distance to stations; ideally "
              "trip-level records with start and end stations.")
-    if not any(re.search(r"station|lat|lon|dock|avail", col, re.I) for col in c.h.columns):
+    if nost:
         when = f" at {c.hour:02d}:00" if c.hour is not None else ""
         agg = " (the Readme says the data were aggregated on an hourly and daily basis)" if line else ""
         c.R.answer(f"No: the files hold only system-wide hourly and daily rental counts with calendar and weather fields{agg}, "
@@ -59,7 +62,7 @@ def h_var_mean(c):
         if len(s) and r is not None and k > 0:
             rec, zero = s[var].mean(), s[var].sum() / 24
             hit = [n for n, x in (("the recorded-hours mean", rec), ("the zero-filled mean", zero)) if fmt(x, nd) == fmt(r[var], nd)]
-            c.R.answer(f"On {B.long_date(iso)}, the mean normalised {var} over the {len(s)} recorded hours is {fmt(rec, nd)}, "
+            c.R.answer(f"Over the {len(s)} recorded hours of {B.long_date(iso)}, the mean normalised {var} is {fmt(rec, nd)}, "
                        f"while inserting zero for the {k} absent hour{'s' if k != 1 else ''} and dividing by 24 gives "
                        f"{fmt(zero, nd)}.")
             c.R.answer(f"The daily {var} in day.csv is {fmt(r[var], nd)}, which matches "
@@ -88,7 +91,8 @@ def h_denorm(c):
         kind, p = B.conversion(desc)
         if not kind:
             continue
-        tag = c.ev_readme(var, f"{var}: {desc}"[:88]) if loc is None else c.ev_meta(loc, f"{var}: {desc}"[:88])
+        # the whole rule: the min-max constants sit at the end of the description
+        tag = c.ev_readme(var, f"{var}: {desc}"[:240]) if loc is None else c.ev_meta(loc, f"{var}: {desc}"[:240])
         raw = B.denorm(v, kind, p)
         out.append(raw)
         conv.append((label, kind, p, raw))
@@ -183,9 +187,13 @@ def h_season(c):
     if not (rd and md and a and b):
         return True
     k = int(re.search(r"season (\d)", c.t).group(1)) if re.search(r"season (\d)", c.t) else 1
+    def lbl(x):  # a misspelt legend word gets its plain season name: 'springer' (spring)
+        plain = next((s for s in ("spring", "summer", "autumn", "fall", "winter") if str(x).lower().startswith(s)), None)
+        return f"'{x}'" + (f" (that is, {plain})" if plain and plain != str(x).lower() else "")
+
     c.R.answer(f"The two documents use the same season codes but different labels: the Readme gives season as "
-               f"'{rd}', while the publisher metadata gives '{md}', so code {k} is '{a.get(k)}' in one and "
-               f"'{b.get(k)}' in the other.")
+               f"'{rd}', while the publisher metadata gives '{md}', so code {k} is {lbl(a.get(k))} in the Readme and "
+               f"{lbl(b.get(k))} in the publisher metadata.")
     # span of code k in the data: from a change into k to the day before the next change (first full run)
     runs = list(starts.itertuples())
     for i, r in enumerate(runs):

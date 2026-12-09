@@ -62,6 +62,12 @@ def test_email_share_and_coastal_threshold():
     assert "10 km seaward: INSIDE" in out and "30 km seaward: OUTSIDE" in out
 
 
+def test_calibration_cites_rollout_sentence():
+    out = _ask("Is less than 1% error a fair reading of the calibration study, and had the updated coefficients "
+               "been rolled into the online model?")
+    assert "sentence 'Once published, the online PV performance model" in out and "less than 1%" in out
+
+
 def test_unknown_question_falls_back_to_passages():
     out = _ask("How many scientific publications referenced the tool?")
     assert "40 scientific publications" in out

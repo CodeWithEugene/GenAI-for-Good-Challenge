@@ -156,7 +156,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
 
     if has(t, r"hose") and has(t, r"cart|split|each"):
         carts, hose = notes_facts(S, R, ("fire",))
-        foot = re.search(r"1\s*international\s*foot\s*=\s*([\d.]+)", S.text(AN).replace(" ", " ")) if S.has(AN) else None
+        foot = re.search(r"1\s*international\s*foot\s*=\s*([\d.]+)", S.text(AN).replace("\xa0", " ")) if S.has(AN) else None
         m_per_ft = float(foot.group(1)) if foot else 0.3048
         if carts[0] and hose[0]:
             each = int(hose[0]) / int(carts[0])

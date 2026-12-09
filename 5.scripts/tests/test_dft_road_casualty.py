@@ -67,6 +67,11 @@ def test_adjusted_serious_sums_non_fatal_probabilities():
     assert f"recorded fatal casualties (casualty_severity 1) = {(x.casualty_severity == 1).sum()}" in text
 
 
+def test_severity_description_carries_guidance_uncertainty():
+    text = _ask("For Thames Valley, compare recorded serious with adjusted serious. How should we describe the adjusted number?")
+    assert "modelled estimate" in text and "non-injury-based system (NIBRS)" in text
+
+
 def test_child_ages_keep_zero_and_exclude_missing():
     text = _ask("For West Midlands, what percentage of casualties were under 16, all and known ages?")
     assert "age recorded as 0" in text and "excluding age -1" in text

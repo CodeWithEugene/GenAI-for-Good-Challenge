@@ -123,8 +123,10 @@ def first_returns(C, union=False):
     first = L["rn"] == 1
     last = L["rn"] == L["nr"]
     t = C.ev(D.LAZ, "point records, return number and number of returns fields",
-             f"first returns {n(first.sum())}; last returns {n(last.sum())}")
-    th = C.ev(D.LAZ, "public header block, number of point records and points by return",
+             f"first returns {n(first.sum())}; last returns {n(last.sum())}"
+             + (f"; both (return 1 of 1) {n((first & last).sum())}; first or last {n((first | last).sum())}"
+                if union else f"; first returns are {fmt(first.mean() * 100)}% of {n(L['n'])} records"))
+    th =C.ev(D.LAZ, "public header block, number of point records and points by return",
               f"{n(L['count'])} records; {n(L['by_return'][0])} with return number 1")
     if not union:
         C.R.fact(f"First-return records (return number = 1): {n(first.sum())} of {n(L['n'])} records = "
@@ -187,11 +189,11 @@ def density(C):
              "uniformly (returns cluster on surfaces, water returns are sparse), so it must not be presented as a "
              "uniform pulse density across the area.")
     C.R.answer(f"The rectangle between the file's recorded x/y extrema is {w:,.2f} by {h:,.2f} US survey feet, "
-               f"which is {fmt(a_m)} m² ({fmt(a_ft)} square US survey feet at 1200/3937 m per foot), and the "
-               f"{n(L['count'])} point records over it give a mean of {fmt(L['count'] / a_m)} records per m².")
+               f"which is {fmt(a_m)} m² ({fmt(a_m / 1e4)} ha, {fmt(a_ft)} square US survey feet at 1200/3937 m per foot), "
+               f"and the {n(L['count'])} point records over it give a mean of {fmt(L['count'] / a_m)} records per m².")
     C.R.answer(f"This is only a mean record density over a bounding rectangle: it counts every return of every pulse, "
-               f"including {n(wh)} withheld records, and the points are not spread evenly, so it should not be "
-               f"presented as a uniform pulse density across the area.")
+               f"including {n(wh)} withheld records and {n(int((L['cls'] == 9).sum()))} class 9 water records, and the "
+               f"points are not spread evenly, so it should not be presented as a uniform pulse density across the area.")
 
 
 def _class_list(text):
@@ -223,7 +225,8 @@ def screen(C):
     inc = np.isin(L["cls"], codes)
     rem = wh | inc
     t = C.ev(D.LAZ, "point records, withheld flag and classification field",
-             f"withheld {n(wh.sum())}; " + "; ".join(f"class {c} {n((L['cls'] == c).sum())}" for c in codes))
+             f"withheld {n(wh.sum())}; " + "; ".join(f"class {c} {n((L['cls'] == c).sum())}" for c in codes)
+             + f"; union {n(rem.sum())}; kept {n((~rem).sum())}")
     C.R.fact(f"Dropping records that are withheld OR class {' or '.join(map(str, codes))}: {n(rem.sum())} records "
              f"removed, {n((~rem).sum())} remain, of {n(L['n'])} [{t}].")
     parts = [f"withheld flag {n(wh.sum())}"] + [f"class {c} {n((L['cls'] == c).sum())} (of which withheld "
@@ -245,9 +248,12 @@ def screen(C):
     C.R.answer(f"Dropping every record that is withheld or class {' or '.join(map(str, codes))} removes "
                f"{n(rem.sum())} records and leaves {n((~rem).sum())} of the {n(L['n'])} in Survey.laz.")
     if naive > rem.sum():
+        allwh = bool((wh | ~inc).all())  # every listed-class record also carries the withheld flag
         C.R.answer(f"Adding the separate counts ({sep}) gives {n(naive)}, which does not work: the withheld flag and "
-                   f"the classification are separate fields, so the groups overlap, and {n(naive - rem.sum())} "
-                   f"records would be counted twice; the removal must count the union once.")
+                   f"the classification are separate fields, so the groups overlap"
+                   + (" (every record of those classes also carries the withheld flag)" if allwh else "")
+                   + f", and {n(naive - rem.sum())} records would be counted twice; the removal must count the "
+                   f"union once.")
     else:
         C.R.answer(f"Here the separate counts ({sep}) do not overlap, so their sum, {n(naive)}, happens to equal "
                    f"the union; in general flags and classes are separate fields and overlaps must be removed.")
@@ -257,11 +263,14 @@ def class_stats(C, code, answer=False):
     L = C.L
     sel = L["cls"] == code
     name = _cls_names(C).get(code, "")
-    t = C.ev(D.LAZ, f"point records, classification = {code}, Z field", f"class {code}: {n(sel.sum())} records")
     if not sel.any():
+        t = C.ev(D.LAZ, f"point records, classification = {code}, Z field", f"class {code}: 0 records")
         C.R.fact(f"Survey.laz has no class {code} records [{t}].")
         return sel
     z = L["z"][sel]
+    t = C.ev(D.LAZ, f"point records, classification = {code}, Z field",
+             f"class {code}: {n(sel.sum())} records ({n((L['wh'] & sel).sum())} withheld); "
+             f"Z {fmt(z.min())} to {fmt(z.max())} ftUS")
     C.R.fact(f"Class {code} ({name}): {n(sel.sum())} records ({n((L['wh'] & sel).sum())} withheld); elevation "
              f"minimum {ft_m(C, z.min())}, maximum {ft_m(C, z.max())} (NAVD88, Geoid18) [{t}].")
     if name and C.ok(D.XML):
@@ -271,10 +280,10 @@ def class_stats(C, code, answer=False):
     if answer:
         label = f" ({name.lower()})" if name else ""
         C.R.answer(f"There are {n(sel.sum())} class-{code}{label} records in Survey.laz, with elevations from "
-                   f"{fmt(z.min())} US survey feet ({fmt(z.min() * C.m)} m) to {fmt(z.max())} US survey feet "
-                   f"({fmt(z.max() * C.m)} m), "
-                   + (f"given as {C.cp['v_name']} elevations above the {_vdatum(C)} in {_unit_pl(C)}."
-                      if C.cp.get("v_name") else "given as elevations above the vertical datum."))
+                   f"{fmt(z.min() * C.m)} m to {fmt(z.max() * C.m)} m ({fmt(z.min())} to {fmt(z.max())} "
+                   f"{_unit_pl(C)} as recorded, "
+                   + (f"{C.cp['v_name']} elevations above the {_vdatum(C)}, converted at 1200/3937 m per US survey foot)."
+                      if C.cp.get("v_name") else "elevations above the vertical datum, converted at 1200/3937 m per US survey foot)."))
     return sel
 
 
@@ -314,9 +323,11 @@ def zmin(C):
              f"{n((L['wh'] & sel).sum())} of them are withheld.")
     g = L["cls"] == 2
     if g.any():
+        tg = C.ev(D.LAZ, "point records, classification = 2, Z field",
+                  f"class 2 Z {fmt(L['z'][g].min())} to {fmt(L['z'][g].max())} ftUS")
         C.R.fact(f"For comparison, class 2 bare-earth ground in this tile ranges {ft_m(C, L['z'][g].min())} to "
                  f"{ft_m(C, L['z'][g].max())}; non-withheld, non-noise records have minimum Z "
-                 f"{ft_m(C, L['z'][eligible(C)].min())}.")
+                 f"{ft_m(C, L['z'][eligible(C)].min())} [{tg}].")
     C.guide(r"7 low noise")
     if C.ok(D.XML):
         s = D.xml_text(C.path(D.XML), ".//laswheld")

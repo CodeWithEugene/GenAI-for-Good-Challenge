@@ -74,7 +74,16 @@ def _day_line(x, c, d):
     e = D.kwh(v)
     i = v.idxmax()
     z = dd.loc[v == 0, "hm"].tolist()
-    tag = x.day_ev([c], d, f"{c} {d}: {len(dd)} rows, sum {fmt(v.sum())} kW-values, energy {fmt(e)} kWh")
+    nzm = f", mean excl. zeros {fmt(v[v > 0].mean())} kW" if z and (v > 0).any() else ""
+    if has(x.t, r"highest|peak|maximum"):
+        claim = f"{c} {d}: highest {fmt(v.max())} kW at {dd.at[i, 'hm']}, {len(dd)} rows"
+    elif has(x.t, r"\bzeros?\b"):
+        claim = f"{c} {d}: {len(z)} zero rows of {len(dd)}, mean {fmt(v.mean())} kW{nzm}"
+    elif has(x.t, r"\bmean\b|average"):
+        claim = f"{c} {d}: mean {fmt(v.mean())} kW over {len(dd)} rows; energy {fmt(e)} kWh"
+    else:
+        claim = f"{c} {d}: {len(dd)} rows, sum {fmt(v.sum())} kW-values, energy {fmt(e)} kWh"
+    tag = x.day_ev([c], d, claim)
     zs = "none" if not z else f"{len(z)} ({', '.join(z) if len(z) <= 12 else ', '.join(z[:12]) + ' ...'})"
     nz = f"; mean of the {int((v > 0).sum())} non-zero values = {fmt(v[v > 0].mean())} kW" if z and (v > 0).any() else ""
     x.R.fact(f"{c}, rows labelled {d} ({D.weekday(d)}; {len(dd)} rows, {dd['hm'].iloc[0]} to {dd['hm'].iloc[-1]}): "
@@ -113,7 +122,7 @@ def _tariff(x, bands, c, d):
     dd = D.day(x.df, d)
     out, left = D.tariff_cost(dd, c, bands)
     parts = [f"{n} labels {a}-{b} at €{p:g}/kWh: {fmt(e)} kWh x {p:g} = €{fmt(cost)}" for p, a, b, n, e, cost in out]
-    tag = x.day_ev([c], d, f"{c} {d}: {len(dd)} quarter-hour rows used for the tariff")
+    tag = x.day_ev([c], d, f"{c} {d}: " + ", ".join(f"{n} labels {fmt(e)} kWh at €{p:g}" for p, a, b, n, e, cost in out))
     total = sum(o[5] for o in out)
     x.R.fact(f"Tariff cost for {c} on rows labelled {d} (literal labels, no shifting): " + "; ".join(parts)
              + f"; total = €{fmt(total)} (unrounded {total:.4f}) [{tag}]" + (f"; {left} rows unpriced" if left else ""))

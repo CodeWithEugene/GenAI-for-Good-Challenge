@@ -85,3 +85,11 @@ def test_hybrid_example_carries_the_mark_and_both_layers_are_cited(q0):
         fam.retrieve(dataclasses.replace(q0, question=text), S, R)
         files = {S.name(s) for _, s, loc, _ in R.evidence if loc.startswith("all ")}
         assert files == {D.src_file(S, lay) for lay in D.LAYERS}
+
+
+def test_genus_evidence_states_the_counted_values(q0):
+    R = Retrieval()
+    fam.retrieve(dataclasses.replace(q0, question="Is Tilia equally common in the park and street layers?"),
+                 Sources(q0.source_ids), R)
+    claims = [c for _, _, loc, c in R.evidence if loc.endswith(", gattung")]
+    assert len(claims) == 2 and all(c.startswith("Tilia: ") and " of " in c for c in claims)

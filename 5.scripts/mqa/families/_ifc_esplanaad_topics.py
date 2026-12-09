@@ -59,10 +59,14 @@ def storey_list(S, R, path, named=()):
     sts = M.storeys(path)
     lines = [f"{s['name']} (#{s['id']}): elevation {s['elev_raw']:g} raw (project length unit) = "
              f"{fmt(s['elev_raw'] * k)} m; IfcSpace children via aggregation: {s['spaces']}" for s in sts]
-    t = R.ev(sid, "IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates",
-             f"{len(sts)} storeys; raw elevations in mm")
-    R.fact(f"The file contains {len(sts)} IfcBuildingStorey entities [{t}]:\n  " + "\n  ".join(lines))
     with_sp = [s for s in sts if s["spaces"]]
+    t = R.ev(sid, "IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates",
+             f"{len(sts)} storeys, {len(with_sp)} with aggregated IfcSpace; raw elevations in mm")
+    R.fact(f"The file contains {len(sts)} IfcBuildingStorey entities [{t}]:\n  " + "\n  ".join(lines))
+    if len(named) == 1:
+        st = next(s for s in sts if s["name"] == named[0])
+        if st["spaces"]:
+            R.ev(sid, f"IfcBuildingStorey #{st['id']} '{st['name']}', Elevation", f"Elevation {st['elev_raw']:g} (mm)")
     R.fact(f"{len(with_sp)} of {len(sts)} storeys have IfcSpace children through aggregation "
            f"({', '.join(s['name'] for s in with_sp)}); {len(sts) - len(with_sp)} have none "
            f"({', '.join(s['name'] for s in sts if not s['spaces'])}).")
@@ -110,7 +114,8 @@ def site_offset(S, R, path):
 def category_counts(S, R, path):
     sp = M.spaces(path)
     c = Counter(s["category"] or "(missing)" for s in sp)
-    t = R.ev(S.sid(IFC), "Pset_SpaceCommon.Category on every IfcSpace", f"{len(sp)} spaces by category")
+    t = R.ev(S.sid(IFC), "Pset_SpaceCommon.Category on every IfcSpace",
+             f"{len(sp)} spaces: " + ", ".join(f"{v} {k}" for k, v in c.most_common()))
     R.fact(f"{len(sp)} IfcSpace entities by Pset_SpaceCommon.Category [{t}]: " +
            "; ".join(f"{k} = {v}" for k, v in c.most_common()) + f" (sum {sum(c.values())}).")
     R.note("These are counts of modelled spaces (rooms), not apartments: one apartment consists of several spaces.")
@@ -158,6 +163,9 @@ def flat_labels(S, R, path, label=None, cats=(), wb=None):
     t = R.ev(sid, f"AR_Ruum.{key} = '{label}'", f"{len(sel)} spaces: " + ", ".join(s["name"] for s in sel))
     rows = [f"{s['name']} ({s['long']}, IfcSpace #{s['id']}, category {s['category']}, 120_Pindala "
             f"'{M.ar(s, '120')}')" for s in sel]
+    for s in sel[:6]:
+        R.ev(sid, ploc(s, "120_Pindala, 722"),
+             f"{s['name']}: label '{M.ar(s, '120')}', flat '{label}', {s['category']}")
     R.fact(f"Spaces with AR_Ruum.{key} = '{label}' ({len(sel)}) [{t}]: " + "; ".join(rows) + ".")
     miss = [s["name"] for s in sel if not s["name"].startswith(f"{label}-")]
     if miss:

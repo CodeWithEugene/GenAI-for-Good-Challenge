@@ -112,9 +112,10 @@ def do_threshold(c, sts=None):
         for st in sts or c.studies:
             s = c.stats(st)
             hole = " with its hole interior excluded" if st[2].geom_type == "Polygon" and st[2].interiors else ""
-            c.R.answer(f"In the {st[1]}{hole}, {s['n_thr']:,} selected pixels of {c.pa()} m² have a raw DSM-DTM height "
-                       f"difference {c.thr_s()}, which is {area_s(s['n_thr'], c.pa())} and {fmt(s['pct_thr'], c.nd)}% of the "
-                       f"{fmt(s['area'], 2)} m² selected raster support.")
+            c.R.answer(f"In the {st[1]}{hole}, {s['n_thr']:,} of the {s['n']:,} selected pixels of {c.pa()} m² each "
+                       f"({fmt(s['area'], 2)} m² of selected raster support) have a raw DSM-DTM height difference "
+                       f"{c.thr_s()}, which is {area_s(s['n_thr'], c.pa())} and {fmt(s['pct_thr'], c.nd)}% of the "
+                       f"selected support.")
     c.an_note("centre is on or inside", "pixels are selected when their centre is on or inside the polygon, hole interiors "
               "excluded; support area = selected pixel count x native pixel width x height; thresholds are inclusive >=; "
               "raw differences keep negative and extreme values.")
@@ -130,9 +131,11 @@ def do_union(c):
                       for st, s in zip(sts, singles))
     tags = "][".join(c.ev_feature(st) for st in sts)
     c.R.fact(f"{parts} [{tags}].")
+    claim = f"union selection: {k_u:,} px {c.thr_s()}"
+    gtags = "][".join(c.ev_grid(st, claim) for st in sts)
     c.R.fact(f"Naive sum = {area_s(naive, pa)}; correct union (each pixel counted once) = {area_s(k_u, pa)} "
              f"({k_u:,} px); double counting = {area_s(naive - k_u, pa)} ({naive - k_u:,} px) from the overlap of the studies. "
-             f"So the two areas cannot simply be added [{c.ev_grid(sts[0], 'raw DSM-DTM values in the union selection')}].")
+             f"So the two areas cannot simply be added [{gtags}].")
     sum_s = " + ".join(area_s(s["n_thr"], pa).split(" (")[0] for s in singles)
     names = " and ".join(st[1] for st in sts)
     if naive > k_u:
@@ -391,6 +394,9 @@ def do_audit(c):
         ties = [x for x in ok if x[0] == best[0]]
         tags = "][".join(c.R.ev(sid, f"feature_id={f}, hypothetical_audit_cost_units", f"{costs[f][0]} cost "
                                 f"{fmt(costs[f][1], 2)}") for f in best[2])
+        if not named:  # the covered area is an answer element only when we pick the pair ourselves
+            claim = f"union selection: {best[0]:,} px {c.thr_s()}"
+            tags += "][" + "][".join(f"{c.ev_feature(sts[f])}][{c.ev_grid(sts[f], claim)}" for f in best[2])
         c.R.fact(f"Best {k}-area choice within budget {fmt(budget, 2) if budget else '(none stated)'}: "
                  f"{' + '.join(costs[f][0] for f in best[2])}; total cost "
                  + " + ".join(fmt(costs[f][1], 2) for f in best[2]) + f" = {fmt(best[3], 2)} units "
@@ -407,6 +413,12 @@ def do_audit(c):
                    for x in ok[1:4]]
         if runners:
             c.R.fact("Next-best affordable combinations: " + "; ".join(runners) + ".")
+            if not named and budget is not None and len(ok) > 1:
+                nxt = ok[1]
+                solo = "; ".join(f"{costs[f][0]} alone covers {area_s(c.stats(sts[f])['n_thr'], pa)}" for f in nxt[2])
+                c.R.answer(f"The next-best affordable combination is {' + '.join(costs[f][0] for f in nxt[2])} "
+                           f"(cost {' + '.join(fmt(costs[f][1], 2) for f in nxt[2])} = {fmt(nxt[3], 2)} units), covering "
+                           f"{area_s(nxt[0], pa)} of distinct raw DSM-DTM {c.thr_s()} area ({nxt[0]:,} px); {solo}.")
         over = [x for x in combos if x not in ok and x[0] > best[0]]
         if over:
             c.R.fact(f"{len(over)} combination(s) would cover more but exceed the budget, e.g. "

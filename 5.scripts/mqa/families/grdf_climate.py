@@ -118,6 +118,7 @@ def sk_year(c: Ctx):
         rows = _year_rows(c, y)
         if not rows:
             continue
+        rm = dict(rows)
         raw = sum(r[COLS[0]] for _, r in rows)
         cor = sum(r[COLS[1]] for _, r in rows)
         corr = sum(r[COLS[2]] for _, r in rows)
@@ -126,8 +127,10 @@ def sk_year(c: Ctx):
                      f"columns {', '.join(COLS)}", f"{y}: raw {raw:,.0f}, corrected {cor:,.0f}, correction {corr:+,.0f} GWh")
         c.R.fact(f"{y} roll-up of {len(rows)} monthly rows (GRDF-France perimeter): raw = {raw:,.0f} GWh = {fmt(raw / 1000, 2)} TWh; "
                  f"climate-corrected = {cor:,.0f} GWh = {fmt(cor / 1000, 2)} TWh [{tag}].")
+        bad = [(k, r[COLS[1]] - r[COLS[0]] - r[COLS[2]]) for k, r in rows if r[COLS[1]] - r[COLS[0]] != r[COLS[2]]]
+        gap = ", ".join(f"{_mlabel(k)} (by {d:+,.0f} GWh)" for k, d in bad)
         c.R.fact(f"{y}: corrected minus raw = {cor - raw:+,.0f} GWh; sum of the published monthly corrections = {corr:+,.0f} GWh"
-                 + ("" if cor - raw == corr else f" (the two differ by {cor - raw - corr:+,.0f} GWh because some monthly rows do not reconcile exactly)") + ".")
+                 + ("" if cor - raw == corr else f" (the two differ by {cor - raw - corr:+,.0f} GWh; the gap comes from {gap})") + ".")
         c.R.fact(f"{y}: corrected total as % of raw total (annual totals, consumption-weighted) = {cor:,.0f} / {raw:,.0f} = "
                  f"{fmt(cor / raw * 100, 2)}%; for contrast the unweighted mean of the 12 monthly corrected/raw ratios is "
                  f"{fmt(sum(r[COLS[1]] / r[COLS[0]] for _, r in rows) / len(rows) * 100, 2)}%.")
@@ -140,12 +143,16 @@ def sk_year(c: Ctx):
             if has(c.t, r"twh|roll|differen"):
                 c.R.answer(f"Rolling up the twelve months of {y}, raw GRDF consumption was {fmt(raw / 1000, 2)} TWh ({raw:,.0f} GWh) "
                            f"and climate-corrected consumption was {fmt(cor / 1000, 2)} TWh ({cor:,.0f} GWh).")
+                if bad:
+                    for k, _ in bad:
+                        _ev_month(c, k, COLS, f"{_mlabel(k)}: raw {rm[k][COLS[0]]:,.0f}, corrected {rm[k][COLS[1]]:,.0f}, "
+                                  f"correction {rm[k][COLS[2]]:+,.0f} GWh")
                 c.R.answer(f"The difference, corrected minus raw, is {cor - raw:+,.0f} GWh" + ("." if cor - raw == corr else
-                           f"; the published monthly corrections sum to {corr:+,.0f} GWh because some months do not reconcile exactly."))
+                           f"; the published monthly corrections sum to {corr:+,.0f} GWh, the gap coming from monthly rows where "
+                           f"corrected minus raw differs from the published correction: {gap}."))
         if len(rows) < 12:
             c.R.note(f"{y} has only {len(rows)} monthly rows in this snapshot.")
         c.R.note(f"Versions of the {y} rows: {', '.join(vers)}.")
-        bad = [(k, r[COLS[1]] - r[COLS[0]] - r[COLS[2]]) for k, r in rows if r[COLS[1]] - r[COLS[0]] != r[COLS[2]]]
         if bad and has(c.t, r"differen|reconcil|mismatch|biggest|largest"):
             c.R.note("Months where corrected minus raw differs from the published correction: "
                      + ", ".join(f"{_mlabel(k)} ({d:+.0f} GWh)" for k, d in bad) + ".")
@@ -220,14 +227,16 @@ def sk_profile(c: Ctx):
         if hit:
             page, par = hit
             par = re.sub(r"^[e•*-] ", "", par)
-            tag = c.R.ev(c.sid("pdf"), f"page {page}, section Profils, {prof}", par[:88])
-            c.R.fact(f"Definition of {prof} (PDF page {page}, OCR) [{tag}]: \"{re.sub(r'^[e•*-] ', '', par)}\"")
             thr = re.search(r"(\d+(?:[.,]\d+)?)\s*mwh\s*/\s*an", D.plain(par))
+            tag = c.R.ev(c.sid("pdf"), f"page {page}, section Profils, {prof}",
+                         f"{prof} definition: " + (f"annual consumption threshold {thr.group(1)} MWh/year" if thr else par[:60]))
+            c.R.fact(f"Definition of {prof} (PDF page {page}, OCR) [{tag}]: \"{re.sub(r'^[e•*-] ', '', par)}\"")
+            uses = " (mostly hot-water or individual cooking uses)" if re.search(r"eau chaude|cuisson", D.plain(par)) else ""
             qty = re.search(r"(\d[\d,.]*)\s*(mwh|kwh|gwh)", c.t)
             if thr and qty:
                 lim = float(thr.group(1).replace(",", "."))
                 v = float(qty.group(1).replace(",", "")) * {"kwh": 1e-3, "mwh": 1, "gwh": 1e3}[qty.group(2)]
-                chk = (prof, f"{qty.group(1)} {UNITS[qty.group(2)]}", v, lim, "faible" in D.plain(par))
+                chk = (prof, f"{qty.group(1)} {UNITS[qty.group(2)]}", v, lim, "faible" in D.plain(par), uses)
                 c.R.fact(f"Check: the bill's {qty.group(1)} {qty.group(2).replace('wh', 'Wh').upper().replace('WH', 'Wh')} in a single month is "
                          f"{fmt(v / lim, 2)} times the {prof} annual level of {thr.group(1)} MWh/year in that definition, so the "
                          f"quantity and the profile are inconsistent: check the profile assignment (and the unit) before applying any {prof} ratio.")
@@ -241,8 +250,8 @@ def sk_profile(c: Ctx):
                          f"[{tag}]. These are profile-wide aggregates, not a customer's own ratio.")
                 rat = (_mlabel(ym), r[col])
     if len(codes) == 1 and chk and chk[2] > chk[3] and len(c.months) <= 1:
-        prof, qs, v, lim, low = chk
-        who = "low-consumption customers" if low else "customers"
+        prof, qs, v, lim, low, uses = chk
+        who = ("low-consumption customers" if low else "customers") + uses
         c.R.answer(f"No, that combination does not make sense under the definitions: {prof} covers {who} using under {lim:g} MWh "
                    f"per year, but the bill shows {qs} in a single month, about {fmt(v / lim, 2)} times that annual level.")
         c.R.answer(f"The first thing to check is the customer's profile assignment (and that the {qs.split()[-1]} unit is right) "

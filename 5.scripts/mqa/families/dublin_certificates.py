@@ -33,9 +33,10 @@ def guide(S, R, pattern):
     text = re.sub(r"(?<=[a-z'=])(?=\d)", " ", S.text("Analysis.md"))
     paras = [p.strip() for p in text.split("\n\n") if p.strip() and not p.startswith("#")]
     for i, p in enumerate(paras, 1):
-        for s in re.split(r"(?<=\.)\s+", p):
+        for j, s in enumerate(re.split(r"(?<=\.)\s+", p), 1):
             if re.search(pattern, s, re.I):
-                return s, R.ev(S.sid("Analysis.md"), f"paragraph {i}", s[:88])
+                claim = s if len(s) <= 90 else s[:89].rsplit(" ", 1)[0] + "…"
+                return s, R.ev(S.sid("Analysis.md"), f"paragraph {i}, sentence {j}", claim)
     return None, None
 
 
@@ -227,7 +228,8 @@ def valid_until(S, R, snaps, text):
     for s in serials:
         hold = [y for y in sorted(snaps) if any(D.num(r["Valid Until"]) == s for r in snaps[y][2])]
         d = D.excel_date(s)
-        tags = [R.ev(snaps[y][1], "column Valid Until (all rows)", f"Valid Until = {s:g}") for y in hold]
+        tags = [R.ev(snaps[y][1], "column Valid Until (all rows)", f"Valid Until = {s:g} = {d.isoformat()} (1899-12-30 + {s:g} days)")
+                for y in hold]
         R.fact(f"Valid Until {s:g} -> 1899-12-30 + {s:g} days = {d.isoformat()} ({d.day} {d:%B %Y})"
                + (f"; this value appears in {', '.join(snaps[y][0] for y in hold)} "
                   + " ".join(f"[{t}]" for t in tags) if hold else "") + ".")
@@ -270,6 +272,10 @@ def counts(S, R, snaps, common):
     extra = [r for r in snaps[last][2] if r["Building"] not in earlier]
     if len(years) > 1:
         with_prev = [r for r in extra if r["Previous Rating"].strip()]
+        R.ev(snaps[last][1], f"column Building, exact names matched across all {len(years)} files",
+             f"{len(common)} names in all {len(years)} files; {len(extra)} {last} names not in earlier files")
+        R.ev(snaps[last][1], f"column Previous Rating, the {len(extra)} {last} rows not in earlier files",
+             f"{len(with_prev)} of {len(extra)} have a Previous Rating; {len(extra) - len(with_prev)} blank")
         R.fact(f"{snaps[last][0]} lists {len(extra)} buildings not in any earlier snapshot; {len(with_prev)} of them "
                f"carry a Previous Rating value (an earlier certificate rating), "
                f"{len(extra) - len(with_prev)} have it blank. Extra entries: " + ", ".join(r["Building"] for r in extra) + ".")
@@ -377,6 +383,8 @@ def co2_note(S, R, snaps, names, y):
     for nm in names:
         r = D.by_name(rr).get(nm)
         if r:
+            row_ev(R, snaps[y], r, "column kgCO2 indicator (column header has no unit basis or period)",
+                   f"{nm} {y}: kgCO2 indicator = {r['kgCO2 indicator']}")
             v = D.num(r["kgCO2 indicator"]) * D.num(r[D.AREA])
             R.note(f"Illustration only, NOT a publishable figure: if the {nm} value {r['kgCO2 indicator']} were "
                    f"kgCO2/m²/yr, x {fmt_val(r[D.AREA])} m² = {fmt(v)} kg = {fmt(v / 1000)} t per year; the sources "

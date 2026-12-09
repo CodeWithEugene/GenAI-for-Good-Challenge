@@ -186,7 +186,7 @@ def col_index(letter: str) -> int:
 def norm(s: str) -> str:
     """Lowercase, typographic quotes/dashes folded; for wording triggers."""
     s = s.lower()
-    for a, b in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"'), ("–", "-"), ("—", "-"), ("−", "-"), (" ", " ")):
+    for a, b in (("’", "'"), ("‘", "'"), ("“", '"'), ("”", '"'), ("–", "-"), ("—", "-"), ("−", "-"), ("\xa0", " ")):
         s = s.replace(a, b)
     return s
 

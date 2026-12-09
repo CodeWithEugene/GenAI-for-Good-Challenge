@@ -35,8 +35,11 @@ def genus_stats(q, S, R):
     pooled = Counter(r["gattung"] for r in recs)
     top = pooled.most_common()
     best = [g for g, c in top if c == top[0][1]]
-    tag = D.ev_layer(S, R, "anlagenbaeume", "gattung", "park-layer gattung counts")
-    tag2 = D.ev_layer(S, R, "strassenbaeume", "gattung", "street-layer gattung counts")
+    focus = (genera_in(q.question, recs) or best)[0]
+    claims = [f"{focus}: {sum(r['gattung'] == focus for r in D.layer_records(S, lay))} of "
+              f"{len(D.layer_records(S, lay))} {w} records by gattung" for lay, w in zip(D.LAYERS, ("park", "street"))]
+    tag = D.ev_layer(S, R, "anlagenbaeume", "gattung", claims[0])
+    tag2 = D.ev_layer(S, R, "strassenbaeume", "gattung", claims[1])
     R.fact(f"Most common Latin genus (gattung) across both layers ({n} returned records = "
            f"{len(D.layer_records(S, 'anlagenbaeume'))} park + {len(D.layer_records(S, 'strassenbaeume'))} street): "
            + "; ".join(f"{g} {pooled[g]} of {n} = {pct(pooled[g], n)}%" for g in best)
@@ -113,8 +116,8 @@ def labels(q, S, R):
                  f"documented as '{D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}' (botanical tree type), and its labels "
                  f"include {len(cult)} cultivar or trade-name labels (e.g. {cult[0] if cult else 'none'}) and "
                  f"{len(spec)} genus-only 'spec.' labels (e.g. {spec[0] if spec else 'none'})"
-                 + (f", plus {len(hyb)} written with the hybrid mark ' x ' (e.g. {hyb[0]})" if hyb else "") + ", so it counts distinct botanical labels, "
-                 "not species.")
+                 + (f"; {len(hyb)} label{'s carry' if len(hyb) != 1 else ' carries'} the hybrid mark ' x ' "
+                    f"(e.g. {hyb[0]})" if hyb else "") + ", so it counts distinct botanical labels, not species.")
     xt = D.ev_xsd(S, R, "anlagenbaeume", "art_bot", f"art_bot = {D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}")
     R.note(f"XSD: art_bot is documented as '{D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}' (tree type, botanical) and gattung "
            f"as '{D.xsd_doc(S, 'anlagenbaeume', 'gattung')}' (genus) [{xt}].")
@@ -258,7 +261,8 @@ def zeros(q, S, R):
         r = hits[0]
         xs = D.ev_xsd_sequence(S, R, r["layer"], absent, "removal or status")
         R.answer(f"The record is gisid {r['gisid']} ({'park' if r['layer'] == 'anlagenbaeume' else 'street'} tree, "
-                 f"{r.get('namenr') or r.get('strname')}, {r.get('art_bot')}), with kronedurch and baumhoehe both "
+                 f"{r.get('namenr') or r.get('strname')}, {r.get('art_bot')}; stammumfg {r.get('stammumfg')} cm, "
+                 f"pflanzjahr {r.get('pflanzjahr')}, standalter {r.get('standalter')}), with kronedurch and baumhoehe both "
                  f"stored as 0. No, these fields alone do not establish that the tree was removed: the record is still "
                  f"returned in the register"
                  + (f", the schema's {len(D.xsd_fields(S.path(D.fname(r['layer'], 'schema.xsd'))))} elements include no "

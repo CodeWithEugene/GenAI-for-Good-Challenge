@@ -230,6 +230,8 @@ def h_stops(g) -> None:
     g.R.fact(f"Of the {len(t0):,} stop/platform-coded rows: {len(rail):,} have a numbered platform_code (train "
              f"platforms), {len(repl):,} are rail replacement bus stops, and {len(other)} others have no numbered "
              "platform_code.")
+    g.ev("stops.txt", "column platform_code, rows with blank or 0 location_type",
+         f"{len(rail):,} numbered platform codes; {len(repl):,} replacement-bus stops")
     nodes = t0[[s.startswith(p + "_") and not lt for s, p, lt in zip(t0.stop_id, t0.parent_station, t0.location_type)]]
     if len(nodes):
         g.R.fact(f"{len(nodes)} rows with blank location_type (so counted as stop/platform) are named like station "

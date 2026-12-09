@@ -269,6 +269,8 @@ def record(c, cid: str) -> None:
     if cref:
         k = k[k.casualty_reference == int(cref.group(1))]
     for _, row in k.iterrows():
+        c.gev("casualty_class", row.casualty_class, "casualty",
+              f"casualty_class {row.casualty_class} = {D.label(c.gp, 'casualty_class', row.casualty_class, 'casualty')}")
         c.R.fact(f"Casualty {cid} casualty_reference {row.casualty_reference} (linked vehicle_reference "
                  f"{row.vehicle_reference}): {_desc(c, row, CAS_FIELDS, 'casualty')} [" +
                  c.ev(D.CASUALTY, f"collision_index={cid}, casualty_reference={row.casualty_reference}",
@@ -279,6 +281,8 @@ def record(c, cid: str) -> None:
                 else "")
         if vref and row.vehicle_reference != int(vref.group(1)) and not mark:
             continue
+        c.gev("vehicle_type", row.vehicle_type, "vehicle",
+              f"vehicle_type {row.vehicle_type} = {D.label(c.gp, 'vehicle_type', row.vehicle_type, 'vehicle')}")
         c.R.fact(f"Vehicle {cid} vehicle_reference {row.vehicle_reference}{mark}: "
                  f"{_desc(c, row, VEH_FIELDS, 'vehicle')} [" +
                  c.ev(D.VEHICLE, f"collision_index={cid}, vehicle_reference={row.vehicle_reference}",

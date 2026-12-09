@@ -31,6 +31,8 @@ def h_join(c: Ctx) -> bool:
     c.R.fact(f"First join: history.csv RAD_TYPE + RAD_EMP_NO to current.csv INV_TYPE + EMP_NO (both as strings). "
              f"history.csv has only the columns {', '.join(h.columns)} (no borough column) [{t1}]; in current.csv the "
              f"INV_TYPE + EMP_NO pair is unique ({n(ck.nunique())} distinct pairs for {n(len(cur))} rows) [{t2}].")
+    c.ev("history.csv", "columns RAD_TYPE, RAD_EMP_NO matched to current.csv INV_TYPE, EMP_NO",
+         f"{n(both)} of {n(len(hk))} distinct history pairs match a current row")
     c.R.fact(f"Match check: {n(both)} of {n(len(hk))} distinct history pairs find a current row; {n(len(ck) - both)} "
              f"current rows have no history pair and {n(len(hk) - both)} history pairs have no current row.")
     shared = int((cur.groupby("EMP_NO")["INV_TYPE"].nunique() > 1).sum())
@@ -82,7 +84,10 @@ def h_removal(c: Ctx) -> bool:
             ck_ = {name_key(x) for x in cur_b}
             only_h = [b for b in hist_b if name_key(b) not in ck_]
             only_c = [b for b in cur_b if name_key(b) not in {name_key(x) for x in hist_b}]
-            t3 = c.ev("catalogue.json", f"result.resources[{cr[0]}].description", f"history covers {len(hist_b)} boroughs")
+            t3 = c.ev("catalogue.json", f"result.resources[{cr[0]}].description",
+                      f"history covers {len(hist_b)} boroughs, incl. {', '.join(only_h)}"[:90])
+            if only_c:
+                c.ev("current.csv", "column ARROND_NOM, distinct values", f"{len(cur_b)} boroughs, incl. {', '.join(only_c)}"[:90])
             c.R.fact(f"Borough scope differs: the catalogue lists {len(hist_b)} boroughs for the history file [{t3}], "
                      f"while current.csv contains {len(cur_b)} ARROND_NOM values; boroughs listed for history but absent "
                      f"from current.csv: {', '.join(only_h) or 'none'}; boroughs in current.csv not in the history list: "
@@ -296,6 +301,9 @@ def h_scope(c: Ctx) -> bool:
         c.R.fact(f"catalogue.json notes: \"{cat['notes']}\" (trees owned by the municipality, the public domain: street and "
                  f"off-street trees in parks and public places; locations may be imprecise; in some boroughs park trees "
                  f"are not shown) [{t}].")
+        if found["parks"]:
+            c.ev("catalogue.json", "result.notes, last sentence",
+                 "dans certains arrondissements, les arbres de parcs ne sont pas indiqués")
         terr = cat.get("territoire") or []
         if terr:
             t = c.ev("catalogue.json", "result.territoire", f"{len(terr)} borough codes")

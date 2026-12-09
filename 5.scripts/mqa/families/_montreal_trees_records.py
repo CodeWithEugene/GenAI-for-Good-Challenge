@@ -214,6 +214,8 @@ def h_inv_split(c: Ctx) -> bool:
                                                                "inventory type (H = hors rue, R = arbre de rue)."
                                                                if hr_ok else "."))
             if rue and parc:
+                c.ev(name, f"column {rue}, values starting with PARC",
+                     f"{n(parc)} of {n((~blank(df[rue])).sum())} filled {rue} values name a park")
                 c.R.answer(f"The street addresses are not a substitute: {n(parc)} of the {n((~blank(df[rue])).sum())} "
                            f"filled {rue} values name a park ('PARC ...'), so a street name does not prove a street tree.")
         if b == len(df):
@@ -245,6 +247,7 @@ def h_inv_split(c: Ctx) -> bool:
             h, r = df[tc] == "H", df[tc] == "R"
             if hr_ok and (r & ~blank(df[rue])).sum() == r.sum() and (h & ~blank(df[park])).sum() == h.sum() \
                     and not (h & ~blank(df[rue])).any() and not (r & ~blank(df[park])).any():
+                c.ev(name, f"columns {tc}, {rue}, {park}", f"all {n(r.sum())} R rows have {rue}; all {n(h.sum())} H rows have {park}")
                 c.R.answer(f"In {name}, every R row has a street name and every H row a park name, which confirms the "
                            "street versus off-street meaning.")
             c.R.fact(f"{name} cross-check: {rue} is filled for {n((r & ~blank(df[rue])).sum())} of {n(r.sum())} R rows and "

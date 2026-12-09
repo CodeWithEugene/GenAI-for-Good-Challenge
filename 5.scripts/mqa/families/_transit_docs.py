@@ -163,11 +163,18 @@ class Doc:
                 for _, i in scored[:k]]
 
     # ---- citing --------------------------------------------------------------------------------
-    def cite(self, R, hit, claim: str) -> str:
+    def cite(self, R, hit, claim: str, merge: bool = False) -> str:
+        """Evidence tag for a sentence; R.ev keeps the first claim per locator, merge=True appends this claim to it."""
         s, sec, anc, page = hit
         if self.sid_pdf and page:
-            return R.ev(self.sid_pdf, f"page {page}, section '{sec}'", claim)
-        return R.ev(self.sid_html, f"section '{sec}' (#{anc})", claim)
+            tag = R.ev(self.sid_pdf, f"page {page}, section '{sec}'", claim)
+        else:
+            tag = R.ev(self.sid_html, f"section '{sec}' (#{anc})", claim)
+        if merge:
+            for i, (t, sid, loc, old) in enumerate(R.evidence):
+                if t == tag and claim not in old:
+                    R.evidence[i] = (t, sid, loc, f"{old}; {claim}")
+        return tag
 
     def quote(self, R, pattern: str, claim: str, prefix: str = "", section: str | None = None) -> bool:
         """Add the first sentence matching pattern as a quoted fact with its page/section evidence."""

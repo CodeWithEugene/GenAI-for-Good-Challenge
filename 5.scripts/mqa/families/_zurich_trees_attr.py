@@ -255,6 +255,7 @@ def h_dates(q, S, R, ctx):
     yrs = inputs_years(S)
     if yrs:
         quote_meta(S, R, INV_META, "Data basis (Datengrundlage) of positions and heights", r"Baumkataster von Grün Stadt Zürich; Datenstand")
+        quote_meta(S, R, INV_META, "Tree positions also come from the swissTLM3D landscape model (swisstopo)", r"swissTLM3D", r"Datenstand")
         quote_meta(S, R, INV_META, "Tree heights come from cantonal LiDAR data", r"LIDAR-Daten")
         R.fact("Input years to mention: " + "; ".join(f"{k}: Datenstand {v}" for k, v in yrs.items())
                + f"; inventory catalogue dateLastUpdated {meta(S, INV_META).get('dateLastUpdated')}.")
@@ -342,10 +343,11 @@ def h_cohort(q, S, R, ctx):
                f"The {_n(null.sum())} missing years must stay missing: filling them with zero would invent values.")
         gq = quote_guide(S, R, "Use native nulls without filling them; do not invent missing field values", r"native nulls")
         if len(known):
-            said.append(f"{no(q.question)}pflanzjahr is the planting year, not a germination date, so years since planting "
-                        "understate biological age by the unknown age of the tree when it was planted; of the "
-                        f"{_n(len(known))} known years for '{street}', {fmt(dec / len(known) * 100)}% are round decades, so many "
-                        "are approximate.")
+            qy = re.search(r"\b(?:19|20)\d\d\b", q.question)
+            said.append(f"{no(q.question)}pflanzjahr is the planting year, not a germination date, so it gives at most years "
+                        f"since planting ({qy.group() + ' minus pflanzjahr' if qy else 'reference year minus pflanzjahr'}, for the "
+                        f"{_n(len(known))} records of '{street}' with a year), which understates biological age by the "
+                        "unknown age of the tree when it was planted.")
             said.append(f"The {_n(null.sum())} missing planting years must stay null"
                         + (", as the reading guide says to use native nulls without filling them" if gq else "")
                         + "; filling them with zero would invent values.")
@@ -476,6 +478,6 @@ def h_crown_diam(q, S, R, ctx):
         if est and (not asked or v in asked):
             R.answer(f"{no(q.question)}The register metadata says crown diameters are incomplete, irregularly updated and only "
                      f"estimated, and when a tree has no crown diameter the CAD crown drawing uses a default of {m.group(1)} m, "
-                     f"so a {m.group(1)} m value may be that placeholder rather than a measurement.")
+                     f"so {'an' if m.group(1).startswith('8') else 'a'} {m.group(1)} m value may be that placeholder rather than a measurement.")
             R.answer(f"{_n(n)} of the {_n(len(reg))} register records ({fmt(n / len(reg) * 100)}%) carry kronendurchmesser = "
                      f"{m.group(1)}, and the data do not flag which of them are defaults.")

@@ -34,6 +34,9 @@ def answer_both(g, src, pid, pairs, res) -> None:
                 if not bad:
                     return
                 legs_txt = ", ".join(f"{l[0]} to {l[1]} {mode_name(l[3])} {l[2]} s" for l in legs)
+                for l in bad:  # the disproving leg gets its own exact locator stating mode and seconds
+                    g.ev("pathways.txt", f"pathway_id {l[4]}",
+                         f"{l[0]} to {l[1]}: pathway_mode {l[3]} ({mode_name(l[3])}), traversal_time {l[2]} s")
                 g.R.answer(" ".join(f"The leg {l[0]} to {l[1]} disproves it: it is a {mode_name(l[3])} (pathway_mode "
                                     f"{l[3]}) to which pathways.txt assigns a traversal time of {say_dur(l[2])}."
                                     for l in bad))
@@ -96,5 +99,9 @@ def answer_one(g, src, pid, nm, res) -> None:
                    "physical-accessibility guarantees.")
         return
     if allt is not None and sft is not None and re.search(r"mode restrictions|unrestricted", g.text):
-        g.R.answer(f"The minimum modelled time {route} is {say_dur(allt)} without mode restrictions and "
-                   f"{say_dur(sft)} on the model without stairs (modes 1, 5, 6 and 7).")
+        legs_u = shortest(graph(g.path("pathways.txt"), None), src, pid)[1]
+        legs_s = shortest(graph(g.path("pathways.txt"), frozenset(STEP_FREE)), src, pid)[1]
+        brk = lambda _ls: " + ".join(f"{mode_name(l[3])} {l[2]}" for l in _ls)  # noqa: E731
+        g.R.answer(f"The minimum modelled time {route} is {say_dur(allt)} without mode restrictions "
+                   f"({brk(legs_u)}) and {say_dur(sft)} on the model without stairs (modes 1, 5, 6 and 7): "
+                   f"{brk(legs_s)}.")

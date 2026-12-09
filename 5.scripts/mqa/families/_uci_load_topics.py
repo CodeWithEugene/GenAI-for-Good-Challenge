@@ -37,7 +37,8 @@ def _per_date(x):
     vc = x.df["date"].value_counts()
     odd = vc[vc != 96].sort_index()
     tag = x.R.ev(x.sid, "column timestamp, rows grouped by date label",
-                 f"{int((vc == 96).sum())} of {len(vc)} date labels have 96 rows")
+                 f"{int((vc == 96).sum())} of {len(vc)} date labels have 96 rows"
+                 + "".join(f"; {d} has {n}" for d, n in odd.items()))
     x.R.fact(f"Rows per date label: {int((vc == 96).sum())} of {len(vc)} date labels have exactly 96 rows; "
              "exceptions: " + ("; ".join(f"{d} has {n} row{'s' if n != 1 else ''}" for d, n in odd.items()) or "none")
              + f" [{tag}].")
@@ -67,8 +68,8 @@ def _profiles(x, cs, years):
         if p is None:
             x.R.fact(f"{c}: no positive value anywhere in the file [{x.col_ev([c], f'{c} all zero')}].")
             continue
-        t1 = x.row_ev([c], p["first"], p["first_line"], f"{c} first positive value")
-        t2 = x.row_ev([c], p["last"], p["last_line"], f"{c} last positive value")
+        t1 = x.row_ev([c], p["first"], p["first_line"], f"{c} first positive value: {fmt(df.at[p['first_line'] - 2, c])} kW")
+        t2 = x.row_ev([c], p["last"], p["last_line"], f"{c} last positive value: {fmt(df.at[p['last_line'] - 2, c])} kW")
         tail = (f"followed by {p['trailing_zeros']} trailing zero rows (about {fmt(p['trailing_zeros'] / 96, 1)} days) "
                 "to the end of the file") if p["trailing_zeros"] else "which is the file's final row"
         x.R.fact(f"{c}: first positive value at {p['first']} ({fmt(df.at[p['first_line'] - 2, c])} kW) [{t1}], after "
@@ -76,9 +77,11 @@ def _profiles(x, cs, years):
                  f"({fmt(df.at[p['last_line'] - 2, c])} kW) [{t2}], {tail}.")
         if p["longest_inner"]:
             a, b, n = p["longest_inner"]
+            t3 = x.R.ev(x.sid, f"column {c}, timestamp {df.at[a, 'timestamp']} to {df.at[b, 'timestamp']} "
+                               f"(lines {df.at[a, 'line']}-{df.at[b, 'line']})", f"{c} longest interior zero run: {n} rows")
             x.R.fact(f"{c}: {p['interior_zero_rows']} zero rows lie between its first and last positive values; the "
                      f"longest interior zero run is {n} rows ({fmt(n / 96, 1)} days), {df.at[a, 'timestamp']} to "
-                     f"{df.at[b, 'timestamp']}, after which positive values resumed.")
+                     f"{df.at[b, 'timestamp']}, after which positive values resumed [{t3}].")
         if years:
             ys = df["timestamp"].str[:4]
             x.R.fact(f"{c} positive rows by year label: " + ", ".join(
@@ -100,7 +103,7 @@ def _identity(x):
 
 def _zero_counts(x):
     z = {c: int((x.df[c] == 0).sum()) for c in x.all}
-    tag = x.col_ev(x.all, "zero counts per client column")
+    tag = x.col_ev(x.all, "zero rows per client: " + ", ".join(f"{c} {n}" for c, n in z.items()))
     x.R.fact(f"Zero values per client over {len(x.df)} rows: " + ", ".join(f"{c} {n}" for c, n in z.items()) + f" [{tag}].")
     lead, later = [], []
     for c in x.all:
@@ -124,7 +127,7 @@ def _label_values(x, label):
         return
     r = r.iloc[0]
     cs = x.cs or x.all
-    tag = x.row_ev(x.all, label, r["line"], "values of all eight clients at this label")
+    tag = x.row_ev(x.all, label, r["line"], "values at this label: " + ", ".join(f"{c} {fmt(r[c])}" for c in cs) + " kW")
     x.R.fact(f"At label {label} (line {r['line']}): " + ", ".join(
         f"{c} = {fmt(r[c])} kW" + (" (zero)" if r[c] == 0 else " (NOT zero)") for c in cs) + f" [{tag}].")
     others = [c for c in x.all if c not in cs]

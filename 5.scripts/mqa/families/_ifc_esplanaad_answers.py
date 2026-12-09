@@ -37,7 +37,8 @@ def _join(items) -> str:
 def _guide_sentence(S) -> str:
     if not S.has("SourceGuide.txt"):
         return ""
-    m = re.search(r"Neither[^.]*\.", S.text("SourceGuide.txt"))
+    t = S.text("SourceGuide.txt")
+    m = re.search(r"The workbook describes[^.]*\.\s*Neither[^.]*\.", t) or re.search(r"Neither[^.]*\.", t)
     return m.group(0) if m else ""
 
 

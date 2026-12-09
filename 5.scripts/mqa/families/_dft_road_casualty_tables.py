@@ -374,3 +374,21 @@ def _severity_answer(c, res) -> None:
         c.R.answer("The adjusted number should be described as a modelled estimate of serious casualties, the sum of "
                    "record-level probabilities of being serious as if all police forces used injury-based reporting, "
                    "not as a recorded count of serious casualties.")
+        _guidance_caveat(c, res)
+
+
+def _guidance_caveat(c, res) -> None:
+    """One sentence from the severity guidance: NIBRS uncertainty plus the publication context/status."""
+    sid = c.sids.get(D.SEVERITY_TXT)
+    text = " ".join(D.paragraphs(D.path(sid))) if sid else ""
+    if not re.search(r"greater uncertainty applies to totals according to the proportion", text.lower()):
+        return
+    shares = "; ".join(f"{pct(r['n'] - r['nib'], r['n'])} of {r['lab']}'s casualty records" for r in res)
+    out = ("The guidance adds that uncertainty is greater the larger the share of casualties assessed on the "
+           f"non-injury-based system (NIBRS), which is {shares}")
+    yr = re.search(r"alongside the (\d{4}) annual report", text)
+    if yr:
+        out += f"; the record-level adjustment data were published alongside the {yr.group(1)} annual report"
+        if re.search(r"upgrade the adjusted figures to official statistics", text):
+            out += ", and the Department is aiming to upgrade the adjusted figures to official statistics"
+    c.R.answer(out + ".")

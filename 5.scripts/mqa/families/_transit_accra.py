@@ -295,7 +295,7 @@ def _freq(text, d, R, strict=False) -> bool:
     for b in top:
         _show_block(b, allb, text, d, R, len(top) > 1)
     if not strict:
-        _compose(top, allb, text, pcts, R)
+        _compose(top, allb, text, pcts, R, d)
     for p in sorted(pcts):
         hit = d.find(rf"(?<![\d.]){p:g}%", "Results") or d.find(rf"(?<![\d.]){round(p):d}%", "Results")
         if hit:
@@ -305,8 +305,10 @@ def _freq(text, d, R, strict=False) -> bool:
 
 def _show_block(b, allb, text, d, R, several=False):
     rows = [r for r in b["rows"] if r[1] is not None]
+    quoted_q = [squash(x) for x in re.findall(r"[“\"]([^”\"]+)[”\"]", text)]
+    key = [(l, c) for l, c, _ in rows if any(qq and qq in squash(l) for qq in quoted_q)]  # rows the question names
     tag = R.ev(d.sid_pdf, f"page {b['page']}, Table {b['table']}, block '{b['heading']}'",
-               f"{b['heading']} (n = {b['n']}): " + ", ".join(f"{l} {c}" for l, c, _ in rows)[:60])
+               f"{b['heading']} (n = {b['n']}): " + ", ".join(f"{l} {c}" for l, c in (key or [(l, c) for l, c, _ in rows]))[:60])
     R.fact(f"Table {b['table']}, '{b['heading']}' (n = {b['n']}): " + "; ".join(
         f"{l} {c} ({p}%)" if c is not None else f"{l} (no count printed)" for l, c, p in b["rows"]) + f" [{tag}]")
     tot = sum(c for _, c, _ in rows)
@@ -372,14 +374,18 @@ def _lab(label: str) -> str:
     return re.sub(r"\s+", "", label) if "/" in label else re.sub(r"\s*–\s*", "–", label)
 
 
-def _who(b, allb) -> str:
+def _who(b, allb, R=None, d=None) -> str:
     par, plab = _parent(b, allb)
     if par:
+        if R is not None and d is not None:  # evidence for the denominator block, with its count
+            cnt = next((c for lab, c, _ in par["rows"] if lab == plab), None)
+            R.ev(d.sid_pdf, f"page {par['page']}, Table {par['table']}, block '{par['heading']}'",
+                 f"{par['heading']} (n = {par['n']}): {plab} {cnt}")
         return f"the {b['n']:,} respondents who answered '{plab}' to '{par['heading']}'"
     return f"all {b['n']:,} respondents"
 
 
-def _compose(top, allb, text, pcts, R):
+def _compose(top, allb, text, pcts, R, d=None):
     """Final-answer sentences for the frequency-table question types (only when the computation is complete)."""
     t = norm(text)
     b = top[0]
@@ -393,7 +399,7 @@ def _compose(top, allb, text, pcts, R):
         descs = []
         for x in pb[:2]:
             l, c, p = next(r for r in x["rows"] if r[2] is not None and round(r[2], 1) in pcts)
-            descs.append(f"{p:g}% is the '{l}' share in Table {x['table']} ('{x['heading']}'), {c:,} of {_who(x, allb)}")
+            descs.append(f"{p:g}% is the '{l}' share in Table {x['table']} ('{x['heading']}'), {c:,} of {_who(x, allb, R, d)}")
         same = pb[0]["heading"] == pb[1]["heading"] and pb[0]["n"] == pb[1]["n"]
         R.answer(f"{'Yes' if same else 'No'}. {descs[0]}, whereas {descs[1]}.")
         if not same:
@@ -403,9 +409,19 @@ def _compose(top, allb, text, pcts, R):
     if tot < n and (pcts or has(text, r"reconcil|add up|total across|unaccounted|gap")):
         gap = n - tot
         blank = [l for l, c, _ in b["rows"] if c is None]
-        R.answer(f"{head} gives n = {n:,}, but its {len(rows)} rows (" + ", ".join(f"{_lab(l)} {c:,}" for l, c, _ in rows)
-                 + f") sum to {tot:,}, so {gap:,} {'response is' if gap == 1 else 'responses are'} unaccounted for"
-                 + (f" (the {blank[0]} row has no count)" if blank else "") + ".")
+        par, plab = _parent(b, allb)
+        lead = head
+        if par:  # the block's n is itself a count in an earlier block (e.g. the 'Yes' households); cite that block too
+            _who(b, allb, R, d)
+            lead = (f"{n:,} households answered '{plab}' to '{par['heading']}' (Table {par['table']}, n = {par['n']:,}), "
+                    f"but {head}")
+            R.answer(f"{lead} has {len(rows)} rows (" + ", ".join(f"{_lab(l)} {c:,}" for l, c, _ in rows)
+                     + f") that sum to {tot:,}, so {gap:,} {'response is' if gap == 1 else 'responses are'} unaccounted for"
+                     + (f" (the {blank[0]} row has no count)" if blank else "") + ".")
+        else:
+            R.answer(f"{head} gives n = {n:,}, but its {len(rows)} rows (" + ", ".join(f"{_lab(l)} {c:,}" for l, c, _ in rows)
+                     + f") sum to {tot:,}, so {gap:,} {'response is' if gap == 1 else 'responses are'} unaccounted for"
+                     + (f" (the {blank[0]} row has no count)" if blank else "") + ".")
         fits = [x for x in (n, tot) if all(round(c / x * 100, 1) == p for _, c, p in rows)]
         l0, c0, _ = rows[0]
         if fits and fits[0] != n:
@@ -445,14 +461,14 @@ def _compose(top, allb, text, pcts, R):
             R.answer(f"Yes, all {c} would fit in a {k}-person pilot, with {k - c} places to spare." if c <= k else
                      f"No, {c} would not fit in a {k}-person pilot; they exceed it by {c - k}.")
         if has(text, r"share|percent|proportion"):
-            R.answer(f"They represent {fmt(c / n * 100, 2)}% of {_who(b, allb)}.")
+            R.answer(f"They represent {fmt(c / n * 100, 2)}% of {_who(b, allb, R, d)}.")
         return
     par, plab = _parent(b, allb)
     if par and has(text, r"whole|entire|headline|overall|all (households|respondents)|full sample"):
         l, c, p = next((r for r in rows if round(r[2], 1) in pcts), rows[0])
         R.answer(f"{fmt(c / par['n'] * 100, 2)}% of the whole sample ({c:,} of {par['n']:,} respondents) answered '{l}' to "
                  f"'{b['heading']}'.")
-        R.answer(f"The {p:g}% in Table {b['table']} uses a smaller denominator: {c:,} of {_who(b, allb)}.")
+        R.answer(f"The {p:g}% in Table {b['table']} uses a smaller denominator: {c:,} of {_who(b, allb, R, d)}.")
         return
     labs = {squash(l): (c, p) for l, c, p in rows}
     if has(text, r"how many") and set(labs) == {"yes", "no"}:

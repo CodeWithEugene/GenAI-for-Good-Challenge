@@ -158,7 +158,7 @@ def h_status(K):
     from collections import Counter
     B = K.B.values()
     act, st = Counter(b["rec"].get("is_active") for b in B), Counter(b["rec"].get("status") for b in B)
-    e = K.ev(K.rec, "all objects, fields is_active and status", f"is_active {dict(act)}; status {dict(st)}")
+    e = K.ev(K.rec, "all objects, fields is_active and status", f"is_active {tally(act, len(K.B))}; status {tally(st, len(K.B))}")
     K.R.fact(f"In the {len(K.B)} records: is_active values {dict(act)}; status values {dict(st)} [{e}].")
     g = K.guide(r"is_active")
     K.guide(r"No height|occupancy")

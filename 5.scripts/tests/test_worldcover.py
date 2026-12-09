@@ -59,6 +59,20 @@ def test_tile_naming_and_partial_coverage():
     assert 50 < cov["pct"] < 99
 
 
+def test_compare_evidence_states_each_edition_value():
+    from mqa.families import worldcover
+    names = ("cape_town_2020.tif", "cape_town_2021.tif", "municipalities.geojson", "ProductNotes.txt",
+             "ReadingGuide.md", "metadata.json", "DERIVATION.json")
+    sids = tuple(_sid(n) for n in names)
+    q = Question("t", "c", "d", "How much larger is the Tree cover area in the 2021 edition than in the 2020 edition?",
+                 "Compare 2020 v100 and 2021 v200 windows within the same Cape Town boundary.", sids)
+    R = Retrieval()
+    worldcover.retrieve(q, Sources(sids), R)
+    claims = [e[3] for e in R.evidence]
+    assert any("Tree cover (10) in 2020" in x and "km²" in x for x in claims)
+    assert any("Tree cover (10) in 2021" in x and "km²" in x for x in claims)
+
+
 def test_retrieve_reads_question_parameters():
     from mqa.families import worldcover
     sids = tuple(_sid(n) for n in ("ethekwini_north_2021.tif", "municipalities.geojson", "ProductNotes.txt",

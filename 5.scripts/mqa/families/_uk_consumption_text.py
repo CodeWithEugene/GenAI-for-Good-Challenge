@@ -40,7 +40,7 @@ def table_notes(c, g, t, force=False):
         key = ref.title()
         if key in nts:
             loc, txt = nts[key]
-            tag = c.R.ev(c.sid(g), f"sheet {loc}", f"{key}: {txt[:70]}")
+            tag = c.R.ev(c.sid(g), f"sheet {loc}", f"{key}: {txt[:130]}")
             c.R.note(f"{GEOS[g][2]} {t.sheet} cites {key} [{tag}]: {txt}")
     if t.coverage and force:
         c.R.note(f"{t.sheet} {t.coverage}.")
@@ -51,7 +51,10 @@ def method_notes(c):
     for pat in (r"only properties to which", r"range of 100 kwh"):
         hit = D.find_text(c.path(g), "Cover sheet", pat)
         if hit:
-            tag = c.R.ev(c.sid(g), f"sheet Cover sheet, cell {hit[0]}", hit[1][:88])
+            gr = re.search(r"gas consumption in the range of ([\d,]+ ?kWh to [\d,]+ ?kWh)", hit[1], re.I)
+            er = re.search(r"electricity the permitted range is ([\d,]+ ?kWh to [\d,]+ ?kWh)", hit[1], re.I)
+            claim = f"Permitted annual range: gas {gr.group(1)}; electricity {er.group(1)}" if gr and er else hit[1][:88]
+            tag = c.R.ev(c.sid(g), f"sheet Cover sheet, cell {hit[0]}", claim)
             c.R.note(f"{GEOS[g][2]} methodology [{tag}]: {hit[1]}")
 
 
@@ -98,6 +101,8 @@ def ans_compare_geo(c, metric, base, other, info):
                f"{kwh(vb)} in {_geo(base)}.")
     c.R.answer(f"{_geo(other)} is therefore {fmt(abs(d) / vb * 100, 2)}% {'higher' if d > 0 else 'lower'} than "
                f"{_geo(base)} ({fmt(abs(d), 1)} kWh), with {_geo(base)} as the baseline.")
+    c.R.answer("The two come from separate geographic workbooks with different population bases, so this compares matched "
+               "sample means, not all homes.")
 
 
 def ans_weighted_mean(c, g, t, y, rows, E, N):
@@ -173,7 +178,7 @@ def ans_rounding(c, g, vals):
     c.R.answer(f"No: the publication says consumption values up to {y1} are rounded to the nearest {r} kWh and are provided "
                f"unrounded from {y2} onwards{extra}, so the rule changed with the {y2} figures.")
     c.R.answer(f"The {ye} values therefore carry no real decimal precision (the {_geo(g)} all-dwellings mean {c.fuel} for {ye} is "
-               f"stored as {fmt(ve, 0)} kWh), whereas {yl} values are stored unrounded (e.g. {vl!r} kWh, displayed as {dl}), so "
+               f"stored as {fmt(ve, 0)} kWh), whereas {yl} values are stored unrounded (e.g. {kwh(vl)} to one decimal, displayed as {dl}), so "
                f"showing both years with the same long decimals would imply false precision.")
 
 

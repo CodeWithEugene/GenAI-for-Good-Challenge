@@ -298,7 +298,7 @@ def calibration(c: Ctx):
     thin = c.cite(r"thin film", lead="Limitation: ")
     c.cite(r"power matrix datasets", note=True)
     rev = c.cite(r"under review", lead="Roll-out status: ")
-    upd = find(c.D, r"once published", r"will be updated")
+    upd = c.cite(r"once published", r"will be updated", lead="Roll-out status: ")
     m = re.search(r"less than (\d+(?:\.\d+)?%) (in [a-z ]+? cases)?.*?over (\d+(?:\.\d+)?%)", res.text) if res else None
     mods = re.search(r"power output of the (.+?) modules", res.text) if res else None
     if m and mods and rev and upd:

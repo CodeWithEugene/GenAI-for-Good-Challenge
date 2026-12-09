@@ -197,7 +197,8 @@ def do_classes(c):
     c.R.fact("All classification codes present: " + ", ".join(f"{k}: {v:,}" for k, v in cc.items()) + ".")
     named = [k for k in codes if re.search(r"(?:code|class|labell?ed)[- ]?" + str(k) + r"\b", c.t)]
     if named:
-        cnt = " and ".join(f"{cc.get(k, 0):,} records have code {k}" for k in named)
+        cnt = " and ".join(f"{cc.get(k, 0):,} records have code {k} ({fmt(cc.get(k, 0) / total * 100, c.nd)}% of "
+                           f"{total:,})" for k in named)
         c.R.answer(f"Across the complete point file of {total:,} records, {cnt}.")
         m = re.search(r"(?:percentage|share|proportion)[^?]*?code[- ]?(\d+)", c.t)
         if m and int(m.group(1)) in cc:
@@ -207,7 +208,8 @@ def do_classes(c):
     if named and rename:
         c.R.answer(f"No, you cannot confidently rename code {named[0]} from this packet: neither Analysis.md nor the publisher "
                    f"metadata defines the classification codes, and Analysis.md says not to infer a semantic label for an "
-                   f"unexplained classification code.")
+                   f"unexplained classification code; code {named[0]} is also not a standard ASPRS LAS "
+                   f"{D.las_header(c.sid[D.LAZ])['version']} class.")
     if has(c.q.question, r"rename|tree|label|semantic|mean"):
         c.R.note("Cannot confidently rename it: the packet (Analysis.md, publisher metadata) gives no definition of these "
                  "classification codes (in the ASPRS LAS 1.2 specification codes 13-31 are reserved, with no standard "
@@ -287,7 +289,10 @@ def _caveats(c):
         if c.R.answers:
             c.R.answer("No, it should not be labelled tree-canopy cover: a raw DSM-DTM difference at or above the threshold "
                        "marks any raised surface (buildings, structures, vessels, vegetation or outliers), the packet carries "
-                       "no land-cover classification, and Analysis.md says not to infer a semantic label the data do not give.")
+                       "no land-cover classification, and Analysis.md describes the study areas as organiser-authored "
+                       "hypothetical geometry, not official parcels, roads or administrative districts.")
+        c.an_note("organiser-authored", "StudyAreas is organiser-authored hypothetical geometry, not official parcels, roads "
+                  "or administrative districts.")
     if has(t, r"obstruct|bus|route|clearance"):
         c.R.note("Not enough to say the route is obstructed: the DSM is the top surface, so a >= threshold difference does not "
                  "show whether there is clearance beneath (overhangs, bridges, canopy) or whether it lies in a carriageway; raw "
@@ -298,6 +303,8 @@ def _caveats(c):
                        "surface, so a height difference does not show whether there is clearance underneath or whether the "
                        "raised surface is in the carriageway, raw values include outliers, and the corridor is "
                        "organiser-authored hypothetical geometry, not an official road alignment.")
+        c.an_note("organiser-authored", "StudyAreas is organiser-authored hypothetical geometry, not official parcels, roads "
+                  "or administrative districts.")
     if has(t, r"square-?met|m² estimate|m2 estimate"):
         c.R.note("Point counts are numbers of point records, not areas: density varies with flight-strip overlap and returns, "
                  "so a record count cannot be turned into a square-metre estimate.")

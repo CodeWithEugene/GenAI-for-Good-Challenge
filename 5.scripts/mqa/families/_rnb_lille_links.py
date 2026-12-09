@@ -50,7 +50,8 @@ def h_addr_building(K):
         A = K.B[i]["addrs"]
         src = Counter(a.get("source") for a in A)
         noban = [a["id"] for a in A if not a.get("ban_id")]
-        e = K.ev(K.rec, f"[rnb_id={i}].addresses[].source and .ban_id", f"{len(A)} address links, sources {dict(src)}")
+        e = K.ev(K.rec, f"[rnb_id={i}].addresses[].source and .ban_id", f"{len(A)} address links: " + ", ".join(f"{c} from {s}" for s, c in src.items())
+                 + f"; {len(noban)} without ban_id")
         K.R.fact(f"{i} has {len(A)} address links: " + ", ".join(f"{c} from source {s}" for s, c in src.items())
                  + f"; {len(noban)} have no ban_id (null) [{e}]" + (f": {', '.join(noban)}." if noban else "."))
         named = {m.lower(): m for m in src}

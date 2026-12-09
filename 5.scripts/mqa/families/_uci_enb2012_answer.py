@@ -35,11 +35,12 @@ def _answer_compare(c, filters, cmp_var, v1, v2, grp, ys, others):
         c.R.answer(f"That is {'an increase' if b > a else 'a decrease'} of {fmt(abs(b - a))}, or {fmt(abs(pct))}% "
                    f"relative to the {cmp_var} = {C.num(v1)} value.")
         first = False
-    if not has(c.t, r"matched|same .*setting|held constant|like-for-like|confound|fair comparison"):
-        return
+    asked = has(c.t, r"matched|same .*setting|held constant|like-for-like|confound|fair comparison")
     yn = C.yesno(c.t)
     s1 = lambda f, g: sorted({C.num(r[f]) for r in g}, key=float)
     diff = [f for f in others if s1(f, g1) != s1(f, g2)]
+    if not asked and not diff:  # unasked: caveat only when the groups really differ in other features
+        return
     if not diff:
         c.R.answer(f"{'Yes, i' if yn else 'I'}t is a matched comparison: both groups contain the same settings of "
                    f"{C.listing(others)}.")

@@ -80,6 +80,15 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                f"{fmt(r['solde_net_annuel'], 0)} ({fmt(r['plantes_annuel'], 0)} - {fmt(-r['abattus_annuel'], 0)}); "
                f"cumulative net since 2020 (solde_net_cumule) = {fmt(r['solde_net_cumule'], 0)} [{tag}]")
 
+    upd = None  # (year, "month year") of the publisher's stated update, read from the guide text
+    if guide_sid:
+        mg = re.search(r"the (\d{4}) data\s+were updated in (\w+ \d{4})",
+                       (DATA / manifest()[guide_sid]["File"]).read_text(encoding="utf-8"))
+        upd = (int(mg[1]), mg[2]) if mg else None
+
+    def upd_note(y):
+        return f" The {y} entry was updated in {upd[1]}, per the publisher description." if upd and upd[0] == y else ""
+
     latest = years_all[-1]
     cum_latest = by_year[latest]["solde_net_cumule"]
     asked = hypo = changed = False
@@ -108,7 +117,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
             R.answer(f"That {'would pass' if d > 0 else 'would just meet' if d == 0 else 'would not pass'} the "
                      f"{fmt(bench, 0)} benchmark" + (f", being {fmt(abs(d), 0)} trees {'above' if d > 0 else 'below'} it."
                                                     if d else "."))
-        R.answer("The added plantings and removals are hypothetical assumptions, not published observations.")
+        R.answer("The added plantings and removals are hypothetical assumptions, not published observations."
+                 + upd_note(base_y))
 
     # benchmark comparison of the latest cumulative entry
     elif has(t, r"benchmark|target|comparison") and nums:
@@ -123,7 +133,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                f"{fmt(abs(d), 0)} trees {'above' if d >= 0 else 'below'} it.")
         R.answer(f"The published {y} cumulative net entry is {fmt(c, 0)} trees, which is {fmt(c / bench * 100, 1)}% of "
                  f"the {fmt(bench, 0)} benchmark" + (f", {fmt(abs(d), 0)} trees {'above' if d > 0 else 'below'} it."
-                                                    if d else ", exactly equal to it."))
+                                                    if d else ", exactly equal to it.") + upd_note(y))
 
     # change in cumulative between two entries, reconciled with annual nets
     if has(t, r"go up|increase|between|change|reconcil") and len(qyears) >= 2:
@@ -147,7 +157,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         listing = " and ".join(f"{fmt(by_year[y]['solde_net_annuel'], 0)} ({y})" for y in mids)
         if s == c1 - c0:
             R.answer(f"This reconciles exactly with the intervening annual net entries, {listing}, which sum to "
-                     f"{fmt(s, 0)}.")
+                     f"{fmt(s, 0)}." + upd_note(y1))
         else:
             R.answer(f"The intervening annual net entries, {listing}, sum to {fmt(s, 0)}, which differs from the "
                      f"cumulative increase by {fmt(abs(s - (c1 - c0)), 0)} trees.")
@@ -173,7 +183,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                  f"{fmt(net, 0)} trees.")
         R.answer(f"Gross planting is larger than the net figure because removals are subtracted"
                  + (f"; the net matches the published {last['annee']} cumulative net of "
-                    f"{fmt(last['solde_net_cumule'], 0)}." if net == last["solde_net_cumule"] == sn else "."))
+                    f"{fmt(last['solde_net_cumule'], 0)}." if net == last["solde_net_cumule"] == sn else ".")
+                 + upd_note(last["annee"]))
 
     # someone summed the cumulative column
     if has(t, r"cumulative") and has(t, r"\badded\b|\badding\b|\bsumm(ed|ing)\b|\bevery\b"):
@@ -190,7 +201,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                  f"which is already the running net of trees planted minus trees removed since {years_all[0]}.")
         R.answer(f"Adding every cumulative entry gives {fmt(bad, 0)}, which counts earlier years again in each later "
                  f"entry" + (f"; the annual net entries sum to the same {fmt(cum_latest, 0)}." if sn_all == cum_latest
-                             else "."))
+                             else ".") + upd_note(latest))
 
     for y in qyears:
         if y in by_year and not hypo and not changed and (has(t, r"planted|removed|removals|net addition") or not asked):
@@ -218,7 +229,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         R.note(f"Catalogue last-modified timestamp {m.get('modified')} [{mod}] is not the observation year.")
     if guide_sid:
         g = R.ev(guide_sid, "paragraph 1 (flows, stock, negative removals, June 2025 update)",
-                 "annual counts are flows; cumulative net is a stock; CSV stores removals negative")
+                 "annual counts are flows; cumulative net is a stock; CSV stores removals negative"
+                 + (f"; {upd[0]} data updated {upd[1]}" if upd else ""))
         R.note(f"SourceGuide [{g}]: annual planting/removal counts are flows; the cumulative net column is a stock "
                f"accumulated since 2020; the CSV stores removals with a negative sign; the 2025 data were updated in "
                f"June 2025; hypothetical assumptions in questions are not observations.")

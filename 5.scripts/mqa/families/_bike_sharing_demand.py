@@ -54,9 +54,9 @@ def h_budget(c):
     rows = c.d[c.d.dteday.isin(c.dates)]
     cas, reg = int(rows.casual.sum()), int(rows.registered.sum())
     active = int((rows.cnt > 0).sum())
-    e = c.ev(DAY, f"dteday {', '.join(c.dates)}, columns casual, registered, cnt",
-             "; ".join(f"{r.dteday}: cas {r.casual}, reg {r.registered}" for r in rows.itertuples())[:90])
-    for r in rows.itertuples():
+    for r in rows.itertuples():  # one locator per date
+        e = c.ev(DAY, f"dteday={r.dteday}, instant {r.instant}, columns casual, registered, cnt",
+                 f"casual {r.casual}, registered {r.registered}, cnt {r.cnt}")
         c.R.fact(f"{r.dteday}: casual {r.casual}, registered {r.registered}, cnt {r.cnt} (day.csv) [{e}].")
     tot = pc * cas + pr * reg + pf * active
     c.R.fact(f"Casual: {cas:,} x {pc:g} = {fmt(pc * cas, c.nd)}; registered: {reg:,} x {pr:g} = {fmt(pr * reg, c.nd)}; "
@@ -117,7 +117,7 @@ def h_extreme_day(c):
         if cov["absent"] and re.search(r"clos|proof|shut|missing", c.t):
             c.R.fact(f"No, the missing hourly rows are not proof of closure: {_no_proof(c, cov)}.")
     if re.search(r"unique|visitor|people|customer|person", c.t):
-        c.R.note(f"Readme: cnt = '{c.rf.get('cnt', '')}', casual = '{c.rf.get('casual', '')}' [{c.ev_readme('cnt', 'cnt counts rental bikes')}]. "
+        c.R.note(f"Readme: cnt = '{c.rf.get('cnt', '')}', casual = '{c.rf.get('casual', '')}' [{c.ev_readme('cnt', 'cnt: ' + c.rf.get('cnt', ''))}]. "
                  "There is no customer identifier, so counts are rentals, not unique visitors.")
     hits = c.d[c.d[col] == v]
     if len(hits) == 1:
@@ -251,7 +251,7 @@ def h_date_flags(c):
                  f"{r.workingday} in day.csv [{e}]; hour.csv rows for the date carry workingday = {hw}. So it is {verdict}{why}.")
     for f in ("workingday", "holiday"):
         if c.rf.get(f):
-            c.R.note(f"Readme: {f} = '{c.rf[f]}' [{c.ev_readme(f, (f + ': ' + c.rf[f])[:88])}].")
+            c.R.note(f"Readme: {f} = '{c.rf[f]}' [{c.ev_readme(f, (f + ': ' + c.rf[f])[:240])}].")
     r = c.day(c.dates[0]) if len(c.dates) == 1 else None
     if r is None:
         return True

@@ -48,5 +48,10 @@ def test_figure_ocr_reads_labels_and_legend():
     assert "8 labels" in out and ">5" in out and "red" in out
 
 
+def test_headline_names_wrong_place_of_draft():
+    out = _ask("Our draft says '71% of road deaths in Kenya were pedestrians'. Check the 71% finding and give a headline.")
+    assert "not in Kenya as a whole" in out and "2012-2018" in out
+
+
 def test_unknown_question_falls_back():
     assert "EVIDENCE" in _ask("What does the report say about speed governors?")

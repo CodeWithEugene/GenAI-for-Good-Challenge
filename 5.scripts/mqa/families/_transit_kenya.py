@@ -270,7 +270,8 @@ def _national_time(text, d, R) -> bool:
         v, hit = vals[s]
         rng = re.search(re.escape(f"{v}") + r" minutes \[([^\]]*)\]", hit[0])
         R.fact(f"National mean travel time, scenario {s} ({labels.get(s, '')}): {v} minutes"
-               f"{' [' + rng.group(1) + ']' if rng else ''} [{d.cite(R, hit, f'national mean travel time S{s} = {v} min')}]")
+               f"{' [' + rng.group(1) + ']' if rng else ''} "
+               f"[{d.cite(R, hit, f'national mean travel time S{s} = {v} min', merge=True)}]")
     if len(sc) >= 2:
         a, b = vals[sc[0]][0], vals[sc[1]][0]
         hi, lo = (sc[0], sc[1]) if a >= b else (sc[1], sc[0])
@@ -301,9 +302,10 @@ def _two_hour_list(text, d, R) -> bool:
     split = lambda s: [x.strip() for x in re.split(r",\s*(?:and\s+)?|\s+and\s+", s) if x.strip()]
     b, a = split(base.group(2)), split(add.group(1))
     R.fact(f"Counties with mean travel time > 2 hours under the {base.group(1)} scenario (vehicle only): "
-           f"{', '.join(b)} ({len(b)} counties) [{d.cite(R, h1, f'{len(b)} counties >2 h, vehicle only')}].")
+           f"{', '.join(b)} ({len(b)} counties) "
+           f"[{d.cite(R, h1, f'{len(b)} counties >2 h, vehicle only: ' + ', '.join(b), merge=True)}].")
     R.fact(f"Counties added under the pragmatic scenario: {', '.join(a)} ({len(a)} more, {len(a) + len(b)} in total) "
-           f"[{d.cite(R, h2, 'pragmatic adds ' + ', '.join(a))}]. Quote: \"{h2[0]}\"")
+           f"[{d.cite(R, h2, 'pragmatic adds ' + ', '.join(a), merge=True)}]. Quote: \"{h2[0]}\"")
     labels, roles = scenario_labels(d)
     if a and b and base.group(1) in roles and "pragmatic" in roles:
         R.answer(f"{_join(a)} join the list. Under {_sname(roles[base.group(1)], labels, roles)}, {len(b)} counties had a "
@@ -324,9 +326,9 @@ def _national_pop(text, d, R) -> bool:
     m_in = re.search(r"([\d.]+) million people or ([\d.]+)% \[range ([^\]]*)\]", h_in[0])
     m_out = re.findall(r"([\d.]+) million people \(([\d.]+)%\)", h_out[0])[-1]
     R.fact(f"Pragmatic scenario, within 1 hour: {m_in.group(1)} million people, {m_in.group(2)}% (range "
-           f"{m_in.group(3)}) [{d.cite(R, h_in, f'{m_in.group(1)} M ({m_in.group(2)}%) within 1 h, pragmatic')}].")
+           f"{m_in.group(3)}) [{d.cite(R, h_in, f'{m_in.group(1)} M ({m_in.group(2)}%) within 1 h, pragmatic', merge=True)}].")
     R.fact(f"Pragmatic scenario, beyond 2 hours (marginalised): {m_out[0]} million people, {m_out[1]}% "
-           f"[{d.cite(R, h_out, f'{m_out[0]} M ({m_out[1]}%) beyond 2 h, pragmatic')}].")
+           f"[{d.cite(R, h_out, f'{m_out[0]} M ({m_out[1]}%) beyond 2 h, pragmatic', merge=True)}].")
     gap_pct = 100 - float(m_in.group(2)) - float(m_out[1])
     line = (f"Not complementary: within-1-hour and beyond-2-hours leave out the 1–2 hour band; 100 − {m_in.group(2)} − "
             f"{m_out[1]} = {fmt(gap_pct, 1)}% of the population")
@@ -342,8 +344,9 @@ def _national_pop(text, d, R) -> bool:
         if has(text, r"complement"):
             extra = (f" (roughly {fmt(tot - float(m_in.group(1)) - float(m_out[0]), 1)} million of {tot:g} million "
                      f"people)" if h_tot else "")
-            R.answer(f"No, they are not complementary: together they leave out the 1–2 hour band, about "
-                     f"{fmt(gap_pct, 1)}% of the population{extra}.")
+            R.answer(f"No, they are not complementary: the complement of the {m_in.group(2)}% within one hour is "
+                     f"{fmt(100 - float(m_in.group(2)), 1)}% outside one hour, so the two groups leave out the 1–2 hour band, "
+                     f"about {fmt(gap_pct, 1)}% of the population{extra}.")
     h12 = d.find(r"living beyond the 1-hour travel time for the most pragmatic")
     if h12:
         R.fact(f"The paper's own outside-1-hour figure: \"{h12[0]}\" [{d.cite(R, h12, 'beyond 1 h = over 6 M (12.6%)')}]")
@@ -388,16 +391,18 @@ def _sdg(text, d, R) -> bool:
                        f"{name}: data year {yr.group(1)}")
             R.fact(f"Table 2: SDG {r['sdg']} indicator {r['code']} '{name}' (definition: "
                    f"{r['text'][:yr.start()].strip()}) uses data from {yr.group(1)} [{tag}].")
-            matched.append((name, r["code"], yr.group(1)))
+            # the table's short label can hide the measure, so add the plain name when the definition says 'age of five'
+            plain = bool(re.search(r"age of five", r["text"][:yr.start()]))
+            matched.append((name, r["code"], yr.group(1), plain))
     d.quote(R, r"significant at p <0\.05 except", "all correlations significant except under-five mortality")
     sig = d.find(r"significant at p <0\.05 except")
     qy = re.search(r"\b(20\d\d)\b", text)
     ns = re.search(r"except for the (.+?) \(p = ([\d.]+)\)", sig[0]) if sig else None
     thr = re.search(r"significant at p <\s?([\d.]+)", sig[0]) if sig else None
     if len(matched) >= 2 and qy and ns and thr:
-        verdict = "Yes" if all(y == qy.group(1) for _, _, y in matched) else "No"
-        R.answer(f"{verdict}: " + "; ".join(f"'{nm}' (indicator {code}) uses {y} data" for nm, code, y in matched)
-                 + " (Table 2).")
+        verdict = "Yes" if all(y == qy.group(1) for _, _, y, _ in matched) else "No"
+        R.answer(f"{verdict}: " + "; ".join(f"'{nm}' ({'under-five mortality, ' if pl else ''}indicator {code}) uses {y} data"
+                                            for nm, code, y, pl in matched) + " (Table 2).")
         R.answer(f"The non-significant correlation was {ns.group(1)} (p = {ns.group(2)}); the other indicators were all "
                  f"significant at p < {thr.group(1)}.")
     hit = d.find(r"data used to define the indicators were obtained")

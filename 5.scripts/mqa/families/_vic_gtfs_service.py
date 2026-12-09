@@ -200,8 +200,8 @@ def h_transfer_empty(g) -> None:
                        f"{sname}) is a trip-specific transfer_type 4 in-seat continuation for that one trip pair, not a "
                        "walking transfer, and its blank min_transfer_time is an empty field, not zero seconds (the "
                        "reading guide says empty numeric fields are not zero).")
-            g.R.answer(f"{sname} has {len(at):,} separate transfer records in transfers.txt, each covering only its "
-                       "own trips, so this record sets no rule for every connection there.")
+            g.R.answer(f"Stop {r.from_stop_id} ({sname}) appears in {len(at):,} separate transfer records in transfers.txt, "
+                       "each covering only its own trips, so this record sets no rule for every connection there.")
     g.R.fact(f"Whole file: {len(tf):,} transfer records; transfer_type counts "
              + ", ".join(f"{k}: {v:,}" for k, v in tf.transfer_type.value_counts().sort_index().items())
              + f"; min_transfer_time blank in {int((tf.min_transfer_time == '').sum()):,}.")
@@ -333,8 +333,8 @@ def h_day_exception(g) -> None:
         g.R.answer(f"On {nice_date(d)}, calendar_dates.txt {' and '.join(changes)}, so after exceptions {svc}, giving "
                    f"{len(act):,} active trip IDs.")
         g.R.answer(f"Using the ordinary {DAYS[d.weekday()].title()} flags and ignoring exceptions would select services "
-                   f"{_and(sorted(sv['base']))}, giving {n_base:,} trip IDs ({n_base - len(act):,} more than the "
-                   f"{len(act):,} actually active).")
+                   f"{_and(sorted(sv['base']))}, giving {n_base:,} trip IDs, which is {n_base - len(act):,} more than the "
+                   f"{len(act):,} trip IDs actually active.")
     _calendar_note(g)
 
 

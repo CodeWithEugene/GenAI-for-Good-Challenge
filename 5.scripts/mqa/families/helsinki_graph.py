@@ -15,6 +15,11 @@ from . import _helsinki_graph_inv as inv
 from ._helsinki_graph_data import ATTR, DB_FILE, GUIDE, PROJ, con, edge_stats, guide_sentence, label_counts
 
 
+def _clip(s: str, n: int = 88) -> str:
+    """Evidence claim of at most about n characters, cut at a word boundary instead of mid-word."""
+    return s if len(s) <= n else s[:n].rsplit(" ", 1)[0] + " ..."
+
+
 def match(q: Question) -> bool:
     return Sources(q.source_ids).has(DB_FILE)
 
@@ -42,7 +47,7 @@ class Ctx:
         self._seen.add((name, pattern))
         i, s = guide_sentence(self.S.text(name), pattern)
         if s:
-            t = self.R.ev(self.S.sid(name), f"{para_word} {i}", s[:88])
+            t = self.R.ev(self.S.sid(name), f"{para_word} {i}", _clip(s))
             self.R.note(f"{name}: \"{s}\" [{t}]")
 
     def gnote(self, pattern):
@@ -59,7 +64,7 @@ class Ctx:
         val = str(json.loads(self.S.text(PROJ)).get("coverage", {}).get(key, ""))
         s = next((x for x in re.split(r"(?<=\.)\s+", val) if re.search(pattern, x, re.I)), "")
         if s:
-            t = self.R.ev(self.S.sid(PROJ), f"coverage.{key}", s[:88])
+            t = self.R.ev(self.S.sid(PROJ), f"coverage.{key}", _clip(s))
             self.R.note(f"{PROJ} coverage.{key}: \"{s}\" [{t}]")
 
 

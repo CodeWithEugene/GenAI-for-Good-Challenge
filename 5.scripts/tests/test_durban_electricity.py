@@ -86,3 +86,6 @@ def test_composed_answers_and_partial_fallback():
     d = draft("From 2014/2015 to 2015/2016, did sales and purchases move in the same direction?")
     assert d.startswith("No,") and "1.99%" in d and "1.32%" in d
     assert draft("What was energy sold in 2020/2021?") == ""  # overview only: no composed answer
+    assert "stores this growth" not in d  # stored fraction only when the question asks for it
+    assert "stores this growth" in draft("How much did energy sold grow in 2018/2019 relative to 2017/2018? "
+                                         "Report an ordinary percentage.")

@@ -127,7 +127,8 @@ def h_missing_global(c: Ctx):
     if hm is not None:
         e = c.ev_meta("data.has_missing_values", f"has_missing_values = {hm}")
         c.R.fact(f"Publisher metadata says has_missing_values = '{hm}' [{e}]; this describes blank cells, not absent hourly rows.")
-    e2 = c.ev(HOUR, "dteday and hr columns grouped by date", f"{s['absent']} absent date-hour pairs on {s['affected']} dates")
+    e2 = c.ev(HOUR, "dteday and hr columns grouped by date",
+              f"{s['expected']:,} possible pairs, {s['rows']:,} rows: {s['absent']} absent, on {s['affected']} dates")
     c.R.fact(f"No, not every date has all 24 hour labels: {s['dates']} dates x 24 = {s['expected']:,} possible date-hour "
              f"pairs, hour.csv has {s['rows']:,} rows, so {s['absent']} date-hour pairs are absent, on {s['affected']} "
              f"affected dates [{e2}]. Dates with no hourly row at all: {s['zero_row_dates']}.")
@@ -163,8 +164,10 @@ def h_date_coverage(c: Ctx):
             continue
         lab, ab = B.long_date(iso), B.labels_text(cov["absent"])
         if drop:
-            c.R.answer(f"No, the hourly export did not drop {lab} altogether: hour.csv has {cov['rows']} hourly rows "
-                       f"for that date, and {ab}.")
+            c.R.answer(f"No, the hourly export did not drop {lab} ({iso}) altogether: hour.csv has {cov['rows']} hourly "
+                       f"rows for that date, and the labels present are {B.ranges(cov['hours'])}; {ab}"
+                       + (f". day.csv carries that date with cnt {dr['cnt']:,} rentals, which equals the sum of those "
+                          f"{cov['rows']} hourly rows" if dr is not None else "") + ".")
         elif asks_rows or asks_ends:
             c.R.answer(f"For {lab}, hour.csv has {cov['rows']} hourly rows, with first hour label {cov['hours'][0]} "
                        f"and last hour label {cov['hours'][-1]}; {ab}" + (" and those unrecorded hours are not filled in."
@@ -219,7 +222,8 @@ def h_annual(c: Ctx):
     htot = c.h.groupby("yr").cnt.sum()
     ymap = {int(k): v for k, v in re.findall(r"(\d)\s*:\s*(\d{4})", c.rf.get("yr", ""))}
     lab = {k: ymap.get(int(k), f"yr={k}") for k in tot.index}
-    e = c.ev(DAY, "cnt summed by yr", "; ".join(f"{lab[k]}: {int(v):,}" for k, v in tot.items()))
+    e = ", ".join(c.ev(DAY, f"yr={k} (instant {g.instant.min()} to {g.instant.max()}), cnt column summed",
+                       f"{lab[k]}: {len(g)} daily records, total cnt {int(g.cnt.sum()):,}") for k, g in c.d.groupby("yr"))
     c.R.fact("Recorded annual rentals (sum of day.csv cnt): " + "; ".join(f"{lab[k]} = {int(v):,}" for k, v in tot.items())
              + f" [{e}]. hour.csv gives the same totals: " + ", ".join(f"{int(v):,}" for v in htot) + ".")
     ks = list(tot.index)

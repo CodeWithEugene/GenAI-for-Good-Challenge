@@ -103,8 +103,9 @@ def _phase(S, R, path, wb):
     p = M.project_info(path)
     t = R.ev(S.sid(IFC), f"IfcProject #{p['id']} '{p['name']}', attribute Phase", f"Phase = '{p['phase']}'")
     fn = M.header(path)["FILE_NAME"].split(",")
+    t2 = R.ev(S.sid(IFC), "header FILE_NAME, timestamp field", f"export timestamp {fn[1].strip(chr(39) + ' ')}")
     R.fact(f"IfcProject.Phase = '{p['phase']}' (Estonian 'eelprojekt' = preliminary design) [{t}]; the export "
-           f"header FILE_NAME timestamp is {fn[1].strip()} . The file does not label itself as as-built.")
+           f"header FILE_NAME timestamp is {fn[1].strip()} [{t2}]. The file does not label itself as as-built.")
     if wb:
         hdr = next(((r, v) for r, v in M.workbook_rows(wb, T.SHEET) if v.get("F") == "Näide"), None)
         if hdr:
@@ -127,6 +128,7 @@ def _guide(S, R):
 def _security(S, R, path, s, wb):
     vals = [M.ar(x, "125") for x in M.spaces(path)]
     n = sum(v == M.ar(s, "125") for v in vals)
+    R.ev(S.sid(IFC), ploc(s, "125_Turvatsoon"), f"{s['name']} 125_Turvatsoon = '{M.ar(s, '125')}'; same on {n} of {len(vals)}")
     R.fact(f"{n} of {len(vals)} spaces have AR_Ruum.125_Turvatsoon = '{M.ar(s, '125')}', so the value is an unset "
            f"default, not a zone assignment; it does not state that access is unrestricted or public.")
     if wb and (rq := M.requirement(wb, T.SHEET, "125")):

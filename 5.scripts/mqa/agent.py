@@ -160,6 +160,15 @@ def parse_answer(text: str, valid_tags: list[str]) -> tuple[str, list[str]]:
     answer, _, ev2 = answer.partition("EVIDENCE:")                   # evidence written inside the answer
     ev = ev or ev2
     answer = re.sub(r"\s*\[[A-Za-z0-9_.!:-]+\]", "", answer)       # drop inline tags
+    if "{" in answer:  # a leaked python repr such as {'solid dot': 2, 'x': 8} -> "solid dot 2, x 8"
+
+        def _flat(match):
+            items = re.findall(r"'([^']+)'\s*(?::\s*([^,}]+))?", match.group(0))
+            return " " + ", ".join((_k + " " + _v.strip().strip("'") if _v and _v.strip() else _k) for _k, _v in items) + " "
+
+        answer = re.sub(r"\{[^{}]*\}", _flat, answer)
+        answer = re.sub(r"\s{2,}", " ", answer)
+        answer = re.sub(r"\s+([.,;:])", r"\1", answer).strip()
     answer = re.sub(r"^#+\s*", "", answer, flags=re.M)             # no markdown headings in an answer
     answer = re.sub(r"\s+", " ", answer).strip()
     tags = [t for t in re.findall(r"[A-Za-z0-9_.!:-]+", ev) if t in valid_tags]

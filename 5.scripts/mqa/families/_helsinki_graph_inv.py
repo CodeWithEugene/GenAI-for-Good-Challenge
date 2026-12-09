@@ -416,7 +416,7 @@ def brief(C, oid, tags, t):
     C.R.answer(f"Based on what is recorded, {_oname(oid)} " + (", ".join(segs[:-1]) + ", " + segs[-1]
                                                               if len(segs) > 1 else segs[0]) + ".")
     if caveats:
-        C.R.answer(caveats[0][0].upper() + _join(caveats)[1:] + ".")
+        C.R.answer(" ".join(c[0].upper() + c[1:] + "." for c in caveats))
 
 
 def _int(v):
@@ -451,6 +451,7 @@ def _access_answer(C, oid, tags):
         if "access" not in missing:
             return
         kind = tags.get("leisure") or tags.get("amenity") or "site"
-        C.R.answer(f"No. {on} is tagged {main}, but it has no {_join(missing)} tag, so this record alone cannot "
+        gone = ", ".join(missing[:-1]) + " or " + missing[-1] if len(missing) > 1 else missing[0]
+        C.R.answer(f"No. {on} is tagged {main}, but it has no {gone} tag, so this record alone cannot "
                    f"establish that it is an unrestricted public {kind.replace('_', ' ')}; absent tags are unknowns, "
                    f"not evidence of open access.")

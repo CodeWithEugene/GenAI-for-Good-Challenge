@@ -111,7 +111,7 @@ def _cat_lines(c: Ctx, g, t, labels, year, metrics=("count", "mean", "median")):
     st = _stats(c, g, t, labels, year, metrics)
     addrs = [x[1] for lab in st for x in st[lab].values() if x]
     claim = "; ".join(f"{lab} " + ", ".join(f"{m} {fmt(x[0], 1 if m != 'count' else 0) if isinstance(x[0], (int, float)) else x[0]}"
-                                            for m, x in st[lab].items() if x) for lab in st)[:88]
+                                            for m, x in st[lab].items() if x) for lab in st)[:130]
     tag = c.ev(g, t, addrs, f"{year} {claim}") if addrs else None
     lines = [f"{GEOS[g][2]}, {year}, {t.sheet} ({t.title.split('[')[0].strip()}): " +
              "; ".join(_desc(c, g, t, lab, m, x) for lab in st for m, x in st[lab].items() if x) + (f" [{tag}]" if tag else "")]
@@ -214,7 +214,9 @@ def sk_compare_geo(c: Ctx):
     for g in ("EW", "SC"):
         hit = D.find_text(c.path(g), "Cover sheet", r"used as the population")
         if hit:
-            c.R.note(f"{GEOS[g][2]} methodology (Cover sheet {hit[0]}): {hit[1][:260]}")
+            tag = c.R.ev(c.sid(g), f"sheet Cover sheet, cell {hit[0]}", f"{GEOS[g][2]} population base: {hit[1][:75]}")
+            c.R.note(f"{GEOS[g][2]} methodology (Cover sheet {hit[0]}) [{tag}]: {hit[1][:260]}")
+    _guide_note(c, r"separate geographic")
 
 
 def sk_weighted_mean(c: Ctx):
@@ -332,7 +334,8 @@ def sk_periods(c: Ctx):
     for pat in (r"gas years? from", r"electricity years"):
         hit = D.find_text(p, "Cover sheet", pat)
         if hit:
-            tag = c.R.ev(c.sid(g), f"sheet Cover sheet, cell {hit[0]}", hit[1][:88])
+            ex = re.search(r"the (?:gas|electricity) year .*", hit[1], re.I)  # claim states the dated period
+            tag = c.R.ev(c.sid(g), f"sheet Cover sheet, cell {hit[0]}", (ex.group(0) if ex else hit[1])[:110])
             c.R.fact(f"{hit[1]} [{tag}]")
     hit = D.find_text(p, "Cover sheet", r"earlier gas years")
     if hit:
@@ -348,7 +351,8 @@ def sk_rounding(c: Ctx):
         for pat in (r"consumption values up to", r"sample sizes up to"):
             hit = D.find_text(p, "Cover sheet", pat)
             if hit:
-                tag = c.R.ev(c.sid(g), f"sheet Cover sheet, cell {hit[0]}", hit[1][:88])
+                ex = re.search(r"(?:consumption values|sample sizes) up to .*", hit[1], re.I)  # claim states the rule
+                tag = c.R.ev(c.sid(g), f"sheet Cover sheet, cell {hit[0]}", (ex.group(0) if ex else hit[1])[:120])
                 m = re.search(r"up to (\d{4}).*from (\d{4})", hit[1])
                 c.R.fact(f"{GEOS[g][2]} rule: {hit[1]} [{tag}]" + (f" (rounded through {m.group(1)}; unrounded from {m.group(2)})" if m else ""))
         t = c.table(g)
@@ -416,7 +420,12 @@ def sk_subtotals(c: Ctx):
         num = {lab: v[0] for lab, v in get.items() if _num(v)}
         tot = num.get("All dwellings")
         addrs = [get[lab][1] for lab in labels if get[lab]]
-        tag = c.ev(g, t, [addrs[0], addrs[-1]] if len(addrs) > 1 else addrs, f"{y} {c.fuel} sample counts by property type; all dwellings {fmt(tot or 0, 0)}")
+        tag = c.ev(g, t, [get["All dwellings"][1]], f"{y} {c.fuel} sample, All dwellings: {fmt(tot or 0, 0)}")
+        subs0 = D.subtotal_structure(labels)
+        if subs0:  # one locator per subtotal with its components, so each stated figure has a cell
+            for sub, comps in subs0:
+                cl = [x for x in [*comps, sub] if get.get(x)]
+                c.ev(g, t, [get[x][1] for x in cl], f"{y} {sub} {fmt(num.get(sub, 0), 0)} = " + " + ".join(f"{x} {fmt(num[x], 0)}" for x in comps if x in num))
         c.R.fact(f"{GEOS[g][2]} {y} {c.fuel} sample total (All dwellings, {t.sheet} {get['All dwellings'][1]}) = {fmt(tot, 0)} dwellings [{tag}].")
         subs, sub_info = [], []
         for sub, comps in D.subtotal_structure(labels):

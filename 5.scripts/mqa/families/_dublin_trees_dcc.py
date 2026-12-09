@@ -179,6 +179,8 @@ def allocate(c, rows) -> None:
     if nxt:
         c.R.fact("Next-best feasible pairs: " + "; ".join(f"{a} + {b} ({-n:g} credits, {k} records)"
                                                          for k, n, a, b in nxt) + ".")
+        k2, n2, a2, b2 = nxt[0]
+        c.R.answer(f"The next-best feasible pair is {a2} + {b2}: {-n2:g} credits, covering {k2} Poor-and-tall records.")
     c.guide_note(ANALYSIS, r"six costs are organiser assumptions")
     c.guide_note(ANALYSIS, r"not automatically aliases")
 

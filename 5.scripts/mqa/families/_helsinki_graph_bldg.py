@@ -309,7 +309,8 @@ def roof(C, b):
         sp = s["props"]
         t = C.R.ev(C.sid, f"table nodes, BoundarySurface original_id={s['original_id']}, ring pos_list via "
                           f"HAS_POLYGON/HAS_EXTERIOR_RING", f"{st} {i}: stored area={sp.get('area')}, "
-                          f"roofpitch={sp.get('roofpitch')}, 3D area {fmt(s['area3d'], 2)} m2")
+                          f"roofpitch={sp.get('roofpitch')}; 3D {fmt(s['area3d'], 2)}, plan {fmt(s['plan'], 2)} m2, "
+                          f"tilt {fmt(s['tilt'], 2)} deg")
         C.R.fact(f"{st} {i} (faceuuid {sp.get('faceuuid', '?')}, LoD{sp.get('lod')}): area from 3D ring coordinates "
                  f"= {fmt(s['area3d'], 4)} m2 (≈ {fmt(s['area3d'], 1)} m2); horizontal plan projection = "
                  f"{fmt(s['plan'], 4)} m2 (≈ {fmt(s['plan'], 1)} m2); tilt above horizontal from the plane normal "
