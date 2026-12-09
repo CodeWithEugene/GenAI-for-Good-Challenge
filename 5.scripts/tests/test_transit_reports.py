@@ -63,3 +63,12 @@ def test_burgos_requirement_counts_and_integer_search():
     out = _run("68.91% or 73.33% after excluding unidentified stops: what whole-number count fits both?",
                "Elorduy et al. (2025)")
     assert "consistent with both: 297" in out
+
+
+def test_kenya_complement_and_burgos_tree_pits_wording():
+    out = _run("For the pragmatic scenario, what national figures for people within one hour and outside two hours? "
+               "Are those complementary groups?", "Macharia et al. (2021)")
+    assert "12.6% outside one hour" in out
+    out = _run("Should we describe tree pits and manhole covers as having the same reported condition?",
+               "Elorduy et al. (2025)")
+    assert "61.8" not in out and "tree surrounds were either not covered or not flush" in out

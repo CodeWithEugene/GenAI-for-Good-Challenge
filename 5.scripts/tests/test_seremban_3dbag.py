@@ -1,5 +1,6 @@
 """Behaviour tests for the seremban_3dbag toolkit on the real files (skipped when 2.data is absent)."""
 import os
+import re
 import sys
 from dataclasses import replace
 from datetime import date
@@ -90,6 +91,15 @@ def test_unknown_question_does_not_crash(ctx):
         R = Retrieval()
         mod.retrieve(replace(q, question=text, context="", domain=dom), S, R)
         assert R.facts
+
+
+def test_window_evidence_states_every_listed_departure_time(ctx):
+    mod, q, S = ctx
+    R = Retrieval()
+    mod.retrieve(replace(q, question="How many N57 departures leave Nilai Sentral from 07:00 up to, but not including, "
+                         "09:00?", context="3 November 2026, Asia/Kuala_Lumpur.", domain="transport"), S, R)
+    times = re.findall(r"\b\d\d:\d\d\b", R.draft().rsplit(": ", 1)[1])
+    assert times and all(t in " | ".join(e[3] for e in R.evidence) for t in times)
 
 
 def test_evidence_covers_counters_and_shared_stops(ctx):

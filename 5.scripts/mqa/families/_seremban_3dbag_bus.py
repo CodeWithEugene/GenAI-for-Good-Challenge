@@ -275,8 +275,10 @@ def window(bus: Bus):
         bus.R.fact("No matching departures in that window.")
         return
     dests = sorted({x[4] for x in out})
+    times = ", ".join(gt.hhmm(x[0]) for x in out)
     tag = bus.ev(out[0][5], f"stop_times.txt, trip_id {out[0][1]} to {out[-1][1]}, stop_id {out[0][3]} departure_time",
-                 f"{len(out)} departures {gt.hhmm(out[0][0])}-{gt.hhmm(out[-1][0])}")
+                 f"{len(out)} departures: {times}" if len(times) <= 60
+                 else f"{len(out)} departures {gt.hhmm(out[0][0])}-{gt.hhmm(out[-1][0])}")
     bus.R.fact(f"{len(out)} {'/'.join(sorted(rs))} departures from {sorted(o)} toward {', '.join(dests)} between "
                f"{gt.hhmm(lo)} and {'before ' if excl else ''}{gt.hhmm(hi)} on {bus.day_txt()}: "
                f"{', '.join(gt.hhmm(x[0]) for x in out)} [{tag}].")

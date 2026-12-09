@@ -49,3 +49,10 @@ def test_key_colour_code_and_index():
     assert key["YELLOW"][0] == "FRAME"
     assert key.get("GREEN", ("SPECIALS",))[0] == "SPECIALS" and key.get("BROWN", ("ADOBE",))[0] == "ADOBE"
     assert TB.index_lookup(S.path(TB.S1), "Pioneer Livery")[0][0] == "2"
+    assert TB.is_street(S, "Fremont") and not TB.is_street(S, "Pioneer Livery")  # a ditto 'Livery,' is no street
+
+
+def test_storey_words():
+    from mqa.families import _tombstone_cells as C
+    assert [C._storeys(v) for v in ("1", "2", "1½")] == ["one storey", "two storeys", "one and a half storeys"]
+    assert C.storey_read("unused.jpg", "Fire Eng. Ho.") is None  # no lettering window defined: no read, no claim

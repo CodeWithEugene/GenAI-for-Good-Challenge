@@ -4,15 +4,14 @@ All map content is read at run time by OCR and pixel analysis (_tombstone_ocr). 
 reported with its vote share across preprocessing variants, so weak readings are visible in the retrieval.
 """
 import re
-from functools import lru_cache
 
 from ..core import Question, Retrieval, Sources, fmt, has, norm, numbers
 from . import _tombstone_ocr as T
+from ._tombstone_cells import ORDINALS, S2, cell_of, storey_answer
 from ._tombstone_text import (S1, _good, _index_lines, _list, _names, _quote, hydrants,  # noqa: F401
                               index_facts, index_footnote, index_lookup, key_colours, key_symbols, notes_facts)
 
-S2, AN, SG = "tombstone-2.jpg", "Analysis.md", "SourceGuide.md"
-ORDINALS = ("First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth")
+AN, SG = "Analysis.md", "SourceGuide.md"
 
 
 def match(q: Question) -> bool:
@@ -34,55 +33,6 @@ def locate(S, name):
     if not rg or not parts:
         return None
     return {"region": rg, "score": score, "box": T.union(parts), "parts": parts}
-
-
-def _ordinal(word):
-    """An OCR'd street word folded to the ordinal street name it most resembles (ratio >= 0.75), else None."""
-    best = max(ORDINALS, key=lambda o: T.difflib.SequenceMatcher(None, o.upper(), word.upper()).ratio())
-    return best if T.difflib.SequenceMatcher(None, best.upper(), word.upper()).ratio() >= 0.75 else None
-
-
-@lru_cache(maxsize=2)
-def _streets(p1, p2):
-    """Horizontal streets on sheet 2: their OCR'd labels, names taken from the sheet-1 index street list.
-    North-south streets: positions from pixels (block edges and empty corridors), named in order from the index
-    range covered by sheet 2 (e.g. an entry '<street> ... <A> to <C>  2' gives the cross streets A..C)."""
-    names, ranges = [], []
-    for _, _, lines in _index_lines(p1):
-        for ln in lines:
-            m = re.match(r"\W*([A-Z][a-z]+(?:-[a-z]+)?)\s*,", ln)
-            if m and m.group(1) not in names:
-                names.append(m.group(1))
-            r = re.search(r"\b([A-Za-z]{4,8})\s+t[o0]\s+([A-Za-z]{4,8})\W{0,3}\s*2\b", ln)
-            if r:
-                a, b = (_ordinal(r.group(1)), _ordinal(r.group(2)))
-                if a and b and ORDINALS.index(a) < ORDINALS.index(b):
-                    ranges.append((a, b))
-    horiz = T.street_lines(p2, [n for n in names if n not in ORDINALS])
-    vert_x = T.vertical_streets(p2, min(horiz.values()), max(horiz.values())) if len(horiz) >= 2 else ()
-    vert = {}
-    if ranges:
-        a, b = T.Counter(ranges).most_common(1)[0][0]
-        seq = ORDINALS[ORDINALS.index(a):ORDINALS.index(b) + 1]
-        if len(seq) == len(vert_x):
-            vert = dict(zip(seq, vert_x))
-    return horiz, vert
-
-
-def cell_of(S, box):
-    """Streets around a point on sheet 2 and the block number in that street cell."""
-    p2 = S.path(S2)
-    horiz, vert = _streets(S.path(S1), p2)
-    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-    north = max(((y, n) for n, y in horiz.items() if y < cy), default=None)
-    south = min(((y, n) for n, y in horiz.items() if y > cy), default=None)
-    west = max(((x, n) for n, x in vert.items() if x < cx), default=None)
-    east = min(((x, n) for n, x in vert.items() if x > cx), default=None)
-    num = nbox = None
-    if west and east and north and south:  # only a closed street cell gives a trustworthy block number
-        num, nbox = T.block_number(p2, (west[0] + 150, north[0] + 150, east[0] - 150, south[0] - 150))
-    return {"north": north and north[1], "south": south and south[1], "west": west and west[1],
-            "east": east and east[1], "block": num, "block_box": nbox}
 
 
 def describe_building(S, R, name, key=None, want_marks=True):
@@ -144,7 +94,8 @@ def is_street(S, nm):
         return True
     names = {n for _, _, lines in _index_lines(S.path(S1)) for ln in lines
              for n in re.findall(r"^\W*([A-Z][a-z]+(?:-[a-z]+)?)\s*,", ln)}
-    return any(T.word_score(n.upper(), w.upper()) >= 0.85 for n in names for w in nm.split())
+    # every word must be a street name: 'Pioneer Livery' is not a street just because the index has a ditto 'Livery,'
+    return all(any(T.word_score(n.upper(), w.upper()) >= 0.85 for n in names) for w in nm.split())
 
 
 # ---------- retrieve ----------
@@ -227,7 +178,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
             co = T.vote(tx, r"\b([A-Za-z])\W{0,2}[wW]\W{0,2}\s?[CcEeGgTt][oOaAuUQ0]", numeric=False)
             side = "north" if rg == "m6" else "south"
             tag = R.ev(S.sid(S2), f"sheet 2, pipe label on the {side} side of {st}, pixels "
-                       f"{T.region_box(p, rg)}", f"'{co[0]}.W.Co.' main, {v[0]} inch")
+                       f"{T.region_box(p, rg)}", (f"'{co[0]}.W.Co.' main" if co[0] else "company main") +
+                       (f", {v[0]} inch" if _good(v, 1 / 4) and v[0] != "0" else ", size lettered on the pipe line"))
             sizes.append(v if _good(v, 1 / 4) and v[0] != "0" else None)
             size = f"main size {_ok(*v)} inches" if sizes[-1] else "main size not reliably OCR-read"
             comp = f"company initial read as '{co[0]}' ({co[1]}/{co[2]})" if co[0] else "company initials not read"
@@ -262,6 +214,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                 R.answer("Its storey number and roof symbol are too small to read reliably from this scan, so check "
                          "them on the image against the key, where the number gives the stories and the x, solid dot "
                          "and open circle marks give the roof covering.")
+        if len(blds) >= 2:
+            storey_answer(S, R, [nm for nm, _ in blds], has(t, r"two-stor"), has(t, r"different (numbers|stor)"))
         done = True
 
     if has(t, r"miner"):
@@ -344,9 +298,8 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
                         where = f"It stands on the south side of {c['north']} Street"
                         if c["west"]:
                             where += f", east of {c['west']} Street"
-                        if c["block"] and c["block"].isdigit() and all(c[s] for s in ("south", "west", "east")):
-                            where += (f", in block {c['block']}, the block bounded by {c['north']}, {c['west']}, "
-                                      f"{c['east']} and {c['south']}")
+                        if c["east"]:
+                            where += f" and west of {c['east']} Street"
                         R.answer(where + ".")
         _quote(S, R, AN, r"combined|uncertain", "preserve combined categories")
         done = True
@@ -360,15 +313,17 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
             if loc:
                 locs.append((nm, location_fact(S, R, nm, loc)))
         if len(locs) >= 2:
-            same = locs[0][1] == locs[1][1]
+            sides = ("north", "south", "west", "east")
+            c, c2 = locs[0][1], locs[1][1]
+            same = all(c[s] == c2[s] for s in sides)
             R.fact(f"{locs[0][0]} and {locs[1][0]}: {'same street cell, i.e. the same block' if same else 'different blocks'}"
-                   f" ({locs[0][1]['block']} / {locs[1][1]['block']}).")
-            c = locs[0][1]
-            if (same and c["block"] and c["block"].isdigit()
-                    and all(c[s] for s in ("north", "south", "west", "east"))):
+                   f" ({c['block']} / {c2['block']}).")
+            if same and all(c[s] for s in sides):
+                blk = (f"block {c['block']}" if c["block"] and c["block"].isdigit() else
+                       "the same block (its number could not be read reliably from this scan)")
                 R.answer(f"{locs[0][0]} and {locs[1][0]} are in the same block, not on opposite sides of {c['north']} "
-                         f"Street: both lie in block {c['block']} on sheet 2.")
-                R.answer(f"That block is bounded by {c['north']} Street to the north, {c['south']} to the south, "
+                         f"Street: both lie in {blk} on sheet 2.")
+                R.answer(f"That block is bounded by {c['north']} Street to the north, {c['south']} Street to the south, "
                          f"{c['west']} Street to the west and {c['east']} Street to the east.")
         index_facts(S, R, [n for n, _ in locs])
         done = True

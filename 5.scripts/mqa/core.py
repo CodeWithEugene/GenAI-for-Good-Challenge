@@ -99,8 +99,11 @@ class Retrieval:
 
         Pass tag for a natural handle such as a cell address ('AA9'); tags must be unique per question.
         """
-        for t, s, loc, _ in self.evidence:
+        claim = _one_line(claim)
+        for i, (t, s, loc, old) in enumerate(self.evidence):
             if (s, loc) == (source_id, _one_line(locator)) and (tag is None or tag == t):
+                if claim and claim not in old:  # a second claim on one location used to be dropped
+                    self.evidence[i] = (t, s, loc, f"{old}; {claim}")
                 return t
         tag = tag or f"E{len(self.evidence) + 1}"
         assert tag not in {e[0] for e in self.evidence}, f"duplicate evidence tag {tag}"

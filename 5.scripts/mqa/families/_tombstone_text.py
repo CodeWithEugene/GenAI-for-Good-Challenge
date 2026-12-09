@@ -32,11 +32,19 @@ def hydrants(p, tx):
         return None, "hydrant count not OCR-read", []
     top2 = c.most_common(2)
     boxes = T.token_boxes(p, "notes", r"^[HA]\w*[dt]\w*a|^Hy")
-    crop = T.Counter()
+    crop, rep = T.Counter(), None
     if boxes:
-        crop = T.digit_crop_votes(p, sorted(boxes, key=lambda b: b[0])[len(boxes) // 2])
+        box = sorted(boxes, key=lambda b: b[0])[len(boxes) // 2]
+        crop = T.digit_crop_votes(p, box)
+        rep = T.repeated_glyph(p, box)
     reads = ", ".join(f"{v} ({n} of {sum(c.values())})" for v, n in top2)
     ctop = crop.most_common(1)[0] if crop else None
+    # tie-break between look-alike readings: the writer's two digits are the same glyph (correlation of the halves)
+    twin = [v for v, _ in top2 if len(v) == 2 and v[0] == v[1]]
+    if rep is not None and rep >= 0.7 and len(twin) == 1 and len(top2) == 2 and not (
+            ctop and ctop[1] >= 3 and ctop[0] in dict(top2)):
+        return twin[0], (f"{twin[0]} hydrants (block-OCR readings {reads}; the two hand-lettered digits are the same "
+                         f"glyph, correlation {rep:.2f})"), [twin[0]]
     if ctop and ctop[1] >= 3 and ctop[0] in dict(top2):
         return ctop[0], (f"{ctop[0]} hydrants (block-OCR readings {reads}; digits-only crop of the number reads "
                          f"{ctop[0]} in {ctop[1]} of {sum(crop.values())})"), [ctop[0]]

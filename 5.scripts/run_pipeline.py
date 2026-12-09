@@ -83,7 +83,7 @@ def _tags(t, r):
     return pick_evidence(r["answer"], t["retrieved"], t["tags"], r["evidence_tags"])
 
 
-def _ev_line(ev, claim_cap=240):
+def _ev_line(ev, claim_cap=400):
     sid, loc, claim = ev
     claim = claim if len(claim) <= claim_cap else claim[:claim_cap - 1].rstrip() + "…"
     name = manifest().get(sid, {}).get("Original_File", "")

@@ -281,6 +281,11 @@ def volume(b: B):
             fld = f"b3_volume_lod{lod.replace('.', '')}"
             tag = b.ev(f["file"], b.loc(f, f"{city.short(bid)}-{pi} LoD {lod} Solid ({nf} faces), decoded vertices"),
                        f"closed-solid volume {fmt(v, nd)} m³")
+            for c in f.get("copies", []):  # the same building on another page: identical solid, counted once
+                b.ev(c["file"], b.loc(c, f"{city.short(bid)}-{pi} LoD {lod} Solid ({nf} faces), decoded vertices"),
+                     f"identical copy, volume {fmt(city.volume(c, lod), nd)} m³ (counted once)")
+            if len(set(lods)) == 1 and a.get(fld) is not None:  # the single-LoD answer quotes the precomputed field
+                b.ev(f["file"], b.loc(f, f"attributes {fld}"), f"{fld} = {fmt(a.get(fld), 3)} m³ (precomputed)")
             b.R.fact(f"Building {bid}: LoD {lod} closed solid ({nf} roof, wall and ground faces, one solid) enclosed "
                      f"volume from decoded coordinates = {fmt(v, nd)} m³ (unrounded {v:.3f}) [{tag}]. For comparison "
                      f"the precomputed attribute {fld} = {fmt(a.get(fld), 3) if a.get(fld) is not None else 'n/a'} m³.")
