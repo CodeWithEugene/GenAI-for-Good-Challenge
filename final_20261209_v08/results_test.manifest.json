@@ -1,0 +1,19 @@
+{
+ "model": "/marimo/models/Qwen3.5-2B",
+ "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+ "vllm": "0.34.0",
+ "torch": "2.14.0+cu130",
+ "think": true,
+ "revise": false,
+ "samples": 0,
+ "revise_passes": 1,
+ "seed": 0,
+ "temperature": 0.0,
+ "questions": 600,
+ "max_calls": 0,
+ "max_tokens": 0,
+ "total_tokens": 0,
+ "seconds": 0.0,
+ "vocab": 248077,
+ "peak_gpu_gb": 0.0
+}

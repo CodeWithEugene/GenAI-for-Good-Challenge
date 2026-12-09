@@ -1,0 +1,1310 @@
+answers changed 50, evidence changed 187, errors 0 [], drafts lost 0 [], no draft []
+
+### 0044bdd2 kenya_road_safety EVIDENCE CHANGED
+- SRC_78771532494d | excerpt p.24 (original p.25, printed p.22) | repair costs fell US$2 per day (46 percent); RCT with 255 firms
+REMOVED:
+- SRC_78771532494d | excerpt p.24 (original p.25, printed p.22) | repair costs fell US$2 per day (46 percent)
+
+### 00805c1a trees_gml EVIDENCE CHANGED
+- SRC_05a9394d05c7 | all 838 wfs:member features, gattung | Tilia: 264 of 838 park records by gattung
+- SRC_3b4b65dd8e3d | all 395 wfs:member features, gattung | Tilia: 174 of 395 street records by gattung
+REMOVED:
+- SRC_05a9394d05c7 | all 838 wfs:member features, gattung | park-layer gattung counts
+- SRC_3b4b65dd8e3d | all 395 wfs:member features, gattung | street-layer gattung counts
+
+### 02b49f14 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 3 | The eThekwini case supplies the northern WorldCover tile only.
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### 045f80fd sepa_lidar ANSWER CHANGED
+OLD: In the Southern jetty study, 11,490 of the 1,386,248 selected pixels of 0.0625 m² each (86,640.50 m² of selected raster support) have a raw DSM-DTM height difference >= 6 m, which is 718.13 m² (exactly 718.125 m²) and 0.83% of the selected support. No, it should not be labelled tree-canopy cover: a raw DSM-DTM difference at or above the threshold marks any raised surface (buildings, structures, vessels, vegetation or outliers), the packet carries no land-cover classification, and Analysis.md says not to infer a semantic label the data do not give.
+NEW: In the Southern jetty study, 11,490 of the 1,386,248 selected pixels of 0.0625 m² each (86,640.50 m² of selected raster support) have a raw DSM-DTM height difference >= 6 m, which is 718.13 m² (exactly 718.125 m²) and 0.83% of the selected support. No, it should not be labelled tree-canopy cover: a raw DSM-DTM difference at or above the threshold marks any raised surface (buildings, structures, vessels, vegetation or outliers), the packet carries no land-cover classification, so this is a raw height-difference share, not a canopy measure.
+
+### 045f80fd sepa_lidar EVIDENCE CHANGED
+- SRC_4d4d5999b8ba | paragraph 2 ('StudyAreas is organiser-authored hypothetical...') | StudyAreas is organiser-authored hypothetical geometry, not official parcels, roads o
+REMOVED:
+- 
+
+### 08632a10 dublin_certificates ANSWER CHANGED
+OLD: Adding the twelve monthly values for 2010 in historic-monthly.csv gives 5,785,469, which agrees exactly with the Totals row (5,785,469).
+NEW: Yes. Adding the twelve monthly values for 2010 in historic-monthly.csv gives 5,785,469, which agrees exactly with the Totals row (5,785,469).
+
+### 0946babd dublin_certificates EVIDENCE CHANGED
+- SRC_1ca120860499 | column 2009, row October (line 11) | 2009 peak month October = 594,067
+- SRC_1ca120860499 | column 2010, row July (line 8) | 2010 peak month July = 532,181
+REMOVED:
+- 
+
+### 0a6abad0 montreal_trees EVIDENCE CHANGED
+- SRC_6df6aac073d6 | columns RAD_TYPE, RAD_EMP_NO matched to current.csv INV_TYPE, EMP_NO | 327,453 of 375,064 distinct history pairs match a current row
+REMOVED:
+- 
+
+### 0bdc7a8d rnb_lille EVIDENCE CHANGED
+- SRC_c49f7085fa41 | [rnb_id=CG81TDJ17AXG].addresses[].source and .ban_id | 8 address links: 5 from BAN, 3 from bdnb; 3 without ban_id
+REMOVED:
+- SRC_c49f7085fa41 | [rnb_id=CG81TDJ17AXG].addresses[].source and .ban_id | 8 address links, sources {'BAN': 5, 'bdnb': 3}
+
+### 0c8afc53 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 3 | The eThekwini case supplies the northern WorldCover tile only.
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### 0df244bf trees_gml EVIDENCE CHANGED
+- SRC_05a9394d05c7 | all 838 wfs:member features, gattung | Tilia: 264 of 838 park records by gattung
+- SRC_3b4b65dd8e3d | all 395 wfs:member features, gattung | Tilia: 174 of 395 street records by gattung
+REMOVED:
+- SRC_05a9394d05c7 | all 838 wfs:member features, gattung | park-layer gattung counts
+- SRC_3b4b65dd8e3d | all 395 wfs:member features, gattung | street-layer gattung counts
+
+### 10005598 kenya_road_safety ANSWER CHANGED
+OLD: Scenario estimates: if the report's shares for its 200 high-risk Nairobi locations (55% of deaths and 53% of injuries) applied to 1,000 road deaths and 2,000 injuries, about 550 deaths and 1,060 injuries would fall at those sites. These are hypothetical scenario figures built on the report's shares, not numbers reported for any real period.
+NEW: Scenario estimates: if the report's shares for its 200 high-risk Nairobi locations (55% of deaths and 53% of injuries, from its 2012-2018 early findings) applied to 1,000 road deaths and 2,000 injuries, about 550 deaths and 1,060 injuries would fall at those sites. These are hypothetical scenario figures built on the report's shares, not numbers reported for any real period.
+
+### 10005598 kenya_road_safety EVIDENCE CHANGED
+- SRC_78771532494d | excerpt p.13 (original p.14, printed p.11) | 200 high-risk locations in Nairobi = 55% of deaths, 53% of injuries (early findings, RTCs in Nairobi 2012-2018)
+REMOVED:
+- SRC_78771532494d | excerpt p.13 (original p.14, printed p.11) | 200 high-risk locations = 55% of deaths, 53% of injuries
+
+### 117d1775 tombstone ANSWER CHANGED
+OLD: 
+NEW: On sheet 2, the Stage appears to be marked 2 (two storeys), while the Theatre number cannot be read reliably from this scan. No: the two parts carry different storey numbers, so they cannot both be labelled two-storey; the number written in a building is its stories, per the key.
+
+### 117d1775 tombstone EVIDENCE CHANGED
+- SRC_cd7894632d0a | sheet 2, storey number lettered beside the label 'Stage', pixels x1092-1291, y1868-1978 | Stage: marked 2
+REMOVED:
+- 
+
+### 1253846b sepa_lidar EVIDENCE CHANGED
+- SRC_157f7bbe36d1 | feature id=95c4250e-0f5e-451e-ae3b-43e00d23d466 (properties.name=North quay study) | North quay study polygon geometry, EPSG:27700
+- SRC_157f7bbe36d1 | feature id=d9e2f1c3-2f61-4fbe-9292-aea76f51db9c (properties.name=Inspection corridor) | Inspection corridor polygon geometry, EPSG:27700
+- SRC_6341327af7f5 | band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study) | union selection: 333,938 px >= 6 m
+- SRC_6341327af7f5 | band 1, rows 540-1278, cols 1321-3292 (pixels centred in Inspection corridor) | union selection: 333,938 px >= 6 m
+- SRC_d6fbb6c886a0 | band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study) | terrain values subtracted for North quay study
+- SRC_d6fbb6c886a0 | band 1, rows 540-1278, cols 1321-3292 (pixels centred in Inspection corridor) | terrain values subtracted for Inspection corridor
+REMOVED:
+- 
+
+### 129b49fc seremban_3dbag EVIDENCE CHANGED
+- SRC_a3f4365c0e45 | features[1] (Building NL.IMBAG.Pand.0503100000004563), 0503100000004563-0 LoD 1.2 Solid (12 faces), decoded vertices | identical copy, volume 675.0 m³ (counted once)
+- SRC_a3f4365c0e45 | features[1] (Building NL.IMBAG.Pand.0503100000004563), 0503100000004563-0 LoD 2.2 Solid (25 faces), decoded vertices | identical copy, volume 582.1 m³ (counted once)
+REMOVED:
+- 
+
+### 12a9ebdb uci_load_diagrams ANSWER CHANGED
+OLD: The total charge for MT_162 on the rows labelled 2012-01-16, using the literal labels without shifting and excluding tax and fixed charges, is €2,143.24. Energy is each kW value divided by 4; the 28 labels from 00:00 to 06:45 use 1,575.29 kWh at €0.12/kWh (€189.03) and the 68 labels from 07:00 to 23:45 use 7,816.81 kWh at €0.25/kWh (€1,954.20), out of 9,392.10 kWh for the date.
+NEW: The total charge for MT_162 on the rows labelled 2012-01-16, using the literal labels without shifting and excluding tax and fixed charges, is €2,143.24. Energy is each kW value divided by 4; the 28 labels from 00:00 to 06:45 use 1,575.29 kWh at €0.12/kWh (€189.03) and the 68 labels from 07:00 to 23:45 use 7,816.81 kWh at €0.25/kWh (€1,954.20), out of 9,392.10 kWh for the date; the total is rounded once at the end.
+
+### 12a9ebdb uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_162 2012-01-16: 28 labels 1,575.29 kWh at €0.12, 68 labels 7,816.81 kWh at €0.25; MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+REMOVED:
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_162 2012-01-16: 96 quarter-hour rows used for the tariff
+
+### 1340f4ba records_greenery ANSWER CHANGED
+OLD: Starting from the published 2025 cumulative net of 114,201 trees, adding 12,000 plantings and subtracting 350 removals gives a new net total of 125,851 trees. That would pass the 125,000 benchmark, being 851 trees above it. The added plantings and removals are hypothetical assumptions, not published observations.
+NEW: Starting from the published 2025 cumulative net of 114,201 trees, adding 12,000 plantings and subtracting 350 removals gives a new net total of 125,851 trees. That would pass the 125,000 benchmark, being 851 trees above it. The added plantings and removals are hypothetical assumptions, not published observations. The 2025 entry was updated in June 2025, per the publisher description.
+
+### 1340f4ba records_greenery EVIDENCE CHANGED
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative; 2025 data updated June 2025
+REMOVED:
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative
+
+### 14703786 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### 15328645 netex_stations ANSWER CHANGED
+OLD: No. Magenta's lift "ASC.PMR 1013 ASA5" (Voies 52 et 54 / terrasse médiane) carries status="active" in NeTEx_20261102.xml, but every one of the 2,543 equipment items in that file is "active", so the flag marks an inventoried item rather than a working state. The supplied equipment-status.csv gives this lift (id 003f7009-a023-452e-9eb2-5d8067b93abb, Magenta) the state KO, which status-metadata.json defines as "non fonctionnel" (not working), so it should not be recommended as a working lift in the frozen snapshot.
+NEW: No. Magenta's lift "ASC.PMR 1013 ASA5" (Voies 52 et 54 / terrasse médiane) carries status="active" in NeTEx_20261102.xml, but every one of the 2,543 equipment items in that file is "active", so the flag marks an inventoried item rather than a working state. The supplied equipment-status.csv gives this lift (id 003f7009-a023-452e-9eb2-5d8067b93abb, Magenta) the state KO, which status-metadata.json defines as "non fonctionnel" (not working), so it should not be recommended as a working lift in the frozen snapshot. The metadata adds that this state is updated every hour and is not contractual for availability.
+
+### 15328645 netex_stations EVIDENCE CHANGED
+- SRC_74b554b1291a | metas.default.description | OK = fonctionnel, KO = non fonctionnel, Inconnu = état inconnu; state updated every hour, not contractual for availability
+REMOVED:
+- SRC_74b554b1291a | metas.default.description | OK = fonctionnel, KO = non fonctionnel, Inconnu = état inconnu
+
+### 16ec7355 records_greenery ANSWER CHANGED
+OLD: Across the 6 published entries from 2020 to 2025, total plantings (gross) were 116,823 trees and total removals were 2,622, giving a net addition of 114,201 trees. Gross planting is larger than the net figure because removals are subtracted; the net matches the published 2025 cumulative net of 114,201.
+NEW: Across the 6 published entries from 2020 to 2025, total plantings (gross) were 116,823 trees and total removals were 2,622, giving a net addition of 114,201 trees. Gross planting is larger than the net figure because removals are subtracted; the net matches the published 2025 cumulative net of 114,201. The 2025 entry was updated in June 2025, per the publisher description.
+
+### 16ec7355 records_greenery EVIDENCE CHANGED
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative; 2025 data updated June 2025
+REMOVED:
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative
+
+### 170daeee worldcover EVIDENCE CHANGED
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10 | Tree cover (10) in 2021: 4,492,815 cells, 320.00 km²
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10 | Tree cover (10) in 2020: 3,505,179 cells, 249.59 km²
+REMOVED:
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2021 V2.0.0 edition, valid cells inside the boundary
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2020 V1.0.0 edition, valid cells inside the boundary
+
+### 1724856f ubem_stock EVIDENCE CHANGED
+- SRC_e962e3fc4df4 | lines 4 and 3, column Door_Insulation_U-Value | Door_Insulation_U-Value: line 4 = 1.5, line 3 = 0.81
+- SRC_e962e3fc4df4 | lines 4 and 3, column Floor_Insulation_U-Value | Floor_Insulation_U-Value: line 4 = 0.42, line 3 = 0.15
+- SRC_e962e3fc4df4 | lines 4 and 3, column HVAC_Efficiency | HVAC_Efficiency: line 4 = 0.7, line 3 = 3.9
+- SRC_e962e3fc4df4 | lines 4 and 3, column Roof_Insulation_U-Value | Roof_Insulation_U-Value: line 4 = 1.42, line 3 = 0.07
+- SRC_e962e3fc4df4 | lines 4 and 3, column Wall_Insulation_U-Value | Wall_Insulation_U-Value: line 4 = 0.7, line 3 = 0.35
+- SRC_e962e3fc4df4 | lines 4 and 3, column Window_Insulation_U-Value | Window_Insulation_U-Value: line 4 = 2.4, line 3 = 1.2
+REMOVED:
+- 
+
+### 178eba84 uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_125, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_125 2012-01-16: highest 67.95 kW at 13:45, 96 rows
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_162 2012-01-16: highest 622.48 kW at 09:30, 96 rows
+- SRC_c895480d4a54 | column MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_200 2012-01-16: highest 992.29 kW at 12:45, 96 rows
+REMOVED:
+- SRC_c895480d4a54 | column MT_125, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_125 2012-01-16: 96 rows, sum 3,416.54 kW-values, energy 854.14 kWh
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+- SRC_c895480d4a54 | column MT_200, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_200 2012-01-16: 96 rows, sum 74,732.38 kW-values, energy 18,683.09 kWh
+
+### 17a24aeb grdf_climate ANSWER CHANGED
+OLD: No, that combination does not make sense under the definitions: P011 covers low-consumption customers using under 4 MWh per year, but the bill shows 125 MWh in a single month, about 31.25 times that annual level. The first thing to check is the customer's profile assignment (and that the MWh unit is right) before applying any P011 correction ratio. In any case the published February 2024 P011 ratio of corrected to raw consumption (1.136) is an aggregate over all P011 customers on the GRDF-France perimeter, not a customer-specific factor.
+NEW: No, that combination does not make sense under the definitions: P011 covers low-consumption customers (mostly hot-water or individual cooking uses) using under 4 MWh per year, but the bill shows 125 MWh in a single month, about 31.25 times that annual level. The first thing to check is the customer's profile assignment (and that the MWh unit is right) before applying any P011 correction ratio. In any case the published February 2024 P011 ratio of corrected to raw consumption (1.136) is an aggregate over all P011 customers on the GRDF-France perimeter, not a customer-specific factor.
+
+### 17a24aeb grdf_climate EVIDENCE CHANGED
+- SRC_caab194617f5 | page 4, section Profils, P011 | P011 definition: annual consumption threshold 4 MWh/year
+REMOVED:
+- SRC_caab194617f5 | page 4, section Profils, P011 | P011 = clients a relevé mensuel ou semestriel a faible niveau de consommation (moins de
+
+### 19015b3f dft_road_casualty EVIDENCE CHANGED
+- SRC_f52a2b9b119f | sheet 2024_code_list, row 1432 (vehicle vehicle_type) | vehicle_type 11 = Bus or coach (17 or more pass seats)
+- SRC_f52a2b9b119f | sheet 2024_code_list, row 1692 (casualty casualty_class) | casualty_class 2 = Passenger
+REMOVED:
+- 
+
+### 19aaa756 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different ...
+- SRC_fe6123dfaea6 | paragraph 6 | Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, ...
+REMOVED:
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+- SRC_fe6123dfaea6 | paragraph 6 | Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, no
+
+### 1af4836b vic_gtfs EVIDENCE CHANGED
+- SRC_9d999a4195e2 | column platform_code, rows with blank or 0 location_type | 526 numbered platform codes; 224 replacement-bus stops
+REMOVED:
+- 
+
+### 1b8082c9 rnb_lille EVIDENCE CHANGED
+- SRC_c49f7085fa41 | all objects, fields is_active and status | is_active true for all 100; status 'constructed' for all 100
+REMOVED:
+- SRC_c49f7085fa41 | all objects, fields is_active and status | is_active {True: 100}; status {'constructed': 100}
+
+### 1e0748e7 worldcover EVIDENCE CHANGED
+- SRC_c0bd49744fb1 | section 3 (Map and InputQuality) | The distinct InputQuality product reports counts of Sentinel-1 and Sentinel-2...; These describe input observations, rather than per-cell posterior class probabilities.
+REMOVED:
+- SRC_c0bd49744fb1 | section 3 (Map and InputQuality) | The distinct InputQuality product reports counts of Sentinel-1 and Sentinel-2...
+
+### 1e95c9f4 uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_370, timestamp 2013-01-01 00:15:00 (line 70178) | MT_370 first positive value: 8,086.49 kW
+- SRC_c895480d4a54 | column MT_370, timestamp 2013-11-16 08:15:00 to 2013-11-17 12:30:00 (lines 100834-100947) | MT_370 longest interior zero run: 114 rows
+- SRC_c895480d4a54 | column MT_370, timestamp 2015-01-01 00:00:00 (line 140257) | MT_370 last positive value: 7,135.14 kW
+REMOVED:
+- SRC_c895480d4a54 | column MT_370, timestamp 2013-01-01 00:15:00 (line 70178) | MT_370 first positive value
+- SRC_c895480d4a54 | column MT_370, timestamp 2015-01-01 00:00:00 (line 140257) | MT_370 last positive value
+
+### 1f1d2109 worldcover EVIDENCE CHANGED
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2021 V2.0.0 edition: 7,803,716 of 34,324,760 cells (22.73%) differ from 2020
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2020 V1.0.0 edition: 34,324,760 valid cells inside the boundary
+REMOVED:
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2021 V2.0.0 edition, valid cells inside the boundary
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2020 V1.0.0 edition, valid cells inside the boundary
+
+### 1f2196ba kenya_road_safety ANSWER CHANGED
+OLD: The 71% figure is in the report, but it comes from early findings on road traffic crashes in Nairobi from 2012 to 2018: 71% of road-traffic-crash deaths there were pedestrians. A headline that keeps the place and period right is: "71% of road traffic deaths in Nairobi in 2012-2018 were pedestrians."
+NEW: The 71% figure is in the report, but it comes from early findings on road traffic crashes in Nairobi from 2012 to 2018: 71% of road-traffic-crash deaths there were pedestrians, not in Kenya as a whole. A headline that keeps the place and period right is: "71% of road traffic deaths in Nairobi in 2012-2018 were pedestrians."
+
+### 1f2196ba kenya_road_safety EVIDENCE CHANGED
+- SRC_78771532494d | excerpt p.13 (original p.14, printed p.11) | 71% of RTC deaths are pedestrians (early findings, RTCs in Nairobi 2012-2018)
+REMOVED:
+- SRC_78771532494d | excerpt p.13 (original p.14, printed p.11) | 71% of RTC deaths are pedestrians
+
+### 1f444700 records_greenery ANSWER CHANGED
+OLD: Use the single latest cumulative entry, 114,201 trees (2025 solde_net_cumule), which is already the running net of trees planted minus trees removed since 2020. Adding every cumulative entry gives 281,360, which counts earlier years again in each later entry; the annual net entries sum to the same 114,201.
+NEW: Use the single latest cumulative entry, 114,201 trees (2025 solde_net_cumule), which is already the running net of trees planted minus trees removed since 2020. Adding every cumulative entry gives 281,360, which counts earlier years again in each later entry; the annual net entries sum to the same 114,201. The 2025 entry was updated in June 2025, per the publisher description.
+
+### 1f444700 records_greenery EVIDENCE CHANGED
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative; 2025 data updated June 2025
+REMOVED:
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative
+
+### 1f485499 dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 4, sentence 5 | Do not infer missing units, geometries, fuel breakdowns or field definitions merely from…
+REMOVED:
+- SRC_965feae5515b | paragraph 4 | Do not infer missing units, geometries, fuel breakdowns or field definitions merely from
+
+### 1f683eb8 ubem_stock EVIDENCE CHANGED
+- SRC_e962e3fc4df4 | column Energy_Use_Intensity, all data rows, lines 2-812,637 | all-row mean 215.53 over 812,636 rows; equal-weight of group means 215.51
+REMOVED:
+- 
+
+### 201d819f netex_stations EVIDENCE CHANGED
+- SRC_74b554b1291a | metas.default.description | OK = fonctionnel, KO = non fonctionnel, Inconnu = état inconnu; state updated every hour, not contractual for availability
+- SRC_ab3be2a176cc | Quay elements of FR:75110:LMO:b1fb9e27-f0db-46bf-a753-dd21a7e306e3:LOC (lines 190375-190456), Centroid and Description | 4 of 4 quay centroids = station centroid (48.87986, 2.35835); Description: Les coordonnées du quai sont ceux de la gare
+- SRC_ab3be2a176cc | StopPlace FR:75110:LMO:b1fb9e27-f0db-46bf-a753-dd21a7e306e3:LOC AccessibilityAssessment (line 189548) | WheelchairAccess=true, StepFreeAccess=true, MobilityImpairedAccess=partial
+REMOVED:
+- SRC_74b554b1291a | metas.default.description | OK = fonctionnel, KO = non fonctionnel, Inconnu = état inconnu
+- SRC_ab3be2a176cc | Quay elements of FR:75110:LMO:b1fb9e27-f0db-46bf-a753-dd21a7e306e3:LOC (lines 190375-190456) | 4 of 4 quay centroids = station centroid
+- SRC_ab3be2a176cc | StopPlace FR:75110:LMO:b1fb9e27-f0db-46bf-a753-dd21a7e306e3:LOC AccessibilityAssessment (line 189548) | WheelchairAccess=true, StepFreeAccess=true
+
+### 20560b39 dft_road_casualty ANSWER CHANGED
+OLD: For Thames Valley, the recorded serious-casualty count is 677, the severity-adjusted serious total is 734.04, and the signed change (adjusted minus recorded) is +57.04. The adjusted number should be described as a modelled estimate of serious casualties, the sum of record-level probabilities of being serious as if all police forces used injury-based reporting, not as a recorded count of serious casualties.
+NEW: For Thames Valley, the recorded serious-casualty count is 677, the severity-adjusted serious total is 734.04, and the signed change (adjusted minus recorded) is +57.04. The adjusted number should be described as a modelled estimate of serious casualties, the sum of record-level probabilities of being serious as if all police forces used injury-based reporting, not as a recorded count of serious casualties. The guidance adds that uncertainty is greater the larger the share of casualties assessed on the non-injury-based system (NIBRS), which is 58.22% of Thames Valley's casualty records; the record-level adjustment data were published alongside the 2022 annual report, and the Department is aiming to upgrade the adjusted figures to official statistics.
+
+### 20560b39 dft_road_casualty EVIDENCE CHANGED
+- SRC_c7df263a4ff2 | paragraph 10 | severity guidance: uncertainty; severity guidance: reliable
+- SRC_c7df263a4ff2 | paragraph 3 | severity guidance: definition; severity guidance: fatal
+REMOVED:
+- SRC_c7df263a4ff2 | paragraph 10 | severity guidance: uncertainty
+- SRC_c7df263a4ff2 | paragraph 3 | severity guidance: definition
+
+### 20abdd42 bike_sharing EVIDENCE CHANGED
+- SRC_7824dbf4af25 | yr=0 (instant 1 to 365), cnt column summed | 2011: 365 daily records, total cnt 1,243,103
+- SRC_7824dbf4af25 | yr=1 (instant 366 to 731), cnt column summed | 2012: 366 daily records, total cnt 2,049,576
+REMOVED:
+- SRC_7824dbf4af25 | cnt summed by yr | 2011: 1,243,103; 2012: 2,049,576
+
+### 235dcbfa vic_gtfs EVIDENCE CHANGED
+- SRC_4777e72e4288 | pathway_id vic:rail:BON_LI2_11229_elevator_1 | vic:rail:BON_LI2 to 11229: pathway_mode 5 (lift), traversal_time 60 s
+REMOVED:
+- 
+
+### 238b8e38 montreal_trees ANSWER CHANGED
+OLD: No. north.csv has 155 distinct Essence_Latin labels, but they are not all biological species: 'SANS REMPLACEMENT' (600 rows), 'A CHOISIR' (195 rows), 'VACANT' (78 rows) are placeholders with a blank Sigle (no species code), not taxa ('SANS REMPLACEMENT' means 'without replacement' (a site with no tree replanted); 'A CHOISIR' means 'to be chosen' (species not yet selected); 'VACANT' means 'vacant' (an empty planting site)). The remaining labels also mix taxonomic levels, with 7 genus-only labels, 9 unidentified 'SP.' labels and 66 cultivar, variety or hybrid labels, so the labels must be cleaned and collapsed to genus + species (roughly 86 names) before counting species.
+NEW: No. north.csv has 155 distinct Essence_Latin labels, but they are not all biological species: 'SANS REMPLACEMENT' (600 rows), 'A CHOISIR' (195 rows), 'VACANT' (78 rows) are placeholders with a blank Sigle (no species code), not taxa ('SANS REMPLACEMENT' means 'without replacement' (a site with no tree replanted); 'A CHOISIR' means 'to be chosen' (species not yet selected); 'VACANT' means 'vacant' (an empty planting site)). The remaining labels also mix taxonomic levels, with 7 genus-only labels, 9 unidentified 'SP.' labels and 66 cultivar, variety or hybrid labels, so the labels must be cleaned and collapsed to genus + species before counting species.
+
+### 23b0c7c2 dft_road_casualty EVIDENCE CHANGED
+- SRC_c7df263a4ff2 | paragraph 10 | severity guidance: uncertainty; severity guidance: reliable
+- SRC_c7df263a4ff2 | paragraph 3 | severity guidance: definition; severity guidance: fatal
+REMOVED:
+- SRC_c7df263a4ff2 | paragraph 10 | severity guidance: uncertainty
+- SRC_c7df263a4ff2 | paragraph 3 | severity guidance: definition
+
+### 29bf25fc ifc_esplanaad ANSWER CHANGED
+OLD: No. The model only holds design flags (285 of 285 spaces marked heated in AR_Ruum.720, plus the 721 room-temperature flag) and custom area labels, with no metered or billed energy, kWh values, heating-system or climate data, or energy rating, so annual heating consumption or an energy-efficiency rating cannot be derived. The source guide also states: "Neither is a current operational certificate."
+NEW: No. The model only holds design flags (285 of 285 spaces marked heated in AR_Ruum.720, plus the 721 room-temperature flag) and custom area labels, with no metered or billed energy, kWh values, heating-system or climate data, or energy rating, so annual heating consumption or an energy-efficiency rating cannot be derived. The source guide also states: "The workbook describes modelling requirements and examples; the IFC is a separate exported model. Neither is a current operational certificate."
+
+### 2a717a40 kenya_road_safety EVIDENCE CHANGED
+- SRC_78771532494d | excerpt p.27 (original p.28, printed p.25) | curfew-hour reductions can be fully offset by more crashes just before curfew; spillover: higher speeds before curfew
+REMOVED:
+- SRC_78771532494d | excerpt p.27 (original p.28, printed p.25) | curfew-hour reductions can be fully offset by more crashes just before curfew
+
+### 2a8b8787 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and ...
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and construction
+
+### 2c2bb10d uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200) | MT_162 2012-03-25: 8 zero rows of 96, mean 164.34 kW, mean excl. zeros 179.28 kW
+REMOVED:
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200) | MT_162 2012-03-25: 96 rows, sum 15,776.25 kW-values, energy 3,944.06 kWh
+
+### 2d0f79df bike_sharing EVIDENCE CHANGED
+- SRC_7824dbf4af25 | header row | columns: instant, dteday, season, yr, mnth, holiday, weekday, workingday, weathersit, temp, atemp, hum, windspeed, casual, registered, cnt (no station, location or availability column)
+- SRC_9653e8986c3b | header row | columns: instant, dteday, season, yr, mnth, hr, holiday, weekday, workingday, weathersit, temp, atemp, hum, windspeed, casual, registered, cnt (no station, location or availability column)
+REMOVED:
+- SRC_9653e8986c3b | header row | columns: instant, dteday, season, yr, mnth, hr, holiday, weekday, workingday, weathersit,
+
+### 2e6b0310 trees_gml ANSWER CHANGED
+OLD: Across the two layers there are 94 distinct native art_bot labels and 36 distinct gattung labels. No, the art_bot count cannot simply be presented as a count of biological species: art_bot is documented as 'Baumart (Botanisch)' (botanical tree type), and its labels include 25 cultivar or trade-name labels (e.g. Acer platanoides 'Crimson King') and 10 genus-only 'spec.' labels (e.g. Aesculus spec.), plus 1 written with the hybrid mark ' x ' (e.g. Platanus x hispanica 'Tremonia'), so it counts distinct botanical labels, not species.
+NEW: Across the two layers there are 94 distinct native art_bot labels and 36 distinct gattung labels. No, the art_bot count cannot simply be presented as a count of biological species: art_bot is documented as 'Baumart (Botanisch)' (botanical tree type), and its labels include 25 cultivar or trade-name labels (e.g. Acer platanoides 'Crimson King') and 10 genus-only 'spec.' labels (e.g. Aesculus spec.); 1 label carries the hybrid mark ' x ' (e.g. Platanus x hispanica 'Tremonia'), so it counts distinct botanical labels, not species.
+
+### 2fba2039 ifc_esplanaad EVIDENCE CHANGED
+- SRC_9d189c949620 | IfcBuildingStorey #7340 '1.korrus', Elevation | Elevation 0 (mm)
+- SRC_9d189c949620 | IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates | 7 storeys, 5 with aggregated IfcSpace; raw elevations in mm
+REMOVED:
+- SRC_9d189c949620 | IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates | 7 storeys; raw elevations in mm
+
+### 30fe1345 bike_sharing EVIDENCE CHANGED
+- SRC_9653e8986c3b | dteday and hr columns grouped by date | 17,544 possible pairs, 17,379 rows: 165 absent, on 76 dates
+REMOVED:
+- SRC_9653e8986c3b | dteday and hr columns grouped by date | 165 absent date-hour pairs on 76 dates
+
+### 3127a6d0 uk_consumption EVIDENCE CHANGED
+- SRC_7b50b79b250d | sheet Cover sheet, cell A21 | Permitted annual range: gas 100 kWh to 50,000 kWh; electricity 100 kWh to 25,000 kWh
+REMOVED:
+- SRC_7b50b79b250d | sheet Cover sheet, cell A21 | For gas, only properties with an annual gas consumption in the range of 100 kWh to 50,00
+
+### 350ff8f9 pvgis_report EVIDENCE CHANGED
+- SRC_bcf6d961527d | PDF page 18 (printed p. 16), section 4.2 PV performance modelling, sentence 'Once published, the online PV performance model ...' | Once published, the online PV performance model in PVGIS will be updated.
+REMOVED:
+- 
+
+### 36603af3 transit_reports EVIDENCE CHANGED
+- SRC_4a8d9f329087 | page 12, section 'Results' | national mean travel time S7 = 87.4 min; national mean travel time S1 = 270.4 min
+REMOVED:
+- SRC_4a8d9f329087 | page 12, section 'Results' | national mean travel time S7 = 87.4 min
+
+### 3bd94b72 bike_sharing EVIDENCE CHANGED
+- SRC_7824dbf4af25 | dteday=2012-10-29, instant 668, columns casual, registered, cnt | casual 2, registered 20, cnt 22
+- SRC_7824dbf4af25 | dteday=2012-10-30, instant 669, columns casual, registered, cnt | casual 87, registered 1009, cnt 1096
+REMOVED:
+- SRC_7824dbf4af25 | dteday 2012-10-29, 2012-10-30, columns casual, registered, cnt | 2012-10-29: cas 2, reg 20; 2012-10-30: cas 87, reg 1009
+
+### 3ce08d55 dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 4, sentence 5 | Do not infer missing units, geometries, fuel breakdowns or field definitions merely from…
+- SRC_cbb06cd08102 | Building=Civic Offices (line 2), column kgCO2 indicator (column header has no unit basis or period) | Civic Offices 2025: kgCO2 indicator = 100.91
+REMOVED:
+- SRC_965feae5515b | paragraph 4 | Do not infer missing units, geometries, fuel breakdowns or field definitions merely from
+
+### 3d73a427 transit_reports ANSWER CHANGED
+OLD: Under the most pragmatic scenario, 41.6 million people (87.4%, range 84.4–89.2%) lived within one hour of the nearest urban centre and 3.2 million (6.7%) lived more than two hours away. No, they are not complementary: together they leave out the 1–2 hour band, about 5.9% of the population (roughly 2.8 million of 47.6 million people).
+NEW: Under the most pragmatic scenario, 41.6 million people (87.4%, range 84.4–89.2%) lived within one hour of the nearest urban centre and 3.2 million (6.7%) lived more than two hours away. No, they are not complementary: the complement of the 87.4% within one hour is 12.6% outside one hour, so the two groups leave out the 1–2 hour band, about 5.9% of the population (roughly 2.8 million of 47.6 million people).
+
+### 3d73a427 transit_reports EVIDENCE CHANGED
+- SRC_4a8d9f329087 | page 12, section 'Results' | 41.6 M (87.4%) within 1 h, pragmatic; 3.2 M (6.7%) beyond 2 h, pragmatic
+REMOVED:
+- SRC_4a8d9f329087 | page 12, section 'Results' | 41.6 M (87.4%) within 1 h, pragmatic
+
+### 3f9efa94 uci_enb2012 EVIDENCE CHANGED
+- SRC_ef090e9a42da | paragraph 2 | simulation alternatives, not bills or municipal inventory; variable definitions; no compass legend or unit; simulation alternatives
+REMOVED:
+- SRC_ef090e9a42da | paragraph 2 | simulation alternatives, not bills or municipal inventory
+
+### 3fb0bfdb helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different ...
+REMOVED:
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+
+### 41f0526b trees_gml EVIDENCE CHANGED
+- SRC_19438b79f2d9 | paragraph 2 | The frozen WFS query requested bbox391000,5819500,392000,5820500 in EPSG:25833 with count5000, separately for anlagenbaeume and strassenbaeume.; The declared service scope is street trees and part of the park-tree inventory; the selected window is not city-wide coverage.
+REMOVED:
+- SRC_19438b79f2d9 | paragraph 2 | The frozen WFS query requested bbox391000,5819500,392000,5820500 in EPSG:25833 with count5000, separately for anlagenbaeume and strassenbaeume.
+
+### 41fbafa1 kenya_road_safety EVIDENCE CHANGED
+- SRC_78771532494d | excerpt p.12 (original p.13, printed p.10), Figure 2 colour legend (OCR) | legend title 'N Fatal Crashes per 1km Annually'; red end labelled >5
+REMOVED:
+- 
+
+### 43979b89 uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_162 2012-01-16: highest 622.48 kW at 09:30, 96 rows
+REMOVED:
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+
+### 4400acff worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 3 | The eThekwini case supplies the northern WorldCover tile only.
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### 4440035f trees_gml EVIDENCE CHANGED
+- SRC_05a9394d05c7 | all 838 wfs:member features, gattung | Tilia: 264 of 838 park records by gattung
+- SRC_3b4b65dd8e3d | all 395 wfs:member features, gattung | Tilia: 174 of 395 street records by gattung
+REMOVED:
+- SRC_05a9394d05c7 | all 838 wfs:member features, gattung | park-layer gattung counts
+- SRC_3b4b65dd8e3d | all 395 wfs:member features, gattung | street-layer gattung counts
+
+### 459ba5de helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different ...
+- SRC_fe6123dfaea6 | paragraph 6 | Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, ...
+REMOVED:
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+- SRC_fe6123dfaea6 | paragraph 6 | Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, no
+
+### 48fc0042 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when ...; The schema does not make every join one-to-one.
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when c
+
+### 4955ecfb transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 9, section 'Results' | Of these, 26 lacked any form of identification, such as shelters, signage, or informa…; Nevertheless, these stops were not entirely excluded from the analysis; instead, the …; For the remaining 405 stops, all requirements were reviewed.
+REMOVED:
+- SRC_4007ccef1d66 | page 9, section 'Results' | Of these, 26 lacked any form of identification, such as shelters, signage, or informa…
+
+### 4b82882b ifc_esplanaad EVIDENCE CHANGED
+- SRC_9d189c949620 | IfcPropertySet #58422 AR_Ruum of IfcSpace #58401 '1-2', property 120_Pindala, 722 | 1-2: label '5,1', flat '1', Residential and Recreation
+- SRC_9d189c949620 | IfcPropertySet #58575 AR_Ruum of IfcSpace #58554 '1-3', property 120_Pindala, 722 | 1-3: label '5,8', flat '1', Residential and Recreation
+- SRC_9d189c949620 | IfcPropertySet #76930 AR_Ruum of IfcSpace #76909 '1-1', property 120_Pindala, 722 | 1-1: label '25,2', flat '1', Residential and Recreation
+- SRC_9d189c949620 | IfcPropertySet #79118 AR_Ruum of IfcSpace #79097 '105', property 120_Pindala, 722 | 105: label '78,4', flat '1', Communication & Access
+REMOVED:
+- 
+
+### 4c061b01 transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 11, section 'Critical requirements' | The presence of a bus shelter (CS2) at each stop is not a legislative requirement, bu…; If a stop has a bus shelter, it must meet specific requirements.; As of the date of the study, 34.11% of the stops had a bus shelter, and the degree of…
+REMOVED:
+- SRC_4007ccef1d66 | page 11, section 'Critical requirements' | The presence of a bus shelter (CS2) at each stop is not a legislative requirement, bu…
+
+### 4c7b0f6d worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### 4d72e11f kenya_road_safety EVIDENCE CHANGED
+- SRC_78771532494d | excerpt p.26 (original p.27, printed p.24) | 77 minibuses with feedback; telematics on 25; The data from these sensors does not provide any context in terms of why the dri; Open-ended comments provide information on why a vehicle may be at risk for unsa
+REMOVED:
+- SRC_78771532494d | excerpt p.26 (original p.27, printed p.24) | 77 minibuses with feedback; telematics on 25
+
+### 4d96b5e9 uci_enb2012 EVIDENCE CHANGED
+- SRC_ef090e9a42da | paragraph 2 | no compass legend to be added; variable definitions; no compass legend or unit; simulation alternatives
+REMOVED:
+- SRC_ef090e9a42da | paragraph 2 | no compass legend to be added
+
+### 4dbd5921 uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_003, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200) | MT_003 2012-03-25: 0 zero rows of 96, mean 1.90 kW
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200) | MT_162 2012-03-25: 8 zero rows of 96, mean 164.34 kW, mean excl. zeros 179.28 kW
+- SRC_c895480d4a54 | columns MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347, MT_370, timestamp 2012-03-25 01:15:00 (line 43110) | values at this label: MT_003 1.74, MT_162 0.00 kW
+REMOVED:
+- SRC_c895480d4a54 | column MT_003, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200) | MT_003 2012-03-25: 96 rows, sum 182.45 kW-values, energy 45.61 kWh
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200) | MT_162 2012-03-25: 96 rows, sum 15,776.25 kW-values, energy 3,944.06 kWh
+- SRC_c895480d4a54 | columns MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347, MT_370, timestamp 2012-03-25 01:15:00 (line 43110) | values of all eight clients at this label
+
+### 4dfaccaa worldcover EVIDENCE CHANGED
+- SRC_c0bd49744fb1 | section 2 (Classification values) | Codes identify classes; they are not probabilities or individual-object counts.; Built-up includes buildings, roads and other constructed surfaces; urban parks and...
+REMOVED:
+- SRC_c0bd49744fb1 | section 2 (Classification values) | Codes identify classes; they are not probabilities or individual-object counts.
+
+### 4e8a831e uci_load_diagrams ANSWER CHANGED
+OLD: No. MT_162 used 7,531.02 kWh on the rows labelled 2012-06-18 (Monday) and 6,812.83 kWh on 2013-06-18 (Tuesday), a change of -9.54%, but two single dates cannot show that a retrofit worked. The file contains only quarter-hour power values, with no record of any intervention, weather, occupancy or operating changes, the weekdays differ, and daily energy varies widely (in 2012-06 it ranged from 4,080.33 to 8,715.80 kWh; in 2013-06 it ranged from 1,898.20 to 7,363.73 kWh).
+NEW: No. MT_162 used 7,531.02 kWh on the rows labelled 2012-06-18 (Monday) and 6,812.83 kWh on 2013-06-18 (Tuesday), a change of -9.54%, but two single dates cannot show that a retrofit worked. The file contains only quarter-hour power values, with no record of any intervention, weather, occupancy or operating changes, the weekdays differ, and a single day's energy can differ widely from another's for reasons unrelated to any retrofit.
+
+### 509b3d77 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when ...; The schema does not make every join one-to-one.
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when c
+
+### 50c85974 ubem_stock EVIDENCE CHANGED
+- SRC_e962e3fc4df4 | column Photovoltaic_Power (AA), all data rows | 65 distinct values: 0 to 1233.25
+REMOVED:
+- SRC_e962e3fc4df4 | column Photovoltaic_Power (AA), all data rows | 65 distinct values: np.float64(0.0) to 1233.25
+
+### 50e252e0 bike_sharing EVIDENCE CHANGED
+- SRC_2b60cf6d4341 | data.variables[name=temp].description | temp: Normalized temperature in Celsius. The values are derived via (t-t_min)/(t_max-t_min), t_min=-8, t_max=+39 (only in hourly scale)
+REMOVED:
+- SRC_2b60cf6d4341 | data.variables[name=temp].description | temp: Normalized temperature in Celsius. The values are derived via (t-t_min)/(t_max-t_m
+
+### 524c7138 seremban_3dbag EVIDENCE CHANGED
+- SRC_625739440a7f | stop_times.txt, trip_id R1705003_T8 to R1705003_T13, stop_id NS_NS departure_time | 6 departures: 07:05, 07:25, 07:45, 08:05, 08:25, 08:45
+REMOVED:
+- SRC_625739440a7f | stop_times.txt, trip_id R1705003_T8 to R1705003_T13, stop_id NS_NS departure_time | 6 departures 07:05-08:45
+
+### 5368dab4 dublin_certificates ANSWER CHANGED
+OLD: No. The 2010 total in historic-monthly.csv (5,785,469) carries no unit, no energy carrier (gas or electricity) and no meter or block label and the catalogue (legacy-metadata.json) says the dataset contains gas and electricity readings, with electricity split between blocks. Before converting we would need the unit of the values, which carrier and meter the figures cover, and an emission factor for that carrier and year, none of which the supplied sources give; Analysis.md says not to infer missing units from a file's title.
+NEW: No. The 2010 total in historic-monthly.csv (5,785,469) carries no unit, no energy carrier (gas or electricity) and no meter or block label; the catalogue (legacy-metadata.json) says the dataset contains gas and electricity readings, with electricity split between blocks. Before converting we would need the unit of the values, which carrier and meter the figures cover, and an emission factor for that carrier and year, none of which the supplied sources give; Analysis.md says not to infer missing units from a file's title.
+
+### 5368dab4 dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 4, sentence 5 | Do not infer missing units, geometries, fuel breakdowns or field definitions merely from…
+REMOVED:
+- SRC_965feae5515b | paragraph 4 | Do not infer missing units, geometries, fuel breakdowns or field definitions merely from
+
+### 54cc3f4c transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 7, section 'Data collection and methodology' | As a result, a total of 12 critical requirements and 11 non-critical requirements wer…; To facilitate the evaluation process, each requirement was assigned a unique identifi…
+- SRC_4007ccef1d66 | page 8, Table 3 (Requirements analysed) | ids listed: CA 5, CS 7, NCA 2, NCS 9
+REMOVED:
+- SRC_4007ccef1d66 | page 7, section 'Data collection and methodology' | As a result, a total of 12 critical requirements and 11 non-critical requirements wer…
+- SRC_4007ccef1d66 | page 8, Table 3 (Requirements analysed) | requirement ids CA, CS, NCA, NCS
+
+### 568f28d2 transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 11, section 'Critical requirements' | None of the installed bus shelters meet the requirement for ‘transparent enclosure si…; The current bus shelters have five horizontal bands of smaller width than required.
+REMOVED:
+- SRC_4007ccef1d66 | page 11, section 'Critical requirements' | None of the installed bus shelters meet the requirement for ‘transparent enclosure si…
+
+### 59c283d8 transit_reports ANSWER CHANGED
+OLD: No. The paper's checklist item NCS.7 reads '0.45 cm seat height clearance from ground +/- 2 cm in the shelter', and a ±2 cm tolerance that is larger than the 0.45 cm value shows the unit is wrong (0.45 m, i.e. 45 cm, would be plausible), but the paper never corrects it. NCS.7 is a non-critical assessment item reported only as compliance (met at 98.71% of stops), not a construction specification, and the full S1 checklist is not supplied, so the governing regulation should be checked before using the figure.
+NEW: No. The paper's checklist item NCS.7 reads '0.45 cm seat height clearance from ground +/- 2 cm in the shelter', and a ±2 cm tolerance that is larger than the 0.45 cm value shows the unit is wrong (0.45 m, i.e. 45 cm, would be plausible), but the paper never corrects it. NCS.7 is a non-critical assessment item reported only as compliance (met in the majority of cases, 98.71%), not a construction specification, and the full S1 checklist is not supplied, so the governing regulation should be checked before using the figure.
+
+### 5a6fdc12 uk_consumption EVIDENCE CHANGED
+- SRC_7b50b79b250d | sheet Cover sheet, cell A11 | the electricity year 2024 refers to the period February 2024 to January 2025.
+- SRC_7b50b79b250d | sheet Cover sheet, cell A4 | the gas year 2024 refers to the period mid-May 2024 to mid-May 2025.
+REMOVED:
+- SRC_7b50b79b250d | sheet Cover sheet, cell A11 | The electricity years used cover the period February to January. For example, the electr
+- SRC_7b50b79b250d | sheet Cover sheet, cell A4 | The gas years from 2018 onwards are mid-May to mid-May. For example, the gas year 2024 r
+
+### 5a7896d5 zurich_trees EVIDENCE CHANGED
+- SRC_9695810b87c3 | result.sszBemerkungen, sentence '- Landschaftsmodell swissTLM3D: Bodenbedeckung - Einzelbäume ...' | Tree positions also come from the swissTLM3D landscape model (swisstopo)
+REMOVED:
+- 
+
+### 5bb6e3a7 records_greenery ANSWER CHANGED
+OLD: The published cumulative net total rose from 43,893 trees in the 2023 entry to 114,201 in the 2025 entry, an increase of 70,308 trees. This reconciles exactly with the intervening annual net entries, 25,782 (2024) and 44,526 (2025), which sum to 70,308.
+NEW: The published cumulative net total rose from 43,893 trees in the 2023 entry to 114,201 in the 2025 entry, an increase of 70,308 trees. This reconciles exactly with the intervening annual net entries, 25,782 (2024) and 44,526 (2025), which sum to 70,308. The 2025 entry was updated in June 2025, per the publisher description.
+
+### 5bb6e3a7 records_greenery EVIDENCE CHANGED
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative; 2025 data updated June 2025
+REMOVED:
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative
+
+### 5c65005b transit_reports EVIDENCE CHANGED
+- SRC_4a8d9f329087 | page 17, section 'Limitations' | nearest centre may be bypassed; insecurity not accounted for
+- SRC_4a8d9f329087 | page 18, section 'Limitations' | physical access only; not affordability; centre size/services not distinguished
+REMOVED:
+- SRC_4a8d9f329087 | page 17, section 'Limitations' | nearest centre may be bypassed
+- SRC_4a8d9f329087 | page 18, section 'Limitations' | physical access only; not affordability
+
+### 5d9abeb5 montreal_trees EVIDENCE CHANGED
+- SRC_1da2ffe130b7 | result.notes, last sentence | dans certains arrondissements, les arbres de parcs ne sont pas indiqués
+- SRC_38ac8a9325e9 | page 1, Métadonnées | Description * Collection des données des arbres de propriété municipale, appelé « Dom; Territoire concerné Montréal (Arrondissement sous GDV)
+REMOVED:
+- SRC_38ac8a9325e9 | page 1, Métadonnées | Description * Collection des données des arbres de propriété municipale, appelé « Dom
+
+### 5f8d6e69 kenya_road_safety EVIDENCE CHANGED
+- SRC_78771532494d | excerpt p.25 (original p.26, printed p.23) | 25 percent drop in speeding alerts among lowest performing companies; They found that passengers do not respond to the safety information they receive; A few months later, the team erected large signs across the transit station to p; First, consumers who received the safety pamphlet were now more likely to choose
+REMOVED:
+- SRC_78771532494d | excerpt p.25 (original p.26, printed p.23) | 25 percent drop in speeding alerts among lowest performing companies
+
+### 65723dc8 transit_reports EVIDENCE CHANGED
+- SRC_f2859e17ab7b | page 6, section 'Results' | text describing 33.6%; text describing 83.8%
+- SRC_f2859e17ab7b | page 8, Table 3, block 'Availability of green spaces in community/neigbourhood' | Availability of green spaces in community/neigbourhood (n = 1914): Yes 600
+REMOVED:
+- SRC_f2859e17ab7b | page 6, section 'Results' | text describing 33.6%
+
+### 6644b254 helsinki_graph EVIDENCE CHANGED
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 1: stored area=74.4, roofpitch=50.0; 3D 74.36, plan 57.00 m2, tilt 39.95 deg
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 2: stored area=74.4, roofpitch=50.0; 3D 74.36, plan 57.00 m2, tilt 39.95 deg
+- SRC_37c01579003b | paragraph 4 | A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.; Keep surface type and LoD explicit to avoid counting the same building through several ...; Keep original stored field values even if a requested calculation uses a different ...
+REMOVED:
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 1: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 2: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+- SRC_37c01579003b | paragraph 4 | A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.
+
+### 67693a5a ifc_esplanaad ANSWER CHANGED
+OLD: No. The IFC's IfcProject.Phase is 'Eelprojekt' (preliminary design, the EP stage in the workbook's phase columns), and the file was exported on 2021-12-01, so it is a design-stage model, not an as-built record of the current layout. The source guide also states: "Neither is a current operational certificate."
+NEW: No. The IFC's IfcProject.Phase is 'Eelprojekt' (preliminary design, the EP stage in the workbook's phase columns), and the file was exported on 2021-12-01, so it is a design-stage model, not an as-built record of the current layout. The source guide also states: "The workbook describes modelling requirements and examples; the IFC is a separate exported model. Neither is a current operational certificate."
+
+### 67693a5a ifc_esplanaad EVIDENCE CHANGED
+- SRC_9d189c949620 | header FILE_NAME, timestamp field | export timestamp 2021-12-01T15:35:54
+REMOVED:
+- 
+
+### 69df102e lidar_ftus ANSWER CHANGED
+OLD: Dropping every record that is withheld or class 7 or 18 removes 2,178,672 records and leaves 4,194,400 of the 6,373,072 in Survey.laz. Adding the separate counts (withheld 2,178,672; class 7 20,748; class 18 2,143,054) gives 4,342,474, which does not work: the withheld flag and the classification are separate fields, so the groups overlap, and 2,163,802 records would be counted twice; the removal must count the union once.
+NEW: Dropping every record that is withheld or class 7 or 18 removes 2,178,672 records and leaves 4,194,400 of the 6,373,072 in Survey.laz. Adding the separate counts (withheld 2,178,672; class 7 20,748; class 18 2,143,054) gives 4,342,474, which does not work: the withheld flag and the classification are separate fields, so the groups overlap (every record of those classes also carries the withheld flag), and 2,163,802 records would be counted twice; the removal must count the union once.
+
+### 69df102e lidar_ftus EVIDENCE CHANGED
+- SRC_43a81f2c544c | point records, withheld flag and classification field | withheld 2,178,672; class 7 20,748; class 18 2,143,054; union 2,178,672; kept 4,194,400
+REMOVED:
+- SRC_43a81f2c544c | point records, withheld flag and classification field | withheld 2,178,672; class 7 20,748; class 18 2,143,054
+
+### 6a0c9fc4 dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 1, sentence 2 | Building names are exact unique strings within each supplied certificate snapshot.
+- SRC_965feae5515b | paragraph 2, sentence 3 | A floor-area-weighted electricity mean is sum(area × electricity intensity)/sum(area); a…
+REMOVED:
+- SRC_965feae5515b | paragraph 1 | Building names are exact unique strings within each supplied certificate snapshot.
+- SRC_965feae5515b | paragraph 2 | A floor-area-weighted electricity mean is sum(area × electricity intensity)/sum(area); a
+
+### 6a453029 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Missing properties are not zero or negative observations.; Source identity, match metadata, reported heights, envelope coordinates and ...
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Missing properties are not zero or negative observations.
+
+### 6c65faf4 seremban_3dbag EVIDENCE CHANGED
+- SRC_fba9b1d4b960 | paragraph '3DBAG' | page counters are not a substitute for inspecting the feature array; files are partial extracts
+REMOVED:
+- SRC_fba9b1d4b960 | paragraph '3DBAG' | page counters are not a substitute for inspecting the feature array
+
+### 6ccf53c8 tombstone ANSWER CHANGED
+OLD: Arizona Brewery's fill is mixed rather than one material: its building parts are yellow (frame) and brown (adobe) according to the key, so it should be described as a combined category. It stands on the south side of Allen Street.
+NEW: Arizona Brewery's fill is mixed rather than one material: its building parts are yellow (frame) and brown (adobe) according to the key, so it should be described as a combined category. It stands on the south side of Allen Street, east of Fifth Street and west of Sixth Street.
+
+### 6f153d11 montreal_trees EVIDENCE CHANGED
+- SRC_0de361fa3c73 | columns INV_TYPE, Rue, NOM_PARC | all 219,419 R rows have Rue; all 116,876 H rows have NOM_PARC
+REMOVED:
+- 
+
+### 70257725 transit_reports ANSWER CHANGED
+OLD: No: 'Under mortality rate' (indicator 3.2.1) uses 2014 data; 'Electricity connectivity' (indicator 7.1.1) uses 2019 data (Table 2). The non-significant correlation was under-five mortality (p = 0.0834); the other indicators were all significant at p < 0.05.
+NEW: No: 'Under mortality rate' (under-five mortality, indicator 3.2.1) uses 2014 data; 'Electricity connectivity' (indicator 7.1.1) uses 2019 data (Table 2). The non-significant correlation was under-five mortality (p = 0.0834); the other indicators were all significant at p < 0.05.
+
+### 70c29c7b dublin_trees EVIDENCE CHANGED
+- SRC_36c9e32d5795 | paragraph 1 | Preserve literal IDs, JSON nulls and source categories.; They are complete selected historic inventory resources, not an asserted current census of all living trees.
+REMOVED:
+- SRC_36c9e32d5795 | paragraph 1 | Preserve literal IDs, JSON nulls and source categories.
+
+### 73c301d2 montreal_trees EVIDENCE CHANGED
+- SRC_18ad7d6486a3 | column Rue, values starting with PARC | 1,552 of 7,682 filled Rue values name a park
+REMOVED:
+- 
+
+### 7502cb43 records_greenery ANSWER CHANGED
+OLD: The published 2025 cumulative net entry is 114,201 trees, which is 114.2% of the 100,000 benchmark, 14,201 trees above it.
+NEW: The published 2025 cumulative net entry is 114,201 trees, which is 114.2% of the 100,000 benchmark, 14,201 trees above it. The 2025 entry was updated in June 2025, per the publisher description.
+
+### 7502cb43 records_greenery EVIDENCE CHANGED
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative; 2025 data updated June 2025
+REMOVED:
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative
+
+### 77a19e2e bike_sharing EVIDENCE CHANGED
+- SRC_486d9b9703eb | section Dataset characteristics, field holiday | holiday: weather day is holiday or not (extracted from http://dchr.dc.gov/page/holiday-schedule)
+REMOVED:
+- SRC_486d9b9703eb | section Dataset characteristics, field holiday | holiday: weather day is holiday or not (extracted from http://dchr.dc.gov/page/holiday-s
+
+### 7d20894b uci_enb2012 EVIDENCE CHANGED
+- SRC_5d3e57420268 | sheet Φύλλο1, rows 26, 28, columns A:J | Y2 <= 11: 2 rows; Y1 min 6.01, max 6.07 in subset
+REMOVED:
+- SRC_5d3e57420268 | sheet Φύλλο1, rows 26, 28, columns A:J | Y2 <= 11: 2 rows
+
+### 7dd4a2f7 montreal_trees EVIDENCE CHANGED
+- SRC_0de361fa3c73 | column ARROND_NOM, distinct values | 13 boroughs, incl. Lachine
+- SRC_1da2ffe130b7 | result.resources[1].description | history covers 14 boroughs, incl. LaSalle, Saint-Laurent
+REMOVED:
+- SRC_1da2ffe130b7 | result.resources[1].description | history covers 14 boroughs
+
+### 7fe12ae7 durban_electricity ANSWER CHANGED
+OLD: No, they did not move in the same direction from 2014/2015 to 2015/2016: energy sold fell while energy purchased rose. Energy sold fell by 1.99% from 10,186,830,978.35 kWh in 2014/2015 to 9,984,286,923.12 kWh in 2015/2016 (a change of -1.99% with 2014/2015 as the base); the spreadsheet stores this growth as the fraction -0.01988293078146309 in cell E39. Energy purchased rose by 1.32% from 11,036,257,466.64 kWh in 2014/2015 to 11,182,249,956.78 kWh in 2015/2016 (a change of 1.32% with 2014/2015 as the base); the spreadsheet stores this growth as the fraction 0.013228441849447216 in cell G39. The reported loss share rose from 7.70% in 2014/2015 to 10.71% in 2015/2016, a change of 3.01 percentage points.
+NEW: No, they did not move in the same direction from 2014/2015 to 2015/2016: energy sold fell while energy purchased rose. Energy sold fell by 1.99% from 10,186,830,978.35 kWh in 2014/2015 to 9,984,286,923.12 kWh in 2015/2016 (a change of -1.99% with 2014/2015 as the base). Energy purchased rose by 1.32% from 11,036,257,466.64 kWh in 2014/2015 to 11,182,249,956.78 kWh in 2015/2016 (a change of 1.32% with 2014/2015 as the base). The reported loss share rose from 7.70% in 2014/2015 to 10.71% in 2015/2016, a change of 3.01 percentage points.
+
+### 81ab7dfe dublin_certificates ANSWER CHANGED
+OLD: No, not like for like. Using every listed row, the heating-plus-electricity proxy went from 37,573,009.07 kWh/yr (22 rows, 2023) to 46,053,632.59 kWh/yr (42 rows, 2025), +22.57%; using only the 22 buildings present in all 3 files it went from 37,573,009.07 to 35,653,481.57 kWh/yr, -5.11%. The difference arises because the 2025 file lists 20 buildings absent from the 2023 file, adding 10,400,151.03 kWh/yr, so the all-rows comparison mixes in newly listed buildings, while the common cohort is the like-for-like comparison.
+NEW: Only the raw all-rows total went up; like for like it did not. Using every listed row, the heating-plus-electricity proxy went from 37,573,009.07 kWh/yr (22 rows, 2023) to 46,053,632.59 kWh/yr (42 rows, 2025), +22.57%; using only the 22 buildings present in all 3 files it went from 37,573,009.07 to 35,653,481.57 kWh/yr, -5.11%. The difference arises because the 2025 file lists 20 buildings absent from the 2023 file, adding 10,400,151.03 kWh/yr, so the all-rows comparison mixes in newly listed buildings, while the common cohort is the like-for-like comparison.
+
+### 81ab7dfe dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 1, sentence 2 | Building names are exact unique strings within each supplied certificate snapshot.
+- SRC_965feae5515b | paragraph 2, sentence 1 | For an annualised energy proxy, multiply the listed floor area in m² by the listed…
+- SRC_965feae5515b | paragraph 2, sentence 4 | Percentage change uses the earlier stated period as denominator.
+REMOVED:
+- SRC_965feae5515b | paragraph 1 | Building names are exact unique strings within each supplied certificate snapshot.
+- SRC_965feae5515b | paragraph 2 | For an annualised energy proxy, multiply the listed floor area in m² by the listed heati
+
+### 82d74f9a tombstone EVIDENCE CHANGED
+- SRC_cd7894632d0a | sheet 2, label 'Pioneer Livery' at pixels x1772-2015, y5985-6104 | Pioneer Livery location
+REMOVED:
+- 
+
+### 839480ab transit_reports EVIDENCE CHANGED
+- SRC_f2859e17ab7b | page 8, Table 3, block 'Use of green spaces in community/neighbourhood' | Use of green spaces in community/neighbourhood (n = 600): No 543
+- SRC_f2859e17ab7b | page 9, Table 3, block 'Reasons for not using green spaces' | Reasons for not using green spaces (n = 543): Not suitable for children to play 145
+REMOVED:
+- SRC_f2859e17ab7b | page 9, Table 3, block 'Reasons for not using green spaces' | Reasons for not using green spaces (n = 543): Having to travel long distance 61, No toilet facilities 6, N
+
+### 84a433c1 helsinki_graph EVIDENCE CHANGED
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 1: stored area=74.4, roofpitch=50.0; 3D 74.36, plan 57.00 m2, tilt 39.95 deg
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 2: stored area=74.4, roofpitch=50.0; 3D 74.36, plan 57.00 m2, tilt 39.95 deg
+- SRC_37c01579003b | paragraph 4 | A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.; Keep surface type and LoD explicit to avoid counting the same building through several ...; Keep original stored field values even if a requested calculation uses a different ...
+REMOVED:
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 1: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 2: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+- SRC_37c01579003b | paragraph 4 | A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.
+
+### 85253c5b ifc_esplanaad EVIDENCE CHANGED
+- SRC_9d189c949620 | IfcPropertySet #58422 AR_Ruum of IfcSpace #58401 '1-2', property 120_Pindala, 722 | 1-2: label '5,1', flat '1', Residential and Recreation
+- SRC_9d189c949620 | IfcPropertySet #58575 AR_Ruum of IfcSpace #58554 '1-3', property 120_Pindala, 722 | 1-3: label '5,8', flat '1', Residential and Recreation
+- SRC_9d189c949620 | IfcPropertySet #76930 AR_Ruum of IfcSpace #76909 '1-1', property 120_Pindala, 722 | 1-1: label '25,2', flat '1', Residential and Recreation
+- SRC_9d189c949620 | IfcPropertySet #79118 AR_Ruum of IfcSpace #79097 '105', property 120_Pindala, 722 | 105: label '78,4', flat '1', Communication & Access
+REMOVED:
+- 
+
+### 8720ea1f dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 1, sentence 2 | Building names are exact unique strings within each supplied certificate snapshot.
+- SRC_965feae5515b | paragraph 2, sentence 1 | For an annualised energy proxy, multiply the listed floor area in m² by the listed…
+REMOVED:
+- SRC_965feae5515b | paragraph 1 | Building names are exact unique strings within each supplied certificate snapshot.
+- SRC_965feae5515b | paragraph 2 | For an annualised energy proxy, multiply the listed floor area in m² by the listed heati
+
+### 8902580b transit_reports EVIDENCE CHANGED
+- SRC_4a8d9f329087 | page 18, section 'Limitations' | physical access only; not affordability; centre size/services not distinguished
+REMOVED:
+- SRC_4a8d9f329087 | page 18, section 'Limitations' | physical access only; not affordability
+
+### 891eeaf0 lidar_ftus EVIDENCE CHANGED
+- SRC_43a81f2c544c | point records, return number and number of returns fields | first returns 6,321,269; last returns 6,321,209; first returns are 99.19% of 6,373,072 records
+REMOVED:
+- SRC_43a81f2c544c | point records, return number and number of returns fields | first returns 6,321,269; last returns 6,321,209
+
+### 8d0b8fd5 dft_road_casualty EVIDENCE CHANGED
+- SRC_c7df263a4ff2 | paragraph 10 | severity guidance: uncertainty; severity guidance: reliable
+- SRC_c7df263a4ff2 | paragraph 3 | severity guidance: definition; severity guidance: fatal
+REMOVED:
+- SRC_c7df263a4ff2 | paragraph 10 | severity guidance: uncertainty
+- SRC_c7df263a4ff2 | paragraph 3 | severity guidance: definition
+
+### 8d950ba0 lidar_ftus ANSWER CHANGED
+OLD: There are 419,634 class-2 (bare earth ground) records in Survey.laz, with elevations from 5.94 US survey feet (1.81 m) to 31.59 US survey feet (9.63 m), given as NAVD88 height (ftUS) elevations above the North American Vertical Datum 1988 in US survey feet.
+NEW: There are 419,634 class-2 (bare earth ground) records in Survey.laz, with elevations from 1.81 m to 9.63 m (5.94 to 31.59 US survey feet as recorded, NAVD88 height (ftUS) elevations above the North American Vertical Datum 1988, converted at 1200/3937 m per US survey foot).
+
+### 8d950ba0 lidar_ftus EVIDENCE CHANGED
+- SRC_43a81f2c544c | point records, classification = 2, Z field | class 2: 419,634 records (0 withheld); Z 5.94 to 31.59 ftUS
+REMOVED:
+- SRC_43a81f2c544c | point records, classification = 2, Z field | class 2: 419,634 records
+
+### 917d20c9 lidar_ftus EVIDENCE CHANGED
+- SRC_43a81f2c544c | point records, return number and number of returns fields | first returns 6,321,269; last returns 6,321,209; both (return 1 of 1) 6,272,808; first or last 6,369,670
+REMOVED:
+- SRC_43a81f2c544c | point records, return number and number of returns fields | first returns 6,321,269; last returns 6,321,209
+
+### 932968c4 helsinki_graph ANSWER CHANGED
+OLD: Based on what is recorded, OSM relation 14189463 meets the capacity need, with a recorded capacity of 20 for 12 people, meets the free-of-charge requirement (fee=no), but fails the covered requirement (covered=no). The capacity is the mapped number of spaces, not live availability and fee=no records that no fee is charged, not that spaces will be available.
+NEW: Based on what is recorded, OSM relation 14189463 meets the capacity need, with a recorded capacity of 20 for 12 people, meets the free-of-charge requirement (fee=no), but fails the covered requirement (covered=no). The capacity is the mapped number of spaces, not live availability. Fee=no records that no fee is charged, not that spaces will be available.
+
+### 932968c4 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Missing properties are not zero or negative observations.; OSM fee=no describes no fee, not live availability.
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Missing properties are not zero or negative observations.
+
+### 93b6b84e transit_reports EVIDENCE CHANGED
+- SRC_f2859e17ab7b | page 8, Table 3, block 'Availability of green spaces in community/neigbourhood' | Availability of green spaces in community/neigbourhood (n = 1914): Yes 600
+REMOVED:
+- 
+
+### 9485d254 uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200) | MT_162 2012-03-25: 8 zero rows of 96, mean 164.34 kW, mean excl. zeros 179.28 kW
+REMOVED:
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-03-25 00:00:00 to 2012-03-25 23:45:00 (lines 43105-43200) | MT_162 2012-03-25: 96 rows, sum 15,776.25 kW-values, energy 3,944.06 kWh
+
+### 953f38f1 dublin_trees EVIDENCE CHANGED
+- SRC_36c9e32d5795 | paragraph 5 | The six costs are organiser assumptions, not real council prices, distances or travel times.; St Annes Park and Saint Annes Park are not automatically aliases.
+REMOVED:
+- SRC_36c9e32d5795 | paragraph 5 | The six costs are organiser assumptions, not real council prices, distances or travel times.
+
+### 95a0bbc8 uk_consumption EVIDENCE CHANGED
+- SRC_7b50b79b250d | sheet Notes, cell B4 | Note 1: Properties with a floor area over 200 square metres were split into '201 to 250' and 'Over 250'. Due to small sample sizes these t
+- SRC_7b50b79b250d | sheet Table_1, cells F27, Q27, AB27, G27, R27, AC27 | 2024 Over 200 count 487,937, mean 23,589.8, median 22,449.1; 201 - 250 count [no data], mean [no data], median [no data]
+REMOVED:
+- SRC_7b50b79b250d | sheet Notes, cell B4 | Note 1: Properties with a floor area over 200 square metres were split into '2
+- SRC_7b50b79b250d | sheet Table_1, cells F27, Q27, AB27, G27, R27, AC27 | 2024 Over 200 count 487,937, mean 23,589.8, median 22,449.1; 201 - 250 count [no data], mean
+
+### 97eb78f5 sepa_lidar EVIDENCE CHANGED
+- SRC_6341327af7f5 | band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study) | union selection: 333,938 px >= 6 m
+- SRC_6341327af7f5 | band 1, rows 540-1278, cols 1321-3292 (pixels centred in Inspection corridor) | union selection: 333,938 px >= 6 m
+- SRC_d6fbb6c886a0 | band 1, rows 540-1278, cols 1321-3292 (pixels centred in Inspection corridor) | terrain values subtracted for Inspection corridor
+REMOVED:
+- SRC_6341327af7f5 | band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study) | raw DSM-DTM values in the union selection
+
+### 98596035 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### 997501b5 tombstone ANSWER CHANGED
+OLD: 
+NEW: Pioneer Livery and Occidental Hotel are in the same block, not on opposite sides of Allen Street: both lie in the same block (its number could not be read reliably from this scan) on sheet 2. That block is bounded by Allen Street to the north, Tough-nut Street to the south, Fourth Street to the west and Fifth Street to the east.
+
+### 997501b5 tombstone EVIDENCE CHANGED
+- SRC_78ae4e9d8616 | sheet 1, INDEX, entry 'Pioneer Livery' | Pioneer Livery: sheet 2
+- SRC_cd7894632d0a | sheet 2, label 'Pioneer Livery' at pixels x1772-2015, y5985-6104 | Pioneer Livery location
+REMOVED:
+- 
+
+### 9a1a2f89 sepa_lidar EVIDENCE CHANGED
+- SRC_4d4d5999b8ba | paragraph 2 ('StudyAreas is organiser-authored hypothetical...') | StudyAreas is organiser-authored hypothetical geometry, not official parcels, roads o
+REMOVED:
+- 
+
+### 9a369e5e helsinki_graph EVIDENCE CHANGED
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 1: stored area=74.4, roofpitch=50.0; 3D 74.36, plan 57.00 m2, tilt 39.95 deg
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 2: stored area=74.4, roofpitch=50.0; 3D 74.36, plan 57.00 m2, tilt 39.95 deg
+- SRC_37c01579003b | paragraph 4 | A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.; Keep surface type and LoD explicit to avoid counting the same building through several ...; Keep original stored field values even if a requested calculation uses a different ...
+REMOVED:
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 1: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 2: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+- SRC_37c01579003b | paragraph 4 | A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.
+
+### 9d7d21f4 vic_gtfs ANSWER CHANGED
+OLD: On Saturday 26 December 2026, calendar_dates.txt removes service T2_2 (exception_type 2), so after exceptions only service UI remains, giving 1,992 active trip IDs. Using the ordinary Saturday flags and ignoring exceptions would select services T2_2 and UI, giving 3,984 trip IDs (1,992 more than the 1,992 actually active).
+NEW: On Saturday 26 December 2026, calendar_dates.txt removes service T2_2 (exception_type 2), so after exceptions only service UI remains, giving 1,992 active trip IDs. Using the ordinary Saturday flags and ignoring exceptions would select services T2_2 and UI, giving 3,984 trip IDs, which is 1,992 more than the 1,992 trip IDs actually active.
+
+### 9e697cb0 records_greenery EVIDENCE CHANGED
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative; 2025 data updated June 2025
+REMOVED:
+- SRC_1a80f3e7097f | paragraph 1 (flows, stock, negative removals, June 2025 update) | annual counts are flows; cumulative net is a stock; CSV stores removals negative
+
+### 9ee9edec uk_consumption EVIDENCE CHANGED
+- SRC_7b50b79b250d | sheet Cover sheet, cell A21 | Permitted annual range: gas 100 kWh to 50,000 kWh; electricity 100 kWh to 25,000 kWh
+REMOVED:
+- SRC_7b50b79b250d | sheet Cover sheet, cell A21 | For gas, only properties with an annual gas consumption in the range of 100 kWh to 50,00
+
+### a1058c3d worldcover EVIDENCE CHANGED
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10 | Tree cover (10) in 2021: 4,492,815 cells, 320.00 km²
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10 | Tree cover (10) in 2020: 3,505,179 cells, 249.59 km²
+REMOVED:
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2021 V2.0.0 edition, valid cells inside the boundary
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2020 V1.0.0 edition, valid cells inside the boundary
+
+### a106b266 helsinki_graph EVIDENCE CHANGED
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 1: stored area=74.4, roofpitch=50.0; 3D 74.36, plan 57.00 m2, tilt 39.95 deg
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 2: stored area=74.4, roofpitch=50.0; 3D 74.36, plan 57.00 m2, tilt 39.95 deg
+- SRC_37c01579003b | paragraph 4 | A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.; Keep surface type and LoD explicit to avoid counting the same building through several ...; Keep original stored field values even if a requested calculation uses a different ...
+REMOVED:
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_14a39745-29a8-491e-b9ae-26fffb77e02f_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 1: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+- SRC_022c9f4ad7d0 | table nodes, BoundarySurface original_id=BID_ec83e3e5-4449-4167-9ea7-b01faf28d2bf_b9470154-bb15-4253-bdb2-85f01a22d195_2, ring pos_list via HAS_POLYGON/HAS_EXTERIOR_RING | RoofSurface 2: stored area=74.4, roofpitch=50.0, 3D area 74.36 m2
+- SRC_37c01579003b | paragraph 4 | A ring pos_list contains whitespace-separated x y z coordinates with srs_dimension=3.
+
+### a19321b2 bike_sharing ANSWER CHANGED
+OLD: The two documents use the same season codes but different labels: the Readme gives season as 'season (1:springer, 2:summer, 3:fall, 4:winter)', while the publisher metadata gives '1:winter, 2:spring, 3:summer, 4:fall', so code 1 is 'springer' in one and 'winter' in the other. In day.csv, code 1 runs from 21 December to 20 March, which matches the publisher metadata's 'winter' label.
+NEW: The two documents use the same season codes but different labels: the Readme gives season as 'season (1:springer, 2:summer, 3:fall, 4:winter)', while the publisher metadata gives '1:winter, 2:spring, 3:summer, 4:fall', so code 1 is 'springer' (that is, spring) in the Readme and 'winter' in the publisher metadata. In day.csv, code 1 runs from 21 December to 20 March, which matches the publisher metadata's 'winter' label.
+
+### a3497c6c dft_road_casualty EVIDENCE CHANGED
+- SRC_c7df263a4ff2 | paragraph 10 | severity guidance: uncertainty; severity guidance: reliable
+- SRC_c7df263a4ff2 | paragraph 3 | severity guidance: definition; severity guidance: fatal
+REMOVED:
+- SRC_c7df263a4ff2 | paragraph 10 | severity guidance: uncertainty
+- SRC_c7df263a4ff2 | paragraph 3 | severity guidance: definition
+
+### a34b2f74 bike_sharing ANSWER CHANGED
+OLD: On 2 January 2011, hour label 5 is absent (hour.csv has 23 hourly rows for that date). On 2 January 2011, the mean normalised temp over the 23 recorded hours is 0.363478, while inserting zero for the 1 absent hour and dividing by 24 gives 0.348333. The daily temp in day.csv is 0.363478, which matches the recorded-hours mean to 6 decimals.
+NEW: On 2 January 2011, hour label 5 is absent (hour.csv has 23 hourly rows for that date). Over the 23 recorded hours of 2 January 2011, the mean normalised temp is 0.363478, while inserting zero for the 1 absent hour and dividing by 24 gives 0.348333. The daily temp in day.csv is 0.363478, which matches the recorded-hours mean to 6 decimals.
+
+### a5cef3fb worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 3 | The eThekwini case supplies the northern WorldCover tile only.
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+- SRC_c0bd49744fb1 | section 1 (Product editions and spatial grid) | S30E030 spans 30E to 33E and 30S to 27S.; The adjacent tile to its south is S33E030.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### a672a8a9 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### a7e846be transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 6, section 'Data collection and methodology' | Conducted between January and June 2022, the research validates the methodology’s rep…; During the focus group discussions conducted in January 2022, it became evident that …
+REMOVED:
+- SRC_4007ccef1d66 | page 6, section 'Data collection and methodology' | Conducted between January and June 2022, the research validates the methodology’s rep…
+
+### a93c1a07 pvgis_report EVIDENCE CHANGED
+- SRC_bcf6d961527d | PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'Addition of a newer version of NSRDB ...' | NSRDB: Addition of a newer version of NSRDB could be considered in the future; Addition of a newer version of NSRDB could be considered in the future.
+REMOVED:
+- SRC_bcf6d961527d | PDF page 14 (printed p. 12), section 3.3 PVGIS 5.3 Release, sentence 'Addition of a newer version of NSRDB ...' | NSRDB: Addition of a newer version of NSRDB could be considered in the future
+
+### a9aa8b52 transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 7, section 'Data collection and methodology' | Critical requirements must always be met to ensure the autonomous and safe use of pub…; Non-critical requirements, while important according to regulations, can be managed b…; The classification of requirements was guided by the question: “Does the absence of t…; However, certain requirements, while not critical for individuals with physical disab…; Consequently, these requirements were retained to ensure a more inclusive approach.
+REMOVED:
+- SRC_4007ccef1d66 | page 7, section 'Data collection and methodology' | Critical requirements must always be met to ensure the autonomous and safe use of pub…
+
+### ab07606c uci_enb2012 ANSWER CHANGED
+OLD: Mean Y1 is 13.34 for X5 = 3.5 (n = 384 configurations) and 31.28 for X5 = 7 (n = 384 configurations). That is an increase of 17.94, or 134.48% relative to the X5 = 3.5 value.
+NEW: Mean Y1 is 13.34 for X5 = 3.5 (n = 384 configurations) and 31.28 for X5 = 7 (n = 384 configurations). That is an increase of 17.94, or 134.48% relative to the X5 = 3.5 value. It is not a matched comparison: X1 (Relative Compactness) is 0.62, 0.64, 0.66, 0.69, 0.71 and 0.74 in the X5 = 3.5 group but 0.76, 0.79, 0.82, 0.86, 0.9 and 0.98 in the X5 = 7 group (X1 = 0.62, 0.64, 0.66, 0.69, 0.71 and 0.74 never occurs with X5 = 7 in the table), and X2, X3 and X4 also differ, so the difference mixes the X5 change with a change in X1, X2, X3 and X4.
+
+### ac0f2f90 kenya_road_safety EVIDENCE CHANGED
+- SRC_78771532494d | excerpt p.13 (original p.14, printed p.11) | 35% of deaths within 20 m of a matatu stop (early findings, RTCs in Nairobi 2012-2018)
+REMOVED:
+- SRC_78771532494d | excerpt p.13 (original p.14, printed p.11) | 35% of deaths within 20 m of a matatu stop
+
+### acd38301 durban_electricity ANSWER CHANGED
+OLD: No. For 1978/1979 the power factor at system peak (cell I2) and average monthly load factor (cell J2) cells are blank: no value is stored, so they are not reported, not reported as zero. For 1978/1979, the published loss percentage is 5.00% (cell H2 stores 0.05), while 100 x (purchased - sold) / purchased = 100 x (4,563,596,600 - 4,335,416,770) / 4,563,596,600 gives 5.00%. The two agree to two decimals.
+NEW: No. For 1978/1979 the power factor at system peak (cell I2) and the average monthly load factor (cell J2) are blank: no value is stored, so they are not reported, not reported as zero. For 1978/1979, the published loss percentage is 5.00% (cell H2 stores 0.05), while 100 x (purchased - sold) / purchased = 100 x (4,563,596,600 - 4,335,416,770) / 4,563,596,600 gives 5.00%. The two agree to two decimals.
+
+### b32503dd trees_gml EVIDENCE CHANGED
+- SRC_19438b79f2d9 | paragraph 2 | The frozen WFS query requested bbox391000,5819500,392000,5820500 in EPSG:25833 with count5000, separately for anlagenbaeume and strassenbaeume.; The declared service scope is street trees and part of the park-tree inventory; the selected window is not city-wide coverage.
+REMOVED:
+- SRC_19438b79f2d9 | paragraph 2 | The frozen WFS query requested bbox391000,5819500,392000,5820500 in EPSG:25833 with count5000, separately for anlagenbaeume and strassenbaeume.
+
+### b6131c7d ifc_esplanaad EVIDENCE CHANGED
+- SRC_9d189c949620 | IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates | 7 storeys, 5 with aggregated IfcSpace; raw elevations in mm
+REMOVED:
+- SRC_9d189c949620 | IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates | 7 storeys; raw elevations in mm
+
+### b7a5258c dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 2, sentence 1 | For an annualised energy proxy, multiply the listed floor area in m² by the listed…
+REMOVED:
+- SRC_965feae5515b | paragraph 2 | For an annualised energy proxy, multiply the listed floor area in m² by the listed heati
+
+### b7a8ef8c helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different ...
+- SRC_fe6123dfaea6 | paragraph 6 | Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, ...
+REMOVED:
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+- SRC_fe6123dfaea6 | paragraph 6 | Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, no
+
+### b8a01e53 uk_consumption ANSWER CHANGED
+OLD: For the 'Detached' group in the 2024 gas samples, the mean is 16,615.5 kWh in Scotland and 15,295.8 kWh in England and Wales. Scotland is therefore 8.63% higher than England and Wales (1,319.6 kWh), with England and Wales as the baseline.
+NEW: For the 'Detached' group in the 2024 gas samples, the mean is 16,615.5 kWh in Scotland and 15,295.8 kWh in England and Wales. Scotland is therefore 8.63% higher than England and Wales (1,319.6 kWh), with England and Wales as the baseline. The two come from separate geographic workbooks with different population bases, so this compares matched sample means, not all homes.
+
+### b8a01e53 uk_consumption EVIDENCE CHANGED
+- SRC_68eec9486ea6 | line 1 | Frozen NEED headline consumption tables England/Wales and Scotland are separate geograph
+- SRC_7b50b79b250d | sheet Cover sheet, cell A20 | England and Wales population base: The HM Revenue & Customs (HMRC) Council Tax Database (formerly the Valuatio
+- SRC_86a14458ffab | sheet Cover sheet, cell A20 | Scotland population base: Ordnance Survey (OS) data is used as the population of all domestic propert
+REMOVED:
+- 
+
+### bc3e5a83 tombstone ANSWER CHANGED
+OLD: The index sends Tombstone Gas Works to sheet 1 and City Hall to sheet 3. Tombstone Gas Works can be inspected on the supplied detail sheets 1 and 2, but City Hall cannot, because sheet 3 is not supplied.
+NEW: The index sends Tombstone Gas Works to sheet 1, Pioneer Livery to sheet 2 and City Hall to sheet 3. Tombstone Gas Works and Pioneer Livery can be inspected on the supplied detail sheets 1 and 2, but City Hall cannot, because sheet 3 is not supplied.
+
+### bc3e5a83 tombstone EVIDENCE CHANGED
+- SRC_78ae4e9d8616 | sheet 1, INDEX, entry 'Pioneer Livery' | Pioneer Livery: sheet 2
+REMOVED:
+- 
+
+### bc6e84f3 uk_consumption EVIDENCE CHANGED
+- SRC_7b50b79b250d | sheet Table_5, cell L27 | 2024 gas sample, All dwellings: 18,942,019
+- SRC_7b50b79b250d | sheet Table_5, cells B27, C27, D27, E27, F27, G27 | 2024 All houses 16,492,207 = Detached 3,252,382 + Semi detached 5,510,457 + End terrace 1,939,554 + Mid terrace 3,945,659 + Bungalow 1,844,155
+- SRC_7b50b79b250d | sheet Table_5, cells H27, I27, J27 | 2024 All flats 2,449,812 = Converted flat 447,173 + Purpose built flat 2,002,639
+REMOVED:
+- SRC_7b50b79b250d | sheet Table_5, cells B27, L27 | 2024 gas sample counts by property type; all dwellings 18,942,019
+
+### be4f604e dublin_certificates ANSWER CHANGED
+OLD: certificates-2022.csv lists 22 buildings, certificates-2023.csv lists 22 buildings and certificates-2025.csv lists 42 buildings, and 22 buildings appear in all 3. No, the 20 extra 2025 entries cannot be called newly built council properties: the files hold no construction, acquisition or opening dates, 19 of the 20 carry a Previous Rating, i.e. an earlier certificate and the metadata describes the certificates as "for all Council buildings regularly visited by the public".
+NEW: certificates-2022.csv lists 22 buildings, certificates-2023.csv lists 22 buildings and certificates-2025.csv lists 42 buildings, and 22 buildings appear in all 3. No, the 20 extra 2025 entries cannot be called newly built council properties: the files hold no construction, acquisition or opening dates, 19 of the 20 carry a Previous Rating (an earlier certificate rating) and the metadata describes the certificates as "for all Council buildings regularly visited by the public".
+
+### be4f604e dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 1, sentence 2 | Building names are exact unique strings within each supplied certificate snapshot.
+- SRC_cbb06cd08102 | column Building, exact names matched across all 3 files | 22 names in all 3 files; 20 2025 names not in earlier files
+- SRC_cbb06cd08102 | column Previous Rating, the 20 2025 rows not in earlier files | 19 of 20 have a Previous Rating; 1 blank
+REMOVED:
+- SRC_965feae5515b | paragraph 1 | Building names are exact unique strings within each supplied certificate snapshot.
+
+### bf4885d2 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when ...; The schema does not make every join one-to-one.
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Use outgoing edge endpoints to follow graph relationships; use distinct endpoints when c
+
+### c179c7e1 dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 3, sentence 1 | For this exercise only, interpret numeric Valid Until values using Excel's 1900-system…
+- SRC_965feae5515b | paragraph 3, sentence 2 | This is an explicit analysis assumption; it is not a newly recovered publisher data…
+- SRC_cbb06cd08102 | column Valid Until (all rows) | Valid Until = 46173 = 2026-05-31 (1899-12-30 + 46173 days)
+REMOVED:
+- SRC_965feae5515b | paragraph 3 | For this exercise only, interpret numeric Valid Until values using Excel's 1900-system s
+- SRC_cbb06cd08102 | column Valid Until (all rows) | Valid Until = 46173
+
+### c1c9e15a tombstone EVIDENCE CHANGED
+- SRC_cd7894632d0a | sheet 2, pipe label on the north side of Fremont Street, pixels (2499, 2689, 3081, 2745) | company main, size lettered on the pipe line
+- SRC_cd7894632d0a | sheet 2, pipe label on the south side of Fremont Street, pixels (2520, 2844, 2900, 2899) | 'C.W.Co.' main, size lettered on the pipe line
+REMOVED:
+- SRC_cd7894632d0a | sheet 2, pipe label on the north side of Fremont Street, pixels (2499, 2689, 3081, 2745) | 'None.W.Co.' main, 0 inch
+- SRC_cd7894632d0a | sheet 2, pipe label on the south side of Fremont Street, pixels (2520, 2844, 2900, 2899) | 'C.W.Co.' main, None inch
+
+### c27d5b4e transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 15, section 'Non-critical Requirements' | Sixty-seven bus stops (15.55%) are equipped with bus information displays (NCS8) like…; None of these stops have an audible announcement system (NCS9) for the visually impai…
+REMOVED:
+- SRC_4007ccef1d66 | page 15, section 'Non-critical Requirements' | Sixty-seven bus stops (15.55%) are equipped with bus information displays (NCS8) like…
+
+### c402917d worldcover EVIDENCE CHANGED
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10, 20, 30, 40, 90 | natural 1,429.8 km² (58.46%) + cropland 438.0 km² = 1,867.9 km² (76.37%)
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10, 20, 30, 40, 90 | vegetated classes 1,867.9 km², of which cropland 438.0 km²
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### c487c2b9 dublin_trees EVIDENCE CHANGED
+- SRC_36c9e32d5795 | paragraph 1 | Preserve literal IDs, JSON nulls and source categories.; They are complete selected historic inventory resources, not an asserted current census of all living trees.
+REMOVED:
+- SRC_36c9e32d5795 | paragraph 1 | Preserve literal IDs, JSON nulls and source categories.
+
+### c63a9596 zurich_trees ANSWER CHANGED
+OLD: No. pflanzjahr is the planting year, not a germination date, so years since planting understate biological age by the unknown age of the tree when it was planted; of the 2,032 known years for 'Uni Irchel, Winterthurerstr. 190', 52.85% are round decades, so many are approximate. The 13 missing planting years must stay null, as the reading guide says to use native nulls without filling them; filling them with zero would invent values.
+NEW: No. pflanzjahr is the planting year, not a germination date, so it gives at most years since planting (2026 minus pflanzjahr, for the 2,032 records of 'Uni Irchel, Winterthurerstr. 190' with a year), which understates biological age by the unknown age of the tree when it was planted. The 13 missing planting years must stay null, as the reading guide says to use native nulls without filling them; filling them with zero would invent values.
+
+### c86fc038 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and ...; Missing properties are not zero or negative observations.
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and construction
+
+### c885caff seremban_3dbag EVIDENCE CHANGED
+- SRC_535ab8cab643 | features[1] (Building NL.IMBAG.Pand.0503100000004563), attributes b3_volume_lod22 | b3_volume_lod22 = 582.218 m³ (precomputed)
+- SRC_a3f4365c0e45 | features[1] (Building NL.IMBAG.Pand.0503100000004563), 0503100000004563-0 LoD 2.2 Solid (25 faces), decoded vertices | identical copy, volume 582.1 m³ (counted once)
+REMOVED:
+- 
+
+### cb6085a2 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 3 | The eThekwini case supplies the northern WorldCover tile only.
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### cba0c12d vic_gtfs ANSWER CHANGED
+OLD: No. The selected record (trip 02-ALM--73-T5-2212 to trip 02-BEG--73-T5-3613 at stop 11214, Flinders Street Station) is a trip-specific transfer_type 4 in-seat continuation for that one trip pair, not a walking transfer, and its blank min_transfer_time is an empty field, not zero seconds (the reading guide says empty numeric fields are not zero). Flinders Street Station has 988 separate transfer records in transfers.txt, each covering only its own trips, so this record sets no rule for every connection there.
+NEW: No. The selected record (trip 02-ALM--73-T5-2212 to trip 02-BEG--73-T5-3613 at stop 11214, Flinders Street Station) is a trip-specific transfer_type 4 in-seat continuation for that one trip pair, not a walking transfer, and its blank min_transfer_time is an empty field, not zero seconds (the reading guide says empty numeric fields are not zero). Stop 11214 (Flinders Street Station) appears in 988 separate transfer records in transfers.txt, each covering only its own trips, so this record sets no rule for every connection there.
+
+### cc0f0c5f uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_162 2012-01-16: mean 391.34 kW over 96 rows; energy 9,392.10 kWh
+REMOVED:
+- SRC_c895480d4a54 | column MT_162, rows timestamp 2012-01-16 00:00:00 to 2012-01-16 23:45:00 (lines 36481-36576) | MT_162 2012-01-16: 96 rows, sum 37,568.40 kW-values, energy 9,392.10 kWh
+
+### cd0ab38e ubem_stock EVIDENCE CHANGED
+- SRC_e962e3fc4df4 | columns Building_Orientation, Roof_Insulation_U-Value, Wall_Insulation_U-Value, grouped by Renewable_Energy_Usage, filter Weather_File = Historical | group means Building 157.52/101.72; Roof 1.08/0.73; Wall 1.24/0.89
+REMOVED:
+- 
+
+### cd9a942f uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column timestamp, rows grouped by date label | 1460 of 1462 date labels have 96 rows; 2011-01-01 has 95; 2015-01-01 has 1
+REMOVED:
+- SRC_c895480d4a54 | column timestamp, rows grouped by date label | 1460 of 1462 date labels have 96 rows
+
+### ce6bdea1 lidar_ftus EVIDENCE CHANGED
+- SRC_736da2a3bcf3 | paragraph 'Teaching grids' | Subtraction uses only jointly valid cells.; Missing values are NaN.
+- SRC_ab27302fdbf5 | band 1, all 452 x 452 cells (NaN = no value) | max eligible Z per cell: 202,361 cells with a value; 12,985 also have a class-2 value
+- SRC_eef2ede17e57 | band 1, all 452 x 452 cells (NaN = no value) | min class-2 Z per cell: 12,985 cells with a value; max minus min >= 30 ftUS in 974
+REMOVED:
+- SRC_736da2a3bcf3 | paragraph 'Teaching grids' | Subtraction uses only jointly valid cells.
+- SRC_ab27302fdbf5 | band 1, all 452 x 452 cells (NaN = no value) | maximum eligible Z per cell, ftUS
+- SRC_eef2ede17e57 | band 1, all 452 x 452 cells (NaN = no value) | minimum eligible class-2 Z per cell, ftUS
+
+### cea935a4 uci_enb2012 EVIDENCE CHANGED
+- SRC_ef090e9a42da | paragraph 2 | no compass legend or physical energy/area unit to be added; variable definitions; no compass legend or unit; simulation alternatives
+REMOVED:
+- SRC_ef090e9a42da | paragraph 2 | no compass legend or physical energy/area unit to be added
+
+### cee8c4bd vic_gtfs ANSWER CHANGED
+OLD: On Monday 28 December 2026, calendar_dates.txt removes service T5_2 (exception_type 2), so after exceptions only service UY remains, giving 1,992 active trip IDs. Using the ordinary Monday flags and ignoring exceptions would select services T5_2 and UY, giving 4,734 trip IDs (2,742 more than the 1,992 actually active).
+NEW: On Monday 28 December 2026, calendar_dates.txt removes service T5_2 (exception_type 2), so after exceptions only service UY remains, giving 1,992 active trip IDs. Using the ordinary Monday flags and ignoring exceptions would select services T5_2 and UY, giving 4,734 trip IDs, which is 2,742 more than the 1,992 trip IDs actually active.
+
+### d04f0ac0 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and ...
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and construction
+
+### d05d2011 transit_reports EVIDENCE CHANGED
+- SRC_4a8d9f329087 | page 12, section 'Results' | 8 counties >2 h, vehicle only: Marsabit, Tana River, Turkana, Isiolo, Garissa, Wajir, Lamu, Kitui; pragmatic adds Samburu, Mandera, West Pokot
+REMOVED:
+- SRC_4a8d9f329087 | page 12, section 'Results' | 8 counties >2 h, vehicle only
+
+### d1fcb9ea worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### d63c8f87 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 3 | The eThekwini case supplies the northern WorldCover tile only.
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### d649ff0a uk_consumption ANSWER CHANGED
+OLD: No: the publication says consumption values up to 2019 are rounded to the nearest 100 kWh and are provided unrounded from 2020 onwards (sample sizes up to 2019 are rounded to the nearest 10), so the rule changed with the 2020 figures. The 2019 values therefore carry no real decimal precision (the England and Wales all-dwellings mean gas for 2019 is stored as 13,300 kWh), whereas 2024 values are stored unrounded (e.g. 11191.38595410471 kWh, displayed as 11,191), so showing both years with the same long decimals would imply false precision.
+NEW: No: the publication says consumption values up to 2019 are rounded to the nearest 100 kWh and are provided unrounded from 2020 onwards (sample sizes up to 2019 are rounded to the nearest 10), so the rule changed with the 2020 figures. The 2019 values therefore carry no real decimal precision (the England and Wales all-dwellings mean gas for 2019 is stored as 13,300 kWh), whereas 2024 values are stored unrounded (e.g. 11,191.4 kWh to one decimal, displayed as 11,191), so showing both years with the same long decimals would imply false precision.
+
+### d649ff0a uk_consumption EVIDENCE CHANGED
+- SRC_7b50b79b250d | sheet Cover sheet, cell A25 | Consumption values up to 2019 are rounded to the nearest 100 kWh and are provided unrounded from 2020 onwards.
+- SRC_7b50b79b250d | sheet Cover sheet, cell A26 | Sample sizes up to 2019 have been rounded to the nearest 10 and are provided unrounded from 2020 onwards.
+REMOVED:
+- SRC_7b50b79b250d | sheet Cover sheet, cell A25 | Consumption values are provided in kWh. Consumption values up to 2019 are rounded to the
+- SRC_7b50b79b250d | sheet Cover sheet, cell A26 | Sample sizes up to 2019 have been rounded to the nearest 10 and are provided unrounded f
+
+### d786546b helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different ...
+- SRC_fe6123dfaea6 | paragraph 6 | Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, ...
+REMOVED:
+- SRC_37c01579003b | paragraph 2 | Exact label membership matters: Building, OsmBuilding and OsmFeature are different label
+- SRC_fe6123dfaea6 | paragraph 6 | Challenge adaptation: the supplied SQLite file is a projection of the Helsinki graph, no
+
+### d8a4bdae transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 10, section 'Critical requirements' | CA.4: at least 1.50 m; CA3 = sidewalk slope
+- SRC_4007ccef1d66 | page 8, Table 3, requirement CA.5 | CA.5: less than 100 m; CA.5 (critical, access to stop): Existence of step free access road crossing at a distan
+- SRC_4007ccef1d66 | page 8, Table 3, requirement CS.3 | CS.3: at least 0.90 m; CS.3 (critical, stop itself): Bus shelter side/ centre, min step access. 0.90 m
+REMOVED:
+- SRC_4007ccef1d66 | page 10, section 'Critical requirements' | CA.4: at least 1.50 m
+- SRC_4007ccef1d66 | page 8, Table 3, requirement CA.5 | CA.5: less than 100 m
+- SRC_4007ccef1d66 | page 8, Table 3, requirement CS.3 | CS.3: at least 0.90 m
+
+### da7eabdb lidar_ftus ANSWER CHANGED
+OLD: No to both. The two rasters are organiser teaching aggregates (the highest eligible Z and the lowest class-2 Z per 10-US-survey-foot cell), not official USGS terrain (DEM) or surface (DSM) products: their own GeoTIFF tag reads "Organiser teaching aggregate, not an official USGS DEM/DSM" and the reading guide says these organiser-made grids are not official USGS DEM/DSM products, tree heights or a reconstruction of individual objects. Their difference is a single value per cell, available in only 12,985 of 204,304 cells, taken from whatever return is highest (a building, bridge, water or vegetation), and no individual trees were identified, so it is not an individual-tree height inventory.
+NEW: No to both. The two rasters are organiser teaching aggregates (the highest eligible Z and the lowest class-2 Z per 10-US-survey-foot cell), not official USGS terrain (DEM) or surface (DSM) products: their own GeoTIFF tag reads "Organiser teaching aggregate, not an official USGS DEM/DSM" and the reading guide says these organiser-made grids are not official USGS DEM/DSM products, tree heights or a reconstruction of individual objects. Their difference is a single value per cell, available in only 12,985 of 204,304 cells, taken from whatever return is highest (a building, water or vegetation), and no individual trees were identified, so it is not an individual-tree height inventory.
+
+### da7eabdb lidar_ftus EVIDENCE CHANGED
+- SRC_736da2a3bcf3 | paragraph 'Teaching grids' | These organiser-made grids are not official USGS DEM/DSM products, tree heights or a; In each10-US-survey-foot cell, minimum grid stores the lowest eligible class2 Z; maxi
+- SRC_ab27302fdbf5 | band 1, all 452 x 452 cells (NaN = no value) | 202,361 of 204,304 cells with a value; 12,985 also have a class-2 value
+- SRC_eef2ede17e57 | band 1, all 452 x 452 cells (NaN = no value) | 12,985 of 204,304 cells with a value
+REMOVED:
+- SRC_736da2a3bcf3 | paragraph 'Teaching grids' | These organiser-made grids are not official USGS DEM/DSM products, tree heights or a
+
+### de16b9dc transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 9, section 'Critical requirements' | 68.91% of the bus stops meet all critical requirements for access to the bus stop (CA…; 68.91% of 431 stops meet all critical access requirements (CA); 73.33% when the 26 unidentified stops are excluded (405 stops)
+- SRC_4007ccef1d66 | page 9, section 'Results' | Of these, 26 lacked any form of identification, such as shelters, signage, or informa…; Nevertheless, these stops were not entirely excluded from the analysis; instead, the …; For the remaining 405 stops, all requirements were reviewed.; 431 stops assessed; 405 stops with all requirements reviewed
+REMOVED:
+- SRC_4007ccef1d66 | page 9, section 'Critical requirements' | 68.91% of the bus stops meet all critical requirements for access to the bus stop (CA…
+- SRC_4007ccef1d66 | page 9, section 'Results' | Of these, 26 lacked any form of identification, such as shelters, signage, or informa…
+
+### ded0a7ba helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and ...
+- SRC_cf3491f58108 | coverage.original_properties | Neo4j HTTP JSON serialisation preserves original property names/values, including XML ...
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and construction
+- SRC_cf3491f58108 | coverage.original_properties | Neo4j HTTP JSON serialisation preserves original property names/values, including XML st
+
+### e14504f8 transit_reports EVIDENCE CHANGED
+- SRC_f2859e17ab7b | page 5, section 'Generation of Normalized Difference Vegetation Index (NDVI) maps' | L7 NIR=b4 red=b3; L8 NIR=b5 red=b4; NDVI = (NIR - Red)/(NIR + Red), range -1 to 1
+REMOVED:
+- SRC_f2859e17ab7b | page 5, section 'Generation of Normalized Difference Vegetation Index (NDVI) maps' | L7 NIR=b4 red=b3; L8 NIR=b5 red=b4
+
+### e1ade73c dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 2, sentence 1 | For an annualised energy proxy, multiply the listed floor area in m² by the listed…
+- SRC_965feae5515b | paragraph 2, sentence 4 | Percentage change uses the earlier stated period as denominator.
+- SRC_965feae5515b | paragraph 2, sentence 7 | A hypothetical 10% cut is 0.10 times the annualised electricity proxy, without claims of…
+REMOVED:
+- SRC_965feae5515b | paragraph 2 | A hypothetical 10% cut is 0.10 times the annualised electricity proxy, without claims of
+
+### e356b57c worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### e4482190 lidar_ftus EVIDENCE CHANGED
+- SRC_736da2a3bcf3 | paragraph 'Teaching grids' | In each10-US-survey-foot cell, minimum grid stores the lowest eligible class2 Z; maxi; Coordinate and elevation units remain those of the source, rather than silently becom
+REMOVED:
+- SRC_736da2a3bcf3 | paragraph 'Teaching grids' | In each10-US-survey-foot cell, minimum grid stores the lowest eligible class2 Z; maxi
+
+### e49b1535 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### e634b339 worldcover EVIDENCE CHANGED
+- SRC_1c7414e9a264 | TIFF transform, CRS and raster shape | 2021: 8379 x 10646 cells, EPSG:4326, cell 1/12000 degree; same grid as the other crop = True
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 50 | Built-up (50) in 2021; 202,172 cells were Tree cover (10) in 2020, 14.39 km²
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+- SRC_64eab3416b2b | TIFF transform, CRS and raster shape | 2020: 8379 x 10646 cells, EPSG:4326, cell 1/12000 degree; same grid as the other crop = True
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10 | Tree cover (10) in 2020; 202,172 of these cells are Built-up (50) in 2021
+REMOVED:
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2021 V2.0.0 edition, valid cells inside the boundary
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2020 V1.0.0 edition, valid cells inside the boundary
+
+### e7c1c500 lidar_ftus EVIDENCE CHANGED
+- SRC_43a81f2c544c | point records, highest Z among non-withheld, non-noise records | 340.06 ftUS, class 1
+- SRC_ba4d4f7707e8 | lidar/lasinfo/lasclass (clascode, clasitem) | class list: 1, 2, 7, 9, 17, 18, 20
+- SRC_ba4d4f7707e8 | vertdef/altsys (altdatum, altunits) | North American Vertical Datum of 1988 Geoid 18; U.S. feet
+REMOVED:
+- 
+
+### e8127164 transit_reports ANSWER CHANGED
+OLD: Table 5, 'Type of green spaces in house' gives n = 406, but its 5 rows (Trees and flowers 315, Lawns 13, Trees, flowers and lawns 61, Plantation and garden 7, Trees, flowers, lawns, plantation and garden 9) sum to 405, so 1 response is unaccounted for. The printed percentages are consistent with a denominator of 405 (Trees and flowers 315 / 405 = 77.78%), not 406 (315 / 406 = 77.59%). The paper does not explain the gap, so it should be reported as unexplained rather than assigned to another category.
+NEW: 406 households answered 'Yes' to 'Availability of green space in house' (Table 5, n = 1,914), but Table 5, 'Type of green spaces in house' has 5 rows (Trees and flowers 315, Lawns 13, Trees, flowers and lawns 61, Plantation and garden 7, Trees, flowers, lawns, plantation and garden 9) that sum to 405, so 1 response is unaccounted for. The printed percentages are consistent with a denominator of 405 (Trees and flowers 315 / 405 = 77.78%), not 406 (315 / 406 = 77.59%). The paper does not explain the gap, so it should be reported as unexplained rather than assigned to another category.
+
+### e8127164 transit_reports EVIDENCE CHANGED
+- SRC_f2859e17ab7b | page 11, Table 5, block 'Availability of green space in house' | Availability of green space in house (n = 1914): Yes 406
+REMOVED:
+- 
+
+### e825044e ifc_esplanaad EVIDENCE CHANGED
+- SRC_9d189c949620 | IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates | 7 storeys, 5 with aggregated IfcSpace; raw elevations in mm
+REMOVED:
+- SRC_9d189c949620 | IfcBuildingStorey entities, Elevation attribute and IfcRelAggregates | 7 storeys; raw elevations in mm
+
+### e9b4268e worldcover EVIDENCE CHANGED
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 80 | Permanent water bodies (80): 286,284 cells, 20.36 km²
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### e9cec25c grdf_climate ANSWER CHANGED
+OLD: Rolling up the twelve months of 2024, raw GRDF consumption was 224.95 TWh (224,951 GWh) and climate-corrected consumption was 232.85 TWh (232,846 GWh). The difference, corrected minus raw, is +7,895 GWh; the published monthly corrections sum to +7,894 GWh because some months do not reconcile exactly.
+NEW: Rolling up the twelve months of 2024, raw GRDF consumption was 224.95 TWh (224,951 GWh) and climate-corrected consumption was 232.85 TWh (232,846 GWh). The difference, corrected minus raw, is +7,895 GWh; the published monthly corrections sum to +7,894 GWh, the gap coming from monthly rows where corrected minus raw differs from the published correction: January 2024 (by +1 GWh).
+
+### e9cec25c grdf_climate EVIDENCE CHANGED
+- SRC_2c622d61f6e8 | dataset correction_climatique_grdf, mois_annee=2024-01-01, columns consommation_brute_grdf, consommation_corrigee_grdf, correction_climatique_grdf | January 2024: raw 40,429, corrected 40,524, correction +94 GWh
+REMOVED:
+- 
+
+### e9d24cbb transit_reports EVIDENCE CHANGED
+- SRC_4a8d9f329087 | page 10, section 'Travel scenarios' | scenario 7 = most pragmatic; combined journey: walk, motorcycle, then vehicle
+REMOVED:
+- SRC_4a8d9f329087 | page 10, section 'Travel scenarios' | scenario 7 = most pragmatic
+
+### eaa5b884 zurich_trees ANSWER CHANGED
+OLD: The circles in the position drawing are CAD symbols with a fixed radius of 10 cm, drawn at each tree position for CAD export, according to the register metadata; measured from the 200 supplied polygons in EPSG:2056 they come out at about 0.10 to 0.14 m because of coordinate rounding. No. It is not a measured trunk radius: the symbol is the same for every tree, and the register has no trunk-size field.
+NEW: The circles in the position drawing are CAD symbols with a fixed radius of 10 cm (0.10 m), drawn at each tree position for CAD export, according to the register metadata; measured from the 200 supplied polygons in EPSG:2056 they come out at about 0.10 to 0.14 m because of coordinate rounding. No. It is not a measured trunk radius: the symbol is the same for every tree, and the register has no trunk-size field.
+
+### eb209d73 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and ...
+REMOVED:
+- SRC_37c01579003b | paragraph 3 | Source identity, match metadata, reported heights, envelope coordinates and construction
+
+### eb520e72 lidar_ftus EVIDENCE CHANGED
+- SRC_43a81f2c544c | point records, classification = 1, Z field | class 1: 1,123,896 records (14,870 withheld); Z 2.95 to 848.75 ftUS
+- SRC_736da2a3bcf3 | paragraph 'USGS minimum classification definitions' | USGS minimum classification definitions:1 processed but unclassified;2 bare earth;7 l; These are classification codes, not object identifiers.
+REMOVED:
+- SRC_43a81f2c544c | point records, classification = 1, Z field | class 1: 1,123,896 records
+- SRC_736da2a3bcf3 | paragraph 'USGS minimum classification definitions' | USGS minimum classification definitions:1 processed but unclassified;2 bare earth;7 l
+
+### ec451de6 worldcover EVIDENCE CHANGED
+- SRC_1c7414e9a264 | TIFF transform, CRS and raster shape | 2021: 8379 x 10646 cells, EPSG:4326, cell 1/12000 degree; same grid as the other crop = True
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+- SRC_64eab3416b2b | TIFF transform, CRS and raster shape | 2020: 8379 x 10646 cells, EPSG:4326, cell 1/12000 degree; same grid as the other crop = True
+REMOVED:
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2021 V2.0.0 edition, valid cells inside the boundary
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2020 V1.0.0 edition, valid cells inside the boundary
+
+### ee60e635 bike_sharing EVIDENCE CHANGED
+- SRC_486d9b9703eb | section Dataset characteristics, field cnt | cnt: count of total rental bikes including both casual and registered
+REMOVED:
+- SRC_486d9b9703eb | section Dataset characteristics, field cnt | cnt counts rental bikes
+
+### eedab589 helsinki_graph ANSWER CHANGED
+OLD: No. OSM relation 64489 is tagged operator=Korkeasaaren eläintarha and leisure=park, but it has no access, fee and opening_hours tag, so this record alone cannot establish that it is an unrestricted public park; absent tags are unknowns, not evidence of open access.
+NEW: No. OSM relation 64489 is tagged operator=Korkeasaaren eläintarha and leisure=park, but it has no access, fee or opening_hours tag, so this record alone cannot establish that it is an unrestricted public park; absent tags are unknowns, not evidence of open access.
+
+### ef3377fa transit_reports ANSWER CHANGED
+OLD: No. Manhole covers, grilles and gratings were flush with the pavement at 94.32% of stops (NCA1), whereas 38.2% of tree surrounds were uncovered or not flush, i.e. about 61.8% compliant (NCA2), so tree pits were in clearly worse condition.
+NEW: No. Manhole covers, grilles and gratings were flush with the pavement at 94.32% of stops (NCA1), whereas 38.2% of tree surrounds were either not covered or not flush with the pavement (NCA2), so tree pits were in worse condition.
+
+### ef3377fa transit_reports EVIDENCE CHANGED
+- SRC_4007ccef1d66 | page 12, section 'Non-critical Requirements' | 94.32% of the stops have manhole covers, grilles, and gratings that are flush with th…; However, a significant percentage of tree surrounds (38.2%), as shown in Fig 13, are …
+REMOVED:
+- SRC_4007ccef1d66 | page 12, section 'Non-critical Requirements' | 94.32% of the stops have manhole covers, grilles, and gratings that are flush with th…
+
+### efd50e33 helsinki_graph EVIDENCE CHANGED
+- SRC_37c01579003b | paragraph 1 | Missing exported geometry outside this subset is not evidence of absent real-world ...
+REMOVED:
+- SRC_37c01579003b | paragraph 1 | Missing exported geometry outside this subset is not evidence of absent real-world geome
+
+### f1a37565 sepa_lidar EVIDENCE CHANGED
+- SRC_6341327af7f5 | band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study) | DSM-DTM values for p95; North quay study: 314,470 of 1,300,914 selected pixels >= 6 m
+- SRC_6341327af7f5 | band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study) | DSM-DTM values for p95; Eastern blocks study: 252,471 of 1,498,523 selected pixels >= 6 m
+REMOVED:
+- SRC_6341327af7f5 | band 1, rows 155-1128, cols 1016-2740 (pixels centred in North quay study) | DSM-DTM values for p95
+- SRC_6341327af7f5 | band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study) | DSM-DTM values for p95
+
+### f317182a zurich_trees ANSWER CHANGED
+OLD: No. The register metadata says crown diameters are incomplete, irregularly updated and only estimated, and when a tree has no crown diameter the CAD crown drawing uses a default of 8 m, so a 8 m value may be that placeholder rather than a measurement. 13,815 of the 81,142 register records (17.03%) carry kronendurchmesser = 8, and the data do not flag which of them are defaults.
+NEW: No. The register metadata says crown diameters are incomplete, irregularly updated and only estimated, and when a tree has no crown diameter the CAD crown drawing uses a default of 8 m, so an 8 m value may be that placeholder rather than a measurement. 13,815 of the 81,142 register records (17.03%) carry kronendurchmesser = 8, and the data do not flag which of them are defaults.
+
+### f5de2d14 uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | column MT_347, timestamp 2012-01-01 00:15:00 (line 35042) | MT_347 first positive value: 7.36 kW
+- SRC_c895480d4a54 | column MT_347, timestamp 2012-12-07 00:30:00 to 2014-02-28 09:15:00 (lines 67779-110822) | MT_347 longest interior zero run: 43044 rows
+- SRC_c895480d4a54 | column MT_347, timestamp 2014-12-18 12:45:00 (line 138964) | MT_347 last positive value: 7.36 kW
+REMOVED:
+- SRC_c895480d4a54 | column MT_347, timestamp 2012-01-01 00:15:00 (line 35042) | MT_347 first positive value
+- SRC_c895480d4a54 | column MT_347, timestamp 2014-12-18 12:45:00 (line 138964) | MT_347 last positive value
+
+### f66e1f41 sepa_lidar EVIDENCE CHANGED
+- SRC_6341327af7f5 | band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study) | raw max 415.25 m; 2,148 pixels outside 0-30 m; DSM-DTM values for p95
+REMOVED:
+- SRC_6341327af7f5 | band 1, rows 212-1581, cols 2459-3943 (pixels centred in Eastern blocks study) | raw max 415.25 m; 2,148 pixels outside 0-30 m
+
+### f7fd9ad1 worldcover EVIDENCE CHANGED
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+REMOVED:
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+
+### fab66d3f ifc_esplanaad EVIDENCE CHANGED
+- SRC_9d189c949620 | IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 '3-1', property 125_Turvatsoon | 3-1 125_Turvatsoon = 'Undefined'; same on 284 of 285
+REMOVED:
+- 
+
+### fc2b729f lidar_ftus EVIDENCE CHANGED
+- SRC_43a81f2c544c | point records, classification = 2, Z field | class 2 Z 5.94 to 31.59 ftUS
+REMOVED:
+- 
+
+### fdad4079 uci_load_diagrams ANSWER CHANGED
+OLD: No. 'No missing values' only means there are no blank cells: the publisher fills zeros for clients created after 2011 and for the 01:00 to 02:00 hour of the March clock-change day. So many zeros are placeholders rather than observed zero load (for example the leading zero blocks of MT_003 until 2012-01-01 00:15:00, MT_057 until 2012-01-01 00:15:00, MT_125 until 2012-01-01 00:15:00, MT_347 until 2012-01-01 00:15:00 and MT_370 until 2013-01-01 00:15:00), and the file has no flag that separates them from genuine zero readings.
+NEW: No. 'No missing values' only means there are no blank cells: the publisher fills zeros for clients created after 2011 and for the 01:00 to 02:00 hour of the March clock-change day. So many zeros are placeholders rather than observed zero load (for example the leading zero blocks of MT_003 before its first positive value at 2012-01-01 00:15:00, MT_057 before its first positive value at 2012-01-01 00:15:00, MT_125 before its first positive value at 2012-01-01 00:15:00, MT_347 before its first positive value at 2012-01-01 00:15:00 and MT_370 before its first positive value at 2013-01-01 00:15:00), and the file has no flag that separates them from genuine zero readings.
+
+### fdad4079 uci_load_diagrams EVIDENCE CHANGED
+- SRC_c895480d4a54 | columns MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347, MT_370, all rows (lines 2-140257) | zero rows per client: MT_003 35650, MT_057 35673, MT_125 35052, MT_162 45, MT_200 16, MT_279 96, MT_347 107424, MT_370 70329
+REMOVED:
+- SRC_c895480d4a54 | columns MT_003, MT_057, MT_125, MT_162, MT_200, MT_279, MT_347, MT_370, all rows (lines 2-140257) | zero counts per client column
+
+### fddfb6e4 worldcover EVIDENCE CHANGED
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10 | Tree cover (10) in 2021: 4,492,815 cells; 1,536,061 newly labelled vs 2020
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.; Area is the sum of WGS84 geodesic pixel areas, not a nominal constant 100 m² per cell.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value 10 | Tree cover (10) in 2020: 3,505,179 cells; 548,425 stopped being labelled in 2021
+REMOVED:
+- SRC_1c7414e9a264 | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2021 V2.0.0 edition, valid cells inside the boundary
+- SRC_58d3e1c9a361 | paragraph 5 | Numerical convention: use native pixels selected by Rasterio/GDAL all_touched=False.
+- SRC_64eab3416b2b | band 1, 8379x10646 window, cells with centre inside City of Cape Town boundary (all_touched=False), value all non-zero | 2020 V1.0.0 edition, valid cells inside the boundary
+
+### fed8e8e3 dublin_certificates EVIDENCE CHANGED
+- SRC_965feae5515b | paragraph 1, sentence 2 | Building names are exact unique strings within each supplied certificate snapshot.
+REMOVED:
+- SRC_965feae5515b | paragraph 1 | Building names are exact unique strings within each supplied certificate snapshot.
+
+### ff20fcab uk_consumption EVIDENCE CHANGED
+- SRC_7b50b79b250d | sheet Notes, cell B4 | Note 1: Properties with a floor area over 200 square metres were split into '201 to 250' and 'Over 250'. Due to small sample sizes these t
+REMOVED:
+- SRC_7b50b79b250d | sheet Notes, cell B4 | Note 1: Properties with a floor area over 200 square metres were split into '2
+
+### ffcb628e ifc_esplanaad EVIDENCE CHANGED
+- SRC_9d189c949620 | Pset_SpaceCommon.Category on every IfcSpace | 285 spaces: 260 Residential and Recreation, 13 Communication & Access, 5 Office, 4 Other Usage, 3 Technical Equipment
+REMOVED:
+- SRC_9d189c949620 | Pset_SpaceCommon.Category on every IfcSpace | 285 spaces by category
