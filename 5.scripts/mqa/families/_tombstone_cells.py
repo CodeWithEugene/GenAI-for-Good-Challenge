@@ -79,6 +79,8 @@ def _streets(p1, p2):
         seq = ORDINALS[ORDINALS.index(a):ORDINALS.index(b) + 1]
         if len(seq) == len(vert_x):
             vert = dict(zip(seq, vert_x))
+        elif len(seq) == len(vert_x) - 2:  # outer entries are block-fill edges at the sheet margins, not streets
+            vert = dict(zip(seq, vert_x[1:-1]))
     if not vert and len(vert_x) >= 2:
         vert = _name_verticals(p2, vert_x)
     return horiz, vert
