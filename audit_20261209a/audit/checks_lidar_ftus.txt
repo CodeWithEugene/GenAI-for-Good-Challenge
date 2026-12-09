@@ -1,0 +1,18 @@
+CHECK 69df102e union/remain: 2178672 4194400 all c7/c18 withheld: True
+CHECK 8d950ba0 class2 n/min/max m: 419634 1.8105 9.6287 withheld 0
+CHECK 9215659b count header/records: 6373072 6373072
+CHECK eb520e72 class1 n/withheld: 1123896 14870
+CHECK fc2b729f min z/class/wh: -732.61 7 True header -732.61
+CHECK 09b82bdd header vs point extrema X,Y: [1264500.0, 220500.0] [1268999.99, 224999.99] 1264500.0 1268999.99 220500.0 224999.99
+CHECK 09b82bdd area m2/density: 1881285.7239 3.387615
+CHECK 891eeaf0 first n/share: 6321269 99.1872 header 6321269
+CHECK 917d20c9 last/both/union: 6321209 6272808 6369670
+CHECK 260fc976 max-only cells/ha/cell m2: 189376 175.9368 9.290341
+CHECK ce6bdea1 both/>=30 (0.01 ft)/raw float >=30: 12985 974 974
+CHECK ce6bdea1 grid dtype/res/shape: float64 (10.0, 10.0) (452, 452)
+CHECK b5196d31 tile gps dates (adjusted flag): 2021-04-14 00:10:36.925105 2021-04-14 00:57:52.506835 True 2021-09-13
+CHECK e7c1c500 max z/class/wh: 848.75 1 True 258.6995
+CHECK e7c1c500 highest eligible z/m: 340.06 103.6505
+CHECK 2f7e8409 crs: 6597 6360 None
+
+EXIT=0

@@ -1,0 +1,11 @@
+CHECK 117d1775 storey read Stage: ('2', 0.57, 7, (1092, 1868, 1291, 1978))
+CHECK 117d1775 storey read Theatre: None
+CHECK 997501b5 horizontal streets (y): {'Allen': 4916, 'Fremont': 2774, 'Tough-nut': 6734, 'Safford': 555, 'Premont': 2774}
+CHECK 997501b5 vertical streets (x): {}; ordinal labels read: {}
+CHECK 997501b5 cell of Pioneer Livery: box=(1772, 5985, 2015, 6104) cell={'north': 'Allen', 'south': 'Tough-nut', 'west': None, 'east': None, 'block': None, 'block_box': None}
+CHECK 997501b5 cell of Occidental Hotel: box=(1182, 5061, 1766, 5179) cell={'north': 'Allen', 'south': 'Tough-nut', 'west': None, 'east': None, 'block': None, 'block_box': None}
+CHECK 997501b5 cell of Arizona Brewery: box=(4284, 5380, 4418, 5731) cell={'north': 'Allen', 'south': 'Tough-nut', 'west': None, 'east': None, 'block': None, 'block_box': None}
+CHECK 997501b5 is_street Pioneer Livery: False; Fremont: True
+CHECK 96b19d08 hydrants: None | hydrant count uncertain from OCR: leading readings 35 (5 of 13), 55 (3 of 13); digits-only crop readings {'85': 2, '3': 1, '05': 1}. State both possibilities, do not pick one
+
+EXIT=0

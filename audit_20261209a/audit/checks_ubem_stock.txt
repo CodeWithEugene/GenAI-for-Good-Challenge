@@ -1,0 +1,17 @@
+CHECK rows data rows: 812636; raw lines: 812637
+CHECK ee1d88fb hvac min/max/below0.45/above4: 0.3 4.5 30960 162061
+CHECK shortlist count: 20342; HVAC>4: 11081; kept: 9261
+CHECK shortlist lowest EUI line/value: 6944 np.float64(11.154206487744563)
+CHECK 36th full vs rounded line: 459140 vs 351531; EUI np.float64(13.672237716462025) vs np.float64(13.674370350901556)
+CHECK 675135cc rating agree/disagree: 812636 / 0
+CHECK weather counts: {'Historical': np.int64(408670), '2030': np.int64(403966)}; all-row mean np.float64(215.52621093854626); equal-weight np.float64(215.51231659787905)
+CHECK cd0ab38e historical renewable No/Yes: {'mean': {'No': 266.2338114570676, 'Yes': 186.678973578919}, 'count': {'No': 160446, 'Yes': 248224}}
+CHECK area distinct: 4; PV min/max 0.0 1233.25
+CHECK heating sum max gap: 0.0100
+CHECK val(np.float64(0.0)): '0'
+
+STDERR:
+/marimo/repo/dev/audit/ubem_stock.checks.py:8: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  df = pd.read_csv(path, float_precision="round_trip", dtype={"Weather_File": str}, low_memory=False)
+
+EXIT=0

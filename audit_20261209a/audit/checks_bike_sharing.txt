@@ -1,0 +1,13 @@
+CHECK 30fe1345 affected dates, absent pairs: 76 165
+CHECK 30fe1345 blank cells hour/day: 0 0
+CHECK 7ed885b2 min daily cnt: ['2012-10-29', np.int64(22), np.int64(2), np.int64(20)] hour min cnt 1
+CHECK 25f916dc weathersit4 rows, mean cnt: 3 74.33
+CHECK 475a06f0 top hour workingday 0 13 372.73 231
+CHECK 475a06f0 top hour workingday 1 17 525.29 499
+CHECK f35043c9 hr17 rows, sum, working dates: 499 262120 500
+CHECK 4fa4902f mean daily cnt wd0/wd1: 4330.17 4584.82
+CHECK 8bf7bd6f top month 2012: 9 218573
+CHECK 20abdd42 annual cnt: [1243103, 2049576]
+CHECK 29d5566f date mismatches: 0
+
+EXIT=0

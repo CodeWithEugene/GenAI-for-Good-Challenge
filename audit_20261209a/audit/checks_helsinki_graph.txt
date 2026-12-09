@@ -1,0 +1,12 @@
+CHECK 3fb0 buildings, distinct normalised ids: 2980 2919
+CHECK 3fb0 distinct plain id, distinct source_gml_id-or-id from original_id: 2980 2919
+CHECK 6a45 mean height, n, zero-valued: 13.5935 2972 0
+CHECK eb20 buildings inside dataset bbox xy, xy+z: 1 1
+CHECK fa50 roof lod None n, area3d, plan, tilts: 2 [74.3582, 74.3575] [np.float64(57.0005), np.float64(56.9995)] [39.9534, 39.9541]
+CHECK fa50 roof lod 2 n, area3d, plan, tilts: 2 [74.3582, 74.3575] [np.float64(57.0005), np.float64(56.9995)] [39.9534, 39.9541]
+CHECK fa50 surface types/lods of building: Counter({('WallSurface', '2'): 4, ('RoofSurface', '2'): 2, ('GroundSurface', '2'): 1})
+CHECK 714c natural=tree under any label via other_tags: 5161
+CHECK 19aa top way names: [('Hämeentie', 159), ('Mäkelänkatu', 100), ('Sturenkatu', 74)]
+CHECK b7a8 street_lamp node records: 2231
+
+EXIT=0

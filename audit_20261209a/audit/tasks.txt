@@ -1,0 +1,3 @@
+600 tasks written to outputs/tasks_test.jsonl; 0 retrieval errors
+
+EXIT=0

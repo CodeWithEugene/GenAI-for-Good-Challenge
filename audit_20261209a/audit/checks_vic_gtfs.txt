@@ -1,0 +1,18 @@
+CHECK zero-time pathways: n0=1 blank=0 bidir0=['1']
+CHECK BON out/back/bi: 36 162 36
+CHECK FGS EN1 all/sf/nolift: 90 330 None
+CHECK FGS EN2 links: 1
+CHECK day 2026-11-04 final 2746 base 2746 bike2 4
+CHECK day 2026-12-26 final 1992 base 3984 bike2 0
+CHECK day 2026-12-28 final 1992 base 4734 bike2 0
+CHECK trips: n=36042 distinct=36042 bike2_all=134
+CHECK routes with trips on end-date services: 16 of 34
+CHECK stops by location_type: {'3': 1118, '': 778, '2': 746, '1': 226} shapes ok via h_shapes
+CHECK transfers touching stop 11214 988
+CHECK transfers touching stop 11213 1240
+CHECK Flinders stops: [['11212', '', '1'], ['11213', '', '2'], ['11214', '', '3'], ['11215', '', '4'], ['11216', '', '5'], ['11217', '', '6'], ['11218', '', '7'], ['12201', '', '13']]
+CHECK 02-BEG--74-T2-3084 first 11120 26:38:00 last 11214 27:49:00 n11214 1
+CHECK 02-BEG--74-T2-3076 first 11120 23:42:00 last 11213 24:51:00 n11214 0
+CHECK civil 27:49: 2026-11-08T03:49:00+11:00 2026-11-07T16:49:00+00:00
+
+EXIT=0

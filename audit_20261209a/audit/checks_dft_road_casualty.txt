@@ -1,0 +1,24 @@
+CHECK 4bbadf49 Met Sunday 00:00-02:00 by date: 172
+CHECK 4bbadf49 same by day_of_week=1: 172
+CHECK 8da04745 Met 30/03/2025 rows: 52 times lt 01:00: 6
+CHECK 95e3380b Met 03/04 and 04/03: 64 65
+CHECK e6b6f2b8 mismatches (1=Sunday): 0 of 101525 bad time/date NaN: 0
+CHECK 5f4214ba WM under16/missing/zero/total: 727 125 10 6061
+CHECK ae16906e WM window casualties/collisions/pedestrians: 225 208 155
+CHECK severity TV rec serious 677 adj 734.0398 fatal 58 ibrs 1548 of 3705
+CHECK severity HANTS rec serious 949 adj 905.8945 fatal 37 ibrs 1632 of 4304
+CHECK 3bca02ef revision rows: [['local_authority_district', '594', '599'], ['location_easting_osgr', '190800', '90800'], ['local_authority_ons_district', 'E07000023', 'E06000053']]
+CHECK 9b9f36d6 rows/distinct stored/distinct year+ref: 824 127 608
+CHECK eadef066 Met bus vehicles/collisions: 1361 1343 vehicle_type 10: 67
+CHECK ae4f7601 casualty_type 23 rows: 481 GB collisions: 101525
+CHECK 19015b3f casualty/vehicle: [[1, 1, 2, 0]] [[2, 9, -1], [1, 11, 60]]
+
+STDERR:
+/marimo/repo/dev/audit/dft_road_casualty.checks.py:9: Pandas4Warning: Series.dt.dayofweek is deprecated and will be removed in a future version. Use Series.dt.day_of_week instead.
+  print("CHECK 4bbadf49 Met Sunday 00:00-02:00 by date:", int(((dt.dt.dayofweek == 6) & (met.time >= "00:00") & (met.time < "02:00")).sum()))
+/marimo/repo/dev/audit/dft_road_casualty.checks.py:14: Pandas4Warning: Series.dt.dayofweek is deprecated and will be removed in a future version. Use Series.dt.day_of_week instead.
+  print("CHECK e6b6f2b8 mismatches (1=Sunday):", int((((d.dt.dayofweek + 1) % 7 + 1) != col.day_of_week).sum()), "of", len(col), "bad time/date NaN:", int(col.time.isna().sum()))
+/marimo/repo/dev/audit/dft_road_casualty.checks.py:20: Pandas4Warning: Series.dt.dayofweek is deprecated and will be removed in a future version. Use Series.dt.day_of_week instead.
+  g = k[(dd.dt.dayofweek <= 4) & (((k.time >= "08:00") & (k.time < "09:00")) | ((k.time >= "15:00") & (k.time < "16:00")))]
+
+EXIT=0

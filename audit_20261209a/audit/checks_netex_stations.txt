@@ -1,0 +1,5 @@
+CHECK 1dc0217e ids old/new/added/gone: 2537 2543 7 1
+CHECK 15328645 statuses in new: {'active': 2543}
+CHECK 11d58094 csv rows/distinct, xml stops, shared, csv-only, xml-only: 2792 2792 2800 2792 0 8
+
+EXIT=0

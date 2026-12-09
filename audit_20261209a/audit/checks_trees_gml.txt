@@ -1,0 +1,12 @@
+CHECK 2e6b distinct art_bot / gattung: 94 36
+CHECK 2e6b cultivar / spec / hybrid: 25 10 1
+CHECK 2e6b labels with quote but not cultivar-looking: ["Fraxinus excelsior 'Altena'", "Ulmus Resista (R) 'Regal'", "Platanus x hispanica 'Tremonia'", "Tilia tomentosa 'Brabant'", "Acer platanoides 'Globosum'", "Prunus serrulata 'Kanzan'"]
+CHECK d273 age disagreements vs 2026: 0
+CHECK 0193 top eligible streets (share, street, k, n): [(0.4375, 'Am Zwirngraben', 7, 16), (0.3684210526315789, 'Hinter der Katholischen Kirche', 7, 19), (0.3333333333333333, 'Oranienburger Straße', 4, 12)] null strname: 0
+CHECK 0193 streets with n>=10 and share exactly 50%: []
+CHECK 2d75 nearest points to centre (>=19 m <=21 m): [19.2951, 20.5285, 20.8725]
+CHECK 4283 gml vs geojson timestamps: 2026-11-04T13:02:07.609+01:00 2026-11-04T12:02:07.655Z
+CHECK d649 gpkg fid overlap / same gisid: 395 0
+CHECK gpkg vs gml counts: 838 395 838 395
+
+EXIT=0

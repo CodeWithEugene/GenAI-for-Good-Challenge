@@ -1,0 +1,24 @@
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+...............................................                          [100%]
+=============================== warnings summary ===============================
+repo/5.scripts/tests/test_rnb_lille.py: 200 warnings
+  /marimo/repo/5.scripts/tests/../mqa/families/_rnb_lille_data.py:43: DeprecationWarning: The 'shapely.ops.transform()' function is deprecated. Use 'shapely.transform()' or 'shapely.transform_coordseq()' instead. See https://shapely.readthedocs.io/en/latest/manual.html#shapely.ops.transform for more details.
+    return transform(_TO_L93.transform, geom)
+
+repo/5.scripts/tests/test_sepa_lidar.py: 19 warnings
+  /marimo/repo/5.scripts/tests/../mqa/families/_sepa_lidar_data.py:97: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    ca, ra = inv * (x0, y1)
+
+repo/5.scripts/tests/test_sepa_lidar.py: 19 warnings
+  /marimo/repo/5.scripts/tests/../mqa/families/_sepa_lidar_data.py:98: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    cb, rb = inv * (x1, y0)
+
+repo/5.scripts/tests/test_sepa_lidar.py: 19 warnings
+  /marimo/repo/5.scripts/tests/../mqa/families/_sepa_lidar_data.py:108: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    xs, ys = transform * (cols, rows)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+191 passed, 257 warnings in 140.36s (0:02:20)
+
+EXIT=0

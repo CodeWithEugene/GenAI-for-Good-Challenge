@@ -1,0 +1,20 @@
+CHECK wb row 11 {'B': '115_Kategooria', 'C': 'Pset_SpaceCommon', 'D': 'Category', 'E': 'IfcLabel', 'F': '-'}
+CHECK wb row 12 {'B': '120_Pindala', 'C': 'Base Quantities', 'D': 'NetFloorArea', 'E': 'IfcAreaMeasure', 'F': '20'}
+CHECK wb row 13 {'B': '125_Turvatsoon', 'C': '-', 'D': '-', 'E': 'IfcLabel', 'F': 'Punane'}
+CHECK wb row 14 {'B': '720_Köetav-pind', 'E': 'IfcBoolean', 'F': 'True'}
+CHECK geom 119: fp=63.8409 bbox=288.4218 z=14.300-17.300
+CHECK geom 3-1: fp=25.2500 bbox=46.7433 z=14.300-17.300
+CHECK geom 3-3: fp=5.8265 bbox=10.7642 z=14.300-17.300
+CHECK geom 23-2: fp=18.5013 bbox=34.9689 z=17.650-20.650
+CHECK 3-1/3-3 distance=0.1200 touch=False
+CHECK 119 overstate%=351.7822 charge=766.0906 margin=33.9094
+CHECK 1.korrus: n=50 valid=48 sum=861.40
+CHECK 2.korrus: n=60 valid=59 sum=840.40
+CHECK answer:  heating-system or climate data, or energy rating, so annual heating consumption or an energy-efficiency rating cannot be derived.
+CHECK evidence: ['AR_Ruum.720_Köetav_pind on every IfcSpace | True 285, False 0', 'sheet AR_Ruum, row 14 (B14, L14) | 720_Köetav-pind: Kas tegemist on kö']
+CHECK answer: se columns), and the file was exported on 2021-12-01, so it is a design-stage model, not an as-built record of the current layout.
+CHECK evidence: ["IfcProject #68 'Maleva tänav 18 korterelamu', attr | Phase = 'Eelproje", 'header FILE_NAME, timestamp field | export timestamp 2021-12-01T15:35:', 'sheet AR_Ruum, row 7 (G7:K7) | phase columns ES, EP, PP, TP, TJ']
+CHECK answer: ing to the building's security concept, and no security concept or access policy is supplied, so public access cannot be inferred.
+CHECK evidence: ["IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 ' | 3-1: area label '", "IfcPropertySet #10620 AR_Ruum of IfcSpace #10599 ' | 3-1 125_Turvatsoo", "sheet AR_Ruum, row 13 (F13, L13) | 125_Turvatsoon example 'Punane', se"]
+
+EXIT=0

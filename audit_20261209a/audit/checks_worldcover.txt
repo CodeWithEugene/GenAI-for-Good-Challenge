@@ -1,0 +1,10 @@
+CHECK 02b49f14 coverage % densified=79.9793 raw=79.9863 cellsum/boundary=79.9794
+CHECK a5cef3fb boundary bounds W=30.5600 S=-30.2688 E=31.1862 N=-29.5011; window=(30.5599, -30.0, 31.1863, -29.5011)
+CHECK a5cef3fb tile of boundary south point: S33E030 own tag: S30E030
+CHECK c402917d natural=1429.814 crop=438.049 all=1867.863 valid=2445.678
+CHECK e356b57c classes 95=0.0000 100=0.0000 60=31.131
+CHECK 14703786 tree cells=4492815 area=320.000 km2 nominal=449.281 mean=71.22 m2
+CHECK e9b4268e water=20.362 share_incl=13.0843 share_excl=13.1942
+CHECK 1f1d2109 joint=34324760 changed=7803716 pct=22.7349 10->50=202172
+
+EXIT=0

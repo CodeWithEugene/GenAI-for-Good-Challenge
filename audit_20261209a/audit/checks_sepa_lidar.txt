@@ -1,0 +1,27 @@
+CHECK grid AREA_OR_POINT/nodata/res/shape: Area -9999.0 -9999.0 (0.25, 0.25) (4000, 4000) 142000.0 933000.0
+CHECK 29d0ff6c valid pairs / negative / share% / min: 16000000 54562 0.341 -4.6707
+CHECK North quay s: n=1300914 ge6=314470 mean=2.90653 admmean=2.91435 admp95=10.30744 max=32.404 fail=3405
+CHECK Eastern bloc: n=1498523 ge6=252471 mean=2.25302 admmean=2.25580 admp95=11.55602 max=415.247 fail=2148
+CHECK Harbour-cros: n=1888713 ge6=20835 mean=0.19450 admmean=0.19610 admp95=0.46518 max=15.519 fail=9062
+CHECK Southern jet: n=1386248 ge6=11490 mean=0.18582 admmean=0.18789 admp95=0.49334 max=19.882 fail=13976
+CHECK Inspection c: n=206874 ge6=60040 mean=3.58931 admmean=3.60533 admp95=11.24541 max=20.650 fail=840
+CHECK Northern poc: n=470750 ge6=3491 mean=0.16884 admmean=0.17174 admp95=0.16210 max=14.227 fail=3303
+CHECK ffb2961c hole filled ge6 / holed ge6 / hole px: 252514 252471 37840
+CHECK 97eb78f5 union ge6 / naive: 333938 374510
+CHECK 1253846b pairs by area (area px, cost, names), top 4 incl. over-budget: [(566941, 23997.01, ('North quay study', 'Eastern blocks study')), (335305, 25948.11, ('North quay study', 'Harbour-crossing study')), (333938, 17538.88, ('North quay study', 'Inspection corridor')), (325960, 23435.84, ('North quay study', 'Southern jetty study'))]
+CHECK 1253846b best within 23000: (333938, 17538.88, ('North quay study', 'Inspection corridor'))
+CHECK cost formula max deviation: 0.0
+CHECK 8dfeceb1 header count / vlrs (id) / creation: 24049593 [('laszip encoded', 22204)] 2019-11-22
+CHECK e386822f returns by number / point_source ids later: [np.uint64(23025208), np.uint64(893660), np.uint64(113728), np.uint64(15338), np.uint64(1659), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0), np.uint64(0)]
+CHECK 6705ba92/191501a2 class counts, total: {1: 8878385, 2: 9270522, 7: 2941, 9: 5169935, 21: 727810} 24049593
+CHECK ac280272 max Z / class / header maxz: 661.574 7
+CHECK e386822f source ids: [2811, 2911, 3011, 3111, 3211, 3311]
+CHECK points North quay s: total=3050313 by class={1: 1840055, 2: 1152209, 7: 670, 21: 57379}
+CHECK points Eastern bloc: total=3135675 by class={1: 1415644, 2: 1648477, 7: 127, 21: 71427}
+CHECK points Harbour-cros: total=2486995 by class={1: 564389, 2: 969628, 7: 310, 9: 712739, 21: 239929}
+CHECK points Southern jet: total=1785485 by class={1: 496347, 2: 859643, 7: 120, 9: 412999, 21: 16376}
+CHECK points Inspection c: total=572077 by class={1: 389003, 2: 175702, 7: 36, 21: 7336}
+CHECK points Northern poc: total=556423 by class={1: 118246, 2: 123423, 7: 49, 9: 282068, 21: 32637}
+CHECK 53949fcf Eastern code-2 n / p95 Z: 1648477 9.859
+
+EXIT=0

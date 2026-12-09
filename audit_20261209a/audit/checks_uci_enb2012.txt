@@ -1,0 +1,8 @@
+CHECK 3f9efa94 sum Y1: 17131.93 mean 22.31
+CHECK bdc783c6 Y1>Y2: 100 eq: 1
+CHECK ab07606c X5=3.5 n=384 mean=13.3385
+CHECK ab07606c X5=7 n=384 mean=31.2759
+CHECK a917ea1a identity violations: 0
+CHECK f41b77bf pareto rows: [28, 26]
+
+EXIT=0

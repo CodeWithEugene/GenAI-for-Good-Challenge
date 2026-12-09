@@ -1,0 +1,19 @@
+
+STDERR:
+Traceback (most recent call last):
+  File "/marimo/repo/dev/audit/transit_reports.checks.py", line 40, in <module>
+    transit_reports.retrieve(q, Sources(q.source_ids), R)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/marimo/repo/5.scripts/mqa/families/transit_reports.py", line 50, in retrieve
+    g = S.text(GUIDE)
+  File "/marimo/repo/5.scripts/mqa/core.py", line 85, in text
+    return self.path(name).read_text(encoding=encoding, errors="replace")
+           ~~~~~~~~~^^^^^^
+  File "/marimo/repo/5.scripts/mqa/core.py", line 79, in path
+    return DATA / manifest()[self.sid(name)]["File"]
+                             ~~~~~~~~^^^^^^
+  File "/marimo/repo/5.scripts/mqa/core.py", line 75, in sid
+    raise KeyError(f"{name} is ambiguous in this question: {ids}")
+KeyError: "SourceGuide.md is ambiguous in this question: ['SRC_11cd87f073eb', 'SRC_37c01579003b', 'SRC_446335db0716', 'SRC_8a48d73d425b', 'SRC_e8cdfe4ab4b0', 'SRC_ec619d0d86cc', 'SRC_fba9b1d4b960']"
+
+EXIT=1

@@ -1,0 +1,18 @@
+CHECK current INV_TYPE counts / rows: {'H': 116876, 'R': 219419} 336295
+CHECK current DHP blank/zero/neg: (140, 383, 0)
+CHECK current distinct INV_TYPE+EMP_NO: 336295
+CHECK current ARROND->ARROND_NOM pairs (is 24 Lachine?): [(('1', 'Ahuntsic - Cartierville'), 36624), (('2', 'Villeray-Saint-Michel - Parc-Extension'), 27907), (('3', 'Rosemont - La Petite-Patrie'), 37442), (('4', 'Mercier - Hochelaga-Maisonneuve'), 38730), (('5', 'Le Plateau-Mont-Royal'), 19776), (('6', 'Ville-Marie'), 21108), (('7', 'Côte-des-Neiges - Notre-Dame-de-Grâce'), 28991), (('8', 'Le Sud-Ouest'), 22675), (('9', 'Rivière-des-Prairies - Pointe-aux-Trembles'), 34660), (('12', 'Saint-Léonard'), 23477), (('16', 'Verdun'), 19090), (('24', 'Lachine'), 8702), (('25', 'Pierrefonds - Roxboro'), 17113)]
+CHECK current Date_Plantation blank: 134303
+CHECK current Date_Releve < Date_Plantation: 229
+CHECK history rows / distinct pairs / DHP blank,zero,neg: 811555 375064 (0, 876, 0)
+CHECK north rows / field counts: 11158 {24: 11158}
+CHECK north distinct keys / keys>1 / rows in them: 11009 129 278
+CHECK north DHP blank,zero,neg (as parsed): (2320, 150, 0)
+CHECK north shifted rows / of them DHP=='0' (zero count inflated by this many): 60 0
+CHECK north distinct Essence_Latin non-blank / SANS REMPLACEMENT, A CHOISIR, VACANT: 155 600 195 78
+CHECK north X/Y non-blank rows: 0
+CHECK outremont rows / INV_TYPE non-blank / DHP blank,zero,neg: 7683 0 (0, 3, 0)
+CHECK outremont complete Coord_X/Y, Lat/Lon: 7679 0
+CHECK outremont Rue starting PARC / filled Rue: 1552 7682
+
+EXIT=0

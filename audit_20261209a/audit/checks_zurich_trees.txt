@@ -1,0 +1,10 @@
+CHECK keys both/reg-only/inv-only: 70908 10234 6321
+CHECK dup baumnummer reg/invBK: 0 0
+CHECK invalid crown: ['WD-13735']
+CHECK strasse Irchel exact: 2045
+CHECK Irchel top genus: {'Quercus': 323, 'Acer': 299, 'Betula': 292}
+CHECK quartier ausserhalb: 1568
+CHECK inv pflanzjahr null: 87139
+CHECK crown areas SE-5521/WO-5718/WD-6294: [41.642, 73.9331, 139.8317]
+
+EXIT=0

@@ -1,0 +1,19 @@
+CHECK 0070918e N30A arr T1 08:54; T1->NS rides dep>=09:02 (dep,arr,route): ([(480, 534, 'N30A')], [(570, 615, 'N52'), (600, 645, 'N50')])
+CHECK 129e782e best PD>T1>NS from 07:25 (top 3): ['09:45 N30B 07:30>08:27 + N50 09:00>09:45', '10:15 N30A 08:00>08:54 + N52 09:30>10:15', '10:15 N30B 07:30>08:27 + N52 09:30>10:15']
+CHECK 6bf68aff T1>NS>KL by 08:45 with N50 07:30 +3 late; late option: (['07:25 N50 06:00>06:45 + N57 07:05>07:25', '07:45 N52 06:30>07:15 + N57 07:25>07:45', '07:45 N50 06:30>07:15 + N57 07:25>07:45'], ['09:05 N50 07:30>08:15 + N57 08:45>09:05'])
+CHECK bf42399c best T1>NS>KL from 07:12 (top 3): ['08:45 N52 07:30>08:15 + N57 08:25>08:45', '08:45 N50 07:30>08:15 + N57 08:25>08:45', '09:05 N52 07:30>08:15 + N57 08:45>09:05']
+CHECK 1922f8cc direct N50/N52 T1>NS dep>=08:10 earliest arr: [(555, 510, 'N50'), (555, 510, 'N52'), (585, 540, 'N50')]
+CHECK 524c7138 N57 dep from NS in [07:00,09:00): n, times, end stops: (6, ['07:05', '07:25', '07:45', '08:05', '08:25', '08:45'], {'KLIA2'})
+CHECK fbb9044e NS>KL trips, first, last, routes, any>=24:00: (57, '04:45', '23:25', {'N57'}, False)
+CHECK 121f2e2d rows a,b; distinct ids; shared; shared rows identical; coord pairs; parent_station used: (966, 1423, 2265, 124, True, 1336, False)
+CHECK 35bf771d routes a,b,overlap; routes without trips: (11, 11, 0, [])
+CHECK 99786b9c wheelchair cols; fare members; calendar_dates: ([], [], [], [('a', '20261103', '20261103', '1111111'), ('b', '20261103', '20261103', '1111111')])
+CHECK ac7e3c34 pickup/drop_off value counts in stop_times: (Counter({'0': 40984}), Counter({'0': 40984}))
+CHECK 129b49fc c885caff focus LoD1.2/LoD2.2 volume / reduction by triangulation; copies decode equal: ('f0:674.981/582.116/13.758% f1:674.981/582.123/13.757% fl:674.981/582.122/13.757% cent:674.981/582.123/13.757%', 5.820766091346741e-11)
+CHECK 62f14f1c adb69e30 focus roof 3D, top-down, miss %, attrs: n=4 3D=85.127 top=69.059 miss=18.875% attr=90.84 diff=-5.713 (-6.29%)
+CHECK 0658934a 080a2f5a solar screen per building, total m2, panel m2, kWp: ({'4562': 44.736, '4563': 26.153, '4561': 0.0, '4567': 36.739}, 107.6288, 59.1959, 11.8392)
+CHECK 812a8e8e 4561 roof faces n, area: (2, 99.006)
+CHECK 6c65faf4 ab52bffb features, distinct, per page (features, numberReturned, numberMatched, CityObjects): (5, 4, [(2, 3, 60, 4), (3, 6, 58, 6)])
+CHECK fe1de9b3 4563 bouwjaar, tijdstipregistratie: (1928, '2024-01-03T09:07:50Z', '2023-12-29')
+
+EXIT=0

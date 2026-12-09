@@ -1,0 +1,37 @@
+CHECK 013024a7 top street: [('GRIFFITH AVENUE', 1005), ('HERBERT PARK', 971)]
+CHECK 013024a7 raw spellings: Counter({'GRIFFITH AVENUE': 1003, 'Griffith Avenue': 2})
+CHECK 94e61108 fairview: Counter({'Fairview Park': 451, 'FAIRVIEW PARK': 414})
+CHECK street strip() vs strip(" ") differ: 0
+CHECK 444c12be/b9f0f184 pt n, nonblank street, top: (173, 173, [('BUSHY PARK', 33), ('GRIFFITH AVENUE', 25), ('HERBERT PARK', 20), ('FAIRVIEW PARK', 17), ('RINGSEND PARK', 10), ('ST ANNES PARK', 8), ('WALKINGTON PARK', 7)])
+CHECK 04bdf36c poor, null, all: (1122, 947, 15962, 7.0292, 7.4725)
+CHECK 6d57ac5d/9d24effd ancient, over mature, newly planted: (30, 120, 617)
+CHECK 7b96f9b6 poor height null: 18
+CHECK a40b495c dead, stump: (185, 17)
+CHECK a70e1b34 acer n, poor: (3648, 259)
+CHECK 18983a50 keys, street null, street blank: (['_id', 'ID', 'Age', 'Condition', 'Proximity', 'BuildingNumber', 'Street', 'Area', 'StemDiameter', 'Spread', 'Height', 'Species'], 1241, 1241)
+CHECK 302f2280 spl n, conditions: (61, Counter({None: 58, 'Fair (Reduced Vitality/Some Defects)': 2, 'Stump': 1}))
+CHECK 70c29c7b rows, distinct, repeated: (15962, 15824, 22)
+CHECK 99ca2ec3 distinct species, null: (518, 152)
+CHECK c487c2b9 n, bldg non-null distinct, bldg null, species: (110, 10, 100, 39)
+CHECK dd3d19ec height null: 1029
+CHECK dddf2c7b band n, lower-edge mean, unknown band labels: (14933, 8.9771, {None})
+CHECK 536d820d spread 6-9m, labels: (4456, ['12-15m (Diameter)', '3-6m (Diameter)', '6-9m (Diameter)', '9-12m (Diameter)', 'Over 15m (Diameter)', 'Up to 3m (Diameter)'])
+CHECK 536d820d areas: (28.27, 63.62)
+CHECK 953f38f1 best pairs (cov, a, b, cost): [(50, 'bushy park', 'fairview park', 550), (45, 'griffith avenue', 'herbert park', 530), (42, 'griffith avenue', 'fairview park', 390)]
+CHECK 1f776d8e/78088205 tree 607: [{'_id': 1, 'FID': 0, 'Tree_code': 607, 'Tree_locn': 'Back Garden of neighbouring hse', 'Common_nam': 'Cypress spp', 'Site_name': 'Kilcross Estate,Sandyford', 'Location': 'Dundrum-Sandyford', 'Act_height': 15, 'Height': 4, 'Act_spread': 9, 'Spread': 4, 'Trunk': 4, 'Age': 0}]
+CHECK 305d78ae max, codes: (89, [194608, 205204])
+CHECK 5c2a53c3 stump, vacant, unk-dead, total: (118, 40, 8, 16235)
+CHECK 9310d50e zero, not stump: (359, 264)
+CHECK d52e8a63 height>0, act>0: (16139, 15876)
+CHECK f5bf4d23 height 4 n, min, max: (743, 15, 19.5)
+CHECK DLR Location=Foxrock-Carrickmines n, mean, positive n, positive mean: (2483, 8.7249, 2453, 8.8316)
+CHECK DLR Location=Ballinteer-Marley n, mean, positive n, positive mean: (823, 9.2436, 808, 9.4152)
+CHECK DLR Site_name=Weston Park n, mean, positive n, positive mean: (341, 7.5381, 341, 7.5381)
+CHECK 4e41abc3 other fields containing Weston Park: {'Tree_locn': 0, 'Site_name': 341, 'Location': 0}
+CHECK 2bbd6309 location nonblank, %: (6060, 37.3268)
+CHECK 5b0c8179 blank loc, site nonblank: (10175, 32)
+CHECK 7357a6a2 site null, site blank: (0, 10143)
+CHECK 89bdc4d2 DLR distinct common_nam, blank labels: (181, [("' '", 10)])
+CHECK 9d24effd age0, age0 act>=10, age0 stump: (451, 34, 95)
+
+EXIT=0

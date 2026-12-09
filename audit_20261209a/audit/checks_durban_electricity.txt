@@ -1,0 +1,17 @@
+CHECK hdr utility header: ['Year', 'Maximum kVA', 'Percent growth', 'Energy (kWh) sold', 'Percent energy growth (%)', 'Energy (kWh) purchased', 'Percent growth (%)', 'Percent loss (%)', 'Power factor at system peak (%)', 'Average monthly load factor (%)', 'Number of customers', None, None, None, None, None]
+CHECK hdr fbe header: ['Year', 'Average FBE claims per year', None]
+CHECK fbe rows: [(2, '08/09', 59840, '#,##0'), (3, '09/10', 63347, '#,##0'), (4, '10/11', 64385.722222222226, '#,##0'), (5, '11/12', 75483.08333333333, '#,##0'), (6, '12/13', 84006.91666666667, '#,##0'), (7, '13/14', 83544.16666666667, '#,##0'), (8, '14/15', 104624, '#,##0'), (9, '15/16', 125304, '#,##0'), (10, '16/17', 96541, '#,##0'), (11, '17/18', 103378, '#,##0')]
+CHECK rows populated: 41 first 1978/1979 last 2018/2019 max_row 53 dims A1:P53
+CHECK tail cells below last row: []
+CHECK 1978/1979 row: ['1978/1979', 804613, 0.0423, 4335416770, 0.0621, 4563596600, 0.0622, 0.05, None, None, 175443, None, None, None, None, None]
+CHECK 1997/1998 kva: 1585122 1585060 0
+CHECK max kva: 2008/2009 1897005 max sold: 2007/2008 11163191491.6894
+CHECK 07/08->18/19 cust %, sold %: 22.9439 -7.5825
+CHECK 14/15->15/16 sold %, purch %, loss pp: -1.9883 1.3228 3.0133
+CHECK pooled loss, simple avg: 7.9258 7.9173
+CHECK 18/19 gap GWh, %: 714.83 6.4799 per acct 13275.2169
+CHECK 09/10 loss recompute, published: 4.9689 0.05
+CHECK P=S*PF 18/19: 1690921.58 S*8760*LF/1e6: 11376.48
+CHECK screen (loss>7%, cust>=700000): ['2014/2015', '2015/2016', '2016/2017', '2017/2018']
+
+EXIT=0
