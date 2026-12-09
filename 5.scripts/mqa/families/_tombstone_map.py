@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-from ._tombstone_ocr import _fill_mask, _ocr_words, disk_cached, gray, sheet
+from ._tombstone_ocr import _fill_mask, _ocr_words, disk_cached, gray, prep, pytesseract, sheet
 
 @disk_cached
 def sheet_words(path) -> tuple:
@@ -106,6 +106,24 @@ def block_number(path, cell):
             if (re.fullmatch(r"\d{1,3}", w[0]) or (re.fullmatch(r"[A-Z]", w[0]) and w[1] >= 70)) \
                     and (w[5] - w[3]) >= 60 and w[1] >= 60:
                 cands.append((w[0].isdigit(), (w[5] - w[3]), w[0], w[2:6]))
+    glyph, g = None, np.asarray(crop)
+    lab, _ = ndimage.label(g < 120, structure=np.ones((3, 3)))
+    for sl in ndimage.find_objects(lab):  # block numbers are lettered 2-3x taller than any other text
+        h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if 75 <= h <= 220 and 0.25 * h <= w <= 1.1 * h and (glyph is None or h > glyph[0]):
+            glyph = (h, sl)
+    if glyph:
+        h, sl = glyph
+        b = (sl[1].start - 14, sl[0].start - 14, sl[1].stop + 14, sl[0].stop + 14)
+        reads = Counter()
+        for thr in (None, 140):
+            for psm in (10, 8):
+                t = re.sub(r"\D", "", pytesseract.image_to_string(
+                    prep(crop.crop(b), 90 / h, 0.0, thr), config=f"--psm {psm} -c tessedit_char_whitelist=0123456789"))
+                if len(t) == 1 and t != "0":
+                    reads[t] += 1
+        if reads and reads.most_common(1)[0][1] >= 3:  # 3 of 4 reads agree
+            cands.append((True, h, reads.most_common(1)[0][0], (x0 + b[0], y0 + b[1], x0 + b[2], y0 + b[3])))
     if not cands:
         return None, None
     _, h, num, box = max(cands)  # numbered blocks first; a lettered block only when no number is found
