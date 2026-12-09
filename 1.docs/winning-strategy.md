@@ -71,5 +71,8 @@ The proxy is the share of numbers in the independent expected-answer checklist t
 | `4.submissions/submission_20261122_v05_safe.md` | run14 | 249,956 | 602; 238 answers lost their last sentence | d55facd174c45fda | not needed: the full file scored |
 | `4.submissions/submission_20261122_v06_full.md` | run16 | 415,332 | 1,414 (2.36 per answer) | 69be5c4b0c8ce88e | not yet submitted; upload next |
 | `4.submissions/submission_20261123_v07_full.md` | run16 answers, full evidence | 514,562 | 1,875 (3.12 per answer) | | not yet submitted; upload instead of v06 (same answers, complete evidence) |
+| `4.submissions/submission_20261209_v08_full.md` | molab 2026-12-09, commit 6b41d49 (audited toolkits on top of the 0.9329 teammate run) | 562,297 | 2,023 (3.37 per answer) | c8f6d32e35fc6f7a | not yet submitted; recommended next upload |
+
+v08 notes (2026-12-09): 25 families audited by Sonnet subagents (`dev/audit/*.findings.md`); against the 0.9329 tasks file it changes 50 answers and 187 evidence blocks, loses no drafts and has 0 retrieval errors; 191 tests pass. Every one of the 600 questions is now answered by a family toolkit, so the Qwen3.5-2B stage made 0 calls (the 0.9329 run used it for 2 tombstone questions, now composed: 117d1775 tentative storey read, 997501b5 same block bounded by Allen, Tough-nut, Fourth and Fifth). Known gaps: 997501b5 block number (4 by eye) is not read at run time; tombstone 0f22c57c, c1c9e15a and 96b19d08 stay hedged.
 
 Failed scoring attempts do not count against the submission limits (staff, discussion 36200), so the full file can be tried first at no cost.
