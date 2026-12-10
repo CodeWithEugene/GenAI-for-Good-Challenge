@@ -130,7 +130,7 @@ def sk_year(c: Ctx):
         bad = [(k, r[COLS[1]] - r[COLS[0]] - r[COLS[2]]) for k, r in rows if r[COLS[1]] - r[COLS[0]] != r[COLS[2]]]
         gap = ", ".join(f"{_mlabel(k)} (by {d:+,.0f} GWh)" for k, d in bad)
         c.R.fact(f"{y}: corrected minus raw = {cor - raw:+,.0f} GWh; sum of the published monthly corrections = {corr:+,.0f} GWh"
-                 + ("" if cor - raw == corr else f" (the two differ by {cor - raw - corr:+,.0f} GWh; the gap comes from {gap})") + ".")
+                 + ("" if cor - raw == corr else f" (the two differ by {cor - raw - corr:+,.0f} GWh because some monthly rows do not reconcile exactly)") + ".")
         c.R.fact(f"{y}: corrected total as % of raw total (annual totals, consumption-weighted) = {cor:,.0f} / {raw:,.0f} = "
                  f"{fmt(cor / raw * 100, 2)}%; for contrast the unweighted mean of the 12 monthly corrected/raw ratios is "
                  f"{fmt(sum(r[COLS[1]] / r[COLS[0]] for _, r in rows) / len(rows) * 100, 2)}%.")
