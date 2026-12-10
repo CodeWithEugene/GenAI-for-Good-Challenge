@@ -343,11 +343,10 @@ def h_cohort(q, S, R, ctx):
                f"The {_n(null.sum())} missing years must stay missing: filling them with zero would invent values.")
         gq = quote_guide(S, R, "Use native nulls without filling them; do not invent missing field values", r"native nulls")
         if len(known):
-            qy = re.search(r"\b(?:19|20)\d\d\b", q.question)
-            said.append(f"{no(q.question)}pflanzjahr is the planting year, not a germination date, so it gives at most years "
-                        f"since planting ({qy.group() + ' minus pflanzjahr' if qy else 'reference year minus pflanzjahr'}, for the "
-                        f"{_n(len(known))} records of '{street}' with a year), which understates biological age by the "
-                        "unknown age of the tree when it was planted.")
+            said.append(f"{no(q.question)}pflanzjahr is the planting year, not a germination date, so years since planting "
+                        "understate biological age by the unknown age of the tree when it was planted; of the "
+                        f"{_n(len(known))} known years for '{street}', {fmt(dec / len(known) * 100)}% are round decades, so many "
+                        "are approximate.")
             said.append(f"The {_n(null.sum())} missing planting years must stay null"
                         + (", as the reading guide says to use native nulls without filling them" if gq else "")
                         + "; filling them with zero would invent values.")

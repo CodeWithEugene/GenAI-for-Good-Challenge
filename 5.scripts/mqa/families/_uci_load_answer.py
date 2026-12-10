@@ -211,9 +211,11 @@ def _compare(x):
     if has(x.t, r"proof|prove|retrofit|caus"):
         x.R.answer(f"No. {c} used {fmt(ea)} kWh on the rows labelled {a} ({D.weekday(a)}) and {fmt(eb)} kWh on {b} "
                    f"({D.weekday(b)}), a change of {fmt(pct)}%, but two single dates cannot show that a retrofit worked.")
+        g = x.df[x.df["date"].str[:7].isin({a[:7], b[:7]})].groupby("date")[c].sum() / 4
+        rng = "; ".join(f"in {m} it ranged from {fmt(g[g.index.str[:7] == m].min())} to "
+                        f"{fmt(g[g.index.str[:7] == m].max())} kWh" for m in sorted({a[:7], b[:7]}))
         x.R.answer("The file contains only quarter-hour power values, with no record of any intervention, weather, "
-                   "occupancy or operating changes, the weekdays differ, and a single day's energy can differ widely "
-                   "from another's for reasons unrelated to any retrofit.")
+                   f"occupancy or operating changes, the weekdays differ, and daily energy varies widely ({rng}).")
         return
     x.R.answer(f"{c} used {fmt(ea)} kWh on the rows labelled {a} and {fmt(eb)} kWh on the rows labelled {b} "
                f"(sum of kW values / 4), a change of {fmt(eb - ea)} kWh, or {fmt(pct)}% relative to the {a} value.")

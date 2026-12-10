@@ -350,7 +350,7 @@ def _totals(R, snaps, years, common, kind, text):
     extra = [r for r in snaps[b][2] if r["Building"] not in D.by_name(snaps[a][2])]
     verdict = ""
     if has(text, r"gone up|go up|increase|risen|rise"):
-        verdict = ("Yes. " if cc > 0 and ca > 0 else "Only the raw all-rows total went up; like for like it did not. " if cc <= 0 < ca else
+        verdict = ("Yes. " if cc > 0 and ca > 0 else "No, not like for like. " if cc <= 0 < ca else
                    "Yes, like for like. " if ca <= 0 < cc else "No. ")
     R.answer(f"{verdict}Using every listed row, the {KIND[kind]} proxy went from {fmt(tot['all', a])} kWh/yr "
              f"({len(snaps[a][2])} rows, {a}) to {fmt(tot['all', b])} kWh/yr ({len(snaps[b][2])} rows, {b}), "

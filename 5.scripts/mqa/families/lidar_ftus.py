@@ -280,10 +280,10 @@ def class_stats(C, code, answer=False):
     if answer:
         label = f" ({name.lower()})" if name else ""
         C.R.answer(f"There are {n(sel.sum())} class-{code}{label} records in Survey.laz, with elevations from "
-                   f"{fmt(z.min() * C.m)} m to {fmt(z.max() * C.m)} m ({fmt(z.min())} to {fmt(z.max())} "
-                   f"{_unit_pl(C)} as recorded, "
-                   + (f"{C.cp['v_name']} elevations above the {_vdatum(C)}, converted at 1200/3937 m per US survey foot)."
-                      if C.cp.get("v_name") else "elevations above the vertical datum, converted at 1200/3937 m per US survey foot)."))
+                   f"{fmt(z.min())} US survey feet ({fmt(z.min() * C.m)} m) to {fmt(z.max())} US survey feet "
+                   f"({fmt(z.max() * C.m)} m), "
+                   + (f"given as {C.cp['v_name']} elevations above the {_vdatum(C)} in {_unit_pl(C)}."
+                      if C.cp.get("v_name") else "given as elevations above the vertical datum."))
     return sel
 
 

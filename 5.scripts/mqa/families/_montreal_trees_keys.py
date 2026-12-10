@@ -146,7 +146,7 @@ def h_species(c: Ctx) -> bool:
                        + ", not taxa" + (f" ({gl})." if gl else "."))
             c.R.answer(f"The remaining labels also mix taxonomic levels, with {len(genus)} genus-only labels, {len(sp)} "
                        f"unidentified 'SP.' labels and {len(cult)} cultivar, variety or hybrid labels, so the labels must "
-                       "be cleaned and collapsed to genus + species before counting species.")
+                       f"be cleaned and collapsed to genus + species (roughly {len(binom)} names) before counting species.")
     return True
 
 

@@ -178,7 +178,7 @@ def ans_rounding(c, g, vals):
     c.R.answer(f"No: the publication says consumption values up to {y1} are rounded to the nearest {r} kWh and are provided "
                f"unrounded from {y2} onwards{extra}, so the rule changed with the {y2} figures.")
     c.R.answer(f"The {ye} values therefore carry no real decimal precision (the {_geo(g)} all-dwellings mean {c.fuel} for {ye} is "
-               f"stored as {fmt(ve, 0)} kWh), whereas {yl} values are stored unrounded (e.g. {kwh(vl)} to one decimal, displayed as {dl}), so "
+               f"stored as {fmt(ve, 0)} kWh), whereas {yl} values are stored unrounded (e.g. {vl!r} kWh, displayed as {dl}), so "
                f"showing both years with the same long decimals would imply false precision.")
 
 

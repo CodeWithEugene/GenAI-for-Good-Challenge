@@ -289,7 +289,7 @@ def _caveats(c):
         if c.R.answers:
             c.R.answer("No, it should not be labelled tree-canopy cover: a raw DSM-DTM difference at or above the threshold "
                        "marks any raised surface (buildings, structures, vessels, vegetation or outliers), the packet carries "
-                       "no land-cover classification, so this is a raw height-difference share, not a canopy measure.")
+                       "no land-cover classification, and Analysis.md says not to infer a semantic label the data do not give.")
         c.an_note("organiser-authored", "StudyAreas is organiser-authored hypothetical geometry, not official parcels, roads "
                   "or administrative districts.")
     if has(t, r"obstruct|bus|route|clearance"):

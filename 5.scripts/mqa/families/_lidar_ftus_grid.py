@@ -171,7 +171,7 @@ def official(C):
                    "lowest class-2 Z per 10-US-survey-foot cell), not official USGS terrain (DEM) or surface (DSM) "
                    "products: " + " and ".join(why) + ".")
         C.R.answer(f"Their difference is a single value per cell, available in only {n(both.sum())} of "
-                   f"{n(A['a'].size)} cells, taken from whatever return is highest (a building, water or "
+                   f"{n(A['a'].size)} cells, taken from whatever return is highest (a building, bridge, water or "
                    f"vegetation), and no individual trees were identified, so it is not an individual-tree height "
                    f"inventory.")
 

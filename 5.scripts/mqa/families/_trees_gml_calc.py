@@ -116,8 +116,8 @@ def labels(q, S, R):
                  f"documented as '{D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}' (botanical tree type), and its labels "
                  f"include {len(cult)} cultivar or trade-name labels (e.g. {cult[0] if cult else 'none'}) and "
                  f"{len(spec)} genus-only 'spec.' labels (e.g. {spec[0] if spec else 'none'})"
-                 + (f"; {len(hyb)} label{'s carry' if len(hyb) != 1 else ' carries'} the hybrid mark ' x ' "
-                    f"(e.g. {hyb[0]})" if hyb else "") + ", so it counts distinct botanical labels, not species.")
+                 + (f", plus {len(hyb)} written with the hybrid mark ' x ' (e.g. {hyb[0]})" if hyb else "")
+                 + ", so it counts distinct botanical labels, not species.")
     xt = D.ev_xsd(S, R, "anlagenbaeume", "art_bot", f"art_bot = {D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}")
     R.note(f"XSD: art_bot is documented as '{D.xsd_doc(S, 'anlagenbaeume', 'art_bot')}' (tree type, botanical) and gattung "
            f"as '{D.xsd_doc(S, 'anlagenbaeume', 'gattung')}' (genus) [{xt}].")

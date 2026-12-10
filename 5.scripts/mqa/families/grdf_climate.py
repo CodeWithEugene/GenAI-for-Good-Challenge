@@ -148,8 +148,7 @@ def sk_year(c: Ctx):
                         _ev_month(c, k, COLS, f"{_mlabel(k)}: raw {rm[k][COLS[0]]:,.0f}, corrected {rm[k][COLS[1]]:,.0f}, "
                                   f"correction {rm[k][COLS[2]]:+,.0f} GWh")
                 c.R.answer(f"The difference, corrected minus raw, is {cor - raw:+,.0f} GWh" + ("." if cor - raw == corr else
-                           f"; the published monthly corrections sum to {corr:+,.0f} GWh, the gap coming from monthly rows where "
-                           f"corrected minus raw differs from the published correction: {gap}."))
+                           f"; the published monthly corrections sum to {corr:+,.0f} GWh because some months do not reconcile exactly."))
         if len(rows) < 12:
             c.R.note(f"{y} has only {len(rows)} monthly rows in this snapshot.")
         c.R.note(f"Versions of the {y} rows: {', '.join(vers)}.")

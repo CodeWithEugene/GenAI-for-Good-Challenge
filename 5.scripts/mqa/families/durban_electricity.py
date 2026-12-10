@@ -285,7 +285,7 @@ def h_pair(D):
             f_ = D.E.formulas.get(D.E.cell(b, gk))
             pub = (f"; the sheet's growth cell {D.E.cell(b, gk)} stores the fraction {g!r}"
                    + (f" (formula {f_})" if f_ else "") + f", i.e. {fmt(pct(g))}% as an ordinary percentage")
-            if fmt(pct(g)) == fmt(ch) and has_(D.t, r"stored|fraction|ordinary percentage"):
+            if fmt(pct(g)) == fmt(ch):
                 pub_say = f"; the spreadsheet stores this growth as the fraction {g!r} in cell {D.E.cell(b, gk)}"
         tag = D.ev_cells(cells, f"{name} {a.label} {num(va)}, {b.label} {num(vb)}")
         D.R.fact(f"{name.capitalize()}: {a.label} = {num(va)} {unit}, {b.label} = {num(vb)} {unit}; change = "

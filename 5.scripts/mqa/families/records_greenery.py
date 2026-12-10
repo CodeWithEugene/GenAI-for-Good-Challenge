@@ -87,7 +87,7 @@ def retrieve(q: Question, S: Sources, R: Retrieval) -> None:
         upd = (int(mg[1]), mg[2]) if mg else None
 
     def upd_note(y):
-        return f" The {y} entry was updated in {upd[1]}, per the publisher description." if upd and upd[0] == y else ""
+        return f" The {y} entry was updated in {upd[1]}, per the publisher description." if upd and upd[0] == y and re.search(r"updat|revis", t) else ""
 
     latest = years_all[-1]
     cum_latest = by_year[latest]["solde_net_cumule"]

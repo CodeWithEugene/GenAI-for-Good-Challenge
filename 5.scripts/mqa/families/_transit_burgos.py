@@ -282,8 +282,9 @@ def _complements(text, d, R, reqs) -> bool:
            f"(Fig 12 shows most of it as not applicable), so it is not stated as a compliant share.")
     same = abs(a - (100 - b)) < 1
     R.answer(f"{'Yes' if same else 'No'}. Manhole covers, grilles and gratings were flush with the pavement at {a:g}% of "
-             f"stops (NCA1), whereas {b:g}% of tree surrounds were either not covered or not flush with the pavement "
-             f"(NCA2)" + (", so tree pits were in worse condition." if not same else "."))
+             f"stops (NCA1), whereas {b:g}% of tree surrounds were uncovered or not flush, i.e. about "
+             f"{fmt(100 - b, 1)}% compliant (NCA2)" + (", so tree pits were in clearly worse condition." if not same
+                                                    else "."))
     return True
 
 
