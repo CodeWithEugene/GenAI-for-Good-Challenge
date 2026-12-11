@@ -75,6 +75,18 @@ for r in extra:
     g = out.index("    STAGED = {")
     out = out[:g + len("    STAGED = {\n")] + f'        "{r}": {var(r)},\n' + out[g + len("    STAGED = {\n"):]
 
+# data shipped by git (no token): skip the Zindi listing when the dataset files are already in place
+old = ('    assert AUTH_TOKEN, "AUTH_TOKEN is empty: export ZINDI_AUTH_TOKEN or paste your Zindi session token in the settings cell"\n'
+       '    _listed = zindi_files()\n')
+new = ('    _have = all((DATA_DIR / _f).exists() for _f in ("Test.csv", "Train.csv", "SourceManifest.csv"))\n'
+       '    assert AUTH_TOKEN or _have, "AUTH_TOKEN is empty: export ZINDI_AUTH_TOKEN or paste your Zindi session token in the settings cell"\n'
+       '    _listed = zindi_files() if AUTH_TOKEN else []\n'
+       '    if not AUTH_TOKEN:\n'
+       '        print("no token: using the dataset already in %s" % DATA_DIR)\n')
+assert out.count(old) == 1
+out = out.replace(old, new)
+out = out.replace('RUN = "run_final"', 'RUN = "run_v10"')
+
 out_path.write_text(out, encoding="utf-8")
 ast.parse(out)
 print("wrote", out_path, len(out.encode()), "bytes")

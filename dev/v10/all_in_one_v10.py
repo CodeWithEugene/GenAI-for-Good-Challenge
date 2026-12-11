@@ -40568,8 +40568,11 @@ def _(AUTH_TOKEN, BASE_URL, COMPETITION, DATA_DIR, DOWNLOAD_MISSING_ONLY):
         return [_e for _e in _entries if isinstance(_e, dict) and _e.get("filename")]
 
 
-    assert AUTH_TOKEN, "AUTH_TOKEN is empty: export ZINDI_AUTH_TOKEN or paste your Zindi session token in the settings cell"
-    _listed = zindi_files()
+    _have = all((DATA_DIR / _f).exists() for _f in ("Test.csv", "Train.csv", "SourceManifest.csv"))
+    assert AUTH_TOKEN or _have, "AUTH_TOKEN is empty: export ZINDI_AUTH_TOKEN or paste your Zindi session token in the settings cell"
+    _listed = zindi_files() if AUTH_TOKEN else []
+    if not AUTH_TOKEN:
+        print("no token: using the dataset already in %s" % DATA_DIR)
     print("%s files listed for %s" % (len(_listed), COMPETITION))
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     for _entry in _listed:
