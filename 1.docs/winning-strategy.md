@@ -73,6 +73,9 @@ The proxy is the share of numbers in the independent expected-answer checklist t
 | `4.submissions/submission_20261123_v07_full.md` | run16 answers, full evidence | 514,562 | 1,875 (3.12 per answer) | | not yet submitted; upload instead of v06 (same answers, complete evidence) |
 | `4.submissions/submission_20261209_v08_full.md` | molab 2026-12-09, commit 6b41d49 (audited toolkits on top of the 0.9329 teammate run) | 562,297 | 2,023 (3.37 per answer) | c8f6d32e35fc6f7a | 0.922083333 (down 0.0108 from 0.9329) |
 | `4.submissions/submission_20261210_v09_full.md` | v08 with 17 answers restored to the 0.9329 text (code: commit after 93b718c) | 562,048 | 2,023 | e7e3e5eceeecbf77 | not yet submitted |
+| `4.submissions/submission_20261212_v10_full.md` | molab 2026-12-11, `dev/v10/all_in_one_v10.py` (commit c34c71f): teammate's 0.9435 notebook with our family fixes merged in | 593,572 | 2,022 | 8791ea8721d5a0ea | not yet submitted; upload next |
+
+v10 notes (2026-12-12): all 600 answer texts are byte-identical to v09; 365 of 600 evidence blocks differ, from the teammate's evidence writer, which adds claims that spell out the answer's figures. So v10 is v09's answers with the 0.9435 evidence. The molab sandbox was reclaimed after the run, which lost the run log, but `/marimo/outputs` survived.
 
 v08 notes (2026-12-09): 25 families audited by Sonnet subagents (`dev/audit/*.findings.md`); against the 0.9329 tasks file it changes 50 answers and 187 evidence blocks, loses no drafts and has 0 retrieval errors; 191 tests pass. Every one of the 600 questions is now answered by a family toolkit, so the Qwen3.5-2B stage made 0 calls (the 0.9329 run used it for 2 tombstone questions, now composed: 117d1775 tentative storey read, 997501b5 same block bounded by Allen, Tough-nut, Fourth and Fifth). Known gaps: 997501b5 block number (4 by eye) is not read at run time; tombstone 0f22c57c, c1c9e15a and 96b19d08 stay hedged.
 
