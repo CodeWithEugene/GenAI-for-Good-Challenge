@@ -1,6 +1,6 @@
 """Rewrite the teammate's all-in-one marimo notebook so every staged file carries the merged v10 source.
 
-usage: python -I make_v10.py <notebook.py> <merged source dir> <out.py>
+usage: python -I make_v10.py <notebook.py> <merged source dir> <out.py> [run name, default run_v10]
 """
 import ast
 import hashlib
@@ -9,6 +9,7 @@ import re
 import sys
 
 nb_path, src_dir, out_path = map(pathlib.Path, sys.argv[1:4])
+run_name = sys.argv[4] if len(sys.argv) > 4 else "run_v10"
 text = nb_path.read_text(encoding="utf-8")
 lines = text.splitlines(keepends=True)
 starts = [0]
@@ -52,7 +53,7 @@ print("restaged", len(staged), "new", extra)
 anchor = text.index("## 🔏 Stage 2 · Fingerprint table")
 cell_start = text.rindex("@app.cell", 0, anchor)
 new_cells = "".join(
-    f"@app.cell\ndef _(SCRIPTS, stage_file):\n    # file: {r}  (added for v10)\n"
+    f"@app.cell\ndef _(SCRIPTS, stage_file):\n    # file: {r}  (added for {run_name})\n"
     f"    {var(r)} = stage_file(SCRIPTS, \"{r}\", {literal((src_dir / r).read_text(encoding='utf-8'))})\n"
     f"    return ({var(r)},)\n\n\n" for r in extra)
 edits.append((cell_start, cell_start, new_cells))
@@ -85,7 +86,8 @@ new = ('    _have = all((DATA_DIR / _f).exists() for _f in ("Test.csv", "Train.c
        '        print("no token: using the dataset already in %s" % DATA_DIR)\n')
 assert out.count(old) == 1
 out = out.replace(old, new)
-out = out.replace('RUN = "run_final"', 'RUN = "run_v10"')
+assert out.count('RUN = "run_final"') == 1
+out = out.replace('RUN = "run_final"', f'RUN = "{run_name}"')
 
 out_path.write_text(out, encoding="utf-8")
 ast.parse(out)
